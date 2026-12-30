@@ -1,0 +1,605 @@
+{
+  "sources": {
+    "I": {
+      "file": "G_Lhkhxl8BU.mp4",
+      "offset_s": 0,
+      "sha256": "25e7fba51daad09275edc66697d173b168f7cf6a67e3ff9a46ff3455968a2150"
+    },
+    "S": {
+      "file": "aJ55DJE4Os4_48.mp4",
+      "offset_s": 48,
+      "sha256": "be9d851abb511148565429990efa1767a4765c950f08fd91050fd69f50120cf5"
+    },
+    "A": {
+      "file": "jr1NX4Jo8GE_40.mp4",
+      "offset_s": 40,
+      "sha256": "c7e8819f236a0cba158f0fa8e41acba3dbc9073987adde2fd7b2d3c09321ad9b"
+    },
+    "M": {
+      "file": "VbytAZQogH0_39.mp4",
+      "offset_s": 39,
+      "sha256": "ede7a57864ef003a7fc2bf10fa7ef444a03bde62f16ec5bedb4e9aa0cb36ed18"
+    }
+  },
+  "I": {
+    "images": 1960,
+    "search_s": [
+      30.0,
+      122.0
+    ],
+    "source_s": [
+      50.0,
+      68.0
+    ],
+    "trials": [
+      {
+        "level": 24,
+        "offset_s": 64.9,
+        "lowering": [
+          {
+            "offset_s": 0.0,
+            "drop_px": [
+              6.0,
+              16.0
+            ],
+            "second_minus_first_shifted_px": [
+              6.0,
+              12.0
+            ]
+          },
+          {
+            "offset_s": 64.9,
+            "drop_px": [
+              5.0,
+              21.0
+            ],
+            "second_minus_first_shifted_px": [
+              14.0,
+              15.0
+            ]
+          }
+        ],
+        "rows": {
+          "correlation": 0.4772,
+          "best_offset_s": 64.9,
+          "best_100s_or_later": 0.1856,
+          "parts": [
+            {
+              "source_s": [
+                51.5,
+                64
+              ],
+              "correlation": 0.6261,
+              "shifted_range": [
+                0.4441,
+                0.6261
+              ]
+            },
+            {
+              "source_s": [
+                60.3,
+                64
+              ],
+              "correlation": 0.785,
+              "shifted_range": [
+                0.551,
+                0.785
+              ]
+            },
+            {
+              "source_s": [
+                64.3,
+                68
+              ],
+              "correlation": 0.0619,
+              "shifted_range": [
+                0.0049,
+                0.0863
+              ]
+            }
+          ]
+        },
+        "top": {
+          "correlation": 0.7814,
+          "best_offset_s": 64.9,
+          "best_100s_or_later": 0.3785,
+          "parts": [
+            {
+              "source_s": [
+                51.5,
+                64
+              ],
+              "correlation": 0.9058,
+              "shifted_range": [
+                0.7119,
+                0.9058
+              ]
+            },
+            {
+              "source_s": [
+                60.3,
+                64
+              ],
+              "correlation": 0.925,
+              "shifted_range": [
+                0.7326,
+                0.925
+              ]
+            },
+            {
+              "source_s": [
+                64.3,
+                68
+              ],
+              "correlation": 0.2431,
+              "shifted_range": [
+                0.0253,
+                0.4209
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "level": 36,
+        "offset_s": 64.9,
+        "lowering": [
+          {
+            "offset_s": 0.0,
+            "drop_px": [
+              6.0,
+              17.0
+            ],
+            "second_minus_first_shifted_px": [
+              6.0,
+              11.0
+            ]
+          },
+          {
+            "offset_s": 64.9,
+            "drop_px": [
+              5.0,
+              22.0
+            ],
+            "second_minus_first_shifted_px": [
+              14.0,
+              15.0
+            ]
+          }
+        ],
+        "rows": {
+          "correlation": 0.5079,
+          "best_offset_s": 64.9,
+          "best_100s_or_later": 0.1907,
+          "parts": [
+            {
+              "source_s": [
+                51.5,
+                64
+              ],
+              "correlation": 0.6327,
+              "shifted_range": [
+                0.4338,
+                0.6327
+              ]
+            },
+            {
+              "source_s": [
+                60.3,
+                64
+              ],
+              "correlation": 0.8042,
+              "shifted_range": [
+                0.553,
+                0.8042
+              ]
+            },
+            {
+              "source_s": [
+                64.3,
+                68
+              ],
+              "correlation": 0.0805,
+              "shifted_range": [
+                0.0106,
+                0.086
+              ]
+            }
+          ]
+        },
+        "top": {
+          "correlation": 0.8084,
+          "best_offset_s": 64.9,
+          "best_100s_or_later": 0.4319,
+          "parts": [
+            {
+              "source_s": [
+                51.5,
+                64
+              ],
+              "correlation": 0.9018,
+              "shifted_range": [
+                0.6978,
+                0.9018
+              ]
+            },
+            {
+              "source_s": [
+                60.3,
+                64
+              ],
+              "correlation": 0.934,
+              "shifted_range": [
+                0.7478,
+                0.934
+              ]
+            },
+            {
+              "source_s": [
+                64.3,
+                68
+              ],
+              "correlation": 0.3742,
+              "shifted_range": [
+                0.2017,
+                0.4083
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "level": 48,
+        "offset_s": 64.9,
+        "lowering": [
+          {
+            "offset_s": 0.0,
+            "drop_px": [
+              6.0,
+              18.0
+            ],
+            "second_minus_first_shifted_px": [
+              5.0,
+              13.0
+            ]
+          },
+          {
+            "offset_s": 64.9,
+            "drop_px": [
+              5.0,
+              22.0
+            ],
+            "second_minus_first_shifted_px": [
+              13.0,
+              16.0
+            ]
+          }
+        ],
+        "rows": {
+          "correlation": 0.5034,
+          "best_offset_s": 64.9,
+          "best_100s_or_later": 0.1812,
+          "parts": [
+            {
+              "source_s": [
+                51.5,
+                64
+              ],
+              "correlation": 0.6107,
+              "shifted_range": [
+                0.4114,
+                0.6107
+              ]
+            },
+            {
+              "source_s": [
+                60.3,
+                64
+              ],
+              "correlation": 0.7807,
+              "shifted_range": [
+                0.5241,
+                0.7807
+              ]
+            },
+            {
+              "source_s": [
+                64.3,
+                68
+              ],
+              "correlation": 0.0867,
+              "shifted_range": [
+                0.0167,
+                0.0867
+              ]
+            }
+          ]
+        },
+        "top": {
+          "correlation": 0.8284,
+          "best_offset_s": 64.9,
+          "best_100s_or_later": 0.4403,
+          "parts": [
+            {
+              "source_s": [
+                51.5,
+                64
+              ],
+              "correlation": 0.9005,
+              "shifted_range": [
+                0.7297,
+                0.9005
+              ]
+            },
+            {
+              "source_s": [
+                60.3,
+                64
+              ],
+              "correlation": 0.9325,
+              "shifted_range": [
+                0.7765,
+                0.9325
+              ]
+            },
+            {
+              "source_s": [
+                64.3,
+                68
+              ],
+              "correlation": 0.4436,
+              "shifted_range": [
+                0.2398,
+                0.4436
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "S": {
+    "trials": [
+      {
+        "local_s": [
+          17.8,
+          18.15
+        ],
+        "images": 10,
+        "fraction": [
+          0.2481,
+          0.4446
+        ],
+        "central_band": [
+          0.3224,
+          0.3285
+        ]
+      },
+      {
+        "local_s": [
+          18.65,
+          19.4
+        ],
+        "images": 23,
+        "fraction": [
+          0.2917,
+          0.5865
+        ],
+        "central_band": [
+          0.4096,
+          0.4481
+        ]
+      },
+      {
+        "local_s": [
+          20,
+          20.7
+        ],
+        "images": 21,
+        "fraction": [
+          0.3218,
+          0.6301
+        ],
+        "central_band": [
+          0.5019,
+          0.5224
+        ]
+      },
+      {
+        "local_s": [
+          20.92,
+          21.53
+        ],
+        "images": 19,
+        "fraction": [
+          0.1878,
+          0.4756
+        ],
+        "central_band": [
+          0.2917,
+          0.316
+        ]
+      }
+    ],
+    "paired_changes": [
+      {
+        "from": 0,
+        "to": 1,
+        "fraction_change": [
+          0.0436,
+          0.142
+        ],
+        "top_change_px": [
+          41.5,
+          45.5
+        ]
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "fraction_change": [
+          0.0231,
+          0.0923
+        ],
+        "top_change_px": [
+          -20.0,
+          -17.0
+        ]
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "fraction_change": [
+          -0.2103,
+          -0.134
+        ],
+        "top_change_px": [
+          -2.0,
+          -1.0
+        ]
+      }
+    ]
+  },
+  "solo": {
+    "A1": {
+      "tracking_local_s": [
+        6.75,
+        9.85
+      ],
+      "torso_px": 169.232,
+      "quality": {
+        "local_s": [
+          7.91,
+          8.08
+        ],
+        "images": 5,
+        "valid": 0,
+        "min_score": 0.3057,
+        "max_gap_h": 0.1323
+      },
+      "turn_quality": {
+        "local_s": [
+          8.4,
+          8.75
+        ],
+        "images": 11,
+        "valid": 0,
+        "min_score": 0.2802,
+        "max_gap_h": 0.9685
+      }
+    },
+    "A2": {
+      "tracking_local_s": [
+        12.72,
+        15.98
+      ],
+      "torso_px": 174.47,
+      "quality": {
+        "local_s": [
+          13.68,
+          13.87
+        ],
+        "images": 6,
+        "valid": 2,
+        "min_score": 0.4775,
+        "max_gap_h": 0.1902
+      },
+      "turn_quality": {
+        "local_s": [
+          14.25,
+          14.58
+        ],
+        "images": 9,
+        "valid": 0,
+        "min_score": 0.2228,
+        "max_gap_h": 0.9054
+      }
+    },
+    "M1": {
+      "tracking_local_s": [
+        0,
+        2.7
+      ],
+      "torso_px": 274.0235,
+      "quality": {
+        "local_s": [
+          0.65,
+          0.85
+        ],
+        "images": 6,
+        "valid": 6,
+        "min_score": 0.7037,
+        "max_gap_h": 0.0736
+      },
+      "median_h": {
+        "lower_elbow_over_shoulder": [
+          0.4025,
+          0.412
+        ],
+        "higher_elbow_over_shoulder": [
+          0.4189,
+          0.5002
+        ],
+        "elbow_width": [
+          0.8006,
+          0.8989
+        ],
+        "ankle_width": [
+          1.0351,
+          1.051
+        ],
+        "right_ankle_up": [
+          -0.0859,
+          -0.0285
+        ],
+        "hip_from_ankles": [
+          0.5066,
+          0.5181
+        ]
+      }
+    },
+    "M2": {
+      "tracking_local_s": [
+        22.72,
+        26.0
+      ],
+      "torso_px": 286.7389,
+      "quality": {
+        "local_s": [
+          24.85,
+          25.05
+        ],
+        "images": 6,
+        "valid": 6,
+        "min_score": 0.6905,
+        "max_gap_h": 0.1622
+      },
+      "median_h": {
+        "lower_elbow_over_shoulder": [
+          0.4068,
+          0.4768
+        ],
+        "higher_elbow_over_shoulder": [
+          0.4667,
+          0.5343
+        ],
+        "elbow_width": [
+          0.8466,
+          0.9875
+        ],
+        "ankle_width": [
+          1.3028,
+          1.3456
+        ],
+        "right_ankle_up": [
+          0.2983,
+          0.3486
+        ],
+        "hip_from_ankles": [
+          -0.5372,
+          -0.5164
+        ]
+      }
+    }
+  }
+}

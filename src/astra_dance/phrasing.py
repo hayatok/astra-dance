@@ -7,10 +7,12 @@ from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter1d
 
 
+ISOLATIONS={"rib_side":(-19,19),"rib_front":(-21,21),"l_shrug":(-14,20),"r_shrug":(-14,20),
+            "l_protract":(-23,21),"r_protract":(-23,21)}
 BOUNDS={"lean":(-29,29),"pitch":(-25,36),"turn":(-52,52),"gaze":(-55,55),"drop":(-.08,.32),
         "shift":(-.23,.23),"nod":(-20,26),"roll":(-28,28),"accent":(0.,1.),
         "heading":(-2880,2880),"push":(-.22,.22),"pulse":(0.,1.),
-        "bank":(-18,18),"pelvis":(-38,38)}
+        "bank":(-18,18),"pelvis":(-38,38),**ISOLATIONS}
 
 # 各行は拍、横への傾き、前屈、胸の向き、腰の沈み、腰の横移動、顔の向き、強調の度合いを表します。
 SHAPES={
@@ -69,6 +71,14 @@ def sample(plan,beat,fps):
     values={}
     for key in BOUNDS:
         data=[(item["beat"],item[key]) for item in points if key in item]
+        if data and key in ISOLATIONS:
+            # 処理は肩と胸の指示がないフレーズで、前のポーズが続かないように中立の姿勢を補います。
+            requested=np.array([t for t,_ in data])
+            for phrase in plan.get("phrases",[]):
+                a,b=phrase["start"],phrase["end"]
+                if np.searchsorted(requested,a)==np.searchsorted(requested,b):
+                    data.extend(((a,0.),(b-.5,0.)))
+            data.sort()
         if len(data)<=1:
             values[key]=np.full(len(beat),data[0][1] if data else float(key=="pulse"),dtype=float)
             continue

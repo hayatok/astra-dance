@@ -203,6 +203,9 @@ def validate_plan(plan):
         _number(step.get("yaw",0.),-2880,2880,"yaw")
         _number(step.get("pitch",0.),-38.,55.,"footprint.pitch")
         _number(step.get("apex",.5),.25,.75,"apex")
+        _number(step.get("midpoint",.5),.35,.65,"midpoint")
+        _number(step.get("transfer",.44),.25,.70,"transfer")
+        _number(step.get("inset",.058),-.08,.16,"inset")
         if "swing" in step:
             if not isinstance(step["swing"],list) or len(step["swing"])!=2:
                 raise ValueError("担当者は swing に画面右と前方の移動量を脚長に対する比率で指定してください。")

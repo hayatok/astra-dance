@@ -178,6 +178,9 @@
         "yaw": {"type": "number", "minimum": -2880, "maximum": 2880},
         "pitch": {"type": "number", "minimum": -38, "maximum": 55},
         "apex": {"type": "number", "minimum": 0.25, "maximum": 0.75},
+        "midpoint": {"type": "number", "minimum": 0.35, "maximum": 0.65},
+        "transfer": {"type": "number", "minimum": 0.25, "maximum": 0.7},
+        "inset": {"type": "number", "minimum": -0.08, "maximum": 0.16},
         "swing": {
           "type": "array",
           "items": {"type": "number", "minimum": -0.85, "maximum": 0.85},
@@ -213,7 +216,13 @@
         "push": {"type": "number", "minimum": -0.22, "maximum": 0.22},
         "pulse": {"type": "number", "minimum": 0.0, "maximum": 1.0},
         "bank": {"type": "number", "minimum": -18, "maximum": 18},
-        "pelvis": {"type": "number", "minimum": -38, "maximum": 38}
+        "pelvis": {"type": "number", "minimum": -38, "maximum": 38},
+        "rib_front": {"type": "number", "minimum": -21, "maximum": 21},
+        "rib_side": {"type": "number", "minimum": -19, "maximum": 19},
+        "l_shrug": {"type": "number", "minimum": -14, "maximum": 20},
+        "r_shrug": {"type": "number", "minimum": -14, "maximum": 20},
+        "l_protract": {"type": "number", "minimum": -23, "maximum": 21},
+        "r_protract": {"type": "number", "minimum": -23, "maximum": 21}
       }
     },
     "expression": {

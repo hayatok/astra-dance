@@ -1,0 +1,961 @@
+[
+  {
+    "scene": 0,
+    "rig": "Skater.blend",
+    "solver": "base",
+    "issues": {
+      "support": 3,
+      "jerk": 3
+    },
+    "max_angle": 768.7800037,
+    "hold": 0.5332,
+    "path": 17.8951,
+    "error": 0.0574404,
+    "elbow": 768.7800037,
+    "hand": 3640.1993323,
+    "tip": 7486.9352273,
+    "tip_speed": 11.2670291
+  },
+  {
+    "scene": 0,
+    "rig": "Skater.blend",
+    "solver": "aim",
+    "issues": {
+      "support": 3,
+      "angular": 2,
+      "jerk": 2
+    },
+    "max_angle": 893.9022969,
+    "hold": 0.5332,
+    "path": 17.99619,
+    "error": 0.0551611,
+    "elbow": 893.9022969,
+    "hand": 3499.1116035,
+    "tip": 6898.0965329,
+    "tip_speed": 10.9132643
+  },
+  {
+    "scene": 0,
+    "rig": "Skater.blend",
+    "solver": "pair",
+    "issues": {
+      "support": 3
+    },
+    "max_angle": 730.1879541,
+    "hold": 0.4998,
+    "path": 17.69384,
+    "error": 0.0563257,
+    "elbow": 730.1879541,
+    "hand": 1742.6578756,
+    "tip": 3643.3563191,
+    "tip_speed": 9.399901
+  },
+  {
+    "scene": 0,
+    "rig": "Skater.blend",
+    "solver": "plane",
+    "issues": {
+      "support": 3,
+      "angular": 5
+    },
+    "max_angle": 866.0244038,
+    "hold": 0.5332,
+    "path": 18.10108,
+    "error": 8.2e-06,
+    "elbow": 859.7076078,
+    "hand": 1911.3858204,
+    "tip": 4330.7314811,
+    "tip_speed": 10.0661057
+  },
+  {
+    "scene": 0,
+    "rig": "Skater.blend",
+    "solver": "local",
+    "issues": {
+      "support": 3
+    },
+    "max_angle": 729.0688423,
+    "hold": 0.4998,
+    "path": 17.69811,
+    "error": 0.0562988,
+    "elbow": 729.0688423,
+    "hand": 1761.6782048,
+    "tip": 3729.2218392,
+    "tip_speed": 9.4573092
+  },
+  {
+    "scene": 0,
+    "rig": "Skater.blend",
+    "solver": "dual",
+    "issues": {
+      "support": 3
+    },
+    "max_angle": 712.8654865,
+    "hold": 0.4665,
+    "path": 17.58351,
+    "error": 0.0684286,
+    "elbow": 712.8654865,
+    "hand": 1737.6210487,
+    "tip": 3460.7280657,
+    "tip_speed": 9.2274551
+  },
+  {
+    "scene": 0,
+    "rig": "Skater.blend",
+    "solver": "theta",
+    "issues": {
+      "support": 3,
+      "jerk": 1
+    },
+    "max_angle": 743.5478255,
+    "hold": 0.4665,
+    "path": 17.51947,
+    "error": 0.0673012,
+    "elbow": 743.5478255,
+    "hand": 2264.8612588,
+    "tip": 4642.6396596,
+    "tip_speed": 9.6546612
+  },
+  {
+    "scene": 0,
+    "rig": "athlete",
+    "solver": "base",
+    "issues": {
+      "jerk": 1
+    },
+    "max_angle": 752.2625151,
+    "hold": 0.4998,
+    "path": 15.40008,
+    "error": 0.0383791,
+    "elbow": 752.2625151,
+    "hand": 2974.9858994,
+    "tip": 5700.1234685,
+    "tip_speed": 9.511782
+  },
+  {
+    "scene": 0,
+    "rig": "athlete",
+    "solver": "aim",
+    "issues": {
+      "angular": 2,
+      "jerk": 2
+    },
+    "max_angle": 819.5653651,
+    "hold": 0.4998,
+    "path": 15.44025,
+    "error": 0.0365494,
+    "elbow": 819.5653651,
+    "hand": 2597.1107066,
+    "tip": 4963.9535117,
+    "tip_speed": 9.0645247
+  },
+  {
+    "scene": 0,
+    "rig": "athlete",
+    "solver": "pair",
+    "issues": {},
+    "max_angle": 774.3767567,
+    "hold": 0.4998,
+    "path": 15.16564,
+    "error": 0.0419467,
+    "elbow": 774.3767567,
+    "hand": 1433.7503225,
+    "tip": 2831.9423609,
+    "tip_speed": 8.3033844
+  },
+  {
+    "scene": 0,
+    "rig": "athlete",
+    "solver": "plane",
+    "issues": {
+      "angular": 3
+    },
+    "max_angle": 890.4589925,
+    "hold": 0.4998,
+    "path": 15.5177,
+    "error": 1.74e-05,
+    "elbow": 890.4589925,
+    "hand": 1622.6627266,
+    "tip": 3144.1920339,
+    "tip_speed": 8.6772359
+  },
+  {
+    "scene": 0,
+    "rig": "athlete",
+    "solver": "local",
+    "issues": {},
+    "max_angle": 767.3790188,
+    "hold": 0.4998,
+    "path": 15.17351,
+    "error": 0.0423699,
+    "elbow": 767.3790188,
+    "hand": 1486.5095687,
+    "tip": 2965.2590893,
+    "tip_speed": 8.3410225
+  },
+  {
+    "scene": 0,
+    "rig": "athlete",
+    "solver": "dual",
+    "issues": {},
+    "max_angle": 699.9926831,
+    "hold": 0.4665,
+    "path": 15.07446,
+    "error": 0.0477212,
+    "elbow": 699.9926831,
+    "hand": 1393.6476166,
+    "tip": 2782.425639,
+    "tip_speed": 8.1859172
+  },
+  {
+    "scene": 0,
+    "rig": "athlete",
+    "solver": "theta",
+    "issues": {},
+    "max_angle": 726.3271874,
+    "hold": 0.4665,
+    "path": 15.03608,
+    "error": 0.0486321,
+    "elbow": 726.3271874,
+    "hand": 1850.6653073,
+    "tip": 3664.8153479,
+    "tip_speed": 8.2378536
+  },
+  {
+    "scene": 0,
+    "rig": "Infinity.glb",
+    "solver": "base",
+    "issues": {
+      "jerk": 1
+    },
+    "max_angle": 734.9451553,
+    "hold": 0.4998,
+    "path": 15.0886,
+    "error": 0.0392923,
+    "elbow": 734.9451553,
+    "hand": 2829.9905426,
+    "tip": 6694.6288577,
+    "tip_speed": 10.274676
+  },
+  {
+    "scene": 0,
+    "rig": "Infinity.glb",
+    "solver": "aim",
+    "issues": {
+      "angular": 2,
+      "jerk": 2
+    },
+    "max_angle": 815.8288999,
+    "hold": 0.5332,
+    "path": 15.13449,
+    "error": 0.0380588,
+    "elbow": 815.8288999,
+    "hand": 2553.7113988,
+    "tip": 6106.0810842,
+    "tip_speed": 9.8355125
+  },
+  {
+    "scene": 0,
+    "rig": "Infinity.glb",
+    "solver": "pair",
+    "issues": {},
+    "max_angle": 730.2907368,
+    "hold": 0.4998,
+    "path": 14.89746,
+    "error": 0.0402321,
+    "elbow": 730.2907368,
+    "hand": 1323.4232087,
+    "tip": 3607.6361013,
+    "tip_speed": 8.5447618
+  },
+  {
+    "scene": 0,
+    "rig": "Infinity.glb",
+    "solver": "plane",
+    "issues": {
+      "angular": 5
+    },
+    "max_angle": 848.4487219,
+    "hold": 0.5332,
+    "path": 15.20606,
+    "error": 2.11e-05,
+    "elbow": 848.4487219,
+    "hand": 1551.3363878,
+    "tip": 4140.6610415,
+    "tip_speed": 9.159552
+  },
+  {
+    "scene": 0,
+    "rig": "Infinity.glb",
+    "solver": "local",
+    "issues": {},
+    "max_angle": 727.3730959,
+    "hold": 0.4998,
+    "path": 14.90344,
+    "error": 0.0406981,
+    "elbow": 727.3730959,
+    "hand": 1359.936456,
+    "tip": 3651.0641736,
+    "tip_speed": 8.5791986
+  },
+  {
+    "scene": 0,
+    "rig": "Infinity.glb",
+    "solver": "dual",
+    "issues": {},
+    "max_angle": 698.2696952,
+    "hold": 0.4665,
+    "path": 14.81493,
+    "error": 0.0485604,
+    "elbow": 698.2696952,
+    "hand": 1317.9335118,
+    "tip": 3418.3369425,
+    "tip_speed": 8.4165467
+  },
+  {
+    "scene": 0,
+    "rig": "Infinity.glb",
+    "solver": "theta",
+    "issues": {},
+    "max_angle": 714.3109242,
+    "hold": 0.4665,
+    "path": 14.77559,
+    "error": 0.0492222,
+    "elbow": 714.3109242,
+    "hand": 1734.1662474,
+    "tip": 4475.2424755,
+    "tip_speed": 8.932995
+  },
+  {
+    "scene": 1,
+    "rig": "Skater.blend",
+    "solver": "base",
+    "issues": {
+      "jerk": 4,
+      "angular": 1,
+      "support": 3
+    },
+    "max_angle": 881.4257554,
+    "hold": 1.7333,
+    "path": 34.57195,
+    "error": 0.0526312,
+    "elbow": 881.4257554,
+    "hand": 3723.5584198,
+    "tip": 7580.66637,
+    "tip_speed": 11.4639997
+  },
+  {
+    "scene": 1,
+    "rig": "Skater.blend",
+    "solver": "aim",
+    "issues": {
+      "jerk": 3,
+      "angular": 2,
+      "support": 3
+    },
+    "max_angle": 865.8514727,
+    "hold": 1.7333,
+    "path": 34.75485,
+    "error": 0.0502405,
+    "elbow": 865.8514727,
+    "hand": 3422.9666368,
+    "tip": 6977.8790365,
+    "tip_speed": 10.9985334
+  },
+  {
+    "scene": 1,
+    "rig": "Skater.blend",
+    "solver": "pair",
+    "issues": {
+      "angular": 1,
+      "support": 3
+    },
+    "max_angle": 811.6064819,
+    "hold": 1.6333,
+    "path": 34.196,
+    "error": 0.0511566,
+    "elbow": 811.6064819,
+    "hand": 1770.7271805,
+    "tip": 3732.4858025,
+    "tip_speed": 9.8325998
+  },
+  {
+    "scene": 1,
+    "rig": "Skater.blend",
+    "solver": "plane",
+    "issues": {
+      "angular": 7,
+      "support": 3
+    },
+    "max_angle": 980.40083,
+    "hold": 1.7667,
+    "path": 34.93138,
+    "error": 7.8e-06,
+    "elbow": 980.40083,
+    "hand": 1911.1476492,
+    "tip": 4427.4697441,
+    "tip_speed": 10.3249007
+  },
+  {
+    "scene": 1,
+    "rig": "Skater.blend",
+    "solver": "local",
+    "issues": {
+      "angular": 1,
+      "support": 3
+    },
+    "max_angle": 815.372999,
+    "hold": 1.6333,
+    "path": 34.21407,
+    "error": 0.050942,
+    "elbow": 815.372999,
+    "hand": 1793.4336615,
+    "tip": 3775.6555206,
+    "tip_speed": 9.7792899
+  },
+  {
+    "scene": 1,
+    "rig": "Skater.blend",
+    "solver": "dual",
+    "issues": {
+      "support": 3
+    },
+    "max_angle": 771.4507501,
+    "hold": 1.5667,
+    "path": 33.99333,
+    "error": 0.0622328,
+    "elbow": 771.4507501,
+    "hand": 1766.0709762,
+    "tip": 3504.9828017,
+    "tip_speed": 9.7063667
+  },
+  {
+    "scene": 1,
+    "rig": "Skater.blend",
+    "solver": "theta",
+    "issues": {
+      "angular": 1,
+      "support": 3,
+      "jerk": 1
+    },
+    "max_angle": 786.3867903,
+    "hold": 1.5667,
+    "path": 33.88623,
+    "error": 0.0582805,
+    "elbow": 786.3867903,
+    "hand": 2293.0448369,
+    "tip": 4730.9366154,
+    "tip_speed": 9.8473716
+  },
+  {
+    "scene": 1,
+    "rig": "athlete",
+    "solver": "base",
+    "issues": {
+      "angular": 1,
+      "jerk": 1
+    },
+    "max_angle": 858.2536879,
+    "hold": 1.6999,
+    "path": 29.96448,
+    "error": 0.0383705,
+    "elbow": 858.2536879,
+    "hand": 3056.8678314,
+    "tip": 5773.8970315,
+    "tip_speed": 9.6982613
+  },
+  {
+    "scene": 1,
+    "rig": "athlete",
+    "solver": "aim",
+    "issues": {
+      "angular": 2,
+      "jerk": 1
+    },
+    "max_angle": 844.5667116,
+    "hold": 1.6999,
+    "path": 30.04087,
+    "error": 0.0354579,
+    "elbow": 844.5667116,
+    "hand": 2650.9386873,
+    "tip": 5042.1647815,
+    "tip_speed": 9.2401591
+  },
+  {
+    "scene": 1,
+    "rig": "athlete",
+    "solver": "pair",
+    "issues": {
+      "angular": 1
+    },
+    "max_angle": 805.1665436,
+    "hold": 1.6333,
+    "path": 29.53473,
+    "error": 0.0404613,
+    "elbow": 805.1665436,
+    "hand": 1457.1730533,
+    "tip": 2896.8668657,
+    "tip_speed": 8.4872486
+  },
+  {
+    "scene": 1,
+    "rig": "athlete",
+    "solver": "plane",
+    "issues": {
+      "angular": 6
+    },
+    "max_angle": 969.7138247,
+    "hold": 1.7333,
+    "path": 30.16836,
+    "error": 1.84e-05,
+    "elbow": 969.7138247,
+    "hand": 1619.8723792,
+    "tip": 3223.9971467,
+    "tip_speed": 8.8518776
+  },
+  {
+    "scene": 1,
+    "rig": "athlete",
+    "solver": "local",
+    "issues": {
+      "angular": 1
+    },
+    "max_angle": 803.4405698,
+    "hold": 1.6333,
+    "path": 29.56594,
+    "error": 0.0410761,
+    "elbow": 803.4405698,
+    "hand": 1509.7957494,
+    "tip": 3042.0375028,
+    "tip_speed": 8.4670865
+  },
+  {
+    "scene": 1,
+    "rig": "athlete",
+    "solver": "dual",
+    "issues": {},
+    "max_angle": 761.5988112,
+    "hold": 1.6,
+    "path": 29.36436,
+    "error": 0.0473548,
+    "elbow": 761.5988112,
+    "hand": 1416.6889916,
+    "tip": 2852.3384017,
+    "tip_speed": 8.3986968
+  },
+  {
+    "scene": 1,
+    "rig": "athlete",
+    "solver": "theta",
+    "issues": {},
+    "max_angle": 773.5202631,
+    "hold": 1.6,
+    "path": 29.28489,
+    "error": 0.0479513,
+    "elbow": 773.5202631,
+    "hand": 1939.7714059,
+    "tip": 3744.3016584,
+    "tip_speed": 8.4445586
+  },
+  {
+    "scene": 1,
+    "rig": "Infinity.glb",
+    "solver": "base",
+    "issues": {
+      "angular": 1,
+      "support": 1,
+      "jerk": 1
+    },
+    "max_angle": 855.3917302,
+    "hold": 1.6999,
+    "path": 29.43596,
+    "error": 0.0378979,
+    "elbow": 855.3917302,
+    "hand": 2913.2156295,
+    "tip": 6780.6113493,
+    "tip_speed": 10.4711027
+  },
+  {
+    "scene": 1,
+    "rig": "Infinity.glb",
+    "solver": "aim",
+    "issues": {
+      "angular": 2,
+      "support": 1,
+      "jerk": 1
+    },
+    "max_angle": 842.2354335,
+    "hold": 1.7333,
+    "path": 29.52116,
+    "error": 0.0356126,
+    "elbow": 842.2354335,
+    "hand": 2537.1178047,
+    "tip": 6187.4308464,
+    "tip_speed": 10.0237595
+  },
+  {
+    "scene": 1,
+    "rig": "Infinity.glb",
+    "solver": "pair",
+    "issues": {
+      "angular": 1,
+      "support": 1
+    },
+    "max_angle": 799.4221521,
+    "hold": 1.6,
+    "path": 29.07476,
+    "error": 0.0375039,
+    "elbow": 799.4221521,
+    "hand": 1347.6019093,
+    "tip": 3691.9385601,
+    "tip_speed": 8.7110581
+  },
+  {
+    "scene": 1,
+    "rig": "Infinity.glb",
+    "solver": "plane",
+    "issues": {
+      "angular": 7,
+      "support": 1
+    },
+    "max_angle": 967.2873069,
+    "hold": 1.7667,
+    "path": 29.64503,
+    "error": 2.28e-05,
+    "elbow": 967.2873007,
+    "hand": 1552.0845175,
+    "tip": 4230.2861229,
+    "tip_speed": 9.3509909
+  },
+  {
+    "scene": 1,
+    "rig": "Infinity.glb",
+    "solver": "local",
+    "issues": {
+      "angular": 1,
+      "support": 1
+    },
+    "max_angle": 801.8694056,
+    "hold": 1.6,
+    "path": 29.09628,
+    "error": 0.0380564,
+    "elbow": 801.8694056,
+    "hand": 1386.2929435,
+    "tip": 3698.4806018,
+    "tip_speed": 8.7263329
+  },
+  {
+    "scene": 1,
+    "rig": "Infinity.glb",
+    "solver": "dual",
+    "issues": {
+      "support": 1
+    },
+    "max_angle": 761.1889293,
+    "hold": 1.5667,
+    "path": 28.91763,
+    "error": 0.0452572,
+    "elbow": 761.1889293,
+    "hand": 1342.0926575,
+    "tip": 3492.8666138,
+    "tip_speed": 8.5257935
+  },
+  {
+    "scene": 1,
+    "rig": "Infinity.glb",
+    "solver": "theta",
+    "issues": {
+      "support": 1
+    },
+    "max_angle": 772.2263746,
+    "hold": 1.5667,
+    "path": 28.8387,
+    "error": 0.0459416,
+    "elbow": 772.2263746,
+    "hand": 1818.6486959,
+    "tip": 4558.9515681,
+    "tip_speed": 9.1241007
+  },
+  {
+    "scene": 0,
+    "rig": "Skater.blend",
+    "solver": "adapt",
+    "issues": {
+      "support": 3
+    },
+    "max_angle": 730.845315,
+    "hold": 0.4998,
+    "path": 17.81578,
+    "error": 0.0563054,
+    "elbow": 730.845315,
+    "hand": 1737.4581052,
+    "tip": 3642.4586251,
+    "tip_speed": 9.4302376
+  },
+  {
+    "scene": 0,
+    "rig": "Skater.blend",
+    "solver": "short",
+    "issues": {
+      "support": 3
+    },
+    "max_angle": 731.3401155,
+    "hold": 0.4998,
+    "path": 17.83352,
+    "error": 0.0563051,
+    "elbow": 731.3401155,
+    "hand": 1731.8481679,
+    "tip": 3638.4080691,
+    "tip_speed": 9.4522045
+  },
+  {
+    "scene": 0,
+    "rig": "Skater.blend",
+    "solver": "wide",
+    "issues": {
+      "support": 3
+    },
+    "max_angle": 730.1879541,
+    "hold": 0.4998,
+    "path": 17.75153,
+    "error": 0.0563257,
+    "elbow": 730.1879541,
+    "hand": 1742.6574255,
+    "tip": 3643.3574761,
+    "tip_speed": 9.399901
+  },
+  {
+    "scene": 0,
+    "rig": "athlete",
+    "solver": "adapt",
+    "issues": {},
+    "max_angle": 774.8144396,
+    "hold": 0.4998,
+    "path": 15.30854,
+    "error": 0.0418669,
+    "elbow": 774.8144396,
+    "hand": 1427.1556444,
+    "tip": 2827.9818158,
+    "tip_speed": 8.3369876
+  },
+  {
+    "scene": 0,
+    "rig": "athlete",
+    "solver": "short",
+    "issues": {},
+    "max_angle": 775.0534322,
+    "hold": 0.4998,
+    "path": 15.32559,
+    "error": 0.0418362,
+    "elbow": 775.0534322,
+    "hand": 1426.7853292,
+    "tip": 2831.4300171,
+    "tip_speed": 8.3709622
+  },
+  {
+    "scene": 0,
+    "rig": "athlete",
+    "solver": "wide",
+    "issues": {},
+    "max_angle": 774.3767567,
+    "hold": 0.4998,
+    "path": 15.24793,
+    "error": 0.0419467,
+    "elbow": 774.3767567,
+    "hand": 1433.7512071,
+    "tip": 2831.9414727,
+    "tip_speed": 8.3035255
+  },
+  {
+    "scene": 0,
+    "rig": "Infinity.glb",
+    "solver": "adapt",
+    "issues": {},
+    "max_angle": 731.1540011,
+    "hold": 0.4998,
+    "path": 15.00953,
+    "error": 0.0401925,
+    "elbow": 731.1540011,
+    "hand": 1317.5097215,
+    "tip": 3586.0089264,
+    "tip_speed": 8.5778964
+  },
+  {
+    "scene": 0,
+    "rig": "Infinity.glb",
+    "solver": "short",
+    "issues": {},
+    "max_angle": 731.7064996,
+    "hold": 0.4998,
+    "path": 15.02533,
+    "error": 0.0401717,
+    "elbow": 731.7064996,
+    "hand": 1349.3590763,
+    "tip": 3570.1498532,
+    "tip_speed": 8.5991712
+  },
+  {
+    "scene": 0,
+    "rig": "Infinity.glb",
+    "solver": "wide",
+    "issues": {},
+    "max_angle": 730.2907368,
+    "hold": 0.4998,
+    "path": 14.95513,
+    "error": 0.0402321,
+    "elbow": 730.2907368,
+    "hand": 1323.4239152,
+    "tip": 3607.5612492,
+    "tip_speed": 8.5447618
+  },
+  {
+    "scene": 1,
+    "rig": "Skater.blend",
+    "solver": "adapt",
+    "issues": {
+      "angular": 1,
+      "support": 3
+    },
+    "max_angle": 814.3903989,
+    "hold": 1.6999,
+    "path": 34.43555,
+    "error": 0.0511525,
+    "elbow": 814.3903989,
+    "hand": 1766.0352977,
+    "tip": 3709.7125563,
+    "tip_speed": 9.8376918
+  },
+  {
+    "scene": 1,
+    "rig": "Skater.blend",
+    "solver": "short",
+    "issues": {
+      "angular": 1,
+      "support": 3
+    },
+    "max_angle": 822.9277986,
+    "hold": 1.6999,
+    "path": 34.48027,
+    "error": 0.0511495,
+    "elbow": 822.9277986,
+    "hand": 1760.7685705,
+    "tip": 3692.9675742,
+    "tip_speed": 9.8447887
+  },
+  {
+    "scene": 1,
+    "rig": "Skater.blend",
+    "solver": "wide",
+    "issues": {
+      "angular": 1,
+      "support": 3
+    },
+    "max_angle": 811.6266538,
+    "hold": 1.6666,
+    "path": 34.30368,
+    "error": 0.0511566,
+    "elbow": 811.6266538,
+    "hand": 1770.7291651,
+    "tip": 3732.4021747,
+    "tip_speed": 9.8326063
+  },
+  {
+    "scene": 1,
+    "rig": "athlete",
+    "solver": "adapt",
+    "issues": {
+      "angular": 1
+    },
+    "max_angle": 807.7544934,
+    "hold": 1.6999,
+    "path": 29.83003,
+    "error": 0.0404222,
+    "elbow": 807.7544808,
+    "hand": 1451.3936442,
+    "tip": 2871.2177136,
+    "tip_speed": 8.4981172
+  },
+  {
+    "scene": 1,
+    "rig": "athlete",
+    "solver": "short",
+    "issues": {
+      "angular": 1
+    },
+    "max_angle": 816.0889297,
+    "hold": 1.6999,
+    "path": 29.87093,
+    "error": 0.0403889,
+    "elbow": 816.0889297,
+    "hand": 1451.4249995,
+    "tip": 2853.4170557,
+    "tip_speed": 8.5095914
+  },
+  {
+    "scene": 1,
+    "rig": "athlete",
+    "solver": "wide",
+    "issues": {
+      "angular": 1
+    },
+    "max_angle": 805.1909568,
+    "hold": 1.6666,
+    "path": 29.68517,
+    "error": 0.0404613,
+    "elbow": 805.1909568,
+    "hand": 1457.1730533,
+    "tip": 2896.7994161,
+    "tip_speed": 8.4872441
+  },
+  {
+    "scene": 1,
+    "rig": "Infinity.glb",
+    "solver": "adapt",
+    "issues": {
+      "angular": 1,
+      "support": 1
+    },
+    "max_angle": 803.0470027,
+    "hold": 1.6999,
+    "path": 29.3186,
+    "error": 0.0374891,
+    "elbow": 803.0470027,
+    "hand": 1342.4211917,
+    "tip": 3670.277518,
+    "tip_speed": 8.717492
+  },
+  {
+    "scene": 1,
+    "rig": "Infinity.glb",
+    "solver": "short",
+    "issues": {
+      "angular": 1,
+      "support": 1
+    },
+    "max_angle": 819.3374848,
+    "hold": 1.6999,
+    "path": 29.35626,
+    "error": 0.037477,
+    "elbow": 819.3374848,
+    "hand": 1389.3259811,
+    "tip": 3654.4275243,
+    "tip_speed": 8.7238966
+  },
+  {
+    "scene": 1,
+    "rig": "Infinity.glb",
+    "solver": "wide",
+    "issues": {
+      "angular": 1,
+      "support": 1
+    },
+    "max_angle": 799.4488637,
+    "hold": 1.6666,
+    "path": 29.19581,
+    "error": 0.0375039,
+    "elbow": 799.4488637,
+    "hand": 1347.6019093,
+    "tip": 3691.8630303,
+    "tip_speed": 8.7110581
+  }
+]

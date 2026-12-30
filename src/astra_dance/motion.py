@@ -69,15 +69,21 @@ def _torso(body,lo,up,fields,beat,fps):
     sk=body.sk
     torso=[n for n in sk.spine if n!=sk.roles.get('neck')]
     chest_yaw=.30*lo["yaw"]+up["yaw"]+.70*lo["heading"]
+    offsets=fields["body"]
     for j,bone in enumerate(torso):
         w=(j+1)/len(torso)
         xyz=np.column_stack([lo["pitch"],lo["tilt"],lo["yaw"]])*(1-w)
         xyz+=np.column_stack([up["pitch"],up["tilt"],chest_yaw])*w
         xyz[:,0]+=.029*np.sin(np.pi*w)*np.sin(np.pi*beat+.37)*fields["live"]
+        # 担当者が胸の平行移動を指示すると、生成処理は背骨の中間だけを傾け、胸の上端の向きを保ちます。
+        if j+1<len(torso):
+            amount=np.deg2rad(np.sin(np.pi*w))
+            xyz[:,0]+=amount*offsets["rib_front"]
+            xyz[:,1]+=amount*offsets["rib_side"]
         body.set(bone,world=Rotation.from_euler("xyz",xyz).as_matrix())
     face_yaw=up["gaze"]+.18*lo["yaw"]+.82*lo["heading"]
     face_pitch=.048*fields["pitch"]*fields["energy"]*fields['live']+.14*up["pitch"]+.018*up["breath"]
-    face_tilt=lowpass(up["tilt"]*.37+.029*fields["live"]*np.sin(np.pi*(beat-.17)),.056,fps)
+    face_tilt=lowpass(up["tilt"]*.37+.029*fields["live"]*fields["lateral"]*np.sin(np.pi*(beat-.17)),.056,fps)
     face_tilt+=np.deg2rad(fields["body"]["roll"])
     face_pitch+=np.deg2rad(fields["body"]["nod"])
     if "neck" in sk.roles:
@@ -91,6 +97,8 @@ def _torso(body,lo,up,fields,beat,fps):
             length=np.maximum(hand[:,2]+.25,0.)
             elevation=lowpass(.265*length+.05*hand[:,3],.063,fps)
             protract=lowpass(.195*hand[:,1]+.052*up["accent"],.06,fps)
+            elevation+=np.deg2rad(offsets[s+"_shrug"])
+            protract+=np.deg2rad(offsets[s+"_protract"])
             parent=body.inherited(collar)
             body.set(collar,world=parent@matrix(y=-sign*elevation,z=-sign*protract))
 

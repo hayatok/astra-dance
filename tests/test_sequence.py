@@ -126,3 +126,135 @@ def test_hand_time_order(music,block):
     p["hands"][0].update(l_delay=.5)
     p["hands"][1].update(beat=.6,l_delay=-.14)
     with pytest.raises(ValueError):validate_plan(p)
+
+
+def test_mirror_rib_and_shoulder(block,music):
+    valid(block)
+    point=block["sequences"]["A"]["body"][1]
+    point.update(rib_side=13,rib_front=-9,l_shrug=-5,r_shrug=9,r_protract=11)
+    p=plan_choreography(music,block)
+    validator("intent").validate(block)
+    validator("plan").validate(p)
+    last=p["body"][-1]
+    assert last["rib_side"]==-13 and last["rib_front"]==-9
+    assert last["l_shrug"]==9 and last["r_shrug"]==-5
+    assert last["l_protract"]==11 and "r_protract" not in last
+    for channel,value in (("rib_side",20),("rib_front",-22),("l_shrug",-15),("r_protract",22)):
+        with pytest.raises(ValueError,match=channel):
+            validate_plan({**p,"body":[dict(beat=1,**{channel:value})]})
+
+
+def test_unspecified_isolation_is_neutral(block,music):
+    from astra_dance.phrasing import sample
+
+    block["sequences"]["A"]["body"][1].update(rib_front=10,r_shrug=17)
+    block["arrangement"]=["A","B"]
+    p=plan_choreography(music,valid(block))
+    beats=np.arange(120)/15
+    values=sample(p,beats,30)
+    for key in ("rib_front","r_shrug"):
+        assert values[key][23]>9
+        assert np.max(abs(values[key][70:]))<1.e-6
+    block["arrangement"]=["B","A"]
+    values=sample(plan_choreography(music,block),beats,30)
+    assert np.max(abs(values["rib_front"][:45]))<1.e-6
+
+
+def test_spine_preserves_feet_and_head_orientation(block,music):
+    from astra_dance.kinematics import reconstruct
+    from astra_dance.rig import map_rig
+    from conftest import mannequin
+
+    rig=mannequin()
+    bones=rig["bones"]
+    for name in ("Neck","LeftCollar","RightCollar"):
+        bones[name]["parent"]="Chest"
+    bones["Chest"]=dict(bones["Spine"],head=[0.,0.,1.31],tail=[0.,0.,1.40],parent="Spine")
+    rig=map_rig(rig)
+    sk=Skeleton(rig)
+    p=plan_choreography(music,valid(block))
+    old=generate_motion(p,rig)
+    p["body"][1].update(rib_side=12,rib_front=-10,l_shrug=10,r_protract=-10)
+    new=generate_motion(p,rig)
+    for part in ("l_foot","r_foot","pelvis","l_thigh","r_thigh"):
+        np.testing.assert_array_equal(old["positions"][part],new["positions"][part])
+    def deltas(m):
+        return reconstruct(sk,m["root"],m["rotations"],m["fps"]).delta
+    a,b=map(deltas,(old,new))
+    for bone in ("Chest","Head"):
+        np.testing.assert_allclose(a[bone],b[bone],atol=1.e-6)
+    for bone in ("Spine","LeftCollar","RightCollar"):
+        assert np.max(abs(a[bone]-b[bone]))>.06
+    assert np.max(abs(new["positions"]["head"]-old["positions"]["head"]))>.025
+
+
+def test_single_spine_uses_only_collar_channels(block,music,rig):
+    p=plan_choreography(music,valid(block))
+    old=generate_motion(p,rig)
+    p["body"][1].update(rib_side=12,rib_front=15)
+    new=generate_motion(p,rig)
+    np.testing.assert_array_equal(old["positions"]["head"],new["positions"]["head"])
+    p["body"][1].update(r_shrug=17)
+    raised=generate_motion(p,rig)
+    assert np.max(raised["positions"]["r_upper_arm"][:,2]-old["positions"]["r_upper_arm"][:,2])>.02
+
+
+@pytest.mark.parametrize("midpoint",[.35,.376,.441,.5,.538,.64,.65])
+def test_step_clock(midpoint):
+    from astra_dance.tracks import step_progress, smooth
+
+    t=np.linspace(-.125,1.125,1001)
+    y=step_progress(t,midpoint)
+    assert step_progress(midpoint,midpoint)==pytest.approx(.5)
+    assert np.min(np.diff(y))>=-1.e-12
+    np.testing.assert_allclose(y,1.-step_progress(1.-t,1.-midpoint),atol=1.e-12)
+    np.testing.assert_array_equal(step_progress(t),smooth(t))
+
+
+def test_step_timing_changes_only_selected_aspects(block,music,rig):
+    p=plan_choreography(music,valid(block))
+    step=p["footprints"][0]
+    step.update(air=1.2,swing=[0.,0.],apex=.4)
+    # 一歩目は 0.6 拍で離地し、1.8 拍で着地します。試験では 60 fps で 36 枚の歩幅を測ります。
+    def move():
+        return generate_motion(p,rig,fps=60)
+    base=move()
+    step.update(midpoint=.625)
+    delayed=move()
+    a=base["targets"]["l_foot"]
+    b=delayed["targets"]["l_foot"]
+    np.testing.assert_array_equal(a[:,2],b[:,2])
+    np.testing.assert_array_equal(a[:19],b[:19])
+    np.testing.assert_array_equal(a[54:],b[54:])
+    assert b[36,0]<a[36,0]
+    assert np.argmax(b[:,2])==32
+    step["transfer"]=.63
+    weighted=move()
+    assert np.max(abs(delayed["root"]-weighted["root"]))>.001
+    step["inset"]=.058
+    np.testing.assert_array_equal(weighted["root"],move()["root"])
+    step["inset"]=-.03
+    outer=move()
+    assert np.min(outer["root"][:,0]-weighted["root"][:,0])<-.025
+    for s in "lr":
+        np.testing.assert_array_equal(outer["targets"][s+"_foot"],weighted["targets"][s+"_foot"])
+        np.testing.assert_array_equal(delayed["targets"][s+"_foot"],weighted["targets"][s+"_foot"])
+        np.testing.assert_array_equal(delayed["contact"][s],weighted["contact"][s])
+    validator("plan").validate(p)
+    block["sequences"]["A"]["steps"]=[step]
+    validator("intent").validate(block)
+    for name,val in [("transfer",.71),("midpoint",.3),("transfer",False),("inset",-.1),("inset",True)]:
+        with pytest.raises(ValueError,match=name):
+            validate_plan(dict(p,footprints=[{**step,name:val}]))
+
+def test_variation_mirrors_sway_together_with_landings(block,music,rig):
+    valid(block)
+    block["sequences"]["A"]["steps"]=[dict(
+        beat=1.8,side="l",x=.28,front=.05,yaw=23,air=1.15,lift=.26,
+        swing=[.24,.15],pitch=21,apex=.36,inset=-.04,transfer=.61,midpoint=.57)]
+    pair=[generate_motion(plan_choreography(music,block,variation=v),rig) for v in (0,1)]
+    for name in ("pelvis","l_thigh","l_foot","r_shin","head","l_upper_arm"):
+        opposite={"l_":"r_","r_":"l_"}.get(name[:2],name[:2])+name[2:]
+        a=pair[0]["positions"][name]
+        b=pair[1]["positions"][opposite]
+        np.testing.assert_allclose(a*[-1.,1.,1.],b,atol=1e-5)

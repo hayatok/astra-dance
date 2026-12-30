@@ -10,7 +10,7 @@ from .plan import GESTURES, STYLES, _number, gesture
 
 
 # 左右の反転で符号が変わるのは、左右の移動、横への傾き、縦軸回りの向きです。
-LATERAL = {"turn","lean","gaze","shift","roll","heading","bank","pelvis"}
+LATERAL = {"turn","lean","gaze","shift","roll","heading","bank","pelvis","rib_side"}
 SIDES = {"l":"r","r":"l"}
 SETTINGS = {"style","theme","lead","energy","footwork","groove","phase","bounce","stride","sharpness","yaw","travel","lean"}
 SOURCES = {"hands","steps","body"}
@@ -135,6 +135,9 @@ def arrange(score,intent,style,variation):
         if type(turns)!=int or abs(turns)>8:
             raise ValueError("担当者は turns に直前までの回転数を −8 から 8 の整数で指定してください。")
         rot=turns*360
+        if variation%2:
+            # 全体の反転では、担当者が各区間に指定した舞台上の横位置と累積回転方向も入れ替えます。
+            dx,rot=-dx,-rot
         changes=intent.get("sections",{})
         params={**sec,**changes.get(sec["role"],{}),**changes.get(sec["name"],{}),**base,**entry}
         kind=params.get("style",style)
@@ -176,6 +179,8 @@ def arrange(score,intent,style,variation):
             _number(p["energy"],0.,1.,"energy")
             body.extend(design([p]))
         for point in points:
+            if mirror:
+                point={SIDES[k[0]]+k[1:] if k.startswith(("l_","r_")) else k:v for k,v in point.items()}
             for key in point.keys() & LATERAL:
                 point[key]=sign*_number(point[key],-2880.,2880.,key)
             if "heading" in point:

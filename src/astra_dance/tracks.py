@@ -16,6 +16,16 @@ def smooth(x):
     return t*t*t*(10+t*(-15+6*t))
 
 
+def step_progress(t,midpoint=.5):
+    """補間処理は指定した時刻に足が基本経路の中点を通るように、水平移動と向きの進み方を変えます。"""
+    if midpoint==.5:
+        return smooth(t)
+    x=np.clip(t,0.,1.)
+    ratio=x*(1.-x)/(midpoint*(1.-midpoint))
+    # 二次と四次の補正は両端で 0、中点の指定時刻で同じ値を取ります。係数は足を引く実験から選びました。
+    return smooth(x+(.5-midpoint)*ratio*(.25+.75*ratio))
+
+
 def lowpass(x,seconds,fps):
     if seconds*fps<.15:
         return x
@@ -48,7 +58,7 @@ def timeline(plan,fps):
 def layers(plan,beats,fps):
     fields={}
     phrases=plan["phrases"]
-    for key in ("energy","phase","sharpness","bounce","yaw","groove","lean_x","lean_y","depth"):
+    for key in ("energy","phase","sharpness","bounce","yaw","groove","lean_x","lean_y","depth","lateral"):
         knots=[]
         for p in phrases:
             if key=="groove":
@@ -57,6 +67,9 @@ def layers(plan,beats,fps):
                 v=p.get("lean",[0.,0.])[int(key=="lean_y")]
             elif key=="depth":
                 v={"hiphop":1.23,"idol":.70,"jazz":.9,"lyrical":.71}.get(p["style"],1.)
+            elif key=="lateral":
+                # 補間処理は左右反転した区間の境界で、拍に応じた横揺れの方向を徐々に変えます。
+                v=-1. if p.get("mirror",False) else 1.
             else:
                 v=p[key]
             gap=min(.75 if key in ("yaw","energy") else .42,(p["end"]-p["start"])*.36)
@@ -210,8 +223,8 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
             raise ValueError(f"生成器は {b} 拍で着地する前の足の動作を記録できません。担当者は fps か離地時間 air を増やしてください。")
         k=slice(i,j)
         t=(beat[k]-a)/(b-a)
-        w=smooth(t)
         mark=specified.get((s,b),{})
+        w=step_progress(t,mark.get("midpoint",.5))
         peak=mark.get("apex",.5)
         # 遊脚は apex で最高点を通ります。時刻の変換は頂点の前後で速度を連続に保ちます。
         u=t*(1-peak)/(peak+t*(1.-2.*peak))
@@ -234,9 +247,10 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
         if a-last_time>1.2:
             middle=(current["l"]+current["r"])*.5
             knots.extend([(last_time+.49,middle),(a-.54,middle)])
-        when=(a+.44*(b-a) if support=="early" else b-.02)
+        when=(a+mark.get("transfer",.44)*(b-a) if support=="early" else b-.02)
         strongest=q.copy()
-        strongest[:2]-=lead*np.array([np.cos(q[2]),np.sin(q[2])])*.058
+        # この値は支持足の内側を正とします。狭い歩隔では、支持足の上まで腰を寄せると左右の移動が残ります。
+        strongest[:2]-=lead*np.array([np.cos(q[2]),np.sin(q[2])])*mark.get("inset",.058)
         strongest[2]=(v[2]+2*q[2]+d[2])*.25
         knots.append((when,strongest))
         current[s]=d
@@ -260,7 +274,7 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
     live=fields["live"]
     pose=fields['body']
     flow=live*(1.-.85*fields["still"])
-    wave=np.sin(np.pi*(phase+.21))*flow
+    wave=np.sin(np.pi*(phase+.21))*flow*fields["lateral"]
     ctr[:,0]+=(.022+.053*engage)*wave*(.27+e*.77)
     ctr[:,0]+=pose["shift"]*(.09+.91*engage**2)
     ctr[:,1]+=.019*flow*np.sin(np.pi*(phase-.16))*(.4+.55*e)
@@ -269,11 +283,12 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
     pulse=(.5+.5*sign*np.cos(2*np.pi*phase))
     compression=(.014+.060*e)*fields["bounce"]*fields["depth"]*pulse
     depression=.025+fields["depth"]*.019*e+flow*compression+pose['drop']
-    yaw=ctr[:,2]+np.deg2rad((4.5+6*e)*live*np.sin(np.pi*(phase-.18)))
+    yaw_pulse=(4.5+6*e)*live*np.sin(np.pi*(phase-.18))*fields["lateral"]
+    yaw=ctr[:,2]+np.deg2rad(yaw_pulse)
     no_steps=lowpass(contact2.astype(float),.28,fps)
     yaw+=(np.deg2rad(fields['yaw'])-ctr[:,2])*no_steps**3
     if fields["oriented"]:
-        yaw=np.deg2rad(pose["heading"]+(4.5+6*e)*live*np.sin(np.pi*(phase-.18)))
+        yaw=np.deg2rad(pose["heading"]+yaw_pulse)
     yaw+=np.deg2rad(pose["pelvis"])
     tilt=np.deg2rad(wave*(2.8+2.9*e)-.27*pose["lean"]+pose["bank"])
     pitch=np.deg2rad(1.5+2.3*e*fields['pitch']*live+.21*pose['pitch'])
@@ -386,11 +401,12 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
         accent[a:b]+=np.exp(-((x+.16)/.19)**2)-.56*np.exp(-((x-.12)/.23)**2)
     imbalance=lowpass(wrists["l"][:,1]-wrists["r"][:,1],.08,fps)
     height=lowpass(wrists["l"][:,2]-wrists["r"][:,2],.105,fps)
-    yaw=np.deg2rad(-live*(5.5+7*strength)*np.sin(np.pi*(phase-.09))-imbalance*13.2)
-    tilt=np.deg2rad((2.5+4*strength)*np.sin(np.pi*.5*(phase-.27))*live-5.4*height+fields["lean_x"])
+    sideways=live*fields["lateral"]
+    yaw=np.deg2rad(-sideways*(5.5+7*strength)*np.sin(np.pi*(phase-.09))-imbalance*13.2)
+    tilt=np.deg2rad((2.5+4*strength)*np.sin(np.pi*.5*(phase-.27))*sideways-5.4*height+fields["lean_x"])
     pitch=np.deg2rad(2.5+strength*3.3*fields["depth"]+live*3.2*np.cos(2*np.pi*(phase-.072))*strength+
                      4.3*accent+fields["lean_y"]+breath*.62)
-    gaze=np.deg2rad(4.5*live*np.sin(.5*np.pi*(phase+.19))-3.5*height)
+    gaze=np.deg2rad(4.5*sideways*np.sin(.5*np.pi*(phase+.19))-3.5*height)
     pose=fields["body"]
     yaw+=np.deg2rad(pose["turn"])
     tilt+=np.deg2rad(pose["lean"])
