@@ -1,0 +1,2631 @@
+{
+  "schema": "astra.study.ablation/1",
+  "version": "0.3.0",
+  "files_sha256": {
+    "assessment": "f9c0957605124f153a6909dbd0f1b357dadd05cd95505fdb13bf3ae91c0d3f46",
+    "clearance": "6754123c33580d9b4069cc77c20ccffa4f035328a9e44f86cce6ef30407142e6",
+    "diagram": "8fd8091dd5cd82e461dfeeab5b4ae062690b66e9ad46064d6c936907ea51e018",
+    "kinematics": "60f53c41ccb50071ef183c34bd6e5d14b623121f7aca5eb3daa6f9c8797ad988",
+    "motion": "d147d974eac7df1b9f49c783b62d4667624dc79d698dfe1a0883ad0e82c81e72",
+    "music": "b46c2d1e3748fe991a340dc9062d8cebd187cddf4808956604b0703eabda7370",
+    "phrasing": "b06ccde7f7a3466c18b17c4e05aaf5d87b12fba7181e652b4bcfd8b184f06d4e",
+    "plan": "be53ad4ae11c50d6bf867ddac683cb55c11d51a5d5a2595b9700a066eb35a530",
+    "quality": "067a343ff7e995b424188c1ef96e2a31156d926f7244f8ada22a9200b7301043",
+    "reference": "ac812062d085fbce2bec5de7981cdd75d2b9b3c0736f1a96fccf8f7c28ffdaac",
+    "refine": "af7cc5c560f44cd731cfefbad9c3bfdf84fbb2d5a3418e3635ceb152c8a35013",
+    "rig": "c9877e159b012276a18c96fbb9ba8a6bb2904af94f4995173bbd81cde5b9afe3",
+    "tracks": "e8c2683b2c274c33023bd635bd0cedc8123bdfd60c146d62b6c3ca2d543d37cd",
+    "video": "2bc1c01605560b9542c31519140f2e5ee52eca4f851090cdb385723c24baf836"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "pillow": "13.0.0"
+  },
+  "fps": 30,
+  "settings": {
+    "support": "early",
+    "reach": true,
+    "curve": "phrase",
+    "pace": "adaptive",
+    "avoid": true,
+    "bounded": true,
+    "cloth": true
+  },
+  "options": {
+    "base": {},
+    "none": {
+      "support": "none"
+    },
+    "late": {
+      "support": "late"
+    },
+    "off": {
+      "reach": false
+    },
+    "linear": {
+      "curve": "linear"
+    },
+    "smooth": {
+      "curve": "smooth"
+    }
+  },
+  "groups": {
+    "support": [
+      "none",
+      "late",
+      "base"
+    ],
+    "reach": [
+      "off",
+      "patch",
+      "base"
+    ],
+    "curve": [
+      "linear",
+      "smooth",
+      "base"
+    ],
+    "motif": [
+      "reorder",
+      "repeat",
+      "develop"
+    ]
+  },
+  "orders": {
+    "reorder": [
+      "ABCD",
+      "BCAD",
+      "CABD",
+      "ACDB"
+    ],
+    "repeat": [
+      "ABCD",
+      "ABCD",
+      "ABCD",
+      "ABCD"
+    ],
+    "develop": [
+      "ABCD",
+      "ABCD",
+      "ABCD",
+      "ABCD"
+    ]
+  },
+  "pairs": {
+    "A": [
+      "high",
+      "waist"
+    ],
+    "B": [
+      "center",
+      "guard"
+    ],
+    "C": [
+      "wing",
+      "pocket"
+    ],
+    "D": [
+      "offer",
+      "heart"
+    ]
+  },
+  "runs": [
+    {
+      "model": "Athlete",
+      "rig": "1703c0945d03ca3ccea99d48273587d0ccb625ec9fe31c94f3ecfe8b0b8857a6",
+      "bpm": 116,
+      "leg": 0.74563714,
+      "unit_scale": 1.0,
+      "cases": {
+        "base": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "a409377b301329f522c604d5e45f58f19ae316581474b6c30806ca1f9cdbbfbe",
+          "frames": 249,
+          "diagnosis": {
+            "face": 2,
+            "hold": 1
+          },
+          "max_length_delta_legs": 1.9e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 12.92549825,
+            "single_p90_percent_leg": 15.99554054,
+            "approach_p50_percent_leg": 4.46,
+            "horizontal_travel_legs": 3.00813962,
+            "hip_height_p50_legs": 1.23343842,
+            "hip_height_span_legs": 0.1065242
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 337.9054204,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 7.83971,
+            "speed_p95_legs_s": 2.34351086,
+            "jerk_p95_legs_s3": 273.91447164,
+            "face_near_fraction": 0.0562249,
+            "planned_s": 0.3334,
+            "held_s": 0.1666,
+            "width_range_legs": 1.03975773,
+            "projected_speed_p75": 1.3418
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.0
+          }
+        },
+        "none": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "51b3c10ad0d73e0f0fd0b0c964b448645173979175e612e3cbe0986ec1d02927",
+          "frames": 249,
+          "diagnosis": {
+            "support": 5,
+            "face": 1,
+            "hold": 1
+          },
+          "max_length_delta_legs": 1.9e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 23.19123739,
+            "single_p90_percent_leg": 29.00129349,
+            "approach_p50_percent_leg": -0.16,
+            "horizontal_travel_legs": 2.08745135,
+            "hip_height_p50_legs": 1.23386719,
+            "hip_height_span_legs": 0.10674053
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 337.1422075,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 7.15046,
+            "speed_p95_legs_s": 2.06733664,
+            "jerk_p95_legs_s3": 283.63864156,
+            "face_near_fraction": 0.0562249,
+            "planned_s": 0.3334,
+            "held_s": 0.1666,
+            "width_range_legs": 1.04127322,
+            "projected_speed_p75": 1.3541
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 16.38160333,
+            "max_arm_local_delta_deg": 1.15779214,
+            "max_wrist_delta_legs": 0.16918917
+          }
+        },
+        "late": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "b7d4917b258e94b6e087c65e6a1d93afc69d75dd15206ce2fc4c114721752ddc",
+          "frames": 249,
+          "diagnosis": {
+            "face": 2,
+            "support": 2,
+            "hold": 1
+          },
+          "max_length_delta_legs": 2.1e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 15.46605798,
+            "single_p90_percent_leg": 21.04303059,
+            "approach_p50_percent_leg": 3.59,
+            "horizontal_travel_legs": 2.92857743,
+            "hip_height_p50_legs": 1.23169991,
+            "hip_height_span_legs": 0.10709351
+          },
+          "feet": {
+            "slide_mm": 0.0001414,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 359.8050211,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 7.78084,
+            "speed_p95_legs_s": 2.38005967,
+            "jerk_p95_legs_s3": 271.03753721,
+            "face_near_fraction": 0.0562249,
+            "planned_s": 0.3334,
+            "held_s": 0.1666,
+            "width_range_legs": 1.03978662,
+            "projected_speed_p75": 1.3537
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 18.67932564,
+            "max_arm_local_delta_deg": 0.14964413,
+            "max_wrist_delta_legs": 0.20041468
+          }
+        },
+        "off": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "e68d164370fc275a2abca551255edd3e87d78b7eb37217c63202205eb35e5a38",
+          "frames": 249,
+          "diagnosis": {
+            "float": 1,
+            "slide": 1,
+            "face": 2,
+            "hold": 1
+          },
+          "max_length_delta_legs": 1.9e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 12.92550108,
+            "single_p90_percent_leg": 15.99554062,
+            "approach_p50_percent_leg": 4.46,
+            "horizontal_travel_legs": 3.00813962,
+            "hip_height_p50_legs": 1.23470714,
+            "hip_height_span_legs": 0.1122078
+          },
+          "feet": {
+            "slide_mm": 8.6580079,
+            "floating_mm": 8.2447,
+            "target_mm": 8.6579127,
+            "ankle_peak_percent_leg": 1.16114289,
+            "knee_peak_deg_s": 416.0049696,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.0078,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 7.85119,
+            "speed_p95_legs_s": 2.33565346,
+            "jerk_p95_legs_s3": 276.2473255,
+            "face_near_fraction": 0.0562249,
+            "planned_s": 0.3334,
+            "held_s": 0.1666,
+            "width_range_legs": 1.0397578,
+            "projected_speed_p75": 1.3418
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 15.57407886,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.02691376
+          }
+        },
+        "linear": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "304736049994c82bf6eab9c999888d62e2235eb68df636fc44a42b1548a588ca",
+          "frames": 249,
+          "diagnosis": {
+            "jerk": 1,
+            "face": 3,
+            "hold": 1
+          },
+          "max_length_delta_legs": 2.1e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 12.92549825,
+            "single_p90_percent_leg": 15.99554054,
+            "approach_p50_percent_leg": 4.46,
+            "horizontal_travel_legs": 3.00813962,
+            "hip_height_p50_legs": 1.23343842,
+            "hip_height_span_legs": 0.1065242
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 337.9054204,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 7.51768,
+            "speed_p95_legs_s": 2.23652809,
+            "jerk_p95_legs_s3": 700.66960654,
+            "face_near_fraction": 0.0562249,
+            "planned_s": 0.3334,
+            "held_s": 0.1666,
+            "width_range_legs": 1.044386,
+            "projected_speed_p75": 1.239
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 41.43885636,
+            "max_wrist_delta_legs": 0.14660407
+          }
+        },
+        "smooth": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "1d30bb3aa0e62a5b4002ea2328225257b3b271438083d9a30ada5ae68878d56c",
+          "frames": 249,
+          "diagnosis": {
+            "jerk": 1,
+            "face": 2,
+            "hold": 1
+          },
+          "max_length_delta_legs": 2.1e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 12.92549825,
+            "single_p90_percent_leg": 15.99554054,
+            "approach_p50_percent_leg": 4.46,
+            "horizontal_travel_legs": 3.00813962,
+            "hip_height_p50_legs": 1.23343842,
+            "hip_height_span_legs": 0.1065242
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 337.9054204,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 7.94064,
+            "speed_p95_legs_s": 2.46810847,
+            "jerk_p95_legs_s3": 469.77986837,
+            "face_near_fraction": 0.064257,
+            "planned_s": 0.3334,
+            "held_s": 0.2,
+            "width_range_legs": 1.04711361,
+            "projected_speed_p75": 1.3046
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 25.77039992,
+            "max_wrist_delta_legs": 0.12999031
+          }
+        },
+        "patch": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "cb401f6419327ba00d8783b2304e3c42183858f428213b59be0c667ce1cb6bcf",
+          "frames": 249,
+          "diagnosis": {
+            "face": 2,
+            "hold": 1
+          },
+          "max_length_delta_legs": 1.9e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 12.92550104,
+            "single_p90_percent_leg": 15.99554057,
+            "approach_p50_percent_leg": 4.46,
+            "horizontal_travel_legs": 3.00813962,
+            "hip_height_p50_legs": 1.2340414,
+            "hip_height_span_legs": 0.1065242
+          },
+          "feet": {
+            "slide_mm": 0.0071056,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0072035,
+            "ankle_peak_percent_leg": 0.00096608,
+            "knee_peak_deg_s": 365.4340137,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 7.85083,
+            "speed_p95_legs_s": 2.34445125,
+            "jerk_p95_legs_s3": 273.81596143,
+            "face_near_fraction": 0.0562249,
+            "planned_s": 0.3334,
+            "held_s": 0.1666,
+            "width_range_legs": 1.0397578,
+            "projected_speed_p75": 1.3418
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "off",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 15.57407886,
+            "max_arm_local_delta_deg": 7.9e-07,
+            "max_wrist_delta_legs": 0.02691443
+          }
+        },
+        "reorder": {
+          "plan_id": "cb7a207add0c6ce5a5acf5acd195c0c04ce14f64869fc766c9d467c2ffaa1a46",
+          "motion_id": "fe7bf99121b85be1fde27c7141f9d3956e6ec070ac71dc6bd9803541d0161a73",
+          "frames": 249,
+          "diagnosis": {
+            "hold": 1
+          },
+          "max_length_delta_legs": 2e-07,
+          "support": {
+            "single_frames": 151,
+            "departures": 16,
+            "onset_p50_percent_leg": 14.4204642,
+            "single_p90_percent_leg": 18.89336197,
+            "approach_p50_percent_leg": 9.25,
+            "horizontal_travel_legs": 4.11558053,
+            "hip_height_p50_legs": 1.21497207,
+            "hip_height_span_legs": 0.1080075
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 344.8900367,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.0078,
+              "absolute_p90_beats": 0.0344
+            }
+          },
+          "hands": {
+            "travel_legs": 10.62433,
+            "speed_p95_legs_s": 3.24310472,
+            "jerk_p95_legs_s3": 286.597179,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.7001,
+            "held_s": 0.4,
+            "width_range_legs": 0.78617572,
+            "projected_speed_p75": 2.0038
+          },
+          "recurrence": {
+            "direct": [
+              0.35414,
+              0.35792,
+              0.28353
+            ],
+            "mirrored": [
+              0.48367,
+              0.44038,
+              0.41621
+            ],
+            "mean_best_legs": 0.33186333
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 131.63572188,
+            "max_wrist_delta_legs": 0.84049622
+          }
+        },
+        "repeat": {
+          "plan_id": "73a293426b86fbc80fa5f751f9ed2232ee065fe4d8455d4e295aa452ba92a0bb",
+          "motion_id": "c737ec48b1616de52a3fe6ce2b4e3d026cd3acddf498867bdf4cbae1f3d7f44e",
+          "frames": 249,
+          "diagnosis": {},
+          "max_length_delta_legs": 2e-07,
+          "support": {
+            "single_frames": 151,
+            "departures": 16,
+            "onset_p50_percent_leg": 14.4204642,
+            "single_p90_percent_leg": 18.89336197,
+            "approach_p50_percent_leg": 9.25,
+            "horizontal_travel_legs": 4.11558053,
+            "hip_height_p50_legs": 1.21497207,
+            "hip_height_span_legs": 0.1080075
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 344.8900367,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.0078,
+              "absolute_p90_beats": 0.0344
+            }
+          },
+          "hands": {
+            "travel_legs": 11.52213,
+            "speed_p95_legs_s": 3.77803403,
+            "jerk_p95_legs_s3": 338.46315036,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.7001,
+            "held_s": 0.5666,
+            "width_range_legs": 0.70406579,
+            "projected_speed_p75": 2.3533
+          },
+          "recurrence": {
+            "direct": [
+              0.00741,
+              0.00826,
+              0.07126
+            ],
+            "mirrored": [
+              0.50182,
+              0.50199,
+              0.46994
+            ],
+            "mean_best_legs": 0.02897667
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.0
+          }
+        },
+        "develop": {
+          "plan_id": "206fe2e2cb476e704f9424779e48ad56e7644a8152de08ce67073da996c2112c",
+          "motion_id": "bcf33bab12f84bff75cbcd2233f44d523807d31c5699712873a33b18edd1804b",
+          "frames": 249,
+          "diagnosis": {},
+          "max_length_delta_legs": 2e-07,
+          "support": {
+            "single_frames": 151,
+            "departures": 16,
+            "onset_p50_percent_leg": 14.4204642,
+            "single_p90_percent_leg": 18.89336197,
+            "approach_p50_percent_leg": 9.25,
+            "horizontal_travel_legs": 4.11558053,
+            "hip_height_p50_legs": 1.21497207,
+            "hip_height_span_legs": 0.1080075
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 344.8900367,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.0078,
+              "absolute_p90_beats": 0.0344
+            }
+          },
+          "hands": {
+            "travel_legs": 11.54272,
+            "speed_p95_legs_s": 3.20555507,
+            "jerk_p95_legs_s3": 391.26850165,
+            "face_near_fraction": 0.0160643,
+            "planned_s": 0.7001,
+            "held_s": 0.6001,
+            "width_range_legs": 0.7891742,
+            "projected_speed_p75": 2.1784
+          },
+          "recurrence": {
+            "direct": [
+              0.47974,
+              0.02496,
+              0.4641
+            ],
+            "mirrored": [
+              0.13175,
+              0.4862,
+              0.13179
+            ],
+            "mean_best_legs": 0.09616667
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 147.50738827,
+            "max_wrist_delta_legs": 0.89967035
+          }
+        }
+      },
+      "patch": {
+        "frames": [
+          64,
+          187
+        ],
+        "fade": 6,
+        "unchanged_outside": true,
+        "max_wrist_change_legs": 0.02691443,
+        "before": {
+          "ankle_peak_percent_leg": 1.16114289,
+          "ankle_mean_percent_leg": 0.02584854,
+          "edge_knee_peak_deg_s": 292.73460943
+        },
+        "after": {
+          "ankle_peak_percent_leg": 0.00096608,
+          "ankle_mean_percent_leg": 3.875e-05,
+          "edge_knee_peak_deg_s": 297.35876554
+        }
+      }
+    },
+    {
+      "model": "Athlete",
+      "rig": "1703c0945d03ca3ccea99d48273587d0ccb625ec9fe31c94f3ecfe8b0b8857a6",
+      "bpm": 148,
+      "leg": 0.74563714,
+      "unit_scale": 1.0,
+      "cases": {
+        "base": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "b56a7d486c5baf1d549fd333a60a9ae3089cf4697cc5a3d269cb1e95eeb50c36",
+          "frames": 195,
+          "diagnosis": {
+            "hold": 1
+          },
+          "max_length_delta_legs": 2.3e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 16.77703419,
+            "single_p90_percent_leg": 23.99701316,
+            "approach_p50_percent_leg": 14.94,
+            "horizontal_travel_legs": 4.29411334,
+            "hip_height_p50_legs": 1.19558932,
+            "hip_height_span_legs": 0.1720491
+          },
+          "feet": {
+            "slide_mm": 0.0001414,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 446.167717,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 8.86012,
+            "speed_p95_legs_s": 3.26024029,
+            "jerk_p95_legs_s3": 524.86054669,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.75642059,
+            "projected_speed_p75": 2.1598
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.0
+          }
+        },
+        "none": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "17fb5eec6d2192696bd88278d7b7656a01e7a91b85c062a6a88748f525cc6730",
+          "frames": 195,
+          "diagnosis": {
+            "support": 7,
+            "hold": 1
+          },
+          "max_length_delta_legs": 2.3e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 29.59318866,
+            "single_p90_percent_leg": 40.67359618,
+            "approach_p50_percent_leg": 1.19,
+            "horizontal_travel_legs": 1.768448,
+            "hip_height_p50_legs": 1.20319288,
+            "hip_height_span_legs": 0.17212541
+          },
+          "feet": {
+            "slide_mm": 0.0001414,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 319.0232157,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 8.39723,
+            "speed_p95_legs_s": 3.00254998,
+            "jerk_p95_legs_s3": 490.14461367,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.75649125,
+            "projected_speed_p75": 2.1442
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 25.97414193,
+            "max_arm_local_delta_deg": 0.41113113,
+            "max_wrist_delta_legs": 0.23807784
+          }
+        },
+        "late": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "887d16fcd9ce227e050956619bf9b7a90c60151de14b9c0a4ecc7fbfc7afb9af",
+          "frames": 195,
+          "diagnosis": {
+            "support": 4,
+            "hold": 1
+          },
+          "max_length_delta_legs": 2.3e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 31.66723796,
+            "single_p90_percent_leg": 33.91657864,
+            "approach_p50_percent_leg": 11.72,
+            "horizontal_travel_legs": 3.77137665,
+            "hip_height_p50_legs": 1.19846082,
+            "hip_height_span_legs": 0.1722213
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 291.9350179,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 9.09553,
+            "speed_p95_legs_s": 3.07089066,
+            "jerk_p95_legs_s3": 498.94890599,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.75609764,
+            "projected_speed_p75": 2.16
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 35.26673543,
+            "max_arm_local_delta_deg": 0.26083627,
+            "max_wrist_delta_legs": 0.24656304
+          }
+        },
+        "off": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "f2a7c0028d322601ce3f9e2168f47395d4759557119c11ed82d50f11d90e7bdc",
+          "frames": 195,
+          "diagnosis": {
+            "float": 1,
+            "slide": 1,
+            "target": 1,
+            "hold": 1
+          },
+          "max_length_delta_legs": 1.9e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 16.77703483,
+            "single_p90_percent_leg": 23.99701316,
+            "approach_p50_percent_leg": 14.94,
+            "horizontal_travel_legs": 4.29411334,
+            "hip_height_p50_legs": 1.20504003,
+            "hip_height_span_legs": 0.18143825
+          },
+          "feet": {
+            "slide_mm": 13.3680095,
+            "floating_mm": 11.8494,
+            "target_mm": 13.3681444,
+            "ankle_peak_percent_leg": 1.79284851,
+            "knee_peak_deg_s": 711.2660874,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 9.00244,
+            "speed_p95_legs_s": 3.30011638,
+            "jerk_p95_legs_s3": 526.08299817,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.75642067,
+            "projected_speed_p75": 2.1598
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 21.07967972,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.04610393
+          }
+        },
+        "linear": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "dce7751fd08b6552617ec92fc8b217fd6d1ea594de5e066c3ae737e52c2dcafd",
+          "frames": 195,
+          "diagnosis": {
+            "angular": 3,
+            "jerk": 4,
+            "hold": 1
+          },
+          "max_length_delta_legs": 2.3e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 16.77703419,
+            "single_p90_percent_leg": 23.99701316,
+            "approach_p50_percent_leg": 14.94,
+            "horizontal_travel_legs": 4.29411334,
+            "hip_height_p50_legs": 1.19558932,
+            "hip_height_span_legs": 0.1720491
+          },
+          "feet": {
+            "slide_mm": 0.0001414,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 446.167717,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 8.85415,
+            "speed_p95_legs_s": 3.24325909,
+            "jerk_p95_legs_s3": 1093.57683998,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.78789901,
+            "projected_speed_p75": 1.9558
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 28.74247916,
+            "max_wrist_delta_legs": 0.11319806
+          }
+        },
+        "smooth": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "d1de43699a083b7f82cbe2d92d7132c2b7981f0f68112ce192c697a7ab49c921",
+          "frames": 195,
+          "diagnosis": {
+            "angular": 8,
+            "jerk": 4
+          },
+          "max_length_delta_legs": 2.5e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 16.77703419,
+            "single_p90_percent_leg": 23.99701316,
+            "approach_p50_percent_leg": 14.94,
+            "horizontal_travel_legs": 4.29411334,
+            "hip_height_p50_legs": 1.19558932,
+            "hip_height_span_legs": 0.1720491
+          },
+          "feet": {
+            "slide_mm": 0.0001414,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 446.167717,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 9.4236,
+            "speed_p95_legs_s": 3.69146155,
+            "jerk_p95_legs_s3": 1449.33208942,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.2666,
+            "width_range_legs": 0.79076585,
+            "projected_speed_p75": 2.1578
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 21.71690596,
+            "max_wrist_delta_legs": 0.1393069
+          }
+        },
+        "patch": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "14f6fe5a20139f35f6743e45632f78c54539baad814af46ab55ce23b3c303f71",
+          "frames": 195,
+          "diagnosis": {
+            "hold": 1
+          },
+          "max_length_delta_legs": 1.9e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 16.77703483,
+            "single_p90_percent_leg": 23.99701317,
+            "approach_p50_percent_leg": 14.94,
+            "horizontal_travel_legs": 4.29411334,
+            "hip_height_p50_legs": 1.19873066,
+            "hip_height_span_legs": 0.17987583
+          },
+          "feet": {
+            "slide_mm": 0.0201303,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0200335,
+            "ankle_peak_percent_leg": 0.00268676,
+            "knee_peak_deg_s": 711.2660874,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 8.91703,
+            "speed_p95_legs_s": 3.28429721,
+            "jerk_p95_legs_s3": 524.91353331,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.75642067,
+            "projected_speed_p75": 2.1598
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "off",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 21.07967972,
+            "max_arm_local_delta_deg": 7e-07,
+            "max_wrist_delta_legs": 0.04611586
+          }
+        },
+        "reorder": {
+          "plan_id": "30c123909a1756510fb5b4d3b6dc0ac86106173f0b4f084c2140603a6ec964f6",
+          "motion_id": "2e0f6efa317e84d1eab171790795ed52d84647c9a38a09258cd9d2cd8219388b",
+          "frames": 195,
+          "diagnosis": {
+            "hold": 1
+          },
+          "max_length_delta_legs": 2.1e-07,
+          "support": {
+            "single_frames": 116,
+            "departures": 16,
+            "onset_p50_percent_leg": 14.31186512,
+            "single_p90_percent_leg": 20.37480996,
+            "approach_p50_percent_leg": 10.43,
+            "horizontal_travel_legs": 3.90295005,
+            "hip_height_p50_legs": 1.21418469,
+            "hip_height_span_legs": 0.10408454
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 450.9286698,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 9.97514,
+            "speed_p95_legs_s": 3.66103847,
+            "jerk_p95_legs_s3": 467.28304562,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.6334,
+            "held_s": 0.2667,
+            "width_range_legs": 0.7850908,
+            "projected_speed_p75": 2.3787
+          },
+          "recurrence": {
+            "direct": [
+              0.33849,
+              0.34524,
+              0.27189
+            ],
+            "mirrored": [
+              0.47168,
+              0.43499,
+              0.40464
+            ],
+            "mean_best_legs": 0.31854
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 129.5051829,
+            "max_wrist_delta_legs": 0.8062617
+          }
+        },
+        "repeat": {
+          "plan_id": "a7d62ac2801eda3ba4ae2cac30f14ce41942b82e98797237ef43cdd001a7b395",
+          "motion_id": "cecc109551a5a49b6df6d0f264cca09c56054b3089c3c7f4ae41118377cc845a",
+          "frames": 195,
+          "diagnosis": {
+            "hold": 1
+          },
+          "max_length_delta_legs": 2.1e-07,
+          "support": {
+            "single_frames": 116,
+            "departures": 16,
+            "onset_p50_percent_leg": 14.31186512,
+            "single_p90_percent_leg": 20.37480996,
+            "approach_p50_percent_leg": 10.43,
+            "horizontal_travel_legs": 3.90295005,
+            "hip_height_p50_legs": 1.21418469,
+            "hip_height_span_legs": 0.10408454
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 450.9286698,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 10.71225,
+            "speed_p95_legs_s": 4.26895012,
+            "jerk_p95_legs_s3": 613.30013458,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.6334,
+            "held_s": 0.3667,
+            "width_range_legs": 0.66393364,
+            "projected_speed_p75": 2.8848
+          },
+          "recurrence": {
+            "direct": [
+              0.02301,
+              0.0215,
+              0.07019
+            ],
+            "mirrored": [
+              0.48209,
+              0.48405,
+              0.45698
+            ],
+            "mean_best_legs": 0.03823333
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.0
+          }
+        },
+        "develop": {
+          "plan_id": "0e40e07da0f4e47979336455188469990c947a44bb40a643e2c5fa9ec572b57e",
+          "motion_id": "1bcf564caed8c477ed32f09a38f252ad46f9a667f1f0dd1a1e316a1f83560abc",
+          "frames": 195,
+          "diagnosis": {
+            "hold": 1
+          },
+          "max_length_delta_legs": 2.1e-07,
+          "support": {
+            "single_frames": 116,
+            "departures": 16,
+            "onset_p50_percent_leg": 14.31186512,
+            "single_p90_percent_leg": 20.37480996,
+            "approach_p50_percent_leg": 10.43,
+            "horizontal_travel_legs": 3.90295005,
+            "hip_height_p50_legs": 1.21418469,
+            "hip_height_span_legs": 0.10408454
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.0001,
+            "target_mm": 0.0001414,
+            "ankle_peak_percent_leg": 1.897e-05,
+            "knee_peak_deg_s": 450.9286698,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 10.75884,
+            "speed_p95_legs_s": 3.71206075,
+            "jerk_p95_legs_s3": 635.59635084,
+            "face_near_fraction": 0.0205128,
+            "planned_s": 0.6334,
+            "held_s": 0.3334,
+            "width_range_legs": 0.74855896,
+            "projected_speed_p75": 2.6784
+          },
+          "recurrence": {
+            "direct": [
+              0.46414,
+              0.03576,
+              0.45337
+            ],
+            "mirrored": [
+              0.12782,
+              0.46786,
+              0.12794
+            ],
+            "mean_best_legs": 0.09717333
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 145.22106132,
+            "max_wrist_delta_legs": 0.88797521
+          }
+        }
+      },
+      "patch": {
+        "frames": [
+          50,
+          146
+        ],
+        "fade": 6,
+        "unchanged_outside": true,
+        "max_wrist_change_legs": 0.04611586,
+        "before": {
+          "ankle_peak_percent_leg": 1.79284851,
+          "ankle_mean_percent_leg": 0.01849429,
+          "edge_knee_peak_deg_s": 369.31723428
+        },
+        "after": {
+          "ankle_peak_percent_leg": 0.00268676,
+          "ankle_mean_percent_leg": 6.936e-05,
+          "edge_knee_peak_deg_s": 354.66159383
+        }
+      }
+    },
+    {
+      "model": "Skater",
+      "rig": "21350280f7aee6b721053ec75afc7eefd4f3731fcfa9e6b387684b97f321ac92",
+      "bpm": 116,
+      "leg": 1.23476845,
+      "unit_scale": 1.0,
+      "cases": {
+        "base": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "3b792cbfcd109979fb452e9173571456bd6913babacf9ca19cf11886bcec40cf",
+          "frames": 249,
+          "diagnosis": {
+            "face": 3,
+            "hold": 1
+          },
+          "max_length_delta_legs": 6e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 15.85327445,
+            "single_p90_percent_leg": 19.14314696,
+            "approach_p50_percent_leg": 4.54,
+            "horizontal_travel_legs": 3.03032352,
+            "hip_height_p50_legs": 1.05253871,
+            "hip_height_span_legs": 0.10718293
+          },
+          "feet": {
+            "slide_mm": 0.0002236,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 328.7971049,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 8.8478,
+            "speed_p95_legs_s": 2.62688823,
+            "jerk_p95_legs_s3": 322.46883699,
+            "face_near_fraction": 0.060241,
+            "planned_s": 0.3334,
+            "held_s": 0.1666,
+            "width_range_legs": 1.20314222,
+            "projected_speed_p75": 1.2882
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.0
+          }
+        },
+        "none": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "9bace67925b859179c350d45d8cafa6bae87187a2e40cde6dfcde345789abbca",
+          "frames": 249,
+          "diagnosis": {
+            "support": 10,
+            "face": 3,
+            "hold": 1
+          },
+          "max_length_delta_legs": 6.1e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 25.80079442,
+            "single_p90_percent_leg": 31.60670063,
+            "approach_p50_percent_leg": -0.16,
+            "horizontal_travel_legs": 2.08700373,
+            "hip_height_p50_legs": 1.05276928,
+            "hip_height_span_legs": 0.10733259
+          },
+          "feet": {
+            "slide_mm": 0.0001414,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 331.1627907,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 8.16555,
+            "speed_p95_legs_s": 2.37026566,
+            "jerk_p95_legs_s3": 324.12686884,
+            "face_near_fraction": 0.064257,
+            "planned_s": 0.3334,
+            "held_s": 0.1666,
+            "width_range_legs": 1.20385076,
+            "projected_speed_p75": 1.299
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 16.93120705,
+            "max_arm_local_delta_deg": 1.3935522,
+            "max_wrist_delta_legs": 0.1715538
+          }
+        },
+        "late": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "163092eade73532bbbe5449358ea965bfc15e53d26fa7db84a65940b66f3186b",
+          "frames": 249,
+          "diagnosis": {
+            "face": 3,
+            "support": 2,
+            "hold": 1
+          },
+          "max_length_delta_legs": 5.9e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 18.85284751,
+            "single_p90_percent_leg": 24.00176254,
+            "approach_p50_percent_leg": 3.65,
+            "horizontal_travel_legs": 2.94989671,
+            "hip_height_p50_legs": 1.05121539,
+            "hip_height_span_legs": 0.10766958
+          },
+          "feet": {
+            "slide_mm": 0.0003162,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 382.9561264,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 8.7683,
+            "speed_p95_legs_s": 2.66547566,
+            "jerk_p95_legs_s3": 322.2860323,
+            "face_near_fraction": 0.060241,
+            "planned_s": 0.3334,
+            "held_s": 0.1666,
+            "width_range_legs": 1.20091749,
+            "projected_speed_p75": 1.2937
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 20.09984214,
+            "max_arm_local_delta_deg": 0.1711713,
+            "max_wrist_delta_legs": 0.20227157
+          }
+        },
+        "off": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "e32ba6fd838cac6b2d6056e45e02b020118acaeee87a9a430c81b26208f0dc85",
+          "frames": 249,
+          "diagnosis": {
+            "face": 3,
+            "hold": 1
+          },
+          "max_length_delta_legs": 6e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 15.85327821,
+            "single_p90_percent_leg": 19.14314907,
+            "approach_p50_percent_leg": 4.54,
+            "horizontal_travel_legs": 3.03032352,
+            "hip_height_p50_legs": 1.05348002,
+            "hip_height_span_legs": 0.11220776
+          },
+          "feet": {
+            "slide_mm": 4.8191472,
+            "floating_mm": 4.5745,
+            "target_mm": 4.8194244,
+            "ankle_peak_percent_leg": 0.39030997,
+            "knee_peak_deg_s": 455.3333234,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 8.85365,
+            "speed_p95_legs_s": 2.63230151,
+            "jerk_p95_legs_s3": 324.28158532,
+            "face_near_fraction": 0.060241,
+            "planned_s": 0.3334,
+            "held_s": 0.1666,
+            "width_range_legs": 1.2031422,
+            "projected_speed_p75": 1.2882
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 14.4157053,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.02030275
+          }
+        },
+        "linear": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "4c6f4c3f1951e3c3059cc3a61c20ced9b1e8c3fce455e21c97cce6b67e18eb13",
+          "frames": 249,
+          "diagnosis": {
+            "jerk": 1,
+            "face": 4,
+            "hold": 1
+          },
+          "max_length_delta_legs": 6e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 15.85327445,
+            "single_p90_percent_leg": 19.14314696,
+            "approach_p50_percent_leg": 4.54,
+            "horizontal_travel_legs": 3.03032352,
+            "hip_height_p50_legs": 1.05253871,
+            "hip_height_span_legs": 0.10718293
+          },
+          "feet": {
+            "slide_mm": 0.0002236,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 328.7971049,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 8.49604,
+            "speed_p95_legs_s": 2.53001956,
+            "jerk_p95_legs_s3": 814.228868,
+            "face_near_fraction": 0.064257,
+            "planned_s": 0.3334,
+            "held_s": 0.1333,
+            "width_range_legs": 1.20489991,
+            "projected_speed_p75": 1.1841
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 42.43541791,
+            "max_wrist_delta_legs": 0.17280601
+          }
+        },
+        "smooth": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "c2ddad13d80aded28a31623b4e2e3ac5fe1f1447f2ad938592fb58e54ff93397",
+          "frames": 249,
+          "diagnosis": {
+            "jerk": 1,
+            "face": 3,
+            "hold": 1
+          },
+          "max_length_delta_legs": 6e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 15.85327445,
+            "single_p90_percent_leg": 19.14314696,
+            "approach_p50_percent_leg": 4.54,
+            "horizontal_travel_legs": 3.03032352,
+            "hip_height_p50_legs": 1.05253871,
+            "hip_height_span_legs": 0.10718293
+          },
+          "feet": {
+            "slide_mm": 0.0002236,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 328.7971049,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 8.98524,
+            "speed_p95_legs_s": 2.78406828,
+            "jerk_p95_legs_s3": 559.47529972,
+            "face_near_fraction": 0.064257,
+            "planned_s": 0.3334,
+            "held_s": 0.2,
+            "width_range_legs": 1.21619902,
+            "projected_speed_p75": 1.2625
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 26.05774232,
+            "max_wrist_delta_legs": 0.15243034
+          }
+        },
+        "patch": {
+          "plan_id": "dc05a07671f3b1c9c692a45835a2795f907f8932911458d2d0815508616fc391",
+          "motion_id": "fbb34a2f6c2307b4f41c17f38326a782894d37237a31e22c7ae6144eba4ad035",
+          "frames": 249,
+          "diagnosis": {
+            "face": 3,
+            "hold": 1
+          },
+          "max_length_delta_legs": 5.9e-07,
+          "support": {
+            "single_frames": 159,
+            "departures": 16,
+            "onset_p50_percent_leg": 15.85327822,
+            "single_p90_percent_leg": 19.14314909,
+            "approach_p50_percent_leg": 4.54,
+            "horizontal_travel_legs": 3.03032352,
+            "hip_height_p50_legs": 1.05294073,
+            "hip_height_span_legs": 0.10718293
+          },
+          "feet": {
+            "slide_mm": 0.0080031,
+            "floating_mm": 0.001,
+            "target_mm": 0.0076851,
+            "ankle_peak_percent_leg": 0.00062239,
+            "knee_peak_deg_s": 345.7814439,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 8.85434,
+            "speed_p95_legs_s": 2.63230151,
+            "jerk_p95_legs_s3": 328.34804434,
+            "face_near_fraction": 0.060241,
+            "planned_s": 0.3334,
+            "held_s": 0.1666,
+            "width_range_legs": 1.20314217,
+            "projected_speed_p75": 1.2882
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "off",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 14.4157053,
+            "max_arm_local_delta_deg": 6.7e-07,
+            "max_wrist_delta_legs": 0.02030356
+          }
+        },
+        "reorder": {
+          "plan_id": "cb7a207add0c6ce5a5acf5acd195c0c04ce14f64869fc766c9d467c2ffaa1a46",
+          "motion_id": "38bd92776e1286f834e79424b83f993a6a1b2004eee1df17f5dec82e048c8b12",
+          "frames": 249,
+          "diagnosis": {
+            "hold": 1
+          },
+          "max_length_delta_legs": 5.9e-07,
+          "support": {
+            "single_frames": 151,
+            "departures": 16,
+            "onset_p50_percent_leg": 17.61388047,
+            "single_p90_percent_leg": 22.01610198,
+            "approach_p50_percent_leg": 9.32,
+            "horizontal_travel_legs": 4.13988171,
+            "hip_height_p50_legs": 1.03431756,
+            "hip_height_span_legs": 0.10836396
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 360.4802596,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.0078,
+              "absolute_p90_beats": 0.0344
+            }
+          },
+          "hands": {
+            "travel_legs": 11.98505,
+            "speed_p95_legs_s": 3.7004553,
+            "jerk_p95_legs_s3": 324.63739759,
+            "face_near_fraction": 0.0040161,
+            "planned_s": 0.7001,
+            "held_s": 0.4,
+            "width_range_legs": 0.86732301,
+            "projected_speed_p75": 1.912
+          },
+          "recurrence": {
+            "direct": [
+              0.41176,
+              0.41797,
+              0.33219
+            ],
+            "mirrored": [
+              0.56425,
+              0.51523,
+              0.48744
+            ],
+            "mean_best_legs": 0.38730667
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 124.2551839,
+            "max_wrist_delta_legs": 0.98111614
+          }
+        },
+        "repeat": {
+          "plan_id": "73a293426b86fbc80fa5f751f9ed2232ee065fe4d8455d4e295aa452ba92a0bb",
+          "motion_id": "e81310263d4326fd4fc03c82032859c3d07fdd41ac2548f5e7b7583b16868329",
+          "frames": 249,
+          "diagnosis": {},
+          "max_length_delta_legs": 5.9e-07,
+          "support": {
+            "single_frames": 151,
+            "departures": 16,
+            "onset_p50_percent_leg": 17.61388047,
+            "single_p90_percent_leg": 22.01610198,
+            "approach_p50_percent_leg": 9.32,
+            "horizontal_travel_legs": 4.13988171,
+            "hip_height_p50_legs": 1.03431756,
+            "hip_height_span_legs": 0.10836396
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 360.4802596,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.0078,
+              "absolute_p90_beats": 0.0344
+            }
+          },
+          "hands": {
+            "travel_legs": 13.06421,
+            "speed_p95_legs_s": 4.19949837,
+            "jerk_p95_legs_s3": 381.60632307,
+            "face_near_fraction": 0.0120482,
+            "planned_s": 0.7001,
+            "held_s": 0.5666,
+            "width_range_legs": 0.76969058,
+            "projected_speed_p75": 2.2015
+          },
+          "recurrence": {
+            "direct": [
+              0.00875,
+              0.00976,
+              0.0843
+            ],
+            "mirrored": [
+              0.5912,
+              0.59138,
+              0.55351
+            ],
+            "mean_best_legs": 0.03427
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.0
+          }
+        },
+        "develop": {
+          "plan_id": "206fe2e2cb476e704f9424779e48ad56e7644a8152de08ce67073da996c2112c",
+          "motion_id": "ff78555c49242eff356e776a60a37319d8b75806f06a2881324cf9d987465069",
+          "frames": 249,
+          "diagnosis": {},
+          "max_length_delta_legs": 5.9e-07,
+          "support": {
+            "single_frames": 151,
+            "departures": 16,
+            "onset_p50_percent_leg": 17.61388047,
+            "single_p90_percent_leg": 22.01610198,
+            "approach_p50_percent_leg": 9.32,
+            "horizontal_travel_legs": 4.13988171,
+            "hip_height_p50_legs": 1.03431756,
+            "hip_height_span_legs": 0.10836396
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 360.4802596,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.0078,
+              "absolute_p90_beats": 0.0344
+            }
+          },
+          "hands": {
+            "travel_legs": 13.08523,
+            "speed_p95_legs_s": 3.61898052,
+            "jerk_p95_legs_s3": 399.79208692,
+            "face_near_fraction": 0.0160643,
+            "planned_s": 0.7001,
+            "held_s": 0.6001,
+            "width_range_legs": 0.87529721,
+            "projected_speed_p75": 2.0885
+          },
+          "recurrence": {
+            "direct": [
+              0.56517,
+              0.02949,
+              0.54682
+            ],
+            "mirrored": [
+              0.1555,
+              0.57259,
+              0.15506
+            ],
+            "mean_best_legs": 0.11335
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 142.30732948,
+            "max_wrist_delta_legs": 1.04096663
+          }
+        }
+      },
+      "patch": {
+        "frames": [
+          64,
+          187
+        ],
+        "fade": 6,
+        "unchanged_outside": true,
+        "max_wrist_change_legs": 0.02030356,
+        "before": {
+          "ankle_peak_percent_leg": 0.39030997,
+          "ankle_mean_percent_leg": 0.00645762,
+          "edge_knee_peak_deg_s": 279.73017141
+        },
+        "after": {
+          "ankle_peak_percent_leg": 0.00062239,
+          "ankle_mean_percent_leg": 6.859e-05,
+          "edge_knee_peak_deg_s": 283.85811598
+        }
+      }
+    },
+    {
+      "model": "Skater",
+      "rig": "21350280f7aee6b721053ec75afc7eefd4f3731fcfa9e6b387684b97f321ac92",
+      "bpm": 148,
+      "leg": 1.23476845,
+      "unit_scale": 1.0,
+      "cases": {
+        "base": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "7497aaf132549a912c51d298717fe7e4a45db52a4373ed02243d63249f20dba8",
+          "frames": 195,
+          "diagnosis": {
+            "hold": 1,
+            "support": 1
+          },
+          "max_length_delta_legs": 6e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 20.07343179,
+            "single_p90_percent_leg": 27.1996839,
+            "approach_p50_percent_leg": 15.04,
+            "horizontal_travel_legs": 4.31501549,
+            "hip_height_p50_legs": 1.0166519,
+            "hip_height_span_legs": 0.17224136
+          },
+          "feet": {
+            "slide_mm": 0.0002449,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009539,
+            "ankle_peak_percent_leg": 7.726e-05,
+            "knee_peak_deg_s": 452.7486362,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 10.11329,
+            "speed_p95_legs_s": 3.70323455,
+            "jerk_p95_legs_s3": 568.29769211,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.93220187,
+            "projected_speed_p75": 2.1106
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.0
+          }
+        },
+        "none": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "b082569d45750c98b0278d653753d1d6c64932c56c1cef75088cb4cd3e72967c",
+          "frames": 195,
+          "diagnosis": {
+            "support": 8,
+            "hold": 1
+          },
+          "max_length_delta_legs": 6e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 32.47389941,
+            "single_p90_percent_leg": 43.83320265,
+            "approach_p50_percent_leg": 1.19,
+            "horizontal_travel_legs": 1.76935949,
+            "hip_height_p50_legs": 1.02217124,
+            "hip_height_span_legs": 0.17227594
+          },
+          "feet": {
+            "slide_mm": 0.0002236,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 316.7052673,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 9.72982,
+            "speed_p95_legs_s": 3.48426846,
+            "jerk_p95_legs_s3": 560.49028662,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.93234597,
+            "projected_speed_p75": 2.1119
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 27.20017467,
+            "max_arm_local_delta_deg": 0.52213823,
+            "max_wrist_delta_legs": 0.23899851
+          }
+        },
+        "late": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "e148eaa598bdbac7100de84ccf2174ab7ae70d90125df48ffe46e01c4edbb423",
+          "frames": 195,
+          "diagnosis": {
+            "support": 7,
+            "hold": 1
+          },
+          "max_length_delta_legs": 5.9e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 34.99260606,
+            "single_p90_percent_leg": 36.14012157,
+            "approach_p50_percent_leg": 11.78,
+            "horizontal_travel_legs": 3.79127756,
+            "hip_height_p50_legs": 1.01860004,
+            "hip_height_span_legs": 0.17236195
+          },
+          "feet": {
+            "slide_mm": 0.0002236,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 271.4105272,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 10.29378,
+            "speed_p95_legs_s": 3.51425102,
+            "jerk_p95_legs_s3": 565.41965082,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.9315182,
+            "projected_speed_p75": 2.1133
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 34.65154942,
+            "max_arm_local_delta_deg": 0.21690425,
+            "max_wrist_delta_legs": 0.24827079
+          }
+        },
+        "off": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "1ec081afe719b89c7bd30ccfd81b123fdc57962e9cf7ca14fe4c16564f015e8c",
+          "frames": 195,
+          "diagnosis": {
+            "float": 1,
+            "slide": 1,
+            "target": 1,
+            "hold": 1,
+            "support": 1
+          },
+          "max_length_delta_legs": 5.8e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 20.07343292,
+            "single_p90_percent_leg": 27.19968382,
+            "approach_p50_percent_leg": 15.04,
+            "horizontal_travel_legs": 4.31501549,
+            "hip_height_p50_legs": 1.02381284,
+            "hip_height_span_legs": 0.18143823
+          },
+          "feet": {
+            "slide_mm": 15.4317533,
+            "floating_mm": 13.5659,
+            "target_mm": 15.4325052,
+            "ankle_peak_percent_leg": 1.24982989,
+            "knee_peak_deg_s": 623.6990068,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 10.22947,
+            "speed_p95_legs_s": 3.7432146,
+            "jerk_p95_legs_s3": 559.92836894,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.93220187,
+            "projected_speed_p75": 2.1106
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 21.58860808,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.04144526
+          }
+        },
+        "linear": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "e1f8cd4759c63fffde138dd424fac27f9562bd5a76928cb9aa6a6320f801dbbe",
+          "frames": 195,
+          "diagnosis": {
+            "angular": 3,
+            "hold": 1,
+            "jerk": 3,
+            "support": 1
+          },
+          "max_length_delta_legs": 6e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 20.07343179,
+            "single_p90_percent_leg": 27.1996839,
+            "approach_p50_percent_leg": 15.04,
+            "horizontal_travel_legs": 4.31501549,
+            "hip_height_p50_legs": 1.0166519,
+            "hip_height_span_legs": 0.17224136
+          },
+          "feet": {
+            "slide_mm": 0.0002449,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009539,
+            "ankle_peak_percent_leg": 7.726e-05,
+            "knee_peak_deg_s": 452.7486362,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 10.1563,
+            "speed_p95_legs_s": 3.55727554,
+            "jerk_p95_legs_s3": 1275.90028085,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.96527055,
+            "projected_speed_p75": 1.9222
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 29.37345523,
+            "max_wrist_delta_legs": 0.1327973
+          }
+        },
+        "smooth": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "a1a7877d4b6f1efc76f90b1fb9bf26146bad1225b0719ee88766904f9fafe19f",
+          "frames": 195,
+          "diagnosis": {
+            "angular": 8,
+            "jerk": 4,
+            "support": 1
+          },
+          "max_length_delta_legs": 6e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 20.07343179,
+            "single_p90_percent_leg": 27.1996839,
+            "approach_p50_percent_leg": 15.04,
+            "horizontal_travel_legs": 4.31501549,
+            "hip_height_p50_legs": 1.0166519,
+            "hip_height_span_legs": 0.17224136
+          },
+          "feet": {
+            "slide_mm": 0.0002449,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009539,
+            "ankle_peak_percent_leg": 7.726e-05,
+            "knee_peak_deg_s": 452.7486362,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 10.82718,
+            "speed_p95_legs_s": 4.15771463,
+            "jerk_p95_legs_s3": 1725.35858809,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.2333,
+            "width_range_legs": 0.9766663,
+            "projected_speed_p75": 2.178
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "base",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 21.18017604,
+            "max_wrist_delta_legs": 0.1446035
+          }
+        },
+        "patch": {
+          "plan_id": "e59a109c2760861b01e2efce179c13826227d9807923043702f16fdb067d4673",
+          "motion_id": "64028d9997366fbf1e516620a343851d0d04c3e2d01835cf773f62d6e431b073",
+          "frames": 195,
+          "diagnosis": {
+            "hold": 1,
+            "support": 1
+          },
+          "max_length_delta_legs": 5.9e-07,
+          "support": {
+            "single_frames": 79,
+            "departures": 10,
+            "onset_p50_percent_leg": 20.07343177,
+            "single_p90_percent_leg": 27.19968387,
+            "approach_p50_percent_leg": 15.04,
+            "horizontal_travel_legs": 4.31501549,
+            "hip_height_p50_legs": 1.01806836,
+            "hip_height_span_legs": 0.17987591
+          },
+          "feet": {
+            "slide_mm": 0.0150851,
+            "floating_mm": 0.001,
+            "target_mm": 0.0143241,
+            "ankle_peak_percent_leg": 0.00116006,
+            "knee_peak_deg_s": 623.6990068,
+            "landing": {
+              "n": 10,
+              "signed_p50_beats": -0.0022,
+              "absolute_p90_beats": 0.0449
+            }
+          },
+          "hands": {
+            "travel_legs": 10.16329,
+            "speed_p95_legs_s": 3.7432146,
+            "jerk_p95_legs_s3": 559.92836894,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.3,
+            "held_s": 0.1667,
+            "width_range_legs": 0.93220187,
+            "projected_speed_p75": 2.1106
+          },
+          "recurrence": {
+            "direct": [],
+            "mirrored": [],
+            "mean_best_legs": null
+          },
+          "relative_to": "off",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": false,
+            "max_leg_local_delta_deg": 21.58860808,
+            "max_arm_local_delta_deg": 7.5e-07,
+            "max_wrist_delta_legs": 0.04144842
+          }
+        },
+        "reorder": {
+          "plan_id": "30c123909a1756510fb5b4d3b6dc0ac86106173f0b4f084c2140603a6ec964f6",
+          "motion_id": "8d8a353c1c7233f1dab2307ed151ff01e72ec38ccde92b2ac907d7439d3b822d",
+          "frames": 195,
+          "diagnosis": {
+            "hold": 1
+          },
+          "max_length_delta_legs": 6e-07,
+          "support": {
+            "single_frames": 116,
+            "departures": 16,
+            "onset_p50_percent_leg": 17.73163003,
+            "single_p90_percent_leg": 23.34610913,
+            "approach_p50_percent_leg": 10.52,
+            "horizontal_travel_legs": 3.92641052,
+            "hip_height_p50_legs": 1.03308697,
+            "hip_height_span_legs": 0.10446315
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 460.0409545,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 11.26417,
+            "speed_p95_legs_s": 4.18782796,
+            "jerk_p95_legs_s3": 559.95189561,
+            "face_near_fraction": 0.0,
+            "planned_s": 0.6334,
+            "held_s": 0.2667,
+            "width_range_legs": 0.86651624,
+            "projected_speed_p75": 2.2798
+          },
+          "recurrence": {
+            "direct": [
+              0.39311,
+              0.4026,
+              0.318
+            ],
+            "mirrored": [
+              0.55098,
+              0.50919,
+              0.47353
+            ],
+            "mean_best_legs": 0.37123667
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 121.87944218,
+            "max_wrist_delta_legs": 0.9409681
+          }
+        },
+        "repeat": {
+          "plan_id": "a7d62ac2801eda3ba4ae2cac30f14ce41942b82e98797237ef43cdd001a7b395",
+          "motion_id": "b3c2dfb1e6fa2093bfabb82b6da11a5bc84a1ae80dad0928503e99d9b03b7ff8",
+          "frames": 195,
+          "diagnosis": {
+            "hold": 1
+          },
+          "max_length_delta_legs": 6e-07,
+          "support": {
+            "single_frames": 116,
+            "departures": 16,
+            "onset_p50_percent_leg": 17.73163003,
+            "single_p90_percent_leg": 23.34610913,
+            "approach_p50_percent_leg": 10.52,
+            "horizontal_travel_legs": 3.92641052,
+            "hip_height_p50_legs": 1.03308697,
+            "hip_height_span_legs": 0.10446315
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 460.0409545,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 12.15687,
+            "speed_p95_legs_s": 4.83612866,
+            "jerk_p95_legs_s3": 643.36989416,
+            "face_near_fraction": 0.0102564,
+            "planned_s": 0.6334,
+            "held_s": 0.3667,
+            "width_range_legs": 0.73024117,
+            "projected_speed_p75": 2.765
+          },
+          "recurrence": {
+            "direct": [
+              0.02688,
+              0.02508,
+              0.08329
+            ],
+            "mirrored": [
+              0.56755,
+              0.56985,
+              0.53776
+            ],
+            "mean_best_legs": 0.04508333
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 0.0,
+            "max_wrist_delta_legs": 0.0
+          }
+        },
+        "develop": {
+          "plan_id": "0e40e07da0f4e47979336455188469990c947a44bb40a643e2c5fa9ec572b57e",
+          "motion_id": "02fc5d7fa4e1e89e8a315be5dd8dbf82687bc9cac0129d999f7657295d006dc8",
+          "frames": 195,
+          "diagnosis": {
+            "hold": 1
+          },
+          "max_length_delta_legs": 6e-07,
+          "support": {
+            "single_frames": 116,
+            "departures": 16,
+            "onset_p50_percent_leg": 17.73163003,
+            "single_p90_percent_leg": 23.34610913,
+            "approach_p50_percent_leg": 10.52,
+            "horizontal_travel_legs": 3.92641052,
+            "hip_height_p50_legs": 1.03308697,
+            "hip_height_span_legs": 0.10446315
+          },
+          "feet": {
+            "slide_mm": 0.0001732,
+            "floating_mm": 0.001,
+            "target_mm": 0.0009274,
+            "ankle_peak_percent_leg": 7.51e-05,
+            "knee_peak_deg_s": 460.0409545,
+            "landing": {
+              "n": 16,
+              "signed_p50_beats": -0.01,
+              "absolute_p90_beats": 0.0367
+            }
+          },
+          "hands": {
+            "travel_legs": 12.19757,
+            "speed_p95_legs_s": 4.21478255,
+            "jerk_p95_legs_s3": 687.83726646,
+            "face_near_fraction": 0.0205128,
+            "planned_s": 0.6334,
+            "held_s": 0.3334,
+            "width_range_legs": 0.82242003,
+            "projected_speed_p75": 2.565
+          },
+          "recurrence": {
+            "direct": [
+              0.54663,
+              0.04195,
+              0.5337
+            ],
+            "mirrored": [
+              0.15031,
+              0.55064,
+              0.15039
+            ],
+            "mean_best_legs": 0.11421667
+          },
+          "relative_to": "repeat",
+          "change": {
+            "beat_equal": true,
+            "contact_equal": true,
+            "foot_targets_equal": true,
+            "root_equal": true,
+            "max_leg_local_delta_deg": 0.0,
+            "max_arm_local_delta_deg": 140.71076937,
+            "max_wrist_delta_legs": 1.03016753
+          }
+        }
+      },
+      "patch": {
+        "frames": [
+          50,
+          146
+        ],
+        "fade": 6,
+        "unchanged_outside": true,
+        "max_wrist_change_legs": 0.04144842,
+        "before": {
+          "ankle_peak_percent_leg": 1.24982989,
+          "ankle_mean_percent_leg": 0.01294789,
+          "edge_knee_peak_deg_s": 362.7551718
+        },
+        "after": {
+          "ankle_peak_percent_leg": 0.00116006,
+          "ankle_mean_percent_leg": 8.161e-05,
+          "edge_knee_peak_deg_s": 350.64431506
+        }
+      }
+    }
+  ],
+  "videos": {
+    "support": {
+      "frames": 888,
+      "width": 1440,
+      "height": 810,
+      "fps": 30,
+      "duration": 29.6
+    },
+    "reach": {
+      "frames": 888,
+      "width": 1440,
+      "height": 810,
+      "fps": 30,
+      "duration": 29.6
+    },
+    "curve": {
+      "frames": 888,
+      "width": 1440,
+      "height": 810,
+      "fps": 30,
+      "duration": 29.6
+    },
+    "motif": {
+      "frames": 888,
+      "width": 1440,
+      "height": 810,
+      "fps": 30,
+      "duration": 29.6
+    }
+  }
+}

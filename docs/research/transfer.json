@@ -1,0 +1,1045 @@
+{
+  "schema": "astra.transfer-study/1",
+  "python": "3.13.5",
+  "numpy": "2.6.0",
+  "scipy": "1.18.1",
+  "models": {
+    "athlete": {
+      "file": "female-athlete-rigged.glb",
+      "sha256": "c40e86e7e3566990b46472e231b21eb5e10581a1491fc453b49f062c45c332f6",
+      "height": 1.72,
+      "leg": 0.7456371405532833,
+      "arm": 0.4591967919265546,
+      "bones": 24,
+      "roles": 19,
+      "spine_with_neck": [
+        "Spine02",
+        "Spine01",
+        "Spine",
+        "neck"
+      ],
+      "scale": 0.009999999776482582,
+      "unit_scale": 1.0,
+      "sole_vertices": {
+        "l": {
+          "char1": 773
+        },
+        "r": {
+          "char1": 779
+        }
+      },
+      "rest_left_upper_arm_from_down_deg": 26.13833618065979,
+      "contact_frames": {
+        "l": 290,
+        "r": 290
+      },
+      "constraints": 0
+    },
+    "skater": {
+      "file": "character-feminine.glb",
+      "sha256": "fe60ec103e17295503ed9848876ea96fe297d7104e4266702f36816ec18a73e1",
+      "height": 3.082736,
+      "leg": 1.2347684546512638,
+      "arm": 0.8976803427556828,
+      "bones": 45,
+      "roles": 19,
+      "spine_with_neck": [
+        "Spine",
+        "Chest",
+        "UpperChest",
+        "Neck"
+      ],
+      "scale": 1.0,
+      "unit_scale": 1.0,
+      "sole_vertices": {
+        "l": {
+          "characterLargeFemale": 53
+        },
+        "r": {
+          "characterLargeFemale": 53
+        }
+      },
+      "rest_left_upper_arm_from_down_deg": 85.35628428476052,
+      "contact_frames": {
+        "l": 290,
+        "r": 290
+      },
+      "constraints": 0
+    },
+    "infinity": {
+      "file": "Infinity.glb",
+      "sha256": "e1ff6b56b43c2d66135b464a2229cafbf71759e42e602807d9de5de08bf8faa8",
+      "height": 1.624817,
+      "leg": 0.775457039293553,
+      "arm": 0.44439804979198505,
+      "bones": 53,
+      "roles": 19,
+      "spine_with_neck": [
+        "mixamorig:Spine",
+        "mixamorig:Spine1",
+        "mixamorig:Spine2",
+        "mixamorig:Neck"
+      ],
+      "scale": 1.0,
+      "unit_scale": 1.0,
+      "sole_vertices": {
+        "l": {
+          "White high-top sneakers": 117
+        },
+        "r": {
+          "White high-top sneakers": 117
+        }
+      },
+      "rest_left_upper_arm_from_down_deg": 41.76194837794952,
+      "contact_frames": {
+        "l": 290,
+        "r": 290
+      },
+      "constraints": 0
+    }
+  },
+  "source": {
+    "athlete": {
+      "max_drift_pct_leg": 1.896651179842397e-05,
+      "drift_frame": 164,
+      "max_floor_pct_leg": 5.36453964327996e-05,
+      "floor_frame": 1,
+      "different_foot_frames": 0,
+      "max_role_delta": 1.6031558763589776e-05,
+      "max_role_frame": 24,
+      "mesh_min_pct_height": -0.022451703203355572,
+      "mesh_max_pct_height": 0.022157846073305124,
+      "mesh_lowest": {
+        "frame": 53,
+        "name": "char1",
+        "vertex": 11147,
+        "weights": {
+          "RightFoot": 0.8880519866943359,
+          "RightLeg": 0.0841834768652916,
+          "RightToeBase": 0.02776452898979187
+        }
+      },
+      "mesh_drift_pct_leg": 1.8597554188305232,
+      "mesh_drift_frame": 129,
+      "mesh_drift_side": "l"
+    },
+    "skater": {
+      "max_drift_pct_leg": 5.122057740178491e-05,
+      "drift_frame": 24,
+      "max_floor_pct_leg": 0.000364440797223876,
+      "floor_frame": 278,
+      "different_foot_frames": 0,
+      "max_role_delta": 8.411300502778e-06,
+      "max_role_frame": 87,
+      "mesh_min_pct_height": -0.0011599176487959617,
+      "mesh_max_pct_height": 1.534714188644967e-05,
+      "mesh_lowest": {
+        "frame": 113,
+        "name": "characterLargeFemale",
+        "vertex": 765,
+        "weights": {
+          "RightToes": 1.0
+        }
+      },
+      "mesh_drift_pct_leg": 0.00017678664673665093,
+      "mesh_drift_frame": 31,
+      "mesh_drift_side": "r"
+    },
+    "infinity": {
+      "max_drift_pct_leg": 6.575502258953981e-05,
+      "drift_frame": 334,
+      "max_floor_pct_leg": 0.00011606058806557568,
+      "floor_frame": 22,
+      "different_foot_frames": 0,
+      "max_role_delta": 1.7451206474691422e-05,
+      "max_role_frame": 28,
+      "mesh_min_pct_height": -1.6932871034644656,
+      "mesh_max_pct_height": -0.3651175040835916,
+      "mesh_lowest": {
+        "frame": 211,
+        "name": "White high-top sneakers",
+        "vertex": 784,
+        "weights": {
+          "mixamorig:LeftLeg": 0.5059906244277954,
+          "mixamorig:LeftToeBase": 0.4643692970275879,
+          "mixamorig:LeftFoot": 0.029640084132552147
+        }
+      },
+      "mesh_drift_pct_leg": 2.9664220486722717,
+      "mesh_drift_frame": 219,
+      "mesh_drift_side": "l"
+    }
+  },
+  "identity_max_role_delta": {
+    "athlete": {
+      "local": 1.3342413574754001e-05,
+      "axes": 1.3342413574754001e-05,
+      "directions": 1.3342413574754001e-05,
+      "retarget": 0.0
+    },
+    "skater": {
+      "local": 7.69999999999613e-06,
+      "axes": 7.69999999999613e-06,
+      "directions": 7.69999999999613e-06,
+      "retarget": 0.0
+    },
+    "infinity": {
+      "local": 1.7066048165907798e-05,
+      "axes": 1.7066048165907798e-05,
+      "directions": 1.7066048165907798e-05,
+      "retarget": 0.0
+    }
+  },
+  "pairs": {
+    "athlete-skater": {
+      "local": {
+        "max_drift_pct_leg": 8.89721452899781,
+        "drift_frame": 222,
+        "max_floor_pct_leg": 4.24851313640144,
+        "floor_frame": 208,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 71.46882389204816,
+        "hand_pelvis_pct_arm": 86.88544504624208,
+        "hand_upper_arm_pct_arm": 76.56782184124108,
+        "knee_mae_deg": 6.669096275982868,
+        "knee_max_deg": 7.867297283967147,
+        "elbow_mae_deg": 7.8332030899735905,
+        "elbow_max_deg": 12.389446404996178,
+        "max_role_delta": 2.509484080493663e-06,
+        "max_role_frame": 55,
+        "mesh_min_pct_height": -2.0207019798976686,
+        "mesh_max_pct_height": -0.5812097675162726,
+        "mesh_lowest": {
+          "frame": 203,
+          "name": "characterLargeFemale",
+          "vertex": 783,
+          "weights": {
+            "RightToes": 1.0
+          }
+        },
+        "mesh_drift_pct_leg": 7.907094457455747,
+        "mesh_drift_frame": 61,
+        "mesh_drift_side": "l"
+      },
+      "axes": {
+        "max_drift_pct_leg": 3.3945169203163554,
+        "drift_frame": 230,
+        "max_floor_pct_leg": 4.327353828867539,
+        "floor_frame": 212,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 78.24023126123718,
+        "hand_pelvis_pct_arm": 97.67767686252098,
+        "hand_upper_arm_pct_arm": 83.2560840544722,
+        "knee_mae_deg": 6.994574760778834,
+        "knee_max_deg": 8.417925795768326,
+        "elbow_mae_deg": 29.394735926573944,
+        "elbow_max_deg": 58.85421235361001,
+        "max_role_delta": 2.3447460277521017e-06,
+        "max_role_frame": 55,
+        "mesh_min_pct_height": -1.7319303998495057,
+        "mesh_max_pct_height": -0.4774282249746269,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "characterLargeFemale",
+          "vertex": 757,
+          "weights": {
+            "RightToes": 1.0
+          }
+        },
+        "mesh_drift_pct_leg": 3.119669712906734,
+        "mesh_drift_frame": 226,
+        "mesh_drift_side": "l"
+      },
+      "directions": {
+        "max_drift_pct_leg": 4.401216941657786,
+        "drift_frame": 231,
+        "max_floor_pct_leg": 2.437631111049148,
+        "floor_frame": 213,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 11.078684425468733,
+        "hand_pelvis_pct_arm": 18.888989973693377,
+        "hand_upper_arm_pct_arm": 11.922672635525839,
+        "knee_mae_deg": 1.074389547374525e-05,
+        "knee_max_deg": 4.089734689927127e-05,
+        "elbow_mae_deg": 0.0006053056875979074,
+        "elbow_max_deg": 0.0017273091026765997,
+        "max_role_delta": 2.6932359828608995e-06,
+        "max_role_frame": 54,
+        "mesh_min_pct_height": -0.9392178936324169,
+        "mesh_max_pct_height": -0.4699795742505844,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "characterLargeFemale",
+          "vertex": 757,
+          "weights": {
+            "RightToes": 1.0
+          }
+        },
+        "mesh_drift_pct_leg": 3.5640954074930407,
+        "mesh_drift_frame": 136,
+        "mesh_drift_side": "l"
+      },
+      "retarget": {
+        "max_drift_pct_leg": 5.122057740178491e-05,
+        "drift_frame": 24,
+        "max_floor_pct_leg": 0.000364440797223876,
+        "floor_frame": 278,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 6.666803588249177,
+        "hand_pelvis_pct_arm": 25.205732446390645,
+        "hand_upper_arm_pct_arm": 1.4633771901542931,
+        "knee_mae_deg": 3.7839360849098203,
+        "knee_max_deg": 5.6542175240384225,
+        "elbow_mae_deg": 1.5932584521599342,
+        "elbow_max_deg": 13.825137079150224,
+        "max_role_delta": 8.411300502778e-06,
+        "max_role_frame": 87,
+        "mesh_min_pct_height": -0.0011599176487959617,
+        "mesh_max_pct_height": 1.534714188644967e-05,
+        "mesh_lowest": {
+          "frame": 113,
+          "name": "characterLargeFemale",
+          "vertex": 765,
+          "weights": {
+            "RightToes": 1.0
+          }
+        },
+        "mesh_drift_pct_leg": 0.00017678664673665093,
+        "mesh_drift_frame": 31,
+        "mesh_drift_side": "r"
+      }
+    },
+    "athlete-infinity": {
+      "local": {
+        "max_drift_pct_leg": 78.2749716024585,
+        "drift_frame": 91,
+        "max_floor_pct_leg": 13.012377847769047,
+        "floor_frame": 201,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 53.9862394579134,
+        "hand_pelvis_pct_arm": 47.183554647259115,
+        "hand_upper_arm_pct_arm": 47.83129803711715,
+        "knee_mae_deg": 23.872451437556478,
+        "knee_max_deg": 24.647147967453265,
+        "elbow_mae_deg": 6.15463200554074,
+        "elbow_max_deg": 21.743953986325646,
+        "max_role_delta": 2.4539536128601065e-06,
+        "max_role_frame": 210,
+        "mesh_min_pct_height": -5.677574766396607,
+        "mesh_max_pct_height": -2.0542868381378185,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "White high-top sneakers",
+          "vertex": 866,
+          "weights": {
+            "mixamorig:LeftLeg": 0.6537550687789917,
+            "mixamorig:LeftFoot": 0.317104309797287,
+            "mixamorig:LeftToeBase": 0.02914068102836609
+          }
+        },
+        "mesh_drift_pct_leg": 77.15882470080727,
+        "mesh_drift_frame": 91,
+        "mesh_drift_side": "r"
+      },
+      "axes": {
+        "max_drift_pct_leg": 2.434616764508549,
+        "drift_frame": 340,
+        "max_floor_pct_leg": 1.6201929137745403,
+        "floor_frame": 211,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 26.963140880945254,
+        "hand_pelvis_pct_arm": 31.998768015726327,
+        "hand_upper_arm_pct_arm": 30.640859933177854,
+        "knee_mae_deg": 2.3043388415004813,
+        "knee_max_deg": 2.892623357159863,
+        "elbow_mae_deg": 29.169683209479448,
+        "elbow_max_deg": 36.52263736361556,
+        "max_role_delta": 3.1018942316694985e-06,
+        "max_role_frame": 209,
+        "mesh_min_pct_height": -2.444936574422885,
+        "mesh_max_pct_height": -0.6538421929750032,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "White high-top sneakers",
+          "vertex": 784,
+          "weights": {
+            "mixamorig:LeftLeg": 0.5059906244277954,
+            "mixamorig:LeftToeBase": 0.4643692970275879,
+            "mixamorig:LeftFoot": 0.029640084132552147
+          }
+        },
+        "mesh_drift_pct_leg": 2.8592646580524606,
+        "mesh_drift_frame": 226,
+        "mesh_drift_side": "l"
+      },
+      "directions": {
+        "max_drift_pct_leg": 2.552783118029422,
+        "drift_frame": 340,
+        "max_floor_pct_leg": 0.7359659801656078,
+        "floor_frame": 154,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 9.057124576210331,
+        "hand_pelvis_pct_arm": 7.19361430510586,
+        "hand_upper_arm_pct_arm": 3.166493569869258,
+        "knee_mae_deg": 1.4751813877684266e-05,
+        "knee_max_deg": 5.78541582783032e-05,
+        "elbow_mae_deg": 0.0006015722942088421,
+        "elbow_max_deg": 0.0017103328863470324,
+        "max_role_delta": 3.1847589661183457e-06,
+        "max_role_frame": 209,
+        "mesh_min_pct_height": -1.7069973718770053,
+        "mesh_max_pct_height": -0.3131240191469248,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "White high-top sneakers",
+          "vertex": 784,
+          "weights": {
+            "mixamorig:LeftLeg": 0.5059906244277954,
+            "mixamorig:LeftToeBase": 0.4643692970275879,
+            "mixamorig:LeftFoot": 0.029640084132552147
+          }
+        },
+        "mesh_drift_pct_leg": 2.706458283402118,
+        "mesh_drift_frame": 226,
+        "mesh_drift_side": "l"
+      },
+      "retarget": {
+        "max_drift_pct_leg": 6.575502258953981e-05,
+        "drift_frame": 334,
+        "max_floor_pct_leg": 0.00011606058806557568,
+        "floor_frame": 22,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 6.4283106503219205,
+        "hand_pelvis_pct_arm": 7.45745495200724,
+        "hand_upper_arm_pct_arm": 0.43241088049504395,
+        "knee_mae_deg": 0.4998421674083605,
+        "knee_max_deg": 1.867327183284786,
+        "elbow_mae_deg": 0.25276241658142534,
+        "elbow_max_deg": 2.1675555064212233,
+        "max_role_delta": 1.7451206474691422e-05,
+        "max_role_frame": 28,
+        "mesh_min_pct_height": -1.6932871034644656,
+        "mesh_max_pct_height": -0.3651175040835916,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "White high-top sneakers",
+          "vertex": 784,
+          "weights": {
+            "mixamorig:LeftLeg": 0.5059906244277954,
+            "mixamorig:LeftToeBase": 0.4643692970275879,
+            "mixamorig:LeftFoot": 0.029640084132552147
+          }
+        },
+        "mesh_drift_pct_leg": 2.9664220486722717,
+        "mesh_drift_frame": 219,
+        "mesh_drift_side": "l"
+      }
+    },
+    "skater-athlete": {
+      "local": {
+        "max_drift_pct_leg": 8.359753423924095,
+        "drift_frame": 222,
+        "max_floor_pct_leg": 9.74786475175669,
+        "floor_frame": 208,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 72.70420482798758,
+        "hand_pelvis_pct_arm": 66.56437472902982,
+        "hand_upper_arm_pct_arm": 71.7305243971852,
+        "knee_mae_deg": 7.287987754045772,
+        "knee_max_deg": 8.26374856318639,
+        "elbow_mae_deg": 8.522967090560986,
+        "elbow_max_deg": 11.303523544107989,
+        "max_role_delta": 1.5271650895797232e-05,
+        "max_role_frame": 24,
+        "mesh_min_pct_height": 0.5111212810603785,
+        "mesh_max_pct_height": 3.33105249144727,
+        "mesh_lowest": {
+          "frame": 23,
+          "name": "char1",
+          "vertex": 150690,
+          "weights": {
+            "LeftFoot": 0.9320124983787537,
+            "LeftToeBase": 0.06798750162124634
+          }
+        },
+        "mesh_drift_pct_leg": 6.922299786649218,
+        "mesh_drift_frame": 226,
+        "mesh_drift_side": "l"
+      },
+      "axes": {
+        "max_drift_pct_leg": 3.5103660354894175,
+        "drift_frame": 226,
+        "max_floor_pct_leg": 8.923804405803349,
+        "floor_frame": 210,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 80.80462081692498,
+        "hand_pelvis_pct_arm": 87.31548425951459,
+        "hand_upper_arm_pct_arm": 84.2615707295049,
+        "knee_mae_deg": 7.2667249336656,
+        "knee_max_deg": 8.398532383379951,
+        "elbow_mae_deg": 33.08919086743047,
+        "elbow_max_deg": 65.08511832161334,
+        "max_role_delta": 1.535121592798425e-05,
+        "max_role_frame": 23,
+        "mesh_min_pct_height": 1.2856736227842365,
+        "mesh_max_pct_height": 3.5286765427409317,
+        "mesh_lowest": {
+          "frame": 23,
+          "name": "char1",
+          "vertex": 147685,
+          "weights": {
+            "LeftFoot": 0.9063836932182312,
+            "LeftLeg": 0.06513985991477966,
+            "LeftToeBase": 0.028654418885707855
+          }
+        },
+        "mesh_drift_pct_leg": 3.5105484992868616,
+        "mesh_drift_frame": 226,
+        "mesh_drift_side": "l"
+      },
+      "directions": {
+        "max_drift_pct_leg": 4.45691675518292,
+        "drift_frame": 231,
+        "max_floor_pct_leg": 3.318477400634767,
+        "floor_frame": 211,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 11.939482291376077,
+        "hand_pelvis_pct_arm": 17.88881887207639,
+        "hand_upper_arm_pct_arm": 12.040343842846791,
+        "knee_mae_deg": 9.621141925054823e-06,
+        "knee_max_deg": 3.912817533091584e-05,
+        "elbow_mae_deg": 0.00015278166252570774,
+        "elbow_max_deg": 0.00043132492071151773,
+        "max_role_delta": 1.569990171893714e-05,
+        "max_role_frame": 23,
+        "mesh_min_pct_height": 0.5553064186531543,
+        "mesh_max_pct_height": 1.0858668112796506,
+        "mesh_lowest": {
+          "frame": 151,
+          "name": "char1",
+          "vertex": 147684,
+          "weights": {
+            "LeftFoot": 0.9466066956520081,
+            "LeftToeBase": 0.041646793484687805,
+            "LeftLeg": 0.01174653135240078
+          }
+        },
+        "mesh_drift_pct_leg": 3.5260626912042805,
+        "mesh_drift_frame": 226,
+        "mesh_drift_side": "l"
+      },
+      "retarget": {
+        "max_drift_pct_leg": 1.896651179842397e-05,
+        "drift_frame": 164,
+        "max_floor_pct_leg": 5.36453964327996e-05,
+        "floor_frame": 1,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 6.666803588249177,
+        "hand_pelvis_pct_arm": 25.205732446390645,
+        "hand_upper_arm_pct_arm": 1.4633771901542931,
+        "knee_mae_deg": 3.7839360849098203,
+        "knee_max_deg": 5.6542175240384225,
+        "elbow_mae_deg": 1.5932584521599342,
+        "elbow_max_deg": 13.825137079150224,
+        "max_role_delta": 1.6031558763589776e-05,
+        "max_role_frame": 24,
+        "mesh_min_pct_height": -0.022451703203355572,
+        "mesh_max_pct_height": 0.022157846073305124,
+        "mesh_lowest": {
+          "frame": 53,
+          "name": "char1",
+          "vertex": 11147,
+          "weights": {
+            "RightFoot": 0.8880519866943359,
+            "RightLeg": 0.0841834768652916,
+            "RightToeBase": 0.02776452898979187
+          }
+        },
+        "mesh_drift_pct_leg": 1.8597554188305232,
+        "mesh_drift_frame": 129,
+        "mesh_drift_side": "l"
+      }
+    },
+    "skater-infinity": {
+      "local": {
+        "max_drift_pct_leg": 72.92165360085386,
+        "drift_frame": 96,
+        "max_floor_pct_leg": 8.283411813311787,
+        "floor_frame": 226,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 94.51660025900485,
+        "hand_pelvis_pct_arm": 89.27805326178459,
+        "hand_upper_arm_pct_arm": 92.32424997417566,
+        "knee_mae_deg": 16.906441098379535,
+        "knee_max_deg": 17.193955108394704,
+        "elbow_mae_deg": 25.245457571554724,
+        "elbow_max_deg": 41.70966620237212,
+        "max_role_delta": 3.603169024018956e-06,
+        "max_role_frame": 209,
+        "mesh_min_pct_height": -3.206424441458974,
+        "mesh_max_pct_height": 1.0152475710275553,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "White high-top sneakers",
+          "vertex": 746,
+          "weights": {
+            "mixamorig:LeftLeg": 0.719127357006073,
+            "mixamorig:LeftFoot": 0.2609705328941345,
+            "mixamorig:LeftToeBase": 0.01990208961069584
+          }
+        },
+        "mesh_drift_pct_leg": 70.62267304635753,
+        "mesh_drift_frame": 91,
+        "mesh_drift_side": "r"
+      },
+      "axes": {
+        "max_drift_pct_leg": 2.638684281465546,
+        "drift_frame": 221,
+        "max_floor_pct_leg": 9.967631484835836,
+        "floor_frame": 211,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 71.58897374596604,
+        "hand_pelvis_pct_arm": 69.45709307298465,
+        "hand_upper_arm_pct_arm": 75.65141988265952,
+        "knee_mae_deg": 5.432396279693344,
+        "knee_max_deg": 6.600678186309693,
+        "elbow_mae_deg": 21.946293982183526,
+        "elbow_max_deg": 55.533656351690524,
+        "max_role_delta": 4.766150195159207e-06,
+        "max_role_frame": 209,
+        "mesh_min_pct_height": 0.9820187098326493,
+        "mesh_max_pct_height": 3.3431114505522244,
+        "mesh_lowest": {
+          "frame": 151,
+          "name": "White high-top sneakers",
+          "vertex": 784,
+          "weights": {
+            "mixamorig:LeftLeg": 0.5059906244277954,
+            "mixamorig:LeftToeBase": 0.4643692970275879,
+            "mixamorig:LeftFoot": 0.029640084132552147
+          }
+        },
+        "mesh_drift_pct_leg": 2.241421899098032,
+        "mesh_drift_frame": 136,
+        "mesh_drift_side": "l"
+      },
+      "directions": {
+        "max_drift_pct_leg": 5.148294286364546,
+        "drift_frame": 231,
+        "max_floor_pct_leg": 4.458557759885363,
+        "floor_frame": 211,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 6.178724185678796,
+        "hand_pelvis_pct_arm": 17.208844869528292,
+        "hand_upper_arm_pct_arm": 8.84371300806128,
+        "knee_mae_deg": 1.5138107654729301e-05,
+        "knee_max_deg": 5.5616081020559704e-05,
+        "elbow_mae_deg": 0.00014264905950602073,
+        "elbow_max_deg": 0.00042528554151033404,
+        "max_role_delta": 3.833008620885022e-06,
+        "max_role_frame": 208,
+        "mesh_min_pct_height": -0.6643936899219265,
+        "mesh_max_pct_height": 0.7090615117071577,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "White high-top sneakers",
+          "vertex": 784,
+          "weights": {
+            "mixamorig:LeftLeg": 0.5059906244277954,
+            "mixamorig:LeftToeBase": 0.4643692970275879,
+            "mixamorig:LeftFoot": 0.029640084132552147
+          }
+        },
+        "mesh_drift_pct_leg": 4.5348950638865615,
+        "mesh_drift_frame": 136,
+        "mesh_drift_side": "l"
+      },
+      "retarget": {
+        "max_drift_pct_leg": 6.575502258953981e-05,
+        "drift_frame": 334,
+        "max_floor_pct_leg": 0.00011606058806557568,
+        "floor_frame": 22,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 8.690519432215375,
+        "hand_pelvis_pct_arm": 22.78633508288605,
+        "hand_upper_arm_pct_arm": 1.8143660854103845,
+        "knee_mae_deg": 4.238774323015664,
+        "knee_max_deg": 5.548776970036922,
+        "elbow_mae_deg": 1.8113908545081914,
+        "elbow_max_deg": 14.419879564722663,
+        "max_role_delta": 1.7451206474691422e-05,
+        "max_role_frame": 28,
+        "mesh_min_pct_height": -1.6932871034644656,
+        "mesh_max_pct_height": -0.3651175040835916,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "White high-top sneakers",
+          "vertex": 784,
+          "weights": {
+            "mixamorig:LeftLeg": 0.5059906244277954,
+            "mixamorig:LeftToeBase": 0.4643692970275879,
+            "mixamorig:LeftFoot": 0.029640084132552147
+          }
+        },
+        "mesh_drift_pct_leg": 2.9664220486722717,
+        "mesh_drift_frame": 219,
+        "mesh_drift_side": "l"
+      }
+    },
+    "infinity-athlete": {
+      "local": {
+        "max_drift_pct_leg": 86.08204778159512,
+        "drift_frame": 91,
+        "max_floor_pct_leg": 13.802893445413796,
+        "floor_frame": 211,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 62.63380687921748,
+        "hand_pelvis_pct_arm": 64.3762044149542,
+        "hand_upper_arm_pct_arm": 63.77874715956209,
+        "knee_mae_deg": 23.352587525338947,
+        "knee_max_deg": 24.477793333546956,
+        "elbow_mae_deg": 28.766864681231635,
+        "elbow_max_deg": 31.28217736208373,
+        "max_role_delta": 1.6253502426130094e-05,
+        "max_role_frame": 23,
+        "mesh_min_pct_height": -5.937545793038458,
+        "mesh_max_pct_height": -1.8895331628474978,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "char1",
+          "vertex": 148047,
+          "weights": {
+            "LeftFoot": 0.7244904041290283,
+            "LeftToeBase": 0.2755095660686493
+          }
+        },
+        "mesh_drift_pct_leg": 86.13564486382305,
+        "mesh_drift_frame": 91,
+        "mesh_drift_side": "r"
+      },
+      "axes": {
+        "max_drift_pct_leg": 2.3549620056720064,
+        "drift_frame": 339,
+        "max_floor_pct_leg": 1.8838117411341908,
+        "floor_frame": 211,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 26.782551260044187,
+        "hand_pelvis_pct_arm": 34.54972778794498,
+        "hand_upper_arm_pct_arm": 30.918816674793387,
+        "knee_mae_deg": 2.647393035723329,
+        "knee_max_deg": 3.150171535077117,
+        "elbow_mae_deg": 28.13846344207274,
+        "elbow_max_deg": 34.96941369295388,
+        "max_role_delta": 1.5747378253026984e-05,
+        "max_role_frame": 23,
+        "mesh_min_pct_height": -0.03749989288767105,
+        "mesh_max_pct_height": 0.4546156121520209,
+        "mesh_lowest": {
+          "frame": 53,
+          "name": "char1",
+          "vertex": 11115,
+          "weights": {
+            "RightFoot": 0.9142147302627563,
+            "RightLeg": 0.048409949988126755,
+            "RightToeBase": 0.037375327199697495
+          }
+        },
+        "mesh_drift_pct_leg": 3.525519863106115,
+        "mesh_drift_frame": 339,
+        "mesh_drift_side": "r"
+      },
+      "directions": {
+        "max_drift_pct_leg": 2.55995255895955,
+        "drift_frame": 340,
+        "max_floor_pct_leg": 0.6598383761234351,
+        "floor_frame": 155,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 9.117220402807577,
+        "hand_pelvis_pct_arm": 7.265134604393338,
+        "hand_upper_arm_pct_arm": 3.1610658096107387,
+        "knee_mae_deg": 2.9341019563424966e-05,
+        "knee_max_deg": 0.0001115890642253703,
+        "elbow_mae_deg": 0.0005726297301179992,
+        "elbow_max_deg": 0.0014624766243969134,
+        "max_role_delta": 1.593971994419197e-05,
+        "max_role_frame": 23,
+        "mesh_min_pct_height": -0.20090500046017254,
+        "mesh_max_pct_height": -0.002023769234467689,
+        "mesh_lowest": {
+          "frame": 83,
+          "name": "char1",
+          "vertex": 147685,
+          "weights": {
+            "LeftFoot": 0.9063836932182312,
+            "LeftLeg": 0.06513985991477966,
+            "LeftToeBase": 0.028654418885707855
+          }
+        },
+        "mesh_drift_pct_leg": 3.756747396321287,
+        "mesh_drift_frame": 339,
+        "mesh_drift_side": "r"
+      },
+      "retarget": {
+        "max_drift_pct_leg": 1.896651179842397e-05,
+        "drift_frame": 164,
+        "max_floor_pct_leg": 5.36453964327996e-05,
+        "floor_frame": 1,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 6.4283106503219205,
+        "hand_pelvis_pct_arm": 7.45745495200724,
+        "hand_upper_arm_pct_arm": 0.43241088049504395,
+        "knee_mae_deg": 0.4998421674083605,
+        "knee_max_deg": 1.867327183284786,
+        "elbow_mae_deg": 0.25276241658142534,
+        "elbow_max_deg": 2.1675555064212233,
+        "max_role_delta": 1.6031558763589776e-05,
+        "max_role_frame": 24,
+        "mesh_min_pct_height": -0.022451703203355572,
+        "mesh_max_pct_height": 0.022157846073305124,
+        "mesh_lowest": {
+          "frame": 53,
+          "name": "char1",
+          "vertex": 11147,
+          "weights": {
+            "RightFoot": 0.8880519866943359,
+            "RightLeg": 0.0841834768652916,
+            "RightToeBase": 0.02776452898979187
+          }
+        },
+        "mesh_drift_pct_leg": 1.8597554188305232,
+        "mesh_drift_frame": 129,
+        "mesh_drift_side": "l"
+      }
+    },
+    "infinity-skater": {
+      "local": {
+        "max_drift_pct_leg": 79.91334435524222,
+        "drift_frame": 94,
+        "max_floor_pct_leg": 12.768871718911031,
+        "floor_frame": 211,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 93.68389859819928,
+        "hand_pelvis_pct_arm": 105.7625786359829,
+        "hand_upper_arm_pct_arm": 99.18798664099859,
+        "knee_mae_deg": 17.1049133915458,
+        "knee_max_deg": 17.246551466530534,
+        "elbow_mae_deg": 42.65225558614612,
+        "elbow_max_deg": 50.40789418667934,
+        "max_role_delta": 2.174163297515535e-06,
+        "max_role_frame": 207,
+        "mesh_min_pct_height": -5.38643943824384,
+        "mesh_max_pct_height": -1.3462962401122922,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "characterLargeFemale",
+          "vertex": 285,
+          "weights": {
+            "LeftToes": 1.0
+          }
+        },
+        "mesh_drift_pct_leg": 80.56258191756622,
+        "mesh_drift_frame": 91,
+        "mesh_drift_side": "r"
+      },
+      "axes": {
+        "max_drift_pct_leg": 3.4259506833942472,
+        "drift_frame": 338,
+        "max_floor_pct_leg": 3.4741088370382345,
+        "floor_frame": 155,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 67.46748440816394,
+        "hand_pelvis_pct_arm": 76.39654333967488,
+        "hand_upper_arm_pct_arm": 72.03742892560618,
+        "knee_mae_deg": 3.771486159044486,
+        "knee_max_deg": 5.210702800072383,
+        "elbow_mae_deg": 40.456873235698325,
+        "elbow_max_deg": 59.99685220931032,
+        "max_role_delta": 2.201246398520103e-06,
+        "max_role_frame": 114,
+        "mesh_min_pct_height": -1.2322974284924701,
+        "mesh_max_pct_height": -0.18358154449661573,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "characterLargeFemale",
+          "vertex": 757,
+          "weights": {
+            "RightToes": 1.0
+          }
+        },
+        "mesh_drift_pct_leg": 3.373311200890338,
+        "mesh_drift_frame": 339,
+        "mesh_drift_side": "r"
+      },
+      "directions": {
+        "max_drift_pct_leg": 5.29368018259607,
+        "drift_frame": 231,
+        "max_floor_pct_leg": 2.8552559686145615,
+        "floor_frame": 214,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 5.760582347698209,
+        "hand_pelvis_pct_arm": 17.943328068119584,
+        "hand_upper_arm_pct_arm": 8.748358615683182,
+        "knee_mae_deg": 2.969625163116163e-05,
+        "knee_max_deg": 9.046724969863362e-05,
+        "elbow_mae_deg": 0.0005701101629679665,
+        "elbow_max_deg": 0.0014311400510393923,
+        "max_role_delta": 2.541602257653842e-06,
+        "max_role_frame": 113,
+        "mesh_min_pct_height": -1.03289902289277,
+        "mesh_max_pct_height": -0.4786284137654202,
+        "mesh_lowest": {
+          "frame": 211,
+          "name": "characterLargeFemale",
+          "vertex": 757,
+          "weights": {
+            "RightToes": 1.0
+          }
+        },
+        "mesh_drift_pct_leg": 5.136383363507321,
+        "mesh_drift_frame": 136,
+        "mesh_drift_side": "l"
+      },
+      "retarget": {
+        "max_drift_pct_leg": 5.122057740178491e-05,
+        "drift_frame": 24,
+        "max_floor_pct_leg": 0.000364440797223876,
+        "floor_frame": 278,
+        "different_foot_frames": 0,
+        "hand_head_pct_arm": 8.690519432215375,
+        "hand_pelvis_pct_arm": 22.78633508288605,
+        "hand_upper_arm_pct_arm": 1.8143660854103845,
+        "knee_mae_deg": 4.238774323015664,
+        "knee_max_deg": 5.548776970036922,
+        "elbow_mae_deg": 1.8113908545081914,
+        "elbow_max_deg": 14.419879564722663,
+        "max_role_delta": 8.411300502778e-06,
+        "max_role_frame": 87,
+        "mesh_min_pct_height": -0.0011599176487959617,
+        "mesh_max_pct_height": 1.534714188644967e-05,
+        "mesh_lowest": {
+          "frame": 113,
+          "name": "characterLargeFemale",
+          "vertex": 765,
+          "weights": {
+            "RightToes": 1.0
+          }
+        },
+        "mesh_drift_pct_leg": 0.00017678664673665093,
+        "mesh_drift_frame": 31,
+        "mesh_drift_side": "r"
+      }
+    }
+  },
+  "blender": "5.3.0",
+  "plan_id": "efff980a0195822b3cc0b12388a45d00a162b948fbeb751354489558a79de139",
+  "frames": 360,
+  "fps": 30,
+  "trial": {
+    "bpm": 120,
+    "beats": 24,
+    "style": "kpop",
+    "footwork": [
+      "step_touch",
+      "travel",
+      "still"
+    ],
+    "mesh_frames": [
+      1,
+      9,
+      16,
+      23,
+      31,
+      39,
+      46,
+      53,
+      61,
+      69,
+      76,
+      83,
+      91,
+      99,
+      106,
+      113,
+      121,
+      129,
+      136,
+      143,
+      151,
+      159,
+      166,
+      173,
+      181,
+      189,
+      196,
+      203,
+      211,
+      219,
+      226,
+      233,
+      241,
+      249,
+      256,
+      263,
+      271,
+      279,
+      286,
+      293,
+      301,
+      309,
+      316,
+      323,
+      331,
+      339,
+      346,
+      353
+    ],
+    "selection_height_ratio": 0.005,
+    "comparison_frames": [
+      30,
+      165,
+      285
+    ]
+  },
+  "median_by_method": {
+    "local": {
+      "max_drift_pct_leg": 75.59831260165618,
+      "max_floor_pct_leg": 11.258368235333862,
+      "hand_head_pct_arm": 72.08651436001787,
+      "hand_pelvis_pct_arm": 76.72490988763596,
+      "hand_upper_arm_pct_arm": 74.14917311921315,
+      "elbow_mae_deg": 16.884212331057853,
+      "knee_mae_deg": 17.00567724496267,
+      "mesh_drift_pct_leg": 73.8907488735824
+    },
+    "axes": {
+      "max_drift_pct_leg": 3.0166006008909507,
+      "max_floor_pct_leg": 3.9007313329528865,
+      "hand_head_pct_arm": 69.52822907706499,
+      "hand_pelvis_pct_arm": 72.92681820632976,
+      "hand_upper_arm_pct_arm": 73.84442440413285,
+      "elbow_mae_deg": 29.282209568026694,
+      "knee_mae_deg": 4.601941219368915,
+      "mesh_drift_pct_leg": 3.246490456898536
+    },
+    "directions": {
+      "max_drift_pct_leg": 4.429066848420353,
+      "max_floor_pct_leg": 2.646443539831855,
+      "hand_head_pct_arm": 9.087172489508955,
+      "hand_pelvis_pct_arm": 17.54883187080234,
+      "hand_upper_arm_pct_arm": 8.796035811872231,
+      "elbow_mae_deg": 0.0005713699465429828,
+      "knee_mae_deg": 1.4944960766206784e-05,
+      "mesh_drift_pct_leg": 3.660421401907164
+    },
+    "retarget": {
+      "max_drift_pct_leg": 5.122057740178491e-05,
+      "max_floor_pct_leg": 0.00011606058806557568,
+      "hand_head_pct_arm": 6.666803588249177,
+      "hand_pelvis_pct_arm": 22.78633508288605,
+      "hand_upper_arm_pct_arm": 1.4633771901542931,
+      "elbow_mae_deg": 1.5932584521599342,
+      "knee_mae_deg": 3.7839360849098203,
+      "mesh_drift_pct_leg": 1.8597554188305232
+    }
+  }
+}
