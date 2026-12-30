@@ -1,0 +1,109 @@
+{
+  "style": "pop",
+  "character": "踊り手は隣にいる相手へ移動の合図を送ります。",
+  "concept": "踊り手は横へ踏み出した足に反対の足を寄せます。踊り手は片腕を移動先へ開き、次の一歩で腕を腰へ戻します。",
+  "sections": {
+    "往復": {
+      "footwork": "step_touch",
+      "motifs": ["send", "return"],
+      "lead": "l",
+      "bounce": 0.97
+    }
+  },
+  "motifs": {
+    "send": [
+      [0, "drift", "waist"],
+      [1, "open", "waist", 0.17],
+      [1.95, "center", "pocket"],
+      [3, "low", "wing"]
+    ],
+    "return": [
+      [0, "pocket", "low"],
+      [1.1, "wing", "waist"],
+      [2.02, "angle", "scoop"],
+      [3.15, "low", "low"]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "full",
+      "angle": 8,
+      "follow": 0.25
+    }
+  ],
+  "footprints": [
+    {
+      "beat": 0.95,
+      "side": "l",
+      "x": 0.402,
+      "front": 0.01,
+      "air": 0.57,
+      "yaw": 9,
+      "lift": 0.083
+    },
+    {
+      "beat": 1.74,
+      "side": "r",
+      "x": 0.102,
+      "front": 0,
+      "air": 0.46,
+      "yaw": 6,
+      "lift": 0.05
+    },
+    {
+      "beat": 2.96,
+      "side": "r",
+      "x": -0.215,
+      "front": -0.03,
+      "air": 0.71,
+      "yaw": -7,
+      "lift": 0.083
+    },
+    {
+      "beat": 3.85,
+      "side": "l",
+      "x": 0.116,
+      "front": -0.04,
+      "air": 0.57,
+      "yaw": -4,
+      "lift": 0.083
+    },
+    {
+      "beat": 4.96,
+      "side": "r",
+      "x": -0.434,
+      "front": 0.02,
+      "air": 0.65,
+      "yaw": -9,
+      "lift": 0.083
+    },
+    {
+      "beat": 5.77,
+      "side": "l",
+      "x": -0.12,
+      "front": 0.03,
+      "air": 0.47,
+      "yaw": -4,
+      "lift": 0.05
+    },
+    {
+      "beat": 6.91,
+      "side": "l",
+      "x": 0.216,
+      "front": 0.01,
+      "air": 0.66,
+      "yaw": 5,
+      "lift": 0.083
+    },
+    {
+      "beat": 7.84,
+      "side": "r",
+      "x": -0.172,
+      "front": 0,
+      "air": 0.58,
+      "yaw": 1,
+      "lift": 0.083
+    }
+  ]
+}

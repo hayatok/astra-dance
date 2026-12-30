@@ -1,0 +1,181 @@
+{
+  "style": "pop",
+  "character": "踊り手は冒頭で舞台の奥を見回し、最後のサビで正面の観客に合図を返します。",
+  "concept": "踊り手は低く手を差し出す形を導入と間奏で繰り返します。踊り手は最初のサビで手を横から高く上げ、二度目には反対の手で同じ合図を送りながら前へ進みます。",
+  "sections": {
+    "導入": {
+      "footwork": "still",
+      "motifs": ["find"],
+      "lead": "r",
+      "bounce": 0.45
+    },
+    "問い": {
+      "footwork": "step_touch",
+      "motifs": ["question", "wait"],
+      "lead": "l",
+      "groove": "down"
+    },
+    "高まり": {
+      "footwork": "diagonal",
+      "motifs": ["rise_a", "rise_b"],
+      "lead": "r",
+      "travel": [0.04, 0.18],
+      "sharpness": 0.58
+    },
+    "合図": {
+      "footwork": "open_close",
+      "motifs": ["hook", "echo_hook"],
+      "lead": "l",
+      "theme": "合図",
+      "sharpness": 0.67
+    },
+    "間奏": {
+      "footwork": "wide",
+      "motifs": ["find"],
+      "lead": "l",
+      "yaw": -12,
+      "groove": "down"
+    },
+    "応答": {
+      "footwork": "travel",
+      "motifs": ["hook", "echo_hook"],
+      "lead": "r",
+      "theme": "合図",
+      "travel": [-0.08, 0.29],
+      "yaw": 8
+    },
+    "余韻": {
+      "footwork": "sway",
+      "motifs": ["unfold", "last"],
+      "lead": "r",
+      "bounce": 0.43
+    }
+  },
+  "motifs": {
+    "find": [
+      [0, "drift", "rest", 0.24],
+      [1.46, "scoop", "drift"],
+      [2.5, "offer", "waist", 0.28],
+      [3.36, "pocket", "waist"]
+    ],
+    "question": [
+      [0, "center", "waist"],
+      [1, "open", "low"],
+      [2.3, "signal", "heart"],
+      [3.44, "waist", "wing"]
+    ],
+    "wait": [
+      [0, "angle", "pocket"],
+      [1.45, "guard", "offer"],
+      [2.36, "wing", "heart"],
+      [3.46, "low", "waist"]
+    ],
+    "rise_a": [
+      [0, "scoop", "low"],
+      [1.04, "offer", "center"],
+      [1.92, "wing", "elbow"],
+      [3.03, "open", "guard"]
+    ],
+    "rise_b": [
+      [0, "reach", "low"],
+      [0.98, "star", "wing"],
+      [2, "wave", "center"],
+      [3.22, "guard", "offer"]
+    ],
+    "hook": [
+      [0, "open", "heart", 0.3],
+      [1.19, "wave", "center"],
+      [2.04, "high", "wing", 0.33],
+      [3.38, "offer", "pocket"]
+    ],
+    "echo_hook": [
+      [0, "star", "heart", 0.32],
+      [1.16, "wing", "guard"],
+      [2.26, "open", "low", 0.28],
+      [3.42, "scoop", "waist"]
+    ],
+    "unfold": [
+      [0, "offer", "waist"],
+      [1.35, "open", "wing"],
+      [2.56, "low", "angle"],
+      [3.36, "pocket", "low"]
+    ],
+    "last": [
+      [0, "heart", "low", 0.32],
+      [1.36, "star", "waist"],
+      [2.57, "offer", "heart", 1.42]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "medium",
+      "angle": [-16, -7],
+      "span": 0.96
+    },
+    {
+      "beat": 4,
+      "mode": "full",
+      "angle": 5
+    },
+    {
+      "beat": 12,
+      "mode": "full",
+      "angle": [-12, 4]
+    },
+    {
+      "beat": 20,
+      "mode": "full",
+      "angle": 2,
+      "follow": 0.25
+    },
+    {
+      "beat": 28,
+      "mode": "medium",
+      "angle": [19, 11],
+      "span": 0.99
+    },
+    {
+      "beat": 32,
+      "mode": "full",
+      "angle": [12, 0]
+    },
+    {
+      "beat": 40,
+      "mode": "full",
+      "angle": [0, -12]
+    },
+    {
+      "beat": 44,
+      "mode": "medium",
+      "angle": 0,
+      "span": 1
+    }
+  ],
+  "cues": [
+    {
+      "beat": 20,
+      "l": "open",
+      "r": "heart",
+      "hold": 0.39,
+      "settle": 0.73,
+      "label": "踊り手は最初のサビで左腕を開きます。"
+    },
+    {
+      "beat": 32,
+      "l": "heart",
+      "r": "star",
+      "hold": 0.39,
+      "settle": 0.78,
+      "label": "踊り手は二度目のサビで右腕を斜めに上げます。"
+    },
+    {
+      "beat": 46.57,
+      "l": "offer",
+      "r": "heart",
+      "hold": 1.43,
+      "settle": 0.95,
+      "label": "踊り手は左手を客席へ差し出します。"
+    }
+  ]
+}

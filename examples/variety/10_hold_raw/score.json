@@ -1,0 +1,33 @@
+{
+  "schema": "astra.score/1",
+  "meter": 4,
+  "times": [0, 0.545454545, 1.090909091, 1.636363636, 2.181818182, 2.727272727, 3.272727273, 3.818181818, 4.363636364],
+  "sections": [
+    {
+      "name": "構え",
+      "role": "verse",
+      "start": 0,
+      "end": 4,
+      "energy": 0.61
+    },
+    {
+      "name": "保持",
+      "role": "outro",
+      "start": 4,
+      "end": 8,
+      "energy": 0.79
+    }
+  ],
+  "accents": [
+    {
+      "beat": 4,
+      "kind": "drum",
+      "strength": 1
+    },
+    {
+      "beat": 6.67,
+      "kind": "vocal",
+      "strength": 0.9
+    }
+  ]
+}

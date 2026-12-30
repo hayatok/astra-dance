@@ -1,0 +1,89 @@
+{
+  "style": "kpop",
+  "character": "踊り手は強い打音を聞いて腰を沈め、次の合図で姿勢をはっきり変えます。",
+  "concept": "踊り手は足を開閉し、胸の前で肘を折る動きと斜めへ片腕を突き出す動きを交互に使います。踊り手は後半で両足の幅を保ちながら胸の向きを切り替えます。",
+  "sections": {
+    "切替": {
+      "footwork": "open_close",
+      "motifs": ["strike", "sweep"],
+      "lead": "l",
+      "sharpness": 0.93,
+      "stride": 1.08,
+      "phase": 0.016
+    },
+    "静止": {
+      "footwork": "wide",
+      "motifs": ["brace", "strike"],
+      "lead": "r",
+      "sharpness": 0.86,
+      "bounce": 1.08,
+      "yaw": -12
+    }
+  },
+  "motifs": {
+    "strike": [
+      [0, "punch", "guard", 0.28],
+      [0.98, "elbow", "angle"],
+      [1.72, "open", "center"],
+      [2.81, "waist", "guard"],
+      [3.39, "angle", "waist"]
+    ],
+    "sweep": [
+      [0, "reach", "angle", 0.26],
+      [1.2, "center", "elbow"],
+      [2.13, "wing", "pocket", 0.26],
+      [3.13, "guard", "guard"]
+    ],
+    "brace": [
+      [0, "angle", "elbow", 0.31],
+      [0.9, "scoop", "guard"],
+      [2.06, "guard", "snap", 0.17],
+      [3.11, "low", "elbow"]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "full",
+      "angle": [-12, 4]
+    },
+    {
+      "beat": 8,
+      "mode": "medium",
+      "angle": [17, 6],
+      "span": 0.94
+    },
+    {
+      "beat": 12,
+      "mode": "full",
+      "angle": 0,
+      "follow": 0
+    }
+  ],
+  "cues": [
+    {
+      "beat": 0,
+      "l": "punch",
+      "r": "guard",
+      "hold": 0.34,
+      "settle": 0.72,
+      "label": "踊り手は左手の突きを一瞬保ちます。"
+    },
+    {
+      "beat": 8,
+      "l": "elbow",
+      "r": "angle",
+      "hold": 0.45,
+      "settle": 0.83,
+      "label": "踊り手は胸を斜めに向けて肘を止めます。"
+    },
+    {
+      "beat": 12,
+      "l": "punch",
+      "r": "guard",
+      "hold": 0.39,
+      "settle": 0.85,
+      "label": "踊り手は冒頭と同じ形を見せます。"
+    }
+  ]
+}

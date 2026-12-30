@@ -1,0 +1,63 @@
+{
+  "style": "jazz",
+  "character": "踊り手は照明が変わる合図で姿勢を保ち、胸と腕を順に解きます。",
+  "concept": "踊り手は腕を下からすくって斜めへ伸ばします。踊り手は打音に合わせて片腕を高く保ち、次の合図で両腕を横へ開きます。",
+  "sections": {
+    "構え": {
+      "footwork": "march",
+      "motifs": ["gather"],
+      "lead": "l",
+      "groove": "up"
+    },
+    "保持": {
+      "footwork": "sway",
+      "motifs": ["strike_hold"],
+      "lead": "r",
+      "bounce": 0.6
+    }
+  },
+  "motifs": {
+    "gather": [
+      [0, "pocket", "waist"],
+      [1.15, "scoop", "low"],
+      [2.06, "guard", "center"],
+      [3.08, "star", "wing"]
+    ],
+    "strike_hold": [
+      [0, "high", "low", 0.82],
+      [1.85, "elbow", "elbow"],
+      [2.67, "open", "open", 1.1]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "full",
+      "angle": [-17, -5]
+    },
+    {
+      "beat": 4,
+      "mode": "full",
+      "angle": 0,
+      "follow": 0
+    }
+  ],
+  "cues": [
+    {
+      "beat": 4,
+      "l": "low",
+      "r": "high",
+      "hold": 0.89,
+      "settle": 0,
+      "label": "踊り手は照明の合図で右腕を高く保ちます。"
+    },
+    {
+      "beat": 6.67,
+      "l": "open",
+      "r": "open",
+      "hold": 1.33,
+      "settle": 0,
+      "label": "踊り手は正面へ両腕を開きます。"
+    }
+  ]
+}

@@ -1,0 +1,5743 @@
+{
+  "schema": "astra.variety/1",
+  "version": "0.4.0",
+  "sources": {
+    "assessment": "a99094aef00956c191c14b7b5b8807b6ea9d969b83a20b57778c37eb82872e48",
+    "camera": "79b0fef851e3835dfd3265c1a304c5b672d9d8ebc9c436e9d00f10464054a995",
+    "clearance": "6754123c33580d9b4069cc77c20ccffa4f035328a9e44f86cce6ef30407142e6",
+    "diagram": "8fd8091dd5cd82e461dfeeab5b4ae062690b66e9ad46064d6c936907ea51e018",
+    "kinematics": "60f53c41ccb50071ef183c34bd6e5d14b623121f7aca5eb3daa6f9c8797ad988",
+    "motion": "d147d974eac7df1b9f49c783b62d4667624dc79d698dfe1a0883ad0e82c81e72",
+    "music": "b46c2d1e3748fe991a340dc9062d8cebd187cddf4808956604b0703eabda7370",
+    "phrasing": "b06ccde7f7a3466c18b17c4e05aaf5d87b12fba7181e652b4bcfd8b184f06d4e",
+    "plan": "bdb604741b2a266b871d40729861f5ed02cd80ff7682428faf14e6831f42096d",
+    "quality": "067a343ff7e995b424188c1ef96e2a31156d926f7244f8ada22a9200b7301043",
+    "reference": "03d170c35bacffd6eb8eb7148bdb012463a5c738ec1f0507cc19c243007317a3",
+    "refine": "af7cc5c560f44cd731cfefbad9c3bfdf84fbb2d5a3418e3635ceb152c8a35013",
+    "rig": "c9877e159b012276a18c96fbb9ba8a6bb2904af94f4995173bbd81cde5b9afe3",
+    "tracks": "be9a1b2738f544220527587f2009f37d9ba0466c64b782dbf1073b39de5e3884"
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "pillow": "13.0.0",
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "fps": 30,
+  "rigs": {
+    "Athlete": {
+      "signature": "1703c0945d03ca3ccea99d48273587d0ccb625ec9fe31c94f3ecfe8b0b8857a6",
+      "height": 1.72,
+      "bones": 24,
+      "leg": 0.7456371,
+      "unit_scale": 1.0
+    },
+    "Skater": {
+      "signature": "21350280f7aee6b721053ec75afc7eefd4f3731fcfa9e6b387684b97f321ac92",
+      "height": 3.082736,
+      "bones": 45,
+      "leg": 1.2347685,
+      "unit_scale": 1.0
+    },
+    "Infinity": {
+      "signature": "a2711cafd5f4b69f39a3e416057da0a35ea4fd09f8877775e1ba4fbd71d963a0",
+      "height": 1.624817,
+      "bones": 53,
+      "leg": 0.775457,
+      "unit_scale": 1.0
+    }
+  },
+  "originals": [
+    "01_pulse",
+    "02_steps",
+    "03_isolation",
+    "04_chain",
+    "05_idol",
+    "06_cuts",
+    "07_linger",
+    "08_fast",
+    "09_turn",
+    "10_hold",
+    "11_fixed",
+    "12_story",
+    "13_tempo",
+    "14_upper_swap",
+    "15_half_tempo"
+  ],
+  "variants": [
+    "05_idol_open",
+    "10_hold_raw",
+    "12_story_retimed"
+  ],
+  "time_originals": {
+    "generate": {
+      "min_s": 0.030408,
+      "median_s": 0.053058,
+      "p90_s": 0.0984684,
+      "max_s": 0.18594,
+      "sum_s": 2.822748
+    },
+    "repeat": {
+      "min_s": 0.030492,
+      "median_s": 0.053863,
+      "p90_s": 0.096774,
+      "max_s": 0.146113,
+      "sum_s": 2.717622
+    },
+    "evaluate": {
+      "min_s": 0.034184,
+      "median_s": 0.054884,
+      "p90_s": 0.1113322,
+      "max_s": 0.176052,
+      "sum_s": 3.031643
+    },
+    "camera": {
+      "min_s": 0.014138,
+      "median_s": 0.02428,
+      "p90_s": 0.0432616,
+      "max_s": 0.087339,
+      "sum_s": 1.322451
+    }
+  },
+  "cases": {
+    "01_pulse": {
+      "id": "edc1479b9d88127ad5bc7e0543c3cc044b2826525262d10128457514513b4cf4",
+      "plan_time": {
+        "wall_s": 0.001026,
+        "cpu_s": 0.0
+      },
+      "beats": 8,
+      "seconds": 5.2173913,
+      "phrases": 1,
+      "keys": 8,
+      "shots": 1,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.047136,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.046088,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.019465,
+              "cpu_s": 0.0
+            },
+            "repeat": {
+              "wall_s": 0.101482,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 157,
+          "motion_id": "97743780ed775bbf7265f776fef8bea56cb116fa9582037e4f7315428f9f363d",
+          "bytes": 331949,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 0,
+            "hip_range_z_legs": 0.0906977,
+            "hip_end_xy_legs": [
+              -0.0064763,
+              -6.75e-05
+            ],
+            "shoulder_angle_span_deg": 24.5705195,
+            "wrist_path_legs": 2.65617,
+            "wrist_speed_p90_legs_s": 0.9116,
+            "wrist_jerk_p95_legs_s3": 88.4675,
+            "support_p90_legs": 0.0618,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 110.78832,
+            "max_angular_deg_s": 301.8970687,
+            "holds": {
+              "planned_s": 0.1333,
+              "measured_s": 0.1
+            },
+            "identified_landings": {
+              "n": 0,
+              "signed_p50_beats": null,
+              "absolute_p90_beats": null
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.104119,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.058507,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.022864,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.034561,
+              "cpu_s": 0.03125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 157,
+          "motion_id": "bf04023efde995ff62bf749b3f92b6a831e2b433b72b7b972a19e1be5e5fbeba",
+          "bytes": 345196,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 0,
+            "hip_range_z_legs": 0.0909595,
+            "hip_end_xy_legs": [
+              -0.0064764,
+              -6.75e-05
+            ],
+            "shoulder_angle_span_deg": 24.4531928,
+            "wrist_path_legs": 2.97485,
+            "wrist_speed_p90_legs_s": 1.0318,
+            "wrist_jerk_p95_legs_s3": 98.5234,
+            "support_p90_legs": 0.1042,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 108.8767071,
+            "max_angular_deg_s": 287.8758653,
+            "holds": {
+              "planned_s": 0.1333,
+              "measured_s": 0.1
+            },
+            "identified_landings": {
+              "n": 0,
+              "signed_p50_beats": null,
+              "absolute_p90_beats": null
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.041845,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.045596,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.015948,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.045029,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 157,
+          "motion_id": "8b7a7879628667d398143ec9cbb336f3cd4a65b7899daeed822581bbb5304c25",
+          "bytes": 348653,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 0,
+            "hip_range_z_legs": 0.0906447,
+            "hip_end_xy_legs": [
+              -0.0064763,
+              -6.74e-05
+            ],
+            "shoulder_angle_span_deg": 24.4651761,
+            "wrist_path_legs": 2.55728,
+            "wrist_speed_p90_legs_s": 0.8675,
+            "wrist_jerk_p95_legs_s3": 82.7954,
+            "support_p90_legs": 0.0902,
+            "max_slide_mm": 0.0002,
+            "max_float_mm": 0.0003,
+            "max_knee_deg_s": 112.1123268,
+            "max_angular_deg_s": 292.4515456,
+            "holds": {
+              "planned_s": 0.1333,
+              "measured_s": 0.1
+            },
+            "identified_landings": {
+              "n": 0,
+              "signed_p50_beats": null,
+              "absolute_p90_beats": null
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        }
+      },
+      "bpm_per_beat": [
+        92.0,
+        92.0,
+        92.0,
+        92.0,
+        92.0,
+        92.0,
+        92.0,
+        92.0
+      ],
+      "frames_used": {
+        "sequence": [
+          39,
+          40,
+          41,
+          42,
+          43
+        ],
+        "overview": [
+          1,
+          41,
+          79,
+          118,
+          157
+        ]
+      },
+      "common": true
+    },
+    "02_steps": {
+      "id": "3314f57fd0c89bd134e81ade5a185fcc089e1c233a592449bc5ca681301a6f35",
+      "plan_time": {
+        "wall_s": 0.000401,
+        "cpu_s": 0.0
+      },
+      "beats": 8,
+      "seconds": 4.4444444,
+      "phrases": 1,
+      "keys": 8,
+      "shots": 1,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.030408,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.046134,
+              "cpu_s": 0.03125
+            },
+            "camera": {
+              "wall_s": 0.019133,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.039875,
+              "cpu_s": 0.03125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 134,
+          "motion_id": "039d0030d74a14f418a624d85f4ba847051633871e104494fbd278dc719389a3",
+          "bytes": 289691,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 8,
+            "hip_range_z_legs": 0.081237,
+            "hip_end_xy_legs": [
+              0.0769398,
+              0.0064975
+            ],
+            "shoulder_angle_span_deg": 33.4151783,
+            "wrist_path_legs": 5.08862,
+            "wrist_speed_p90_legs_s": 1.8089,
+            "wrist_jerk_p95_legs_s3": 200.3146,
+            "support_p90_legs": 0.1785,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 289.2392906,
+            "max_angular_deg_s": 512.0026172,
+            "holds": {
+              "planned_s": 0,
+              "measured_s": 0
+            },
+            "identified_landings": {
+              "n": 8,
+              "signed_p50_beats": -0.005,
+              "absolute_p90_beats": 0.02
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.040621,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.044674,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.017879,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.042013,
+              "cpu_s": 0.03125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 134,
+          "motion_id": "94b25039c98e4f0a374742b873c455c83deba272d9b696ca47f3d5dfbb5bfd39",
+          "bytes": 302074,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 8,
+            "hip_range_z_legs": 0.0814916,
+            "hip_end_xy_legs": [
+              0.0771635,
+              0.0064976
+            ],
+            "shoulder_angle_span_deg": 33.2822701,
+            "wrist_path_legs": 5.68745,
+            "wrist_speed_p90_legs_s": 2.0732,
+            "wrist_jerk_p95_legs_s3": 231.2927,
+            "support_p90_legs": 0.209,
+            "max_slide_mm": 0.0002449,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 279.7352721,
+            "max_angular_deg_s": 510.8597672,
+            "holds": {
+              "planned_s": 0,
+              "measured_s": 0
+            },
+            "identified_landings": {
+              "n": 8,
+              "signed_p50_beats": -0.005,
+              "absolute_p90_beats": 0.02
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.041457,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.035392,
+              "cpu_s": 0.03125
+            },
+            "camera": {
+              "wall_s": 0.014138,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.03383,
+              "cpu_s": 0.03125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 134,
+          "motion_id": "a5864253f690150ca5228c6fbfd8916b10600adea41ccb4d09c3f5f1c8109607",
+          "bytes": 306790,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 8,
+            "hip_range_z_legs": 0.0811529,
+            "hip_end_xy_legs": [
+              0.0773073,
+              0.0064976
+            ],
+            "shoulder_angle_span_deg": 33.2705388,
+            "wrist_path_legs": 4.86408,
+            "wrist_speed_p90_legs_s": 1.7459,
+            "wrist_jerk_p95_legs_s3": 190.5646,
+            "support_p90_legs": 0.1831,
+            "max_slide_mm": 0.0002,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 302.9923711,
+            "max_angular_deg_s": 511.6661163,
+            "holds": {
+              "planned_s": 0,
+              "measured_s": 0
+            },
+            "identified_landings": {
+              "n": 8,
+              "signed_p50_beats": -0.005,
+              "absolute_p90_beats": 0.02
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        }
+      },
+      "bpm_per_beat": [
+        108.0,
+        108.0,
+        108.0,
+        108.0,
+        108.0,
+        108.0,
+        108.0,
+        108.0
+      ],
+      "frames_used": {
+        "sequence": [
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "overview": [
+          1,
+          35,
+          68,
+          101,
+          134
+        ]
+      },
+      "common": true
+    },
+    "03_isolation": {
+      "id": "cd55dae76e253c5ae601f733bb0e3fcce0e0ce7384fe662bb335c3731ebc30a4",
+      "plan_time": {
+        "wall_s": 0.00038,
+        "cpu_s": 0.0
+      },
+      "beats": 8,
+      "seconds": 5.106383,
+      "phrases": 1,
+      "keys": 6,
+      "shots": 2,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.035363,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.054418,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.02428,
+              "cpu_s": 0.0
+            },
+            "repeat": {
+              "wall_s": 0.054847,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 154,
+          "motion_id": "7aac038c89d1b2aaafc2873b76ee6bc770936f2abc26b1a3fbcfb81f5ca1aebb",
+          "bytes": 326129,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 0,
+            "hip_range_z_legs": 0.0373609,
+            "hip_end_xy_legs": [
+              -0.0024792,
+              -1.17e-05
+            ],
+            "shoulder_angle_span_deg": 47.4819075,
+            "wrist_path_legs": 1.79669,
+            "wrist_speed_p90_legs_s": 0.5133,
+            "wrist_jerk_p95_legs_s3": 61.9923,
+            "support_p90_legs": 0.0511,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 32.8101945,
+            "max_angular_deg_s": 201.6603254,
+            "holds": {
+              "planned_s": 0.4666,
+              "measured_s": 0.3666
+            },
+            "identified_landings": {
+              "n": 0,
+              "signed_p50_beats": null,
+              "absolute_p90_beats": null
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.042448,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.039748,
+              "cpu_s": 0.03125
+            },
+            "camera": {
+              "wall_s": 0.015776,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.038118,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 154,
+          "motion_id": "d19edb041038fd04c739433f52750bcb41acdee9edfc417fc33e5e1e7b1eba60",
+          "bytes": 339453,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 0,
+            "hip_range_z_legs": 0.0375445,
+            "hip_end_xy_legs": [
+              -0.0024792,
+              -1.17e-05
+            ],
+            "shoulder_angle_span_deg": 47.339518,
+            "wrist_path_legs": 2.11174,
+            "wrist_speed_p90_legs_s": 0.5912,
+            "wrist_jerk_p95_legs_s3": 72.1172,
+            "support_p90_legs": 0.0936,
+            "max_slide_mm": 0.0001414,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 31.4969951,
+            "max_angular_deg_s": 211.6832985,
+            "holds": {
+              "planned_s": 0.4666,
+              "measured_s": 0.3666
+            },
+            "identified_landings": {
+              "n": 0,
+              "signed_p50_beats": null,
+              "absolute_p90_beats": null
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.043775,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.0432,
+              "cpu_s": 0.03125
+            },
+            "camera": {
+              "wall_s": 0.016138,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.036706,
+              "cpu_s": 0.03125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 154,
+          "motion_id": "c0ba2b3ddbe7f606484e71fae37127f40a29e13fe4923aebbd07e355e24a5691",
+          "bytes": 343110,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 0,
+            "hip_range_z_legs": 0.0373675,
+            "hip_end_xy_legs": [
+              -0.0024792,
+              -1.17e-05
+            ],
+            "shoulder_angle_span_deg": 47.3414382,
+            "wrist_path_legs": 1.83365,
+            "wrist_speed_p90_legs_s": 0.5245,
+            "wrist_jerk_p95_legs_s3": 63.3218,
+            "support_p90_legs": 0.0796,
+            "max_slide_mm": 0.0001414,
+            "max_float_mm": 0.0003,
+            "max_knee_deg_s": 32.4192639,
+            "max_angular_deg_s": 202.8335535,
+            "holds": {
+              "planned_s": 0.4666,
+              "measured_s": 0.3666
+            },
+            "identified_landings": {
+              "n": 0,
+              "signed_p50_beats": null,
+              "absolute_p90_beats": null
+            },
+            "camera_near_frames": 3,
+            "camera_near_spans": [
+              [
+                110,
+                112
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        }
+      },
+      "bpm_per_beat": [
+        94.0,
+        94.0,
+        94.0,
+        94.0,
+        94.0,
+        94.0,
+        94.0,
+        94.0
+      ],
+      "frames_used": {
+        "sequence": [
+          39,
+          40,
+          41,
+          42,
+          43
+        ],
+        "overview": [
+          1,
+          40,
+          78,
+          116,
+          154
+        ]
+      },
+      "common": true
+    },
+    "04_chain": {
+      "id": "e2337a8f26841f683370dd6cffbd47fc48404ddddc5ada083ae11c6efd65cfa6",
+      "plan_time": {
+        "wall_s": 0.000691,
+        "cpu_s": 0.0
+      },
+      "beats": 12,
+      "seconds": 6.3157895,
+      "phrases": 2,
+      "keys": 12,
+      "shots": 2,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.039541,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.058121,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.0243,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.050471,
+              "cpu_s": 0.0625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 190,
+          "motion_id": "b8c1598794fa75684ae049cc81a0eb2282fc4683fa86bffcb9d1fadc413c64dc",
+          "bytes": 405950,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 12,
+            "hip_range_z_legs": 0.1663451,
+            "hip_end_xy_legs": [
+              0.0466812,
+              0.2199288
+            ],
+            "shoulder_angle_span_deg": 37.5477368,
+            "wrist_path_legs": 7.83923,
+            "wrist_speed_p90_legs_s": 2.0598,
+            "wrist_jerk_p95_legs_s3": 279.2392,
+            "support_p90_legs": 0.161,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 361.1624391,
+            "max_angular_deg_s": 506.5621516,
+            "holds": {
+              "planned_s": 0.3,
+              "measured_s": 0.2
+            },
+            "identified_landings": {
+              "n": 12,
+              "signed_p50_beats": -0.0083,
+              "absolute_p90_beats": 0.0393
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.053058,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.055353,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.025118,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.052225,
+              "cpu_s": 0.03125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 190,
+          "motion_id": "ca0e49c5c79248e3fc3802469a555363228198672b53607245a6682f6f3b5e80",
+          "bytes": 418490,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 12,
+            "hip_range_z_legs": 0.1667702,
+            "hip_end_xy_legs": [
+              0.0465538,
+              0.2199289
+            ],
+            "shoulder_angle_span_deg": 37.5059441,
+            "wrist_path_legs": 8.97328,
+            "wrist_speed_p90_legs_s": 2.3423,
+            "wrist_jerk_p95_legs_s3": 308.2471,
+            "support_p90_legs": 0.1926,
+            "max_slide_mm": 0.0003742,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 363.8954658,
+            "max_angular_deg_s": 521.2213265,
+            "holds": {
+              "planned_s": 0.3,
+              "measured_s": 0.2
+            },
+            "identified_landings": {
+              "n": 12,
+              "signed_p50_beats": -0.0083,
+              "absolute_p90_beats": 0.0393
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.04214,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.050487,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.023233,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.07699,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 190,
+          "motion_id": "d8f50e40a2c8f75940185a5c0b0f50b35a5876f3de82f67b233695bb920344c9",
+          "bytes": 423158,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 12,
+            "hip_range_z_legs": 0.1663335,
+            "hip_end_xy_legs": [
+              0.0464721,
+              0.2199289
+            ],
+            "shoulder_angle_span_deg": 37.471141,
+            "wrist_path_legs": 7.53348,
+            "wrist_speed_p90_legs_s": 1.9707,
+            "wrist_jerk_p95_legs_s3": 258.7174,
+            "support_p90_legs": 0.1675,
+            "max_slide_mm": 0.0002449,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 355.1941572,
+            "max_angular_deg_s": 509.4047928,
+            "holds": {
+              "planned_s": 0.3,
+              "measured_s": 0.2
+            },
+            "identified_landings": {
+              "n": 12,
+              "signed_p50_beats": -0.0083,
+              "absolute_p90_beats": 0.0393
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        }
+      },
+      "bpm_per_beat": [
+        114.0,
+        114.0,
+        114.0,
+        114.0,
+        114.0,
+        114.0,
+        114.0,
+        114.0,
+        114.0,
+        114.0,
+        114.0,
+        114.0
+      ],
+      "frames_used": {
+        "sequence": [
+          37,
+          38,
+          39,
+          40,
+          41
+        ],
+        "overview": [
+          1,
+          49,
+          96,
+          143,
+          190
+        ]
+      },
+      "common": true
+    },
+    "05_idol": {
+      "id": "0beedc91865f4a7e57155a0c394bd0581f7e28b603e5fa776c0ccc614db2e2e5",
+      "plan_time": {
+        "wall_s": 0.002223,
+        "cpu_s": 0.0
+      },
+      "beats": 16,
+      "seconds": 7.6190476,
+      "phrases": 2,
+      "keys": 16,
+      "shots": 4,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.102086,
+              "cpu_s": 0.078125
+            },
+            "evaluate": {
+              "wall_s": 0.048777,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.03058,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.053863,
+              "cpu_s": 0.0625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 229,
+          "motion_id": "d480e3548b4943312fd7acf8aa9b3e4ad8cdf4edf131def55b30323b710dd0c0",
+          "bytes": 486016,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 2,
+            "counts": {
+              "hold": 1,
+              "face": 1
+            }
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 16,
+            "hip_range_z_legs": 0.1028613,
+            "hip_end_xy_legs": [
+              0.1315586,
+              0.3490042
+            ],
+            "shoulder_angle_span_deg": 42.2022975,
+            "wrist_path_legs": 10.20281,
+            "wrist_speed_p90_legs_s": 2.5202,
+            "wrist_jerk_p95_legs_s3": 517.6449,
+            "support_p90_legs": 0.1595,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 372.2804161,
+            "max_angular_deg_s": 615.7260516,
+            "holds": {
+              "planned_s": 1.3334,
+              "measured_s": 0.9333
+            },
+            "identified_landings": {
+              "n": 16,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.03
+            },
+            "camera_near_frames": 6,
+            "camera_near_spans": [
+              [
+                49,
+                52
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  1,
+                  6
+                ],
+                "peak": 1,
+                "value": 0.0333
+              },
+              {
+                "code": "face",
+                "part": "r_hand",
+                "frames": [
+                  47,
+                  52
+                ],
+                "peak": 51,
+                "value": 0.005937
+              }
+            ]
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.055997,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.054884,
+              "cpu_s": 0.03125
+            },
+            "camera": {
+              "wall_s": 0.02285,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.047399,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 229,
+          "motion_id": "86d4222d66512288cc2228111573bafc5d465ae91406dfa219c588a5bf111ad1",
+          "bytes": 499150,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 3,
+            "counts": {
+              "hold": 1,
+              "face": 2
+            }
+          },
+          "camera_issues": 3,
+          "metrics": {
+            "ankle_contacts": 16,
+            "hip_range_z_legs": 0.1033974,
+            "hip_end_xy_legs": [
+              0.1317858,
+              0.3489519
+            ],
+            "shoulder_angle_span_deg": 42.3749995,
+            "wrist_path_legs": 11.60759,
+            "wrist_speed_p90_legs_s": 2.9373,
+            "wrist_jerk_p95_legs_s3": 588.8619,
+            "support_p90_legs": 0.1919,
+            "max_slide_mm": 0.0002449,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 370.2380046,
+            "max_angular_deg_s": 614.0819652,
+            "holds": {
+              "planned_s": 1.3334,
+              "measured_s": 0.9
+            },
+            "identified_landings": {
+              "n": 16,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.03
+            },
+            "camera_near_frames": 13,
+            "camera_near_spans": [
+              [
+                46,
+                51
+              ],
+              [
+                69,
+                71
+              ],
+              [
+                165,
+                168
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  1,
+                  6
+                ],
+                "peak": 1,
+                "value": 0.0333
+              },
+              {
+                "code": "face",
+                "part": "r_hand",
+                "frames": [
+                  45,
+                  51
+                ],
+                "peak": 49,
+                "value": 0.0053548
+              },
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  164,
+                  167
+                ],
+                "peak": 166,
+                "value": 0.0193148
+              }
+            ]
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.074169,
+              "cpu_s": 0.078125
+            },
+            "evaluate": {
+              "wall_s": 0.066235,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.031883,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.058307,
+              "cpu_s": 0.0625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 229,
+          "motion_id": "7bccf712548d94f119e60ed2aa876120be4e9bed4760eb53665c956ad3906021",
+          "bytes": 503459,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 3,
+            "counts": {
+              "hold": 1,
+              "face": 2
+            }
+          },
+          "camera_issues": 3,
+          "metrics": {
+            "ankle_contacts": 16,
+            "hip_range_z_legs": 0.1027749,
+            "hip_end_xy_legs": [
+              0.1319317,
+              0.3489182
+            ],
+            "shoulder_angle_span_deg": 42.3555125,
+            "wrist_path_legs": 9.82935,
+            "wrist_speed_p90_legs_s": 2.3802,
+            "wrist_jerk_p95_legs_s3": 465.2088,
+            "support_p90_legs": 0.1662,
+            "max_slide_mm": 0.0002449,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 374.3851504,
+            "max_angular_deg_s": 615.2397058,
+            "holds": {
+              "planned_s": 1.3334,
+              "measured_s": 0.9333
+            },
+            "identified_landings": {
+              "n": 16,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.03
+            },
+            "camera_near_frames": 11,
+            "camera_near_spans": [
+              [
+                48,
+                52
+              ],
+              [
+                69,
+                71
+              ],
+              [
+                165,
+                167
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  1,
+                  6
+                ],
+                "peak": 1,
+                "value": 0.0333
+              },
+              {
+                "code": "face",
+                "part": "r_hand",
+                "frames": [
+                  47,
+                  52
+                ],
+                "peak": 51,
+                "value": 0.011542
+              },
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  164,
+                  167
+                ],
+                "peak": 166,
+                "value": 0.0241416
+              }
+            ]
+          }
+        }
+      },
+      "bpm_per_beat": [
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0
+      ],
+      "frames_used": {
+        "sequence": [
+          48,
+          49,
+          50,
+          51,
+          52
+        ],
+        "overview": [
+          1,
+          58,
+          115,
+          172,
+          229
+        ]
+      },
+      "common": true
+    },
+    "06_cuts": {
+      "id": "757bc3e798003d094a5cde67c4b8bba752cdac7d4d84b470a5ddff1578aae825",
+      "plan_time": {
+        "wall_s": 0.000907,
+        "cpu_s": 0.015625
+      },
+      "beats": 16,
+      "seconds": 7.2727273,
+      "phrases": 2,
+      "keys": 18,
+      "shots": 3,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.051784,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.051796,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.021915,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.042049,
+              "cpu_s": 0.03125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 219,
+          "motion_id": "c4668745f58a108caf79658c4e6eb7041ce7d32911f2782f164b9758656c67f1",
+          "bytes": 465124,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 10,
+            "hip_range_z_legs": 0.1719492,
+            "hip_end_xy_legs": [
+              0.0486121,
+              -0.1007021
+            ],
+            "shoulder_angle_span_deg": 52.8555332,
+            "wrist_path_legs": 10.75503,
+            "wrist_speed_p90_legs_s": 2.4655,
+            "wrist_jerk_p95_legs_s3": 565.6968,
+            "support_p90_legs": 0.1912,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 280.3687622,
+            "max_angular_deg_s": 622.8605105,
+            "holds": {
+              "planned_s": 0.8,
+              "measured_s": 0.5334
+            },
+            "identified_landings": {
+              "n": 10,
+              "signed_p50_beats": -0.0,
+              "absolute_p90_beats": 0.0333
+            },
+            "camera_near_frames": 5,
+            "camera_near_spans": [
+              [
+                200,
+                202
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.056592,
+              "cpu_s": 0.0625
+            },
+            "evaluate": {
+              "wall_s": 0.130706,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.032494,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.059462,
+              "cpu_s": 0.0625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 219,
+          "motion_id": "36a558daceaadca6d5e62b9ed814d42fc34dce3142cb1920ff1046636f6bf787",
+          "bytes": 478198,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 2,
+          "metrics": {
+            "ankle_contacts": 10,
+            "hip_range_z_legs": 0.1721665,
+            "hip_end_xy_legs": [
+              0.0489868,
+              -0.1011722
+            ],
+            "shoulder_angle_span_deg": 52.8384918,
+            "wrist_path_legs": 12.22913,
+            "wrist_speed_p90_legs_s": 2.8881,
+            "wrist_jerk_p95_legs_s3": 621.2306,
+            "support_p90_legs": 0.2198,
+            "max_slide_mm": 0.0003162,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 263.6972002,
+            "max_angular_deg_s": 591.5360791,
+            "holds": {
+              "planned_s": 0.8,
+              "measured_s": 0.5334
+            },
+            "identified_landings": {
+              "n": 10,
+              "signed_p50_beats": -0.0,
+              "absolute_p90_beats": 0.0333
+            },
+            "camera_near_frames": 8,
+            "camera_near_spans": [
+              [
+                142,
+                145
+              ],
+              [
+                199,
+                202
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.069657,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.057654,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.030835,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.051238,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 219,
+          "motion_id": "2bed307a0e3df4f809ba021cafa29398fa9621f6389c287820f609b16df34c43",
+          "bytes": 482679,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 10,
+            "hip_range_z_legs": 0.1718331,
+            "hip_end_xy_legs": [
+              0.0492276,
+              -0.1014745
+            ],
+            "shoulder_angle_span_deg": 52.8556878,
+            "wrist_path_legs": 10.50105,
+            "wrist_speed_p90_legs_s": 2.461,
+            "wrist_jerk_p95_legs_s3": 523.0522,
+            "support_p90_legs": 0.1941,
+            "max_slide_mm": 0.0003,
+            "max_float_mm": 0.0003,
+            "max_knee_deg_s": 281.0426336,
+            "max_angular_deg_s": 589.914036,
+            "holds": {
+              "planned_s": 0.8,
+              "measured_s": 0.5334
+            },
+            "identified_landings": {
+              "n": 10,
+              "signed_p50_beats": -0.0,
+              "absolute_p90_beats": 0.0333
+            },
+            "camera_near_frames": 5,
+            "camera_near_spans": [
+              [
+                142,
+                144
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        }
+      },
+      "bpm_per_beat": [
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0,
+        132.0
+      ],
+      "frames_used": {
+        "sequence": [
+          109,
+          110,
+          111,
+          112,
+          113
+        ],
+        "overview": [
+          1,
+          56,
+          111,
+          165,
+          219
+        ]
+      },
+      "common": true
+    },
+    "07_linger": {
+      "id": "9cfabd6196b4f8d22bcf918c70cd0a5e170c013fae4ccb69a0aa55472ad2b0c0",
+      "plan_time": {
+        "wall_s": 0.000425,
+        "cpu_s": 0.0
+      },
+      "beats": 12,
+      "seconds": 10,
+      "phrases": 4,
+      "keys": 12,
+      "shots": 2,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.06014,
+              "cpu_s": 0.0625
+            },
+            "evaluate": {
+              "wall_s": 0.088781,
+              "cpu_s": 0.078125
+            },
+            "camera": {
+              "wall_s": 0.03643,
+              "cpu_s": 0.046875
+            },
+            "repeat": {
+              "wall_s": 0.075565,
+              "cpu_s": 0.078125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 300,
+          "motion_id": "0f42d48896e3ec1076fbdc9d6375f98da27399ce4fd6198cb7d5d7f3a5553dac",
+          "bytes": 622718,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 6,
+            "hip_range_z_legs": 0.0791304,
+            "hip_end_xy_legs": [
+              -0.0134175,
+              -0.0138048
+            ],
+            "shoulder_angle_span_deg": 53.1685803,
+            "wrist_path_legs": 6.86137,
+            "wrist_speed_p90_legs_s": 1.3774,
+            "wrist_jerk_p95_legs_s3": 266.8417,
+            "support_p90_legs": 0.1342,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 196.5454934,
+            "max_angular_deg_s": 551.7108104,
+            "holds": {
+              "planned_s": 1.4,
+              "measured_s": 1.2333
+            },
+            "identified_landings": {
+              "n": 6,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.01
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.06634,
+              "cpu_s": 0.0625
+            },
+            "evaluate": {
+              "wall_s": 0.06841,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.030342,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.060096,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 300,
+          "motion_id": "7c20bf93aed2e1d9b447a8b7949e8597c83cfc14ae6be421636954c01a9c569d",
+          "bytes": 637385,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 6,
+            "hip_range_z_legs": 0.0794371,
+            "hip_end_xy_legs": [
+              -0.0137409,
+              -0.0135208
+            ],
+            "shoulder_angle_span_deg": 52.0019894,
+            "wrist_path_legs": 7.89879,
+            "wrist_speed_p90_legs_s": 1.5829,
+            "wrist_jerk_p95_legs_s3": 299.7019,
+            "support_p90_legs": 0.1707,
+            "max_slide_mm": 0.0002,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 190.0012188,
+            "max_angular_deg_s": 513.6318983,
+            "holds": {
+              "planned_s": 1.4,
+              "measured_s": 1.2333
+            },
+            "identified_landings": {
+              "n": 6,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.01
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.069584,
+              "cpu_s": 0.078125
+            },
+            "evaluate": {
+              "wall_s": 0.118125,
+              "cpu_s": 0.078125
+            },
+            "camera": {
+              "wall_s": 0.035361,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.067096,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 300,
+          "motion_id": "6cf3801c2afba988b868b0fb78f2ca5a248fd132b483da7b738e0cb79d35607d",
+          "bytes": 639608,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 6,
+            "hip_range_z_legs": 0.0791565,
+            "hip_end_xy_legs": [
+              -0.0139487,
+              -0.0133379
+            ],
+            "shoulder_angle_span_deg": 52.0325761,
+            "wrist_path_legs": 6.45618,
+            "wrist_speed_p90_legs_s": 1.2963,
+            "wrist_jerk_p95_legs_s3": 233.6995,
+            "support_p90_legs": 0.1457,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 205.0503783,
+            "max_angular_deg_s": 527.0794492,
+            "holds": {
+              "planned_s": 1.4,
+              "measured_s": 1.2333
+            },
+            "identified_landings": {
+              "n": 6,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.01
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        }
+      },
+      "bpm_per_beat": [
+        72.0,
+        72.0,
+        72.0,
+        72.0,
+        72.0,
+        72.0,
+        72.0,
+        72.0,
+        72.0,
+        72.0,
+        72.0,
+        72.0
+      ],
+      "frames_used": {
+        "sequence": [
+          117,
+          118,
+          119,
+          120,
+          121
+        ],
+        "overview": [
+          1,
+          76,
+          151,
+          226,
+          300
+        ]
+      },
+      "common": true
+    },
+    "08_fast": {
+      "id": "41e77aa6f480b65ecea91c6331f79ff579287e23fcf06c417c76b2cfa7422c6b",
+      "plan_time": {
+        "wall_s": 0.000751,
+        "cpu_s": 0.0
+      },
+      "beats": 12,
+      "seconds": 4.3902439,
+      "phrases": 2,
+      "keys": 12,
+      "shots": 2,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.038978,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.044429,
+              "cpu_s": 0.03125
+            },
+            "camera": {
+              "wall_s": 0.018679,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.036678,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 132,
+          "motion_id": "8e973fc045bffa6130632fd788a82442e772bbd21078b409a7b1501a8a86537f",
+          "bytes": 287359,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 12,
+            "hip_range_z_legs": 0.1169962,
+            "hip_end_xy_legs": [
+              0.0373692,
+              -0.0263636
+            ],
+            "shoulder_angle_span_deg": 49.9933196,
+            "wrist_path_legs": 6.85876,
+            "wrist_speed_p90_legs_s": 2.6968,
+            "wrist_jerk_p95_legs_s3": 735.7455,
+            "support_p90_legs": 0.1393,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 374.8321634,
+            "max_angular_deg_s": 689.1052253,
+            "holds": {
+              "planned_s": 0.3334,
+              "measured_s": 0.2333
+            },
+            "identified_landings": {
+              "n": 12,
+              "signed_p50_beats": 0.0144,
+              "absolute_p90_beats": 0.0242
+            },
+            "camera_near_frames": 3,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.042848,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.040992,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.018495,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.05636,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 132,
+          "motion_id": "93ffaba4f914777fa361047dd4d4cd926cae68df8f4c6fab6b03a9629c7bbdb1",
+          "bytes": 299798,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 12,
+            "hip_range_z_legs": 0.1173554,
+            "hip_end_xy_legs": [
+              0.0376203,
+              -0.0264563
+            ],
+            "shoulder_angle_span_deg": 49.8315997,
+            "wrist_path_legs": 7.94792,
+            "wrist_speed_p90_legs_s": 3.1064,
+            "wrist_jerk_p95_legs_s3": 814.1769,
+            "support_p90_legs": 0.1704,
+            "max_slide_mm": 0.0002449,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 390.329822,
+            "max_angular_deg_s": 670.1303995,
+            "holds": {
+              "planned_s": 0.3334,
+              "measured_s": 0.2333
+            },
+            "identified_landings": {
+              "n": 12,
+              "signed_p50_beats": 0.0144,
+              "absolute_p90_beats": 0.0242
+            },
+            "camera_near_frames": 4,
+            "camera_near_spans": [
+              [
+                71,
+                73
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.05191,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.054653,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.02019,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.046867,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 132,
+          "motion_id": "249ac9558d476b2566786fe9f6732620c86cb5cda456b36936ae2928016939ed",
+          "bytes": 304501,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 12,
+            "hip_range_z_legs": 0.1168846,
+            "hip_end_xy_legs": [
+              0.0377816,
+              -0.0265158
+            ],
+            "shoulder_angle_span_deg": 49.8594618,
+            "wrist_path_legs": 6.62481,
+            "wrist_speed_p90_legs_s": 2.5556,
+            "wrist_jerk_p95_legs_s3": 696.0241,
+            "support_p90_legs": 0.145,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0003,
+            "max_knee_deg_s": 384.4731745,
+            "max_angular_deg_s": 693.6853674,
+            "holds": {
+              "planned_s": 0.3334,
+              "measured_s": 0.2333
+            },
+            "identified_landings": {
+              "n": 12,
+              "signed_p50_beats": 0.0144,
+              "absolute_p90_beats": 0.0242
+            },
+            "camera_near_frames": 3,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        }
+      },
+      "bpm_per_beat": [
+        164.0,
+        164.0,
+        164.0,
+        164.0,
+        164.0,
+        164.0,
+        164.0,
+        164.0,
+        164.0,
+        164.0,
+        164.0,
+        164.0
+      ],
+      "frames_used": {
+        "sequence": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "overview": [
+          1,
+          34,
+          67,
+          100,
+          132
+        ]
+      },
+      "common": true
+    },
+    "09_turn": {
+      "id": "f04d088485989eb72d564dfe36a031ea710fb766a1904f40d5e8e8db66a83232",
+      "plan_time": {
+        "wall_s": 0.000673,
+        "cpu_s": 0.0
+      },
+      "beats": 16,
+      "seconds": 8,
+      "phrases": 4,
+      "keys": 15,
+      "shots": 2,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.072491,
+              "cpu_s": 0.0625
+            },
+            "evaluate": {
+              "wall_s": 0.053464,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.024702,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.049215,
+              "cpu_s": 0.0625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 240,
+          "motion_id": "3e4eea1d4a50a2bafe0a8bfb7018890e3c2e525070d39a781006e7b4e566ac3a",
+          "bytes": 507178,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "hold": 1
+            }
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 15,
+            "hip_range_z_legs": 0.0814415,
+            "hip_end_xy_legs": [
+              0.2168646,
+              0.2238144
+            ],
+            "shoulder_angle_span_deg": 37.2899516,
+            "wrist_path_legs": 8.53143,
+            "wrist_speed_p90_legs_s": 1.839,
+            "wrist_jerk_p95_legs_s3": 458.8378,
+            "support_p90_legs": 0.1411,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 341.323687,
+            "max_angular_deg_s": 578.2287204,
+            "holds": {
+              "planned_s": 1.1,
+              "measured_s": 0.5334
+            },
+            "identified_landings": {
+              "n": 15,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.0
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  61,
+                  65
+                ],
+                "peak": 61,
+                "value": 0.0
+              }
+            ]
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.0581,
+              "cpu_s": 0.0625
+            },
+            "evaluate": {
+              "wall_s": 0.101143,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.044618,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.089712,
+              "cpu_s": 0.0625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 240,
+          "motion_id": "f1311c14edc25a616b24975368608d9f642f431beb5102289bb906fe1d630669",
+          "bytes": 520362,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "hold": 1
+            }
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 15,
+            "hip_range_z_legs": 0.0819127,
+            "hip_end_xy_legs": [
+              0.2171151,
+              0.2238145
+            ],
+            "shoulder_angle_span_deg": 37.2363715,
+            "wrist_path_legs": 9.7835,
+            "wrist_speed_p90_legs_s": 2.1412,
+            "wrist_jerk_p95_legs_s3": 542.8758,
+            "support_p90_legs": 0.1718,
+            "max_slide_mm": 0.0002236,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 330.8015758,
+            "max_angular_deg_s": 575.9952062,
+            "holds": {
+              "planned_s": 1.1,
+              "measured_s": 0.5334
+            },
+            "identified_landings": {
+              "n": 15,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.0
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  61,
+                  65
+                ],
+                "peak": 61,
+                "value": 0.0
+              }
+            ]
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.062654,
+              "cpu_s": 0.0625
+            },
+            "evaluate": {
+              "wall_s": 0.062741,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.031504,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.055134,
+              "cpu_s": 0.0625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 240,
+          "motion_id": "795b5612b1ce9699416b4950037902be7a400d55f911f92a303ff8779b33c130",
+          "bytes": 524738,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "hold": 1
+            }
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 15,
+            "hip_range_z_legs": 0.0814241,
+            "hip_end_xy_legs": [
+              0.2172761,
+              0.2238147
+            ],
+            "shoulder_angle_span_deg": 37.208577,
+            "wrist_path_legs": 7.97255,
+            "wrist_speed_p90_legs_s": 1.6955,
+            "wrist_jerk_p95_legs_s3": 438.0822,
+            "support_p90_legs": 0.146,
+            "max_slide_mm": 0.0002449,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 349.8148999,
+            "max_angular_deg_s": 576.7734165,
+            "holds": {
+              "planned_s": 1.1,
+              "measured_s": 0.5334
+            },
+            "identified_landings": {
+              "n": 15,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.0
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  61,
+                  65
+                ],
+                "peak": 61,
+                "value": 0.0
+              }
+            ]
+          }
+        }
+      },
+      "bpm_per_beat": [
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0
+      ],
+      "frames_used": {
+        "sequence": [
+          86,
+          87,
+          88,
+          89,
+          90
+        ],
+        "overview": [
+          1,
+          61,
+          121,
+          181,
+          240
+        ]
+      },
+      "common": true
+    },
+    "10_hold": {
+      "id": "6552660c927522957eaad93215511b5332fb40e38a060b1dcfd45de7733d587e",
+      "plan_time": {
+        "wall_s": 0.000363,
+        "cpu_s": 0.0
+      },
+      "beats": 8,
+      "seconds": 4.3636364,
+      "phrases": 2,
+      "keys": 7,
+      "shots": 2,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.035107,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.034184,
+              "cpu_s": 0.03125
+            },
+            "camera": {
+              "wall_s": 0.01525,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.056983,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 131,
+          "motion_id": "51c1e514eb132be9e79f4a7ebc98ab09bd1f96fe63a49be6efa59c72300d3efc",
+          "bytes": 282851,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "face": 1
+            }
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 4,
+            "hip_range_z_legs": 0.0722751,
+            "hip_end_xy_legs": [
+              0.0562585,
+              -4.6e-05
+            ],
+            "shoulder_angle_span_deg": 27.5669014,
+            "wrist_path_legs": 4.77486,
+            "wrist_speed_p90_legs_s": 2.1232,
+            "wrist_jerk_p95_legs_s3": 333.6084,
+            "support_p90_legs": 0.1295,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 310.6807964,
+            "max_angular_deg_s": 510.0072051,
+            "holds": {
+              "planned_s": 1.2,
+              "measured_s": 1.2
+            },
+            "identified_landings": {
+              "n": 4,
+              "signed_p50_beats": -0.0139,
+              "absolute_p90_beats": 0.0261
+            },
+            "camera_near_frames": 5,
+            "camera_near_spans": [
+              [
+                36,
+                40
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  39,
+                  41
+                ],
+                "peak": 40,
+                "value": 0.0384
+              }
+            ]
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.064458,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.049935,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.019752,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.053448,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 131,
+          "motion_id": "b3ed8434254b8d891c402e5954bd118f00e63f9ffd0cf3d80d272adb5357c90f",
+          "bytes": 295439,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "face": 1
+            }
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 4,
+            "hip_range_z_legs": 0.0725976,
+            "hip_end_xy_legs": [
+              0.0564955,
+              -4.6e-05
+            ],
+            "shoulder_angle_span_deg": 27.5233634,
+            "wrist_path_legs": 5.43377,
+            "wrist_speed_p90_legs_s": 2.4826,
+            "wrist_jerk_p95_legs_s3": 347.4419,
+            "support_p90_legs": 0.1648,
+            "max_slide_mm": 0.0002449,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 302.5708593,
+            "max_angular_deg_s": 483.927897,
+            "holds": {
+              "planned_s": 1.2,
+              "measured_s": 1.2
+            },
+            "identified_landings": {
+              "n": 4,
+              "signed_p50_beats": -0.0139,
+              "absolute_p90_beats": 0.0261
+            },
+            "camera_near_frames": 5,
+            "camera_near_spans": [
+              [
+                37,
+                41
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  40,
+                  42
+                ],
+                "peak": 41,
+                "value": 0.0346719
+              }
+            ]
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.048086,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.043783,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.019243,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.035646,
+              "cpu_s": 0.03125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 131,
+          "motion_id": "6feda3fe5d31d6647df799a489776965c423c09f4342e6d71cfd1e180bc45214",
+          "bytes": 299644,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "face": 1
+            }
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 4,
+            "hip_range_z_legs": 0.0722618,
+            "hip_end_xy_legs": [
+              0.0566479,
+              -4.59e-05
+            ],
+            "shoulder_angle_span_deg": 27.5466349,
+            "wrist_path_legs": 4.50266,
+            "wrist_speed_p90_legs_s": 1.9804,
+            "wrist_jerk_p95_legs_s3": 305.8029,
+            "support_p90_legs": 0.1397,
+            "max_slide_mm": 0.0003,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 315.2479073,
+            "max_angular_deg_s": 484.9925507,
+            "holds": {
+              "planned_s": 1.2,
+              "measured_s": 1.2
+            },
+            "identified_landings": {
+              "n": 4,
+              "signed_p50_beats": -0.0139,
+              "absolute_p90_beats": 0.0261
+            },
+            "camera_near_frames": 8,
+            "camera_near_spans": [
+              [
+                34,
+                41
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  39,
+                  42
+                ],
+                "peak": 41,
+                "value": 0.030991
+              }
+            ]
+          }
+        }
+      },
+      "bpm_per_beat": [
+        110.0,
+        110.0,
+        110.0,
+        110.0,
+        110.0,
+        110.0,
+        110.0,
+        110.0
+      ],
+      "frames_used": {
+        "sequence": [
+          68,
+          69,
+          70,
+          71,
+          72
+        ],
+        "overview": [
+          1,
+          34,
+          66,
+          99,
+          131
+        ]
+      },
+      "common": true
+    },
+    "11_fixed": {
+      "id": "d8f6e7a338d996fc37d90fa998d2a9c3f4c1cf0f8c163f6288c093811f2734fb",
+      "plan_time": {
+        "wall_s": 0.000311,
+        "cpu_s": 0.0
+      },
+      "beats": 8,
+      "seconds": 4.8979592,
+      "phrases": 1,
+      "keys": 8,
+      "shots": 2,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.031127,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.039515,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.017711,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.036778,
+              "cpu_s": 0.03125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 147,
+          "motion_id": "24d6d79861094bdc0e811320d1f6d67145e0838d7ff0a0937c97dd37ebc4b7b0",
+          "bytes": 312958,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 0,
+            "hip_range_z_legs": 0.0620062,
+            "hip_end_xy_legs": [
+              -0.012433,
+              -8.6e-06
+            ],
+            "shoulder_angle_span_deg": 33.6261028,
+            "wrist_path_legs": 4.67738,
+            "wrist_speed_p90_legs_s": 1.6801,
+            "wrist_jerk_p95_legs_s3": 252.0008,
+            "support_p90_legs": 0.0513,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 49.5027648,
+            "max_angular_deg_s": 517.1162707,
+            "holds": {
+              "planned_s": 0.3,
+              "measured_s": 0.3
+            },
+            "identified_landings": {
+              "n": 0,
+              "signed_p50_beats": null,
+              "absolute_p90_beats": null
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.051324,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.056832,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.018955,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.04373,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 147,
+          "motion_id": "ebc9185e6dca9fbdf86e8c84faa32ae41ad708bd6705e24d29569eaf4a176644",
+          "bytes": 326384,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 0,
+            "hip_range_z_legs": 0.0623114,
+            "hip_end_xy_legs": [
+              -0.012433,
+              -8.7e-06
+            ],
+            "shoulder_angle_span_deg": 33.0617334,
+            "wrist_path_legs": 5.41891,
+            "wrist_speed_p90_legs_s": 1.9197,
+            "wrist_jerk_p95_legs_s3": 295.9043,
+            "support_p90_legs": 0.0937,
+            "max_slide_mm": 0.0001414,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 48.2156293,
+            "max_angular_deg_s": 538.4453641,
+            "holds": {
+              "planned_s": 0.3,
+              "measured_s": 0.3
+            },
+            "identified_landings": {
+              "n": 0,
+              "signed_p50_beats": null,
+              "absolute_p90_beats": null
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.038413,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.072501,
+              "cpu_s": 0.03125
+            },
+            "camera": {
+              "wall_s": 0.030996,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.048301,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 147,
+          "motion_id": "526fa9885ec2c3ffda03df7c947182e25ee0abec58c5d4fea83d1c3ecde591dc",
+          "bytes": 329974,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 0,
+            "hip_range_z_legs": 0.061993,
+            "hip_end_xy_legs": [
+              -0.0124331,
+              -8.6e-06
+            ],
+            "shoulder_angle_span_deg": 33.0348256,
+            "wrist_path_legs": 4.43743,
+            "wrist_speed_p90_legs_s": 1.5545,
+            "wrist_jerk_p95_legs_s3": 233.8203,
+            "support_p90_legs": 0.0797,
+            "max_slide_mm": 0.0002,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 47.6929939,
+            "max_angular_deg_s": 521.942614,
+            "holds": {
+              "planned_s": 0.3,
+              "measured_s": 0.3
+            },
+            "identified_landings": {
+              "n": 0,
+              "signed_p50_beats": null,
+              "absolute_p90_beats": null
+            },
+            "camera_near_frames": 0,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        }
+      },
+      "bpm_per_beat": [
+        98.0,
+        98.0,
+        98.0,
+        98.0,
+        98.0,
+        98.0,
+        98.0,
+        98.0
+      ],
+      "frames_used": {
+        "sequence": [
+          113,
+          114,
+          115,
+          116,
+          117
+        ],
+        "overview": [
+          1,
+          38,
+          75,
+          111,
+          147
+        ]
+      },
+      "common": true
+    },
+    "12_story": {
+      "id": "c0e6c65ac5f46cc5c119190c7147727a9eb879305aee784cf3fcf51b2e207368",
+      "plan_time": {
+        "wall_s": 0.001686,
+        "cpu_s": 0.0
+      },
+      "beats": 48,
+      "seconds": 25.7142857,
+      "phrases": 7,
+      "keys": 47,
+      "shots": 8,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.132854,
+              "cpu_s": 0.140625
+            },
+            "evaluate": {
+              "wall_s": 0.173261,
+              "cpu_s": 0.15625
+            },
+            "camera": {
+              "wall_s": 0.087339,
+              "cpu_s": 0.078125
+            },
+            "repeat": {
+              "wall_s": 0.146113,
+              "cpu_s": 0.140625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 772,
+          "motion_id": "14276887be5027c119d469d9192288fc579d6f44f1ed5aa8928d4c56607d48b4",
+          "bytes": 1602162,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 6,
+            "counts": {
+              "face": 1,
+              "hold": 1,
+              "angular": 2,
+              "jerk": 2
+            }
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 34,
+            "hip_range_z_legs": 0.1467754,
+            "hip_end_xy_legs": [
+              -0.0381038,
+              0.4518687
+            ],
+            "shoulder_angle_span_deg": 65.9624381,
+            "wrist_path_legs": 30.24889,
+            "wrist_speed_p90_legs_s": 2.1302,
+            "wrist_jerk_p95_legs_s3": 372.1136,
+            "support_p90_legs": 0.1611,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 296.6703876,
+            "max_angular_deg_s": 844.7146812,
+            "holds": {
+              "planned_s": 3.0334,
+              "measured_s": 2.7
+            },
+            "identified_landings": {
+              "n": 34,
+              "signed_p50_beats": -0.0067,
+              "absolute_p90_beats": 0.0342
+            },
+            "camera_near_frames": 7,
+            "camera_near_spans": [
+              [
+                106,
+                110
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  100,
+                  109
+                ],
+                "peak": 108,
+                "value": 0.0085048
+              },
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  356,
+                  360
+                ],
+                "peak": 356,
+                "value": 0.0667
+              },
+              {
+                "code": "angular",
+                "part": "RightArm",
+                "frames": [
+                  382,
+                  383
+                ],
+                "peak": 383,
+                "value": 844.7146812
+              },
+              {
+                "code": "jerk",
+                "part": "r_hand",
+                "frames": [
+                  382,
+                  382
+                ],
+                "peak": 382,
+                "value": 2756.8486387
+              },
+              {
+                "code": "angular",
+                "part": "LeftArm",
+                "frames": [
+                  575,
+                  576
+                ],
+                "peak": 575,
+                "value": 834.9910033
+              },
+              {
+                "code": "jerk",
+                "part": "l_hand",
+                "frames": [
+                  575,
+                  575
+                ],
+                "peak": 575,
+                "value": 2267.2371101
+              }
+            ]
+          },
+          "upper_arm_speed": [
+            {
+              "part": "RightArm",
+              "first_range": [
+                356,
+                376
+              ],
+              "second_range": [
+                377,
+                386
+              ],
+              "first_peak_deg_s": 510.2857388,
+              "second_peak_deg_s": 844.7146812
+            },
+            {
+              "part": "LeftArm",
+              "first_range": [
+                549,
+                569
+              ],
+              "second_range": [
+                570,
+                579
+              ],
+              "first_peak_deg_s": 495.7801137,
+              "second_peak_deg_s": 834.9910033
+            }
+          ]
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.16009,
+              "cpu_s": 0.15625
+            },
+            "evaluate": {
+              "wall_s": 0.176052,
+              "cpu_s": 0.15625
+            },
+            "camera": {
+              "wall_s": 0.086223,
+              "cpu_s": 0.09375
+            },
+            "repeat": {
+              "wall_s": 0.141099,
+              "cpu_s": 0.125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 772,
+          "motion_id": "1b109f58e615af041609e73c50df2e519c5493dff981691708cc89c3ddff2f05",
+          "bytes": 1619538,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 6,
+            "counts": {
+              "face": 2,
+              "hold": 1,
+              "angular": 2,
+              "jerk": 1
+            }
+          },
+          "camera_issues": 2,
+          "metrics": {
+            "ankle_contacts": 34,
+            "hip_range_z_legs": 0.1472513,
+            "hip_end_xy_legs": [
+              -0.0381038,
+              0.4518687
+            ],
+            "shoulder_angle_span_deg": 65.2541674,
+            "wrist_path_legs": 34.27712,
+            "wrist_speed_p90_legs_s": 2.4235,
+            "wrist_jerk_p95_legs_s3": 422.9833,
+            "support_p90_legs": 0.1923,
+            "max_slide_mm": 0.0003317,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 307.7827911,
+            "max_angular_deg_s": 834.0408378,
+            "holds": {
+              "planned_s": 3.0334,
+              "measured_s": 2.6667
+            },
+            "identified_landings": {
+              "n": 34,
+              "signed_p50_beats": -0.0067,
+              "absolute_p90_beats": 0.0342
+            },
+            "camera_near_frames": 13,
+            "camera_near_spans": [
+              [
+                103,
+                111
+              ],
+              [
+                302,
+                305
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  101,
+                  110
+                ],
+                "peak": 109,
+                "value": 0.0031318
+              },
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  302,
+                  304
+                ],
+                "peak": 303,
+                "value": 0.0376572
+              },
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  356,
+                  360
+                ],
+                "peak": 356,
+                "value": 0.0667
+              },
+              {
+                "code": "angular",
+                "part": "RightArm",
+                "frames": [
+                  382,
+                  383
+                ],
+                "peak": 382,
+                "value": 834.0408378
+              },
+              {
+                "code": "jerk",
+                "part": "r_hand",
+                "frames": [
+                  382,
+                  382
+                ],
+                "peak": 382,
+                "value": 2476.9408629
+              },
+              {
+                "code": "angular",
+                "part": "LeftArm",
+                "frames": [
+                  575,
+                  576
+                ],
+                "peak": 575,
+                "value": 832.8187355
+              }
+            ]
+          },
+          "upper_arm_speed": [
+            {
+              "part": "RightArm",
+              "first_range": [
+                356,
+                376
+              ],
+              "second_range": [
+                377,
+                386
+              ],
+              "first_peak_deg_s": 509.5117421,
+              "second_peak_deg_s": 834.0408378
+            },
+            {
+              "part": "LeftArm",
+              "first_range": [
+                549,
+                569
+              ],
+              "second_range": [
+                570,
+                579
+              ],
+              "first_peak_deg_s": 495.4277777,
+              "second_peak_deg_s": 832.8187309
+            }
+          ]
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.18594,
+              "cpu_s": 0.171875
+            },
+            "evaluate": {
+              "wall_s": 0.154355,
+              "cpu_s": 0.15625
+            },
+            "camera": {
+              "wall_s": 0.077437,
+              "cpu_s": 0.078125
+            },
+            "repeat": {
+              "wall_s": 0.125762,
+              "cpu_s": 0.125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 772,
+          "motion_id": "c6cc89fa0b2a0c14c2ef66aaf7363d9a2d688f7c42b04ae60d324b144461c162",
+          "bytes": 1618515,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 5,
+            "counts": {
+              "face": 1,
+              "hold": 1,
+              "angular": 2,
+              "jerk": 1
+            }
+          },
+          "camera_issues": 3,
+          "metrics": {
+            "ankle_contacts": 34,
+            "hip_range_z_legs": 0.1467158,
+            "hip_end_xy_legs": [
+              -0.0381039,
+              0.4518686
+            ],
+            "shoulder_angle_span_deg": 65.2885643,
+            "wrist_path_legs": 28.95637,
+            "wrist_speed_p90_legs_s": 2.0115,
+            "wrist_jerk_p95_legs_s3": 346.029,
+            "support_p90_legs": 0.1668,
+            "max_slide_mm": 0.0003,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 309.1822737,
+            "max_angular_deg_s": 839.8811268,
+            "holds": {
+              "planned_s": 3.0334,
+              "measured_s": 2.7
+            },
+            "identified_landings": {
+              "n": 34,
+              "signed_p50_beats": -0.0067,
+              "absolute_p90_beats": 0.0342
+            },
+            "camera_near_frames": 13,
+            "camera_near_spans": [
+              [
+                106,
+                110
+              ],
+              [
+                152,
+                155
+              ],
+              [
+                302,
+                305
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  101,
+                  110
+                ],
+                "peak": 108,
+                "value": 0.0083532
+              },
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  356,
+                  360
+                ],
+                "peak": 356,
+                "value": 0.0667
+              },
+              {
+                "code": "angular",
+                "part": "mixamorig:RightArm",
+                "frames": [
+                  382,
+                  383
+                ],
+                "peak": 383,
+                "value": 839.8811268
+              },
+              {
+                "code": "jerk",
+                "part": "r_hand",
+                "frames": [
+                  382,
+                  382
+                ],
+                "peak": 382,
+                "value": 2442.4870825
+              },
+              {
+                "code": "angular",
+                "part": "mixamorig:LeftArm",
+                "frames": [
+                  575,
+                  576
+                ],
+                "peak": 575,
+                "value": 834.2231712
+              }
+            ]
+          },
+          "upper_arm_speed": [
+            {
+              "part": "mixamorig:RightArm",
+              "first_range": [
+                356,
+                376
+              ],
+              "second_range": [
+                377,
+                386
+              ],
+              "first_peak_deg_s": 510.0308532,
+              "second_peak_deg_s": 839.8811268
+            },
+            {
+              "part": "mixamorig:LeftArm",
+              "first_range": [
+                549,
+                569
+              ],
+              "second_range": [
+                570,
+                579
+              ],
+              "first_peak_deg_s": 495.5543145,
+              "second_peak_deg_s": 834.2231712
+            }
+          ]
+        }
+      },
+      "bpm_per_beat": [
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0
+      ],
+      "frames_used": {
+        "sequence": [
+          381,
+          382,
+          383,
+          384,
+          385
+        ],
+        "overview": [
+          1,
+          194,
+          387,
+          580,
+          772
+        ]
+      },
+      "common": true
+    },
+    "13_tempo": {
+      "id": "a9d478ef75d55846d30db4b16ee1af2edc8155ec33e552fd9fad1baf71e5cee5",
+      "plan_time": {
+        "wall_s": 0.001044,
+        "cpu_s": 0.0
+      },
+      "beats": 24,
+      "seconds": 12.1513017,
+      "phrases": 3,
+      "keys": 23,
+      "shots": 3,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.09155,
+              "cpu_s": 0.09375
+            },
+            "evaluate": {
+              "wall_s": 0.084788,
+              "cpu_s": 0.078125
+            },
+            "camera": {
+              "wall_s": 0.040079,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.072264,
+              "cpu_s": 0.078125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 365,
+          "motion_id": "799800fb475207b6dc70aac493ad00336ea5d69bbba8671a0b8a6ea42cd4e8bc",
+          "bytes": 763368,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 16,
+            "hip_range_z_legs": 0.1365356,
+            "hip_end_xy_legs": [
+              0.021159,
+              -0.0026973
+            ],
+            "shoulder_angle_span_deg": 54.5998582,
+            "wrist_path_legs": 16.03544,
+            "wrist_speed_p90_legs_s": 2.3756,
+            "wrist_jerk_p95_legs_s3": 457.0904,
+            "support_p90_legs": 0.1676,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 306.88473,
+            "max_angular_deg_s": 670.9133092,
+            "holds": {
+              "planned_s": 1.6,
+              "measured_s": 1.5
+            },
+            "identified_landings": {
+              "n": 16,
+              "signed_p50_beats": 0.0009,
+              "absolute_p90_beats": 0.0318
+            },
+            "camera_near_frames": 1,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          },
+          "timing_by_section": {
+            "sections": [
+              {
+                "name": "加速",
+                "beats": [
+                  0,
+                  8
+                ],
+                "frames": [
+                  1,
+                  141
+                ],
+                "max_angular_deg_s": 591.7448103,
+                "landings": 8,
+                "max_landing_abs_ms": 15.1515153,
+                "max_sample_delay_ms": 32.6745717
+              },
+              {
+                "name": "頂点",
+                "beats": [
+                  8,
+                  16
+                ],
+                "frames": [
+                  142,
+                  246
+                ],
+                "max_angular_deg_s": 597.6371547,
+                "landings": 8,
+                "max_landing_abs_ms": 15.8153973,
+                "max_sample_delay_ms": 27.5558143
+              },
+              {
+                "name": "減速",
+                "beats": [
+                  16,
+                  24
+                ],
+                "frames": [
+                  247,
+                  365
+                ],
+                "max_angular_deg_s": 670.9133092,
+                "landings": 0,
+                "max_landing_abs_ms": null,
+                "max_sample_delay_ms": 29.5954923
+              }
+            ],
+            "timing": [
+              {
+                "beat": 1,
+                "side": "r",
+                "frame": 21,
+                "delta_ms": -15.1515153
+              },
+              {
+                "beat": 2,
+                "side": "l",
+                "frame": 41,
+                "delta_ms": -0.6587617
+              },
+              {
+                "beat": 3,
+                "side": "r",
+                "frame": 60,
+                "delta_ms": 7.6745717
+              },
+              {
+                "beat": 4,
+                "side": "l",
+                "frame": 78,
+                "delta_ms": 7.6745717
+              },
+              {
+                "beat": 5,
+                "side": "r",
+                "frame": 95,
+                "delta_ms": -2.5818387
+              },
+              {
+                "beat": 6,
+                "side": "l",
+                "frame": 111,
+                "delta_ms": -14.7030503
+              },
+              {
+                "beat": 7,
+                "side": "r",
+                "frame": 127,
+                "delta_ms": 1.388903
+              },
+              {
+                "beat": 8,
+                "side": "l",
+                "frame": 142,
+                "delta_ms": 1.388903
+              },
+              {
+                "beat": 9,
+                "side": "l",
+                "frame": 156,
+                "delta_ms": -15.8153973
+              },
+              {
+                "beat": 10,
+                "side": "r",
+                "frame": 171,
+                "delta_ms": 15.4346027
+              },
+              {
+                "beat": 11,
+                "side": "l",
+                "frame": 184,
+                "delta_ms": -5.777519
+              },
+              {
+                "beat": 12,
+                "side": "r",
+                "frame": 197,
+                "delta_ms": -13.6206557
+              },
+              {
+                "beat": 13,
+                "side": "l",
+                "frame": 210,
+                "delta_ms": -8.8587513
+              },
+              {
+                "beat": 14,
+                "side": "r",
+                "frame": 223,
+                "delta_ms": 7.807915
+              },
+              {
+                "beat": 15,
+                "side": "l",
+                "frame": 235,
+                "delta_ms": 2.40251
+              },
+              {
+                "beat": 16,
+                "side": "r",
+                "frame": 247,
+                "delta_ms": 7.665668
+              }
+            ]
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.082683,
+              "cpu_s": 0.078125
+            },
+            "evaluate": {
+              "wall_s": 0.093106,
+              "cpu_s": 0.078125
+            },
+            "camera": {
+              "wall_s": 0.048335,
+              "cpu_s": 0.046875
+            },
+            "repeat": {
+              "wall_s": 0.079904,
+              "cpu_s": 0.078125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 365,
+          "motion_id": "48a9e78316a32c01aa99e82014a7785ad7579a19d267d102f9addc55329d6a7a",
+          "bytes": 777860,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 16,
+            "hip_range_z_legs": 0.136887,
+            "hip_end_xy_legs": [
+              0.0209631,
+              -0.0027233
+            ],
+            "shoulder_angle_span_deg": 54.1295399,
+            "wrist_path_legs": 18.25112,
+            "wrist_speed_p90_legs_s": 2.6873,
+            "wrist_jerk_p95_legs_s3": 524.1884,
+            "support_p90_legs": 0.197,
+            "max_slide_mm": 0.0003,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 283.3945869,
+            "max_angular_deg_s": 645.6467585,
+            "holds": {
+              "planned_s": 1.6,
+              "measured_s": 1.5
+            },
+            "identified_landings": {
+              "n": 16,
+              "signed_p50_beats": 0.0009,
+              "absolute_p90_beats": 0.0318
+            },
+            "camera_near_frames": 1,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          },
+          "timing_by_section": {
+            "sections": [
+              {
+                "name": "加速",
+                "beats": [
+                  0,
+                  8
+                ],
+                "frames": [
+                  1,
+                  141
+                ],
+                "max_angular_deg_s": 563.0699433,
+                "landings": 8,
+                "max_landing_abs_ms": 15.1515153,
+                "max_sample_delay_ms": 32.6745717
+              },
+              {
+                "name": "頂点",
+                "beats": [
+                  8,
+                  16
+                ],
+                "frames": [
+                  142,
+                  246
+                ],
+                "max_angular_deg_s": 569.2182281,
+                "landings": 8,
+                "max_landing_abs_ms": 15.8153973,
+                "max_sample_delay_ms": 27.5558143
+              },
+              {
+                "name": "減速",
+                "beats": [
+                  16,
+                  24
+                ],
+                "frames": [
+                  247,
+                  365
+                ],
+                "max_angular_deg_s": 645.6467585,
+                "landings": 0,
+                "max_landing_abs_ms": null,
+                "max_sample_delay_ms": 29.5954923
+              }
+            ],
+            "timing": [
+              {
+                "beat": 1,
+                "side": "r",
+                "frame": 21,
+                "delta_ms": -15.1515153
+              },
+              {
+                "beat": 2,
+                "side": "l",
+                "frame": 41,
+                "delta_ms": -0.6587617
+              },
+              {
+                "beat": 3,
+                "side": "r",
+                "frame": 60,
+                "delta_ms": 7.6745717
+              },
+              {
+                "beat": 4,
+                "side": "l",
+                "frame": 78,
+                "delta_ms": 7.6745717
+              },
+              {
+                "beat": 5,
+                "side": "r",
+                "frame": 95,
+                "delta_ms": -2.5818387
+              },
+              {
+                "beat": 6,
+                "side": "l",
+                "frame": 111,
+                "delta_ms": -14.7030503
+              },
+              {
+                "beat": 7,
+                "side": "r",
+                "frame": 127,
+                "delta_ms": 1.388903
+              },
+              {
+                "beat": 8,
+                "side": "l",
+                "frame": 142,
+                "delta_ms": 1.388903
+              },
+              {
+                "beat": 9,
+                "side": "l",
+                "frame": 156,
+                "delta_ms": -15.8153973
+              },
+              {
+                "beat": 10,
+                "side": "r",
+                "frame": 171,
+                "delta_ms": 15.4346027
+              },
+              {
+                "beat": 11,
+                "side": "l",
+                "frame": 184,
+                "delta_ms": -5.777519
+              },
+              {
+                "beat": 12,
+                "side": "r",
+                "frame": 197,
+                "delta_ms": -13.6206557
+              },
+              {
+                "beat": 13,
+                "side": "l",
+                "frame": 210,
+                "delta_ms": -8.8587513
+              },
+              {
+                "beat": 14,
+                "side": "r",
+                "frame": 223,
+                "delta_ms": 7.807915
+              },
+              {
+                "beat": 15,
+                "side": "l",
+                "frame": 235,
+                "delta_ms": 2.40251
+              },
+              {
+                "beat": 16,
+                "side": "r",
+                "frame": 247,
+                "delta_ms": 7.665668
+              }
+            ]
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.074314,
+              "cpu_s": 0.078125
+            },
+            "evaluate": {
+              "wall_s": 0.077911,
+              "cpu_s": 0.078125
+            },
+            "camera": {
+              "wall_s": 0.035833,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.109023,
+              "cpu_s": 0.09375
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 365,
+          "motion_id": "70e5ef36165ab6733c7d82d94fdf65efbc6a4923d0a3a5e042ac27b72c626ee9",
+          "bytes": 780742,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 16,
+            "hip_range_z_legs": 0.136507,
+            "hip_end_xy_legs": [
+              0.0208374,
+              -0.0027399
+            ],
+            "shoulder_angle_span_deg": 54.1719032,
+            "wrist_path_legs": 15.46711,
+            "wrist_speed_p90_legs_s": 2.2944,
+            "wrist_jerk_p95_legs_s3": 433.8942,
+            "support_p90_legs": 0.1716,
+            "max_slide_mm": 0.0002828,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 302.7652835,
+            "max_angular_deg_s": 642.9377128,
+            "holds": {
+              "planned_s": 1.6,
+              "measured_s": 1.5
+            },
+            "identified_landings": {
+              "n": 16,
+              "signed_p50_beats": 0.0009,
+              "absolute_p90_beats": 0.0318
+            },
+            "camera_near_frames": 1,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          },
+          "timing_by_section": {
+            "sections": [
+              {
+                "name": "加速",
+                "beats": [
+                  0,
+                  8
+                ],
+                "frames": [
+                  1,
+                  141
+                ],
+                "max_angular_deg_s": 581.0734492,
+                "landings": 8,
+                "max_landing_abs_ms": 15.1515153,
+                "max_sample_delay_ms": 32.6745717
+              },
+              {
+                "name": "頂点",
+                "beats": [
+                  8,
+                  16
+                ],
+                "frames": [
+                  142,
+                  246
+                ],
+                "max_angular_deg_s": 584.7295328,
+                "landings": 8,
+                "max_landing_abs_ms": 15.8153973,
+                "max_sample_delay_ms": 27.5558143
+              },
+              {
+                "name": "減速",
+                "beats": [
+                  16,
+                  24
+                ],
+                "frames": [
+                  247,
+                  365
+                ],
+                "max_angular_deg_s": 642.9377128,
+                "landings": 0,
+                "max_landing_abs_ms": null,
+                "max_sample_delay_ms": 29.5954923
+              }
+            ],
+            "timing": [
+              {
+                "beat": 1,
+                "side": "r",
+                "frame": 21,
+                "delta_ms": -15.1515153
+              },
+              {
+                "beat": 2,
+                "side": "l",
+                "frame": 41,
+                "delta_ms": -0.6587617
+              },
+              {
+                "beat": 3,
+                "side": "r",
+                "frame": 60,
+                "delta_ms": 7.6745717
+              },
+              {
+                "beat": 4,
+                "side": "l",
+                "frame": 78,
+                "delta_ms": 7.6745717
+              },
+              {
+                "beat": 5,
+                "side": "r",
+                "frame": 95,
+                "delta_ms": -2.5818387
+              },
+              {
+                "beat": 6,
+                "side": "l",
+                "frame": 111,
+                "delta_ms": -14.7030503
+              },
+              {
+                "beat": 7,
+                "side": "r",
+                "frame": 127,
+                "delta_ms": 1.388903
+              },
+              {
+                "beat": 8,
+                "side": "l",
+                "frame": 142,
+                "delta_ms": 1.388903
+              },
+              {
+                "beat": 9,
+                "side": "l",
+                "frame": 156,
+                "delta_ms": -15.8153973
+              },
+              {
+                "beat": 10,
+                "side": "r",
+                "frame": 171,
+                "delta_ms": 15.4346027
+              },
+              {
+                "beat": 11,
+                "side": "l",
+                "frame": 184,
+                "delta_ms": -5.777519
+              },
+              {
+                "beat": 12,
+                "side": "r",
+                "frame": 197,
+                "delta_ms": -13.6206557
+              },
+              {
+                "beat": 13,
+                "side": "l",
+                "frame": 210,
+                "delta_ms": -8.8587513
+              },
+              {
+                "beat": 14,
+                "side": "r",
+                "frame": 223,
+                "delta_ms": 7.807915
+              },
+              {
+                "beat": 15,
+                "side": "l",
+                "frame": 235,
+                "delta_ms": 2.40251
+              },
+              {
+                "beat": 16,
+                "side": "r",
+                "frame": 247,
+                "delta_ms": 7.665668
+              }
+            ]
+          }
+        }
+      },
+      "bpm_per_beat": [
+        88.0,
+        92.0,
+        96.0,
+        100.0,
+        104.0,
+        110.0,
+        116.0,
+        120.0,
+        124.0,
+        128.0,
+        132.0,
+        136.0,
+        140.0,
+        144.0,
+        148.0,
+        152.0,
+        152.0,
+        144.0,
+        136.0,
+        128.0,
+        120.0,
+        112.0,
+        104.0,
+        96.0
+      ],
+      "frames_used": {
+        "sequence": [
+          245,
+          246,
+          247,
+          248,
+          249
+        ],
+        "overview": [
+          1,
+          112,
+          198,
+          271,
+          365
+        ]
+      },
+      "common": true
+    },
+    "14_upper_swap": {
+      "id": "a704063e3546e253ca82ff82f2cf3e510d1bc1c12188a3b2c54c850e9c6f6096",
+      "plan_time": {
+        "wall_s": 0.000367,
+        "cpu_s": 0.0
+      },
+      "beats": 8,
+      "seconds": 4.4444444,
+      "phrases": 1,
+      "keys": 8,
+      "shots": 1,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.043683,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.034504,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.016954,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.041431,
+              "cpu_s": 0.015625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 134,
+          "motion_id": "4459e9be1a521578b79d3cba9efd7cbc48bc1ce90dda5d3af9ad64ed323c8f84",
+          "bytes": 290281,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 2,
+          "metrics": {
+            "ankle_contacts": 8,
+            "hip_range_z_legs": 0.081237,
+            "hip_end_xy_legs": [
+              0.0769398,
+              0.0064975
+            ],
+            "shoulder_angle_span_deg": 34.5288482,
+            "wrist_path_legs": 5.0674,
+            "wrist_speed_p90_legs_s": 2.0481,
+            "wrist_jerk_p95_legs_s3": 217.0104,
+            "support_p90_legs": 0.1785,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 289.2392906,
+            "max_angular_deg_s": 459.8598827,
+            "holds": {
+              "planned_s": 0,
+              "measured_s": 0
+            },
+            "identified_landings": {
+              "n": 8,
+              "signed_p50_beats": -0.005,
+              "absolute_p90_beats": 0.02
+            },
+            "camera_near_frames": 8,
+            "camera_near_spans": [
+              [
+                95,
+                98
+              ],
+              [
+                106,
+                109
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          },
+          "change_from_02_steps": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.0525056,
+            "wrist_shift_legs": 0.7952719
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.035423,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.044371,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.019806,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.030492,
+              "cpu_s": 0.03125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 134,
+          "motion_id": "9e25e37a7b276b3a3aca9654d8cbe121eccddf94b30de96d88a673c0c5ca5501",
+          "bytes": 302656,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "face": 1
+            }
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 8,
+            "hip_range_z_legs": 0.0814916,
+            "hip_end_xy_legs": [
+              0.0771635,
+              0.0064976
+            ],
+            "shoulder_angle_span_deg": 34.3597772,
+            "wrist_path_legs": 5.67882,
+            "wrist_speed_p90_legs_s": 2.3819,
+            "wrist_jerk_p95_legs_s3": 242.2882,
+            "support_p90_legs": 0.209,
+            "max_slide_mm": 0.0002449,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 279.7352721,
+            "max_angular_deg_s": 447.5198144,
+            "holds": {
+              "planned_s": 0,
+              "measured_s": 0
+            },
+            "identified_landings": {
+              "n": 8,
+              "signed_p50_beats": -0.005,
+              "absolute_p90_beats": 0.02
+            },
+            "camera_near_frames": 15,
+            "camera_near_spans": [
+              [
+                95,
+                109
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  96,
+                  109
+                ],
+                "peak": 107,
+                "value": 0.0293685
+              }
+            ]
+          },
+          "change_from_02_steps": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.0450296,
+            "wrist_shift_legs": 0.9331521
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.034383,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.041812,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.018806,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.056819,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 134,
+          "motion_id": "f2251ec74ea3ed492a6a55f0096648180011d916f5b427f81cccf9c151815a63",
+          "bytes": 307369,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 2,
+            "counts": {
+              "face": 2
+            }
+          },
+          "camera_issues": 2,
+          "metrics": {
+            "ankle_contacts": 8,
+            "hip_range_z_legs": 0.0811529,
+            "hip_end_xy_legs": [
+              0.0773073,
+              0.0064976
+            ],
+            "shoulder_angle_span_deg": 34.3611516,
+            "wrist_path_legs": 4.86544,
+            "wrist_speed_p90_legs_s": 1.9197,
+            "wrist_jerk_p95_legs_s3": 205.4991,
+            "support_p90_legs": 0.1831,
+            "max_slide_mm": 0.0002,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 302.9923711,
+            "max_angular_deg_s": 447.5531413,
+            "holds": {
+              "planned_s": 0,
+              "measured_s": 0
+            },
+            "identified_landings": {
+              "n": 8,
+              "signed_p50_beats": -0.005,
+              "absolute_p90_beats": 0.02
+            },
+            "camera_near_frames": 12,
+            "camera_near_spans": [
+              [
+                96,
+                102
+              ],
+              [
+                105,
+                109
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  97,
+                  99
+                ],
+                "peak": 98,
+                "value": 0.0412737
+              },
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  105,
+                  108
+                ],
+                "peak": 107,
+                "value": 0.0345451
+              }
+            ]
+          },
+          "change_from_02_steps": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.0473886,
+            "wrist_shift_legs": 0.7481095
+          }
+        }
+      },
+      "bpm_per_beat": [
+        108.0,
+        108.0,
+        108.0,
+        108.0,
+        108.0,
+        108.0,
+        108.0,
+        108.0
+      ],
+      "frames_used": {
+        "sequence": [
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "overview": [
+          1,
+          35,
+          68,
+          101,
+          134
+        ]
+      },
+      "common": true
+    },
+    "15_half_tempo": {
+      "id": "f1b1acb7fc59664171dba7de9c557b4b13d096aec34d4b8b2f2167c741eb6367",
+      "plan_time": {
+        "wall_s": 0.000608,
+        "cpu_s": 0.0
+      },
+      "beats": 12,
+      "seconds": 8.7804878,
+      "phrases": 2,
+      "keys": 12,
+      "shots": 2,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.068305,
+              "cpu_s": 0.0625
+            },
+            "evaluate": {
+              "wall_s": 0.07056,
+              "cpu_s": 0.078125
+            },
+            "camera": {
+              "wall_s": 0.041227,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.06327,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 264,
+          "motion_id": "e17ad02428e43ffc2508a5ca767884ad0eb24057cced3ff3dd8a6544454a725e",
+          "bytes": 553943,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 12,
+            "hip_range_z_legs": 0.1302069,
+            "hip_end_xy_legs": [
+              0.0456221,
+              -0.0264969
+            ],
+            "shoulder_angle_span_deg": 51.798727,
+            "wrist_path_legs": 7.69595,
+            "wrist_speed_p90_legs_s": 1.5557,
+            "wrist_jerk_p95_legs_s3": 246.3865,
+            "support_p90_legs": 0.13,
+            "max_slide_mm": 0.0001414,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 192.4500159,
+            "max_angular_deg_s": 612.2861042,
+            "holds": {
+              "planned_s": 0.6,
+              "measured_s": 0.5667
+            },
+            "identified_landings": {
+              "n": 12,
+              "signed_p50_beats": -0.0311,
+              "absolute_p90_beats": 0.0409
+            },
+            "camera_near_frames": 10,
+            "camera_near_spans": [
+              [
+                141,
+                148
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.056725,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.063712,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.027955,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.063483,
+              "cpu_s": 0.0625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 264,
+          "motion_id": "2d131365d1a369e50a953aaa75030a0347dbb8b9af047132641b3ef68b0b92b3",
+          "bytes": 567795,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 12,
+            "hip_range_z_legs": 0.1305064,
+            "hip_end_xy_legs": [
+              0.0457078,
+              -0.0265882
+            ],
+            "shoulder_angle_span_deg": 51.623026,
+            "wrist_path_legs": 8.89288,
+            "wrist_speed_p90_legs_s": 1.7895,
+            "wrist_jerk_p95_legs_s3": 257.1651,
+            "support_p90_legs": 0.1624,
+            "max_slide_mm": 0.0003162,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 191.9202619,
+            "max_angular_deg_s": 592.0644826,
+            "holds": {
+              "planned_s": 0.6,
+              "measured_s": 0.5667
+            },
+            "identified_landings": {
+              "n": 12,
+              "signed_p50_beats": -0.0311,
+              "absolute_p90_beats": 0.0409
+            },
+            "camera_near_frames": 9,
+            "camera_near_spans": [
+              [
+                141,
+                148
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.093042,
+              "cpu_s": 0.0625
+            },
+            "evaluate": {
+              "wall_s": 0.099953,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.0314,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.057888,
+              "cpu_s": 0.0625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 264,
+          "motion_id": "6b01168bd1afed578fd67ca8eb1cdfad55ea27eb7cce8850121f390fc9d3c607",
+          "bytes": 571473,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 0,
+            "counts": {}
+          },
+          "camera_issues": 2,
+          "metrics": {
+            "ankle_contacts": 12,
+            "hip_range_z_legs": 0.1301028,
+            "hip_end_xy_legs": [
+              0.0457628,
+              -0.0266469
+            ],
+            "shoulder_angle_span_deg": 51.6488844,
+            "wrist_path_legs": 7.4578,
+            "wrist_speed_p90_legs_s": 1.4859,
+            "wrist_jerk_p95_legs_s3": 223.2569,
+            "support_p90_legs": 0.1368,
+            "max_slide_mm": 0.0002236,
+            "max_float_mm": 0.0003,
+            "max_knee_deg_s": 198.1467235,
+            "max_angular_deg_s": 589.888538,
+            "holds": {
+              "planned_s": 0.6,
+              "measured_s": 0.5667
+            },
+            "identified_landings": {
+              "n": 12,
+              "signed_p50_beats": -0.0311,
+              "absolute_p90_beats": 0.0409
+            },
+            "camera_near_frames": 10,
+            "camera_near_spans": [
+              [
+                35,
+                37
+              ],
+              [
+                143,
+                149
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": []
+          }
+        }
+      },
+      "bpm_per_beat": [
+        82.0,
+        82.0,
+        82.0,
+        82.0,
+        82.0,
+        82.0,
+        82.0,
+        82.0,
+        82.0,
+        82.0,
+        82.0,
+        82.0
+      ],
+      "frames_used": {
+        "sequence": [
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "overview": [
+          1,
+          67,
+          133,
+          199,
+          264
+        ]
+      },
+      "common": true
+    },
+    "05_idol_open": {
+      "id": "7129cceac8d7d225e44639536661b6059350a5bbf085b529e92adb842a5567d5",
+      "plan_time": {
+        "wall_s": 0.001209,
+        "cpu_s": 0.0
+      },
+      "beats": 16,
+      "seconds": 7.6190476,
+      "phrases": 2,
+      "keys": 16,
+      "shots": 4,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.069878,
+              "cpu_s": 0.0625
+            },
+            "evaluate": {
+              "wall_s": 0.064411,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.039964,
+              "cpu_s": 0.03125
+            },
+            "repeat": {
+              "wall_s": 0.051218,
+              "cpu_s": 0.0625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 229,
+          "motion_id": "db403ddeaacbee9f4cf63105029bf6f00e606043422a2bafa5fee1b6c2b7e0f0",
+          "bytes": 485989,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "hold": 1
+            }
+          },
+          "camera_issues": 0,
+          "metrics": {
+            "ankle_contacts": 16,
+            "hip_range_z_legs": 0.1028613,
+            "hip_end_xy_legs": [
+              0.1315586,
+              0.3490042
+            ],
+            "shoulder_angle_span_deg": 42.2022975,
+            "wrist_path_legs": 10.26535,
+            "wrist_speed_p90_legs_s": 2.5202,
+            "wrist_jerk_p95_legs_s3": 517.7216,
+            "support_p90_legs": 0.1595,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 372.2804161,
+            "max_angular_deg_s": 615.7969728,
+            "holds": {
+              "planned_s": 1.3334,
+              "measured_s": 0.9666
+            },
+            "identified_landings": {
+              "n": 16,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.03
+            },
+            "camera_near_frames": 4,
+            "camera_near_spans": [],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  1,
+                  6
+                ],
+                "peak": 1,
+                "value": 0.0333
+              }
+            ]
+          },
+          "change_from_05_idol": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.005355,
+            "wrist_shift_legs": 0.1434178
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.059403,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.057052,
+              "cpu_s": 0.0625
+            },
+            "camera": {
+              "wall_s": 0.024823,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.048492,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 229,
+          "motion_id": "02b87984f2ec113cd8e56b937ad3deb2e0b5be7f951f4897532e9d50fc61af66",
+          "bytes": 499114,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 2,
+            "counts": {
+              "hold": 1,
+              "face": 1
+            }
+          },
+          "camera_issues": 2,
+          "metrics": {
+            "ankle_contacts": 16,
+            "hip_range_z_legs": 0.1033974,
+            "hip_end_xy_legs": [
+              0.1317858,
+              0.3489519
+            ],
+            "shoulder_angle_span_deg": 42.3749995,
+            "wrist_path_legs": 11.66052,
+            "wrist_speed_p90_legs_s": 2.9079,
+            "wrist_jerk_p95_legs_s3": 588.8653,
+            "support_p90_legs": 0.1919,
+            "max_slide_mm": 0.0002449,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 370.2380046,
+            "max_angular_deg_s": 614.1536901,
+            "holds": {
+              "planned_s": 1.3334,
+              "measured_s": 0.9
+            },
+            "identified_landings": {
+              "n": 16,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.03
+            },
+            "camera_near_frames": 6,
+            "camera_near_spans": [
+              [
+                50,
+                52
+              ],
+              [
+                69,
+                71
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  1,
+                  6
+                ],
+                "peak": 1,
+                "value": 0.0333
+              },
+              {
+                "code": "face",
+                "part": "r_hand",
+                "frames": [
+                  49,
+                  52
+                ],
+                "peak": 51,
+                "value": 0.0157641
+              }
+            ]
+          },
+          "change_from_05_idol": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.0051703,
+            "wrist_shift_legs": 0.1677305
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.05806,
+              "cpu_s": 0.0625
+            },
+            "evaluate": {
+              "wall_s": 0.071256,
+              "cpu_s": 0.078125
+            },
+            "camera": {
+              "wall_s": 0.036539,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.076173,
+              "cpu_s": 0.0625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 229,
+          "motion_id": "1847a16e48597a4eb8a6254b80947cc6220a5e982bd9cc4c5a79c91a73ac09c8",
+          "bytes": 503437,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "hold": 1
+            }
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 16,
+            "hip_range_z_legs": 0.1027749,
+            "hip_end_xy_legs": [
+              0.1319317,
+              0.3489182
+            ],
+            "shoulder_angle_span_deg": 42.3555125,
+            "wrist_path_legs": 9.88758,
+            "wrist_speed_p90_legs_s": 2.3625,
+            "wrist_jerk_p95_legs_s3": 483.1009,
+            "support_p90_legs": 0.1662,
+            "max_slide_mm": 0.0002449,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 374.3851504,
+            "max_angular_deg_s": 615.3107943,
+            "holds": {
+              "planned_s": 1.3334,
+              "measured_s": 0.9666
+            },
+            "identified_landings": {
+              "n": 16,
+              "signed_p50_beats": 0.0,
+              "absolute_p90_beats": 0.03
+            },
+            "camera_near_frames": 5,
+            "camera_near_spans": [
+              [
+                69,
+                71
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  1,
+                  6
+                ],
+                "peak": 1,
+                "value": 0.0333
+              }
+            ]
+          },
+          "change_from_05_idol": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.0054481,
+            "wrist_shift_legs": 0.1327146
+          }
+        }
+      },
+      "bpm_per_beat": [
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0,
+        126.0
+      ],
+      "frames_used": {
+        "sequence": [
+          48,
+          49,
+          50,
+          51,
+          52
+        ],
+        "overview": [
+          1,
+          58,
+          115,
+          172,
+          229
+        ]
+      },
+      "common": true
+    },
+    "10_hold_raw": {
+      "id": "9a22d41fe2618ae66f5c2aecad0f2a7b8d1173f24bc0b92903a0e2dfae98af6d",
+      "plan_time": {
+        "wall_s": 0.000551,
+        "cpu_s": 0.0
+      },
+      "beats": 8,
+      "seconds": 4.3636364,
+      "phrases": 2,
+      "keys": 7,
+      "shots": 2,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.055957,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.038632,
+              "cpu_s": 0.03125
+            },
+            "camera": {
+              "wall_s": 0.017208,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.031089,
+              "cpu_s": 0.03125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 131,
+          "motion_id": "6005282fb0a0acde450e7929c2d0659da6c03f0e3d4cefadc1a23c5ca63aa3b0",
+          "bytes": 282820,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "face": 1
+            }
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 4,
+            "hip_range_z_legs": 0.0722751,
+            "hip_end_xy_legs": [
+              0.0562585,
+              -4.6e-05
+            ],
+            "shoulder_angle_span_deg": 33.5065743,
+            "wrist_path_legs": 5.02277,
+            "wrist_speed_p90_legs_s": 2.1247,
+            "wrist_jerk_p95_legs_s3": 335.3244,
+            "support_p90_legs": 0.1295,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 310.6807964,
+            "max_angular_deg_s": 510.8492683,
+            "holds": {
+              "planned_s": 1.2,
+              "measured_s": 0.6334
+            },
+            "identified_landings": {
+              "n": 4,
+              "signed_p50_beats": -0.0139,
+              "absolute_p90_beats": 0.0261
+            },
+            "camera_near_frames": 5,
+            "camera_near_spans": [
+              [
+                36,
+                40
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  39,
+                  41
+                ],
+                "peak": 40,
+                "value": 0.0384
+              }
+            ]
+          },
+          "change_from_10_hold": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.1024958,
+            "wrist_shift_legs": 0.2975142
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.036631,
+              "cpu_s": 0.03125
+            },
+            "evaluate": {
+              "wall_s": 0.045763,
+              "cpu_s": 0.046875
+            },
+            "camera": {
+              "wall_s": 0.01723,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.055205,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 131,
+          "motion_id": "3f8faa262d79b0a665ed8e7ca4b794750c0c4a09e3c1f7bff18a70c2f22b7d1f",
+          "bytes": 295442,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "face": 1
+            }
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 4,
+            "hip_range_z_legs": 0.0725976,
+            "hip_end_xy_legs": [
+              0.0564955,
+              -4.6e-05
+            ],
+            "shoulder_angle_span_deg": 33.5067683,
+            "wrist_path_legs": 5.71707,
+            "wrist_speed_p90_legs_s": 2.4826,
+            "wrist_jerk_p95_legs_s3": 345.7371,
+            "support_p90_legs": 0.1648,
+            "max_slide_mm": 0.0002449,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 302.5708593,
+            "max_angular_deg_s": 484.7045396,
+            "holds": {
+              "planned_s": 1.2,
+              "measured_s": 0.6334
+            },
+            "identified_landings": {
+              "n": 4,
+              "signed_p50_beats": -0.0139,
+              "absolute_p90_beats": 0.0261
+            },
+            "camera_near_frames": 5,
+            "camera_near_spans": [
+              [
+                37,
+                41
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  40,
+                  42
+                ],
+                "peak": 41,
+                "value": 0.0346719
+              }
+            ]
+          },
+          "change_from_10_hold": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.1347316,
+            "wrist_shift_legs": 0.3696064
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.049918,
+              "cpu_s": 0.046875
+            },
+            "evaluate": {
+              "wall_s": 0.096625,
+              "cpu_s": 0.078125
+            },
+            "camera": {
+              "wall_s": 0.020739,
+              "cpu_s": 0.015625
+            },
+            "repeat": {
+              "wall_s": 0.060535,
+              "cpu_s": 0.046875
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 131,
+          "motion_id": "e317ee86651df18d4e83990baf75aedc866fd49238139f129725408f441376e3",
+          "bytes": 299634,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 1,
+            "counts": {
+              "face": 1
+            }
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 4,
+            "hip_range_z_legs": 0.0722618,
+            "hip_end_xy_legs": [
+              0.0566479,
+              -4.59e-05
+            ],
+            "shoulder_angle_span_deg": 33.5614835,
+            "wrist_path_legs": 4.73766,
+            "wrist_speed_p90_legs_s": 1.9987,
+            "wrist_jerk_p95_legs_s3": 309.286,
+            "support_p90_legs": 0.1397,
+            "max_slide_mm": 0.0003,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 315.2479073,
+            "max_angular_deg_s": 485.1089766,
+            "holds": {
+              "planned_s": 1.2,
+              "measured_s": 0.6334
+            },
+            "identified_landings": {
+              "n": 4,
+              "signed_p50_beats": -0.0139,
+              "absolute_p90_beats": 0.0261
+            },
+            "camera_near_frames": 8,
+            "camera_near_spans": [
+              [
+                34,
+                41
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  39,
+                  42
+                ],
+                "peak": 41,
+                "value": 0.030991
+              }
+            ]
+          },
+          "change_from_10_hold": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.121009,
+            "wrist_shift_legs": 0.3040498
+          }
+        }
+      },
+      "bpm_per_beat": [
+        110.0,
+        110.0,
+        110.0,
+        110.0,
+        110.0,
+        110.0,
+        110.0,
+        110.0
+      ],
+      "frames_used": {
+        "sequence": [
+          68,
+          69,
+          70,
+          71,
+          72
+        ],
+        "overview": [
+          1,
+          34,
+          66,
+          99,
+          131
+        ]
+      },
+      "common": true
+    },
+    "12_story_retimed": {
+      "id": "df6ede0a31dd93488a957013531f86110b48b8d3e605e7b3e5894501f224d9a0",
+      "plan_time": {
+        "wall_s": 0.001919,
+        "cpu_s": 0.0
+      },
+      "beats": 48,
+      "seconds": 25.7142857,
+      "phrases": 7,
+      "keys": 47,
+      "shots": 8,
+      "models": {
+        "Athlete": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.128471,
+              "cpu_s": 0.140625
+            },
+            "evaluate": {
+              "wall_s": 0.164965,
+              "cpu_s": 0.140625
+            },
+            "camera": {
+              "wall_s": 0.091356,
+              "cpu_s": 0.09375
+            },
+            "repeat": {
+              "wall_s": 0.150632,
+              "cpu_s": 0.125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 772,
+          "motion_id": "37ff0a90b601b8b727dbd56311483564f46166ef074bf1559da8faf8879d1e65",
+          "bytes": 1602145,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 2,
+            "counts": {
+              "face": 1,
+              "hold": 1
+            }
+          },
+          "camera_issues": 1,
+          "metrics": {
+            "ankle_contacts": 34,
+            "hip_range_z_legs": 0.1467754,
+            "hip_end_xy_legs": [
+              -0.0381038,
+              0.4518687
+            ],
+            "shoulder_angle_span_deg": 64.2539889,
+            "wrist_path_legs": 30.19199,
+            "wrist_speed_p90_legs_s": 2.124,
+            "wrist_jerk_p95_legs_s3": 379.0988,
+            "support_p90_legs": 0.1611,
+            "max_slide_mm": 0.0001732,
+            "max_float_mm": 0.0001,
+            "max_knee_deg_s": 296.6703876,
+            "max_angular_deg_s": 741.2044001,
+            "holds": {
+              "planned_s": 3.0334,
+              "measured_s": 2.6666
+            },
+            "identified_landings": {
+              "n": 34,
+              "signed_p50_beats": -0.0067,
+              "absolute_p90_beats": 0.0342
+            },
+            "camera_near_frames": 7,
+            "camera_near_spans": [
+              [
+                106,
+                110
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  100,
+                  109
+                ],
+                "peak": 108,
+                "value": 0.0085048
+              },
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  356,
+                  360
+                ],
+                "peak": 356,
+                "value": 0.0333
+              }
+            ]
+          },
+          "upper_arm_speed": [
+            {
+              "part": "RightArm",
+              "first_range": [
+                356,
+                376
+              ],
+              "second_range": [
+                377,
+                386
+              ],
+              "first_peak_deg_s": 626.5426232,
+              "second_peak_deg_s": 645.2863864
+            },
+            {
+              "part": "LeftArm",
+              "first_range": [
+                549,
+                569
+              ],
+              "second_range": [
+                570,
+                579
+              ],
+              "first_peak_deg_s": 612.7396985,
+              "second_peak_deg_s": 626.7464176
+            }
+          ],
+          "change_from_12_story": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.0164769,
+            "wrist_shift_legs": 0.3896383
+          }
+        },
+        "Skater": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.137404,
+              "cpu_s": 0.125
+            },
+            "evaluate": {
+              "wall_s": 0.183049,
+              "cpu_s": 0.140625
+            },
+            "camera": {
+              "wall_s": 0.084127,
+              "cpu_s": 0.078125
+            },
+            "repeat": {
+              "wall_s": 0.146282,
+              "cpu_s": 0.140625
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 772,
+          "motion_id": "efd8a79dd314a443697a3ee4923429424592d05eb9df2111a630d08315afa021",
+          "bytes": 1619520,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 3,
+            "counts": {
+              "face": 2,
+              "hold": 1
+            }
+          },
+          "camera_issues": 2,
+          "metrics": {
+            "ankle_contacts": 34,
+            "hip_range_z_legs": 0.1472513,
+            "hip_end_xy_legs": [
+              -0.0381038,
+              0.4518687
+            ],
+            "shoulder_angle_span_deg": 63.6085617,
+            "wrist_path_legs": 34.20197,
+            "wrist_speed_p90_legs_s": 2.4235,
+            "wrist_jerk_p95_legs_s3": 432.12,
+            "support_p90_legs": 0.1923,
+            "max_slide_mm": 0.0003317,
+            "max_float_mm": 0.001,
+            "max_knee_deg_s": 307.7827911,
+            "max_angular_deg_s": 726.0646185,
+            "holds": {
+              "planned_s": 3.0334,
+              "measured_s": 2.6333
+            },
+            "identified_landings": {
+              "n": 34,
+              "signed_p50_beats": -0.0067,
+              "absolute_p90_beats": 0.0342
+            },
+            "camera_near_frames": 13,
+            "camera_near_spans": [
+              [
+                103,
+                111
+              ],
+              [
+                302,
+                305
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  101,
+                  110
+                ],
+                "peak": 109,
+                "value": 0.0031318
+              },
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  302,
+                  304
+                ],
+                "peak": 303,
+                "value": 0.0376572
+              },
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  356,
+                  360
+                ],
+                "peak": 356,
+                "value": 0.0333
+              }
+            ]
+          },
+          "upper_arm_speed": [
+            {
+              "part": "RightArm",
+              "first_range": [
+                356,
+                376
+              ],
+              "second_range": [
+                377,
+                386
+              ],
+              "first_peak_deg_s": 627.9252984,
+              "second_peak_deg_s": 638.4711545
+            },
+            {
+              "part": "LeftArm",
+              "first_range": [
+                549,
+                569
+              ],
+              "second_range": [
+                570,
+                579
+              ],
+              "first_peak_deg_s": 609.6342844,
+              "second_peak_deg_s": 627.0656046
+            }
+          ],
+          "change_from_12_story": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.0151426,
+            "wrist_shift_legs": 0.4409329
+          }
+        },
+        "Infinity": {
+          "timing": {
+            "generate": {
+              "wall_s": 0.180342,
+              "cpu_s": 0.140625
+            },
+            "evaluate": {
+              "wall_s": 0.155543,
+              "cpu_s": 0.15625
+            },
+            "camera": {
+              "wall_s": 0.085463,
+              "cpu_s": 0.09375
+            },
+            "repeat": {
+              "wall_s": 0.127446,
+              "cpu_s": 0.125
+            }
+          },
+          "same_plan": true,
+          "same_motion": true,
+          "frames": 772,
+          "motion_id": "5811624bfdea1faa0e2c47227878aa0d3243a89e9823da531ed8d781e9f8c34a",
+          "bytes": 1618512,
+          "diagnoses": {
+            "errors": 0,
+            "reviews": 2,
+            "counts": {
+              "face": 1,
+              "hold": 1
+            }
+          },
+          "camera_issues": 3,
+          "metrics": {
+            "ankle_contacts": 34,
+            "hip_range_z_legs": 0.1467158,
+            "hip_end_xy_legs": [
+              -0.0381039,
+              0.4518686
+            ],
+            "shoulder_angle_span_deg": 63.6399384,
+            "wrist_path_legs": 28.8912,
+            "wrist_speed_p90_legs_s": 1.9952,
+            "wrist_jerk_p95_legs_s3": 351.8353,
+            "support_p90_legs": 0.1668,
+            "max_slide_mm": 0.0003,
+            "max_float_mm": 0.0004,
+            "max_knee_deg_s": 309.1822737,
+            "max_angular_deg_s": 733.7093811,
+            "holds": {
+              "planned_s": 3.0334,
+              "measured_s": 2.6666
+            },
+            "identified_landings": {
+              "n": 34,
+              "signed_p50_beats": -0.0067,
+              "absolute_p90_beats": 0.0342
+            },
+            "camera_near_frames": 14,
+            "camera_near_spans": [
+              [
+                106,
+                110
+              ],
+              [
+                152,
+                155
+              ],
+              [
+                302,
+                305
+              ]
+            ],
+            "camera_full_visible_min": 1.0,
+            "issues": [
+              {
+                "code": "face",
+                "part": "l_hand",
+                "frames": [
+                  101,
+                  110
+                ],
+                "peak": 108,
+                "value": 0.0083532
+              },
+              {
+                "code": "hold",
+                "part": "hands",
+                "frames": [
+                  356,
+                  360
+                ],
+                "peak": 356,
+                "value": 0.0333
+              }
+            ]
+          },
+          "upper_arm_speed": [
+            {
+              "part": "mixamorig:RightArm",
+              "first_range": [
+                356,
+                376
+              ],
+              "second_range": [
+                377,
+                386
+              ],
+              "first_peak_deg_s": 626.7943392,
+              "second_peak_deg_s": 643.6220742
+            },
+            {
+              "part": "mixamorig:LeftArm",
+              "first_range": [
+                549,
+                569
+              ],
+              "second_range": [
+                570,
+                579
+              ],
+              "first_peak_deg_s": 611.5377646,
+              "second_peak_deg_s": 626.8347183
+            }
+          ],
+          "change_from_12_story": {
+            "root_equal": true,
+            "contact_equal": true,
+            "lower_rotations_equal": true,
+            "shoulder_shift_legs": 0.0150588,
+            "wrist_shift_legs": 0.3594955
+          }
+        }
+      },
+      "bpm_per_beat": [
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0,
+        112.0
+      ],
+      "frames_used": {
+        "sequence": [
+          381,
+          382,
+          383,
+          384,
+          385
+        ],
+        "overview": [
+          1,
+          194,
+          387,
+          580,
+          772
+        ]
+      },
+      "common": true
+    }
+  }
+}

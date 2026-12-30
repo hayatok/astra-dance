@@ -1,0 +1,36 @@
+{
+  "schema": "astra.score/1",
+  "meter": 4,
+  "times": [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8],
+  "sections": [
+    {
+      "name": "左へ",
+      "role": "verse",
+      "start": 0,
+      "end": 4,
+      "energy": 0.62
+    },
+    {
+      "name": "前進",
+      "role": "chorus",
+      "start": 4,
+      "end": 8,
+      "energy": 0.79
+    },
+    {
+      "name": "右へ",
+      "role": "bridge",
+      "start": 8,
+      "end": 12,
+      "energy": 0.66
+    },
+    {
+      "name": "後退",
+      "role": "outro",
+      "start": 12,
+      "end": 16,
+      "energy": 0.54
+    }
+  ],
+  "accents": []
+}

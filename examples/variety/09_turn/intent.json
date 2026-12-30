@@ -1,0 +1,66 @@
+{
+  "style": "jazz",
+  "character": "踊り手は舞台の左右に順番に挨拶してから正面へ戻ります。",
+  "concept": "踊り手は足の向きと胸の向きをずらして方向を変え、斜め前へ進みます。踊り手は逆方向にも向き直り、手を開きながら少し下がります。",
+  "sections": {
+    "左へ": {
+      "footwork": "pivot",
+      "motifs": ["rotate"],
+      "yaw": 16,
+      "lead": "l"
+    },
+    "前進": {
+      "footwork": "travel",
+      "motifs": ["extend"],
+      "yaw": 19,
+      "lead": "l",
+      "travel": [0.31, 0.37]
+    },
+    "右へ": {
+      "footwork": "pivot",
+      "motifs": ["rotate"],
+      "yaw": -14,
+      "lead": "r"
+    },
+    "後退": {
+      "footwork": "travel",
+      "motifs": ["finish"],
+      "yaw": -6,
+      "lead": "r",
+      "travel": [-0.24, -0.21]
+    }
+  },
+  "motifs": {
+    "rotate": [
+      [0, "waist", "drift"],
+      [1.21, "offer", "center"],
+      [2.49, "wing", "heart"],
+      [3.46, "open", "low"]
+    ],
+    "extend": [
+      [0, "star", "wing", 0.3],
+      [1.45, "high", "low"],
+      [2.64, "open", "heart"],
+      [3.45, "waist", "low"]
+    ],
+    "finish": [
+      [0, "offer", "center", 0.24],
+      [1.08, "wing", "offer"],
+      [2.38, "star", "low", 0.94]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "full",
+      "angle": 0,
+      "follow": 0
+    },
+    {
+      "beat": 8,
+      "mode": "full",
+      "angle": 8,
+      "follow": 0.15
+    }
+  ]
+}

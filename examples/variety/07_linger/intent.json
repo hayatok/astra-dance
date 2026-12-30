@@ -1,0 +1,138 @@
+{
+  "style": "lyrical",
+  "character": "踊り手は穏やかに息を吸い、遠くの相手へ片手を差し出します。",
+  "concept": "踊り手は三拍で腕を一度開き、次の三拍で反対の腕を開きます。踊り手は後半、斜めに歩きながら両手をゆっくり胸元へ戻します。",
+  "sections": {
+    "吸気": {
+      "footwork": "sway",
+      "motifs": ["inhale"],
+      "phrase_beats": 3,
+      "bounce": 0.52,
+      "sharpness": 0.12
+    },
+    "呼気": {
+      "footwork": "diagonal",
+      "motifs": ["release"],
+      "phrase_beats": 3,
+      "bounce": 0.71,
+      "sharpness": 0.13
+    }
+  },
+  "motifs": {
+    "inhale": [
+      [0, "drift", "waist", 0.24],
+      [1.53, "wing", "offer"],
+      [2.52, "star", "center"]
+    ],
+    "release": [
+      [0, "open", "heart", 0.31],
+      [1.47, "offer", "wing"],
+      [2.43, "center", "heart", 0.24]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "medium",
+      "angle": [-19, 0],
+      "span": 1.06
+    },
+    {
+      "beat": 6,
+      "mode": "full",
+      "angle": [15, -5]
+    }
+  ],
+  "body": [
+    {
+      "beat": 0,
+      "turn": -5,
+      "lean": 4,
+      "pitch": 3,
+      "shift": -0.025,
+      "drop": 0.042,
+      "gaze": -3,
+      "nod": 3
+    },
+    {
+      "beat": 1.67,
+      "turn": 16,
+      "lean": -10,
+      "pitch": -4,
+      "shift": 0.077,
+      "drop": 0.004,
+      "gaze": 10,
+      "nod": -4
+    },
+    {
+      "beat": 3.1,
+      "turn": 2,
+      "lean": 1,
+      "pitch": 5,
+      "shift": 0.015,
+      "drop": 0.04,
+      "gaze": 3,
+      "nod": 3
+    },
+    {
+      "beat": 4.8,
+      "turn": -16,
+      "lean": 10,
+      "pitch": -5,
+      "shift": -0.075,
+      "drop": 0.005,
+      "gaze": -9,
+      "nod": -5
+    },
+    {
+      "beat": 6.2,
+      "turn": -7,
+      "lean": 3,
+      "pitch": 4,
+      "shift": -0.03,
+      "drop": 0.061,
+      "gaze": -6,
+      "nod": 4
+    },
+    {
+      "beat": 7.72,
+      "turn": 10,
+      "lean": -5,
+      "pitch": -2,
+      "shift": 0.05,
+      "drop": 0.02,
+      "gaze": 11,
+      "nod": -2
+    },
+    {
+      "beat": 9.26,
+      "turn": 5,
+      "lean": -1,
+      "pitch": 6,
+      "shift": 0.01,
+      "drop": 0.067,
+      "gaze": 10,
+      "nod": 4
+    },
+    {
+      "beat": 10.56,
+      "turn": -12,
+      "lean": 6,
+      "pitch": 0,
+      "shift": -0.035,
+      "drop": 0.025,
+      "gaze": -5,
+      "nod": 1
+    },
+    {
+      "beat": 11.85,
+      "turn": 0,
+      "lean": 1,
+      "pitch": 5,
+      "shift": 0,
+      "drop": 0.05,
+      "gaze": 0,
+      "nod": 4
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "style": "hiphop",
+  "character": "踊り手は演奏の低音に耳を傾け、動きを少しずつ深くします。",
+  "concept": "踊り手は両足を床に置き、膝を緩めて腰で拍を取ります。踊り手は肘を交互に曲げ、最後の二拍で胸を起こします。",
+  "sections": {
+    "低音": {
+      "footwork": "sway",
+      "motifs": ["count", "raise"],
+      "groove": "down",
+      "bounce": 1.2,
+      "phase": 0.045
+    }
+  },
+  "motifs": {
+    "count": [
+      [0, "rest", "drift"],
+      [1.15, "elbow", "drift"],
+      [2.25, "low", "waist"],
+      [3.18, "drift", "pocket"]
+    ],
+    "raise": [
+      [0, "waist", "drift"],
+      [1.1, "elbow", "scoop"],
+      [2, "angle", "low", 0.23],
+      [3.28, "drift", "drift"]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "full",
+      "angle": 0,
+      "follow": 0
+    }
+  ],
+  "body": [
+    {
+      "beat": 0,
+      "turn": -4,
+      "lean": 1,
+      "pitch": 2,
+      "shift": 0,
+      "drop": 0.01,
+      "gaze": 0,
+      "nod": 2
+    },
+    {
+      "beat": 1.7,
+      "turn": 5,
+      "lean": -4,
+      "pitch": 4,
+      "shift": 0.04,
+      "drop": 0.025,
+      "gaze": -3,
+      "nod": 4
+    },
+    {
+      "beat": 3.9,
+      "turn": -7,
+      "lean": 4,
+      "pitch": 2,
+      "shift": -0.05,
+      "drop": 0.01,
+      "gaze": 4,
+      "nod": 1
+    },
+    {
+      "beat": 5.9,
+      "turn": 6,
+      "lean": -4,
+      "pitch": 4,
+      "shift": 0.04,
+      "drop": 0.023,
+      "gaze": -4,
+      "nod": 4
+    },
+    {
+      "beat": 7.6,
+      "turn": 0,
+      "lean": 1,
+      "pitch": -2,
+      "shift": 0,
+      "drop": 0,
+      "gaze": 0,
+      "nod": -2
+    }
+  ]
+}

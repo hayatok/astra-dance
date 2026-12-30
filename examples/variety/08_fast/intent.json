@@ -1,0 +1,71 @@
+{
+  "style": "pop",
+  "character": "踊り手は足先で短い音を拾い、腕では長いリズムを取ります。",
+  "concept": "踊り手は素早い足運びに対し、両腕を二拍にまたがって動かします。踊り手は二度の合図で手を横へ開き、途中で肘を腰に寄せます。",
+  "sections": {
+    "助走": {
+      "footwork": "tap",
+      "motifs": ["load"],
+      "lead": "r",
+      "sharpness": 0.61
+    },
+    "反射": {
+      "footwork": "groove",
+      "motifs": ["flash", "return_fast"],
+      "lead": "l",
+      "bounce": 1.04,
+      "sharpness": 0.74
+    }
+  },
+  "motifs": {
+    "load": [
+      [0, "drift", "low"],
+      [1.32, "guard", "elbow"],
+      [2.53, "wing", "pocket"],
+      [3.47, "waist", "center"]
+    ],
+    "flash": [
+      [0, "open", "low", 0.32],
+      [1.34, "angle", "elbow"],
+      [2.62, "scoop", "guard"],
+      [3.49, "waist", "wing"]
+    ],
+    "return_fast": [
+      [0, "open", "low", 0.32],
+      [1.35, "elbow", "waist"],
+      [2.53, "offer", "guard"],
+      [3.47, "low", "pocket"]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "full",
+      "angle": 9
+    },
+    {
+      "beat": 4,
+      "mode": "full",
+      "angle": [-12, 3],
+      "follow": 0.24
+    }
+  ],
+  "cues": [
+    {
+      "beat": 4,
+      "l": "open",
+      "r": "low",
+      "hold": 0.4,
+      "settle": 0.61,
+      "label": "踊り手は左腕を肩の高さへ開きます。"
+    },
+    {
+      "beat": 8,
+      "l": "low",
+      "r": "open",
+      "hold": 0.4,
+      "settle": 0.61,
+      "label": "踊り手は右腕で同じ拍を取ります。"
+    }
+  ]
+}

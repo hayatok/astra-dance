@@ -1,0 +1,99 @@
+{
+  "style": "pop",
+  "character": "踊り手は徐々に速くなる拍に応じて足を細かく運び、終盤は腕を広げてゆっくり止まります。",
+  "concept": "踊り手は前半の足踏みから横の開閉へ移行します。踊り手は減速に合わせて肘を伸ばし、最後の二拍で手を高く保ちます。",
+  "sections": {
+    "加速": {
+      "footwork": "march",
+      "motifs": ["climb", "balance"],
+      "lead": "r",
+      "bounce": 0.92
+    },
+    "頂点": {
+      "footwork": "open_close",
+      "motifs": ["hop", "relay"],
+      "lead": "l",
+      "groove": "down",
+      "sharpness": 0.73
+    },
+    "減速": {
+      "footwork": "sway",
+      "motifs": ["stretch", "land"],
+      "lead": "l",
+      "bounce": 0.68
+    }
+  },
+  "motifs": {
+    "climb": [
+      [0, "pocket", "drift"],
+      [1.3, "offer", "waist"],
+      [2.61, "wing", "low"],
+      [3.43, "elbow", "center"]
+    ],
+    "balance": [
+      [0, "angle", "low"],
+      [1.04, "star", "angle"],
+      [2.23, "open", "wing"],
+      [3.22, "center", "scoop"]
+    ],
+    "hop": [
+      [0, "punch", "low", 0.29],
+      [1.12, "elbow", "waist"],
+      [2.11, "open", "center"],
+      [3.27, "scoop", "angle"]
+    ],
+    "relay": [
+      [0, "wing", "guard", 0.28],
+      [1.14, "offer", "center"],
+      [2.19, "star", "wing"],
+      [3.33, "elbow", "angle"]
+    ],
+    "stretch": [
+      [0, "open", "low", 0.3],
+      [1.21, "star", "high"],
+      [2.59, "wing", "open"],
+      [3.54, "waist", "center"]
+    ],
+    "land": [
+      [0, "offer", "heart"],
+      [1.18, "wave", "waist"],
+      [2.4, "high", "wing", 1.6]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "full",
+      "angle": [-16, -7]
+    },
+    {
+      "beat": 8,
+      "mode": "full",
+      "angle": 0,
+      "follow": 0.12
+    },
+    {
+      "beat": 16,
+      "mode": "full",
+      "angle": [12, -2]
+    }
+  ],
+  "cues": [
+    {
+      "beat": 8,
+      "l": "punch",
+      "r": "low",
+      "hold": 0.36,
+      "settle": 0.78,
+      "label": "踊り手は左腕を前へ出します。"
+    },
+    {
+      "beat": 22.4,
+      "l": "wing",
+      "r": "high",
+      "hold": 1.6,
+      "settle": 0.94,
+      "label": "踊り手は右腕を高く保って止まります。"
+    }
+  ]
+}

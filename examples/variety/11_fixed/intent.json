@@ -1,0 +1,41 @@
+{
+  "style": "pop",
+  "character": "踊り手は足を動かせる空間が狭い舞台で、上半身を大きく使います。",
+  "concept": "踊り手は足裏を床に固定し、肘と手首で左右の弧を描きます。踊り手は最後の二拍で腕の高さを揃え、正面を向きます。",
+  "sections": {
+    "腕の弧": {
+      "footwork": "still",
+      "motifs": ["arc_l", "arc_r"],
+      "lead": "l",
+      "bounce": 0.76
+    }
+  },
+  "motifs": {
+    "arc_l": [
+      [0, "low", "wing"],
+      [1.1, "open", "waist"],
+      [2.14, "high", "heart", 0.23],
+      [3.38, "frame", "offer"]
+    ],
+    "arc_r": [
+      [0, "wing", "angle"],
+      [1.14, "star", "low"],
+      [2.21, "high", "high", 0.3],
+      [3.48, "open", "open"]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "full",
+      "angle": 0,
+      "follow": 0
+    },
+    {
+      "beat": 4,
+      "mode": "medium",
+      "angle": [12, -8],
+      "span": 1.07
+    }
+  ]
+}

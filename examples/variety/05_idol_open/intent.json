@@ -1,0 +1,80 @@
+{
+  "style": "idol",
+  "character": "踊り手は客席で知人を見つけ、近づいて手を振ります。",
+  "concept": "踊り手は胸の前で手を合わせる仕草から片手を顔の外側へ上げます。踊り手は二度目の合図で左右を入れ替え、客席に向かって進みます。",
+  "sections": {
+    "呼びかけ": {
+      "footwork": "step_touch",
+      "motifs": ["call", "greet"],
+      "lead": "r",
+      "theme": "挨拶",
+      "groove": "up",
+      "bounce": 1.1
+    },
+    "返答": {
+      "footwork": "travel",
+      "motifs": ["call", "greet"],
+      "lead": "l",
+      "theme": "挨拶",
+      "travel": [0.08, 0.38],
+      "yaw": 6,
+      "groove": "up"
+    }
+  },
+  "motifs": {
+    "call": [
+      [0, "wave", "heart", 0.36],
+      [1.1, "signal", "heart"],
+      [2, "star", "wing", 0.28],
+      [3.2, "wave", "pocket"]
+    ],
+    "greet": [
+      [0, "heart", "heart", 0.28],
+      [1.2, "wave", "waist"],
+      [2.08, "high", "wing", 0.34],
+      [3.25, "offer", "center"]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "full",
+      "angle": [-8, 2]
+    },
+    {
+      "beat": 4,
+      "mode": "medium",
+      "angle": 9,
+      "span": 1.02
+    },
+    {
+      "beat": 8,
+      "mode": "full",
+      "angle": [-14, 2]
+    },
+    {
+      "beat": 14,
+      "mode": "medium",
+      "angle": 0,
+      "span": 1.15
+    }
+  ],
+  "cues": [
+    {
+      "beat": 2,
+      "l": "wing",
+      "r": "star",
+      "hold": 0.35,
+      "settle": 0.65,
+      "label": "踊り手は右腕を上げて客席へ合図します。"
+    },
+    {
+      "beat": 10,
+      "l": "star",
+      "r": "wing",
+      "hold": 0.36,
+      "settle": 0.6,
+      "label": "踊り手は左腕で合図を返します。"
+    }
+  ]
+}

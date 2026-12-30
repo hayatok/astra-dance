@@ -1,0 +1,165 @@
+{
+  "style": "jazz",
+  "character": "踊り手は舞台の奥から前へ一歩ずつ近づきます。",
+  "concept": "踊り手は膝を深く曲げた後に腰と胸を順に起こし、片腕を高く伸ばします。踊り手は次のまとまりで足先を前へ出しながら反対の腕を開きます。",
+  "sections": {
+    "上昇": {
+      "footwork": "diagonal",
+      "motifs": ["rise_walk"],
+      "lead": "l",
+      "travel": [0.02, 0.22],
+      "bounce": 1.08
+    },
+    "展開": {
+      "footwork": "tap",
+      "motifs": ["fan", "fold"],
+      "lead": "r",
+      "stride": 1.05
+    }
+  },
+  "motifs": {
+    "rise_walk": [
+      [0, "pocket", "scoop"],
+      [1.2, "offer", "center"],
+      [2.5, "star", "low"],
+      [3.4, "high", "wing"]
+    ],
+    "fan": [
+      [0, "open", "high", 0.29],
+      [1.24, "wing", "wave"],
+      [2.05, "scoop", "angle"],
+      [3.1, "center", "offer"]
+    ],
+    "fold": [
+      [0, "star", "wing", 0.34],
+      [1.32, "reach", "low"],
+      [2.35, "scoop", "center"],
+      [3.35, "low", "low"]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "full",
+      "angle": [-24, -12]
+    },
+    {
+      "beat": 4,
+      "mode": "full",
+      "angle": [10, 3],
+      "tilt": 3
+    }
+  ],
+  "body": [
+    {
+      "beat": 0,
+      "turn": -9,
+      "lean": 3,
+      "pitch": 8,
+      "shift": -0.055,
+      "drop": 0.08,
+      "gaze": -5,
+      "nod": 3
+    },
+    {
+      "beat": 0.84,
+      "turn": -12,
+      "lean": 6,
+      "pitch": 14,
+      "shift": -0.05,
+      "drop": 0.126,
+      "gaze": -7,
+      "nod": 6
+    },
+    {
+      "beat": 1.42,
+      "turn": -5,
+      "lean": 4,
+      "pitch": 6,
+      "shift": -0.015,
+      "drop": 0.04,
+      "gaze": -3,
+      "nod": 3
+    },
+    {
+      "beat": 2.06,
+      "turn": 9,
+      "lean": -5,
+      "pitch": -6,
+      "shift": 0.045,
+      "drop": 0.012,
+      "gaze": 3,
+      "nod": -4
+    },
+    {
+      "beat": 2.85,
+      "turn": 13,
+      "lean": -8,
+      "pitch": -9,
+      "shift": 0.05,
+      "drop": 0,
+      "gaze": 10,
+      "nod": -6
+    },
+    {
+      "beat": 4.1,
+      "turn": -15,
+      "lean": 9,
+      "pitch": -4,
+      "shift": -0.066,
+      "drop": 0.01,
+      "gaze": -7,
+      "nod": -5
+    },
+    {
+      "beat": 5.7,
+      "turn": 12,
+      "lean": -6,
+      "pitch": 8,
+      "shift": 0.04,
+      "drop": 0.079,
+      "gaze": 5,
+      "nod": 3
+    },
+    {
+      "beat": 7.34,
+      "turn": -13,
+      "lean": 5,
+      "pitch": 3,
+      "shift": -0.04,
+      "drop": 0.03,
+      "gaze": -6,
+      "nod": 0
+    },
+    {
+      "beat": 8.09,
+      "turn": 14,
+      "lean": -8,
+      "pitch": -7,
+      "shift": 0.06,
+      "drop": 0,
+      "gaze": 5,
+      "nod": -3
+    },
+    {
+      "beat": 10.03,
+      "turn": -7,
+      "lean": 8,
+      "pitch": 11,
+      "shift": -0.04,
+      "drop": 0.1,
+      "gaze": -7,
+      "nod": 5
+    },
+    {
+      "beat": 11.81,
+      "turn": 0,
+      "lean": 1,
+      "pitch": 2,
+      "shift": 0,
+      "drop": 0.025,
+      "gaze": 0,
+      "nod": 0
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "style": "hiphop",
+  "character": "踊り手は周囲の物音に順に反応します。",
+  "concept": "踊り手は腰の位置を保ちながら胸を左、右へ向けます。踊り手は途中で胸を前後に動かし、首の向きを少し遅れて戻します。",
+  "sections": {
+    "胸と首": {
+      "footwork": "still",
+      "motifs": ["brace", "frame_low"],
+      "bounce": 0.6
+    }
+  },
+  "motifs": {
+    "brace": [
+      [0, "waist", "waist"],
+      [1.8, "elbow", "waist"],
+      [3.18, "angle", "elbow"]
+    ],
+    "frame_low": [
+      [0, "angle", "waist"],
+      [1.65, "guard", "elbow"],
+      [3.35, "waist", "waist"]
+    ]
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "medium",
+      "angle": -12,
+      "span": 1.03
+    },
+    {
+      "beat": 4,
+      "mode": "full",
+      "angle": [14, -4]
+    }
+  ],
+  "body": [
+    {
+      "beat": 0,
+      "turn": 0,
+      "lean": 0,
+      "pitch": 2,
+      "shift": 0,
+      "drop": 0.01,
+      "gaze": 0,
+      "nod": 0
+    },
+    {
+      "beat": 0.87,
+      "turn": 23,
+      "lean": 7,
+      "pitch": 1,
+      "shift": 0.01,
+      "drop": 0.02,
+      "gaze": -6,
+      "nod": 0
+    },
+    {
+      "beat": 1.17,
+      "turn": 23,
+      "lean": 7,
+      "pitch": 1,
+      "shift": 0.01,
+      "drop": 0.02,
+      "gaze": 15,
+      "nod": 0
+    },
+    {
+      "beat": 2.05,
+      "turn": -22,
+      "lean": -8,
+      "pitch": 1,
+      "shift": -0.01,
+      "drop": 0.019,
+      "gaze": 5,
+      "nod": -3
+    },
+    {
+      "beat": 2.42,
+      "turn": -19,
+      "lean": -7,
+      "pitch": 1,
+      "shift": -0.01,
+      "drop": 0.019,
+      "gaze": -17,
+      "nod": 1
+    },
+    {
+      "beat": 3.3,
+      "turn": -2,
+      "lean": 1,
+      "pitch": 10,
+      "shift": 0,
+      "drop": 0.03,
+      "gaze": -10,
+      "nod": 6
+    },
+    {
+      "beat": 4.18,
+      "turn": 0,
+      "lean": 0,
+      "pitch": -9,
+      "shift": 0,
+      "drop": 0,
+      "gaze": 0,
+      "nod": -4
+    },
+    {
+      "beat": 5.29,
+      "turn": 16,
+      "lean": -11,
+      "pitch": 6,
+      "shift": -0.02,
+      "drop": 0.04,
+      "gaze": 5,
+      "nod": 2
+    },
+    {
+      "beat": 6.47,
+      "turn": -15,
+      "lean": 11,
+      "pitch": -6,
+      "shift": 0.02,
+      "drop": 0.01,
+      "gaze": -3,
+      "nod": -5
+    },
+    {
+      "beat": 7.68,
+      "turn": 0,
+      "lean": 1,
+      "pitch": 0,
+      "shift": 0,
+      "drop": 0.01,
+      "gaze": 0,
+      "nod": 0
+    }
+  ]
+}
