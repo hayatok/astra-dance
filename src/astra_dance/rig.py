@@ -191,6 +191,8 @@ def signature(raw):
 
 def map_rig(raw, override=None):
     over=override or {}
+    if not isinstance(over,dict) or not isinstance(over.get("controls",{}),dict) or not isinstance(over.get("options",{}),dict):
+        raise ValueError("担当者は対応表と controls、options に項目名と値の組を指定してください。")
     bones=raw["bones"]
     if not isinstance(bones,dict) or not bones:
         raise ValueError("解析器はボーンの記録を必要とします。担当者は inspect-rig を再実行してください。")
@@ -280,6 +282,13 @@ def map_rig(raw, override=None):
               front=front.tolist(),origin=origin.tolist(),roles=roles,sources=sources,controls=controls,
               ik=ik,issues=issues,ready=not any(i["level"]=="error" for i in issues),
               options=over.get('options',{}))
+    if controls and info["ready"]:
+        from .controllers import _validate
+        try:
+            _validate({**raw,**info})
+        except (ValueError,TypeError) as exc:
+            issue("ik_map",str(exc))
+            info["ready"]=False
     return {**raw,**info}
 
 

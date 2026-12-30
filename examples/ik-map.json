@@ -1,0 +1,29 @@
+{
+  "armature": "Armature",
+  "controls": {
+    "pelvis": "CTRL_Hips",
+    "spine_01": "DRV_spine.001",
+    "spine_02": "DRV_spine_002",
+    "spine_03": "DRV_spine.003",
+    "neck": "DRV_neck",
+    "head": "DRV_head",
+    "l_collar": "DRV_shoulder_L",
+    "r_collar": "DRV_shoulder_R",
+    "l_upper_arm": "DRV_upper_arm_L",
+    "l_forearm": "DRV_forearm_L",
+    "r_upper_arm": "DRV_upper_arm_R",
+    "r_forearm": "DRV_forearm_R",
+    "l_thigh": "DRV_thigh_L",
+    "l_shin": "DRV_shin_L",
+    "r_thigh": "DRV_thigh_R",
+    "r_shin": "DRV_shin_R",
+    "l_hand": "CTRL_Arm_L",
+    "r_hand": "CTRL_Arm_R",
+    "l_foot": "CTRL_ILLEG_L",
+    "r_foot": "CTRL_ILLEG_R",
+    "l_elbow_pole": "POLEARM_L",
+    "r_elbow_pole": "POLEARM_R",
+    "l_knee_pole": "POLE_Leg_L",
+    "r_knee_pole": "POLE_Leg_R"
+  }
+}

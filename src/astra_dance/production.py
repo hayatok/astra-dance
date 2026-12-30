@@ -1,0 +1,209 @@
+"""制作処理はリグ付きファイルと動作を受け取り、編集用シーン、検査結果、確認用映像を出力します。"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+from pathlib import Path
+import hashlib
+import tempfile
+
+from PIL import Image
+import numpy as np
+
+from .bridge import run_blender
+from .diagram import iter_diagrams
+from .io import read,write,fresh,fingerprint,available
+from .motion import validate_motion
+from .refine import motion_id
+from .video import columns,encode_video,open_frame,sheet
+
+
+def _frames(m,frames):
+    chosen=list(range(1,m["frames"]+1) if frames is None else frames)
+    if not chosen or any(type(f)!=int or not 1<=f<=m["frames"] for f in chosen):
+        raise ValueError(f"担当者は 1 から {m['frames']} までの整数のフレーム番号を指定してください。")
+    return chosen
+
+
+def _motion(m):
+    return validate_motion(m if isinstance(m,dict) else read(m))
+
+
+def _apply(model,motion,*,blender=None,log=None,**job):
+    m=_motion(motion)
+    if log:
+        available(log)
+    with tempfile.TemporaryDirectory(prefix="astra-motion-") as temp:
+        file=write(Path(temp)/"motion.json",m,False) if isinstance(motion,dict) else Path(motion).resolve(strict=True)
+        result=run_blender("apply",model,blender=blender,log=log,armature=m["rig"]["armature"],motion=file,**job)
+    return dict(**result,plan_id=m['plan_id'],motion_id=motion_id(m),rig_id=m["rig"]["signature"])
+
+
+def apply_motion(model,motion,output,*,stride=8,blender=None,log=None,studio=False,camera=None,width=960,height=1080):
+    dest=Path(output)
+    if dest.suffix.lower() not in (".blend",".glb",".fbx"):
+        raise ValueError("担当者は保存するファイルの拡張子を .blend、.glb、.fbx から選んでください。")
+    if type(stride)!=int or stride<0:
+        raise ValueError("担当者は検査の間隔に 0 以上の整数を指定してください。")
+    if camera not in (None,"front","three","side","back","mv","source"):
+        raise ValueError("担当者は有効なカメラ名を指定してください。")
+    if studio or camera:
+        if dest.suffix.lower()!=".blend":
+            raise ValueError("担当者は撮影設定を含める場合に .blend を選んでください。")
+        _dimensions(width,height)
+    with fresh(dest) as temp:
+        result=_apply(model,motion,output=temp,stride=stride,blender=blender,log=log,
+                      scene=dict(studio=studio,camera=camera,width=width,height=height))
+    return dict(**result,output=str(dest))
+
+
+def verify_model(model,motion,*,stride=1,blender=None,log=None):
+    if type(stride)!=int or stride<1:
+        raise ValueError("担当者は検査の間隔に正の整数を指定してください。")
+    return _apply(model,motion,stride=stride,blender=blender,log=log)
+
+
+def audit_mesh(model,motion,config,*,frames=None,blender=None,log=None):
+    m=_motion(motion)
+    def names(items):
+        return isinstance(items,list) and items and all(isinstance(s,str) and s for s in items)
+    groups=config.get('parts',{})
+    pairs=config.get('pairs',[])
+    soles=config.get('soles',{})
+    if (not pairs and not soles or not isinstance(groups,dict) or not isinstance(pairs,list) or
+        not isinstance(soles,dict) or not set(soles)<=set("lr") or
+        not all(names(v) for v in [*groups.values(),*soles.values()])):
+        raise ValueError("担当者は検査に使う物体の組を parts と pairs に、靴底の物体名を soles に指定してください。")
+    for row in pairs:
+        if not names(row) or len(row)!=2 or set(row)-groups.keys() or set(groups[row[0]])&set(groups[row[1]]):
+            raise ValueError("担当者は比較する二組を parts に登録し、両組の物体名が重複しないように指定してください。")
+    schedule=_frames(m,config.get('frames') if frames is None else frames)
+    opts=dict(parts=groups,pairs=pairs,soles=soles,frames=sorted(set(schedule)))
+    return _apply(model,motion,blender=blender,log=log,audit=opts)
+
+
+def _dimensions(width,height):
+    if any(type(v)!=int or v<128 or v>8192 or v%2 for v in (width,height)):
+        raise ValueError("担当者は幅と高さに 128 から 8192 の偶数の画素数を指定してください。")
+
+
+def _views(views,diagram):
+    valid=("front","side","three","back") if diagram else ("front","side","three","back","mv","source")
+    if isinstance(views,str):
+        views=views.split(",")
+    if not views or len(set(views))!=len(views) or any(v not in valid for v in views):
+        raise ValueError(f"担当者は視点を {valid} から重複なく指定してください。")
+    return list(views)
+
+
+@contextmanager
+def _image_folder(cache):
+    if cache is None:
+        with tempfile.TemporaryDirectory(prefix='astra-preview-') as f:
+            yield Path(f)
+    else:
+        out=Path(cache).resolve()
+        out.mkdir(exist_ok=True,parents=True)
+        yield out
+
+
+def _frame_path(folder,view,frame):
+    return folder/f"{view}-{frame:06d}.png"
+
+
+def _from_scene(model,motion,m,folder,options,blender,log):
+    with Path(model).open("rb") as f:
+        signature=hashlib.file_digest(f,"sha256").hexdigest()
+    stamp=dict(source=signature,motion=motion_id(m),appearance=fingerprint(m.get("channels",{})),
+        options={k:v for k,v in options.items() if k not in ("folder","frames","views")})
+    manifest=folder/"manifest.json"
+    if manifest.is_file():
+        if read(manifest)!=stamp:
+            raise ValueError("画像の保存場所には別の設定の結果があります。担当者は新しい保存場所を指定してください。")
+    elif any(folder.iterdir()):
+        raise ValueError("担当者は空の作業用ディレクトリか、同じシーンで作成した画像の保存場所を指定してください。")
+    else:
+        write(manifest,stamp)
+    todo=set()
+    for view in options["views"]:
+        for f in options["frames"]:
+            path=_frame_path(folder,view,f)
+            if path.is_symlink() or path.exists() and not path.is_file():
+                raise ValueError("担当者は通常の画像ファイルだけを使用してください。")
+            if not path.is_file():
+                todo.add(f)
+            else:
+                with Image.open(path) as file:
+                    if file.size!=(options['width'],options['height']):
+                        raise ValueError(f"保存した画像 {path} の大きさが異なります。担当者は新しい保存場所を指定してください。")
+                    file.verify()
+    if todo:
+        _apply(model,motion,blender=blender,log=log,preview=dict(options,frames=sorted(todo),folder=folder))
+    for f in options["frames"]:
+        yield columns([open_frame(_frame_path(folder,view,f)) for view in options["views"]],
+                      options["views"] if len(options["views"])>1 else None)
+
+
+def _diagrams(m,chosen,views,width,height,trail):
+    readers=[iter_diagrams(m,chosen,view=view,width=width,height=height,trail=trail) for view in views]
+    for group in zip(*readers,strict=True):
+        yield columns(group)
+
+
+def focus_frames(motion,report,limit=12):
+    m=_motion(motion)
+    if report.get("motion_id")!=motion_id(m):
+        raise ValueError("評価と動作が一致しません。担当者は評価を再実行してください。")
+    chosen=[]
+    for item in report["issues"]:
+        if item["peak_frame"] not in chosen:
+            chosen.append(item["peak_frame"])
+    if not chosen:
+        for h in m["plan"]["hands"]:
+            if h.get('accent'):
+                chosen.append(min(m["frames"],int(np.searchsorted(m["beat"],h["beat"]))+1))
+    return sorted(chosen[:limit]) or [1,m["frames"]]
+
+
+def render_preview(motion,output,*,model=None,frames=None,views=("front",),width=720,height=900,
+                   engine="eevee",samples=8,studio=None,speed=1.,trail=.35,cache=None,blender=None,
+                   crf=17,log=None,framing=None,sheet_cols=4,selection=12):
+    m=_motion(motion)
+    panorama=_views(views,model is None)
+    dest=available(output)
+    ext=dest.suffix.lower()
+    _dimensions(width,height)
+    if type(samples)!=int or not 1<=samples<=4096 or not .125<=speed<=2 or not 1<=selection<=96 or not 0<=trail<=3:
+        raise ValueError("担当者は試料数、再生速度、一覧の件数、軌跡の秒数を確認してください。")
+    if engine not in ("eevee","cycles","workbench","source"):
+        raise ValueError("担当者は描画方式に eevee、cycles、workbench、source のいずれかを指定してください。")
+    if framing and (not .3<=framing["height"]<=12 or np.shape(framing.get("center",[0.,0.,.5]))!=(3,)):
+        raise ValueError("担当者はカメラの高さと中心位置を確認してください。")
+    if frames is None and ext==".png":
+        frames=np.rint(np.linspace(1,m["frames"],min(selection,m["frames"]))).astype(int).tolist()
+    chosen=_frames(m,frames)
+    if ext==".mp4":
+        step=chosen[1]-chosen[0] if len(chosen)>1 else 1
+        if step<=0 or not np.all(np.diff(chosen)==step):
+            raise ValueError("動画には一定の間隔で昇順のフレームが必要です。担当者は不連続な時点の比較に .png の一覧を指定してください。")
+    elif ext!=".png" or len(chosen)>96:
+        raise ValueError("担当者は動画に .mp4、96 枚以内の一覧に .png を指定してください。")
+    if model is not None and studio is None:
+        studio=Path(model).suffix.lower()!=".blend"
+    if model is None and (cache or studio or framing):
+        raise ValueError("担当者は画像保存、撮影用の照明、画角を設定する場合に対象モデルを指定してください。")
+    opts=dict(frames=chosen,views=panorama,width=width,height=height,engine=engine,studio=bool(studio),samples=samples,framing=framing)
+    with _image_folder(cache) as folder:
+        source=(_diagrams(m,chosen,panorama,width,height,trail) if model is None else
+                _from_scene(model,motion,m,folder,opts,blender,log))
+        if ext==".mp4":
+            result=encode_video(dest,source,fps=m["fps"]*speed/step,crf=crf)
+        else:
+            data=[(f"F {i:04d}    B {float(m['beat'][i-1]):.2f}",frame) for i,frame in zip(chosen,source,strict=True)]
+            if len(data)==1:
+                with fresh(dest) as temp:
+                    data[0][1].save(temp,'PNG')
+            else:
+                sheet(dest,data,cols=sheet_cols,thumb=min(1200,300*len(panorama)))
+            result=dict(path=str(dest),frames=chosen)
+    result.update(views=panorama,kind="model" if model is not None else "diagram")
+    return result
