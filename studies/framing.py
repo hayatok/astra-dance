@@ -17,7 +17,7 @@ from scipy.signal import find_peaks
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))
-from astra_dance.reference import load_estimator
+from astra_dance.reference import load_estimator  # noqa: E402
 
 # 担当者は同じ曲の練習・実演版と MV 版の順に ID を指定しました。
 PAIRS = (

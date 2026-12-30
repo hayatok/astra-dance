@@ -127,6 +127,24 @@ def test_cli_blender_flags(invoke,monkeypatch,rig):
     assert read("run/verification.json")["frames"]==60
 
 
+@pytest.mark.parametrize("style", ["daylight", "runway"])
+def test_stage_for_preview_and_editable_scene(invoke,monkeypatch,rig,style):
+    monkeypatch.setattr(cli,"_inspect",lambda a:rig)
+    both=[]
+    def apply(model,motion,dest,**kwargs):
+        both.append(kwargs["studio"])
+        return dict(blender="test",output=str(dest),frames=60)
+    def render(motion,dest,**kwargs):
+        both.append(kwargs["studio"])
+    monkeypatch.setattr(production,"apply_motion",apply)
+    monkeypatch.setattr(production,"render_preview",render)
+    invoke("run","demo.blend","--bpm",120,"--beats",4,"--stage",style,"--preview","sheet","-o","take")
+    assert both==[style,style]
+    invoke("run","demo.blend","--bpm",120,"--beats",4,"--stage",style,"--no-studio","-o","take2",code=2)
+    with pytest.raises(ValueError,match="舞台"):
+        production._studio(style,"quick")
+
+
 def test_camera_fit_and_surface(invoke,monkeypatch,rig):
     monkeypatch.setattr(cli,"_inspect",lambda a:rig)
     invoke("run","demo.glb","--bpm",116,"--beats",8,"--preview","none","--export","none","-o","project")

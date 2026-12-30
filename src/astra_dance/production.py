@@ -44,8 +44,17 @@ def _apply(model,motion,*,blender=None,log=None,**job):
     return dict(**result,plan_id=m['plan_id'],motion_id=motion_id(m),rig_id=m["rig"]["signature"])
 
 
+def _studio(value,engine="eevee"):
+    if value is None or isinstance(value,bool):
+        return bool(value)
+    if value not in ("daylight","runway") or engine not in ("eevee","cycles"):
+        raise ValueError("担当者は舞台に daylight または runway を指定し、EEVEE または Cycles で撮影してください。")
+    return value
+
+
 def apply_motion(model,motion,output,*,stride=8,blender=None,log=None,studio=False,camera=None,width=960,height=1080):
     dest=Path(output)
+    studio=_studio(studio)
     if dest.suffix.lower() not in (".blend",".glb",".fbx"):
         raise ValueError("担当者は保存するファイルの拡張子を .blend、.glb、.fbx から選んでください。")
     if type(stride)!=int or stride<0:
@@ -77,21 +86,27 @@ def audit_mesh(model,motion,config,*,frames=None,blender=None,log=None):
     groups=config.get('parts',{})
     pairs=config.get('pairs',[])
     soles=config.get('soles',{})
+    knees=config.get('knees',{})
+    if "knees" in config and (not isinstance(knees,dict) or not knees or not set(knees)<=set("lr") or
+                              not all(names(v) for v in knees.values())):
+        raise ValueError("担当者は knees の l または r に、膝の表面を調べるメッシュ名の空でない配列を指定してください。")
     track=config.get("track_soles",False)
     isolate=config.get("isolate_parts",False)
-    if type(isolate)!=bool or (isolate and not (pairs or soles)):
-        raise ValueError("担当者は isolate_parts に真偽値を指定してください。予備検査には pairs か soles が必要です。")
-    if (type(track)!=bool or not (pairs or soles or track) or not isinstance(groups,dict) or not isinstance(pairs,list) or
+    if type(isolate)!=bool or (isolate and not (pairs or soles or knees)):
+        raise ValueError("担当者は isolate_parts に真偽値を指定してください。予備検査には pairs、soles、knees のいずれかが必要です。")
+    if (type(track)!=bool or not (pairs or soles or knees or track) or not isinstance(groups,dict) or not isinstance(pairs,list) or
         not isinstance(soles,dict) or not set(soles)<=set("lr") or
         not all(names(v) for v in [*groups.values(),*soles.values()])):
-        raise ValueError("担当者は検査する物体の組を parts と pairs に、靴底の物体名を soles に指定できます。自動追跡には track_soles を true にしてください。")
-    if any(len(items)!=len(set(items)) for items in [*groups.values(),*soles.values()]):
-        raise ValueError("担当者は parts と soles の各リストで重複する物体名を一つにまとめてください。")
+        raise ValueError("担当者は物体の組を parts と pairs に、靴底を soles に、膝を knees に指定できます。靴底の自動追跡には track_soles を true にしてください。")
+    if any(len(items)!=len(set(items)) for items in [*groups.values(),*soles.values(),*knees.values()]):
+        raise ValueError("担当者は parts、soles、knees の各リストで重複する物体名を一つにまとめてください。")
     for row in pairs:
         if not names(row) or len(row)!=2 or set(row)-groups.keys() or set(groups[row[0]])&set(groups[row[1]]):
             raise ValueError("担当者は比較する二組を parts に登録し、両組の物体名が重複しないように指定してください。")
     schedule=_frames(m,config.get('frames') if frames is None else frames)
     opts=dict(parts=groups,pairs=pairs,soles=soles,frames=sorted(set(schedule)),track_soles=track)
+    if knees:
+        opts["knees"]=knees
     if isolate:
         opts["isolate_parts"]=True
     result=_apply(model,motion,blender=blender,log=log,audit=opts)
@@ -232,7 +247,7 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
         _dimensions(w,h)
         if w*height!=h*width:
             raise ValueError("担当者は fit-camera と同じ縦横比を指定してください。")
-    opts=dict(frames=chosen,views=panorama,width=width,height=height,engine=engine,studio=bool(studio),samples=samples,framing=framing)
+    opts=dict(frames=chosen,views=panorama,width=width,height=height,engine=engine,studio=_studio(studio,engine),samples=samples,framing=framing)
     with _image_folder(cache) as folder:
         source=(_diagrams(m,chosen,panorama,width,height,trail) if model is None else
                 _from_scene(model,motion,m,folder,opts,blender,log))

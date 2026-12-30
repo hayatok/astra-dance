@@ -321,7 +321,12 @@ def export_selected(rig,dest,action):
         raise ValueError("Blender はモデルを書き出せませんでした。担当者はログと出力形式を確認してください。")
 
 
-def stage(profile,view=None):
+def stage(profile,view=None,style=True):
+    if isinstance(style,str):
+        sets=sibling("sets")
+        root=sets.stage(profile,view,style)
+        sets.configure(root)
+        return root
     s=bpy.context.scene
     basis,O=layout(profile)
     H=profile["height"]
@@ -497,7 +502,7 @@ def preview(job,motion,rig):
     render.use_border=False
     render.use_persistent_data=True
     render.film_transparent=False
-    studio_floor=stage(profile) if opts.get("studio") else None
+    studio_floor=stage(profile,style=opts["studio"]) if opts.get("studio") else None
     original=s.camera
     cameras={key:studio_camera(profile,key,motion,opts.get("framing"),job.get("camera_track")) for key in opts["views"] if key!="source"}
     if "source" in opts["views"]:
@@ -512,7 +517,9 @@ def preview(job,motion,rig):
         return sibling("quicklook").preview(rig,motion,s,cameras,opts)
     for view,camera in cameras.items():
         s.camera=camera
-        if studio_floor is not None:
+        if isinstance(opts.get("studio"),str):
+            sibling("sets").orient(studio_floor,profile,view)
+        elif studio_floor is not None:
             orient_studio_floor(studio_floor,profile,view)
         todo=[f for f in opts["frames"] if not (folder/f"{view}-{f:06d}.png").is_file()]
         if len(todo)>2 and len(set(np.diff(todo)))==1 and 0<todo[1]-todo[0]<=100:
@@ -568,7 +575,7 @@ def production(job,rig):
         if dest.suffix.lower()==".blend":
             settings=job.get("scene",{})
             if settings.get("studio"):
-                stage(m["rig"],settings.get("camera"))
+                stage(m["rig"],settings.get("camera"),settings["studio"])
             if settings.get("camera"):
                 scene=bpy.context.scene
                 scene.render.resolution_x=settings["width"]

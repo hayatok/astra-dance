@@ -117,7 +117,9 @@ def _parser():
     def frames(a,one=True):
         a.add_argument("--frames",help="担当者は開始、終了を含む範囲を 12:36 と指定します。"+("" if one else "処理は 1,4,7 や 1:25:2 も受け付けます。"))
     def studio(a):
-        a.add_argument("--studio",action=argparse.BooleanOptionalAction,default=None,help="処理は照明と背景を追加します。初期設定では .blend の撮影環境を保ちます。")
+        group=a.add_mutually_exclusive_group()
+        group.add_argument("--studio",action=argparse.BooleanOptionalAction,default=None,help="処理は照明と背景を追加します。初期設定では .blend の撮影環境を保ちます。")
+        group.add_argument("--stage",dest="studio",choices=("daylight","runway"),help="処理は明るい舞台 daylight または暗い舞台 runway を追加します。担当者は編集用の .blend か、EEVEE または Cycles による撮影で使用してください。")
     def speed(a):
         a.add_argument("--speed",type=float,default=1.,help="担当者は再生倍率を 0.125 から 2 で指定します。")
         a.add_argument("--crf",type=int,default=17,help="処理は動画の圧縮品質を設定します。値が小さいほど容量が増えます。")

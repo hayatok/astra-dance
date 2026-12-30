@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:astra-dance:mesh_audit:1",
-  "description": "担当者は検査対象のフレームと、交差を調べる組か靴底のメッシュを指定します。",
+  "description": "担当者は検査対象のフレームと、交差を調べる組、靴底や膝のメッシュを指定します。",
   "type": "object",
   "properties": {
     "isolate_parts": {
@@ -33,6 +33,13 @@
       "propertyNames": {"enum": ["l", "r"]},
       "additionalProperties": {"$ref": "#/$defs/names"}
     },
+    "knees": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "担当者は左右の膝を覆う脚や衣装のメッシュ名を指定します。検査処理は変形後の膝の周囲で最低の頂点を調べます。",
+      "propertyNames": {"enum": ["l", "r"]},
+      "additionalProperties": {"$ref": "#/$defs/names"}
+    },
     "frames": {
       "type": "array",
       "minItems": 1,
@@ -42,6 +49,7 @@
   "anyOf": [
     {"required": ["track_soles"], "properties": {"track_soles": {"const": true}}},
     {"required": ["pairs"], "properties": {"pairs": {"minItems": 1}}},
+    {"required": ["knees"]},
     {"required": ["soles"], "properties": {"soles": {"minProperties": 1}}}
   ],
   "if": {"required": ["pairs"], "properties": {"pairs": {"minItems": 1}}},
@@ -50,6 +58,7 @@
     "if": {"required": ["isolate_parts"], "properties": {"isolate_parts": {"const": true}}},
     "then": {"anyOf": [
       {"required": ["pairs"], "properties": {"pairs": {"minItems": 1}}},
+      {"required": ["knees"]},
       {"required": ["soles"], "properties": {"soles": {"minProperties": 1}}}
     ]}
   }],
