@@ -292,10 +292,17 @@ def map_rig(raw, override=None):
     return {**raw,**info}
 
 
-def inspect_rig(model,*,mapping=None,armature=None,blender=None,log=None):
+def inspect_rig(model,*,mapping=None,armature=None,blender=None,log=None,calibrate_soles=False):
     selected=armature or (mapping or {}).get("armature")
     raw=run_blender("inspect",model,armature=selected,blender=blender,log=log)
-    return map_rig(raw,mapping)
+    profile=map_rig(raw,mapping)
+    if calibrate_soles and profile["ready"]:
+        samples=run_blender("sample_soles",model,armature=profile["armature"],blender=blender,profile=profile)
+        for row in samples.values():
+            if row["status"]=="unsupported":
+                profile["issues"].append(dict(code="sole_profile",level="review",message=row["message"]))
+        profile["sole_profile"]=samples
+    return profile
 
 
 @dataclass

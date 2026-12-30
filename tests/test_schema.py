@@ -118,7 +118,10 @@ def test_dictionary_values():
 def test_documented_json():
     manual = Path(__file__).resolve().parents[1] / "docs/formats.md"
     blocks = re.findall(r"^```json\n(.*?)\n```$", manual.read_text(encoding="utf8"), re.M | re.S)
-    data = dict(zip(("score", "intent", "override", "mesh_audit"), map(json.loads, blocks), strict=True))
+    data = dict(zip(("score", "intent", "override", "mesh_audit", "camera_intent"), map(json.loads, blocks), strict=True))
+    shots = data.pop("camera_intent")
+    validator("intent").validate(shots)
+    data["intent"].update(shots)
     for kind, value in data.items():
         validator(kind).validate(value)
     rig = map_rig(mannequin(), data["override"])
@@ -163,15 +166,19 @@ def test_expression_links(samples):
 
 def test_mesh_options(samples, monkeypatch):
     # 試験は Blender を起動する直前に、API が組み立てた検査条件を受け取ります。
-    monkeypatch.setattr(production, "_apply", lambda *args, **kw: kw["audit"])
+    monkeypatch.setattr(production, "_apply", lambda *args, **kw: {"mesh":kw["audit"]})
     motion = samples["motion"]
     check = validator("mesh_audit")
-    explicit = production.audit_mesh(None, motion, samples["mesh_audit"])
+    explicit = production.audit_mesh(None, motion, samples["mesh_audit"])["mesh"]
     check.validate(explicit)
     assert explicit["frames"] == [1, 7]
     implicit = {"soles": {"l": ["Shoe.L"]}}
     check.validate(implicit)
-    assert production.audit_mesh(None, motion, implicit)["frames"] == list(range(1, motion["frames"] + 1))
+    assert production.audit_mesh(None, motion, implicit)["mesh"]["frames"] == list(range(1, motion["frames"] + 1))
+    config={"track_soles":True}
+    check.validate(config)
+    auto=production.audit_mesh(None,motion,config)["mesh"]
+    assert auto["config_id"]!=explicit["config_id"] and auto["track_soles"]
     duplicate = {"parts": {"a": ["Hem"], "b": ["Hem"]}, "pairs": [["a", "b"]]}
     check.validate(duplicate)
     with pytest.raises(ValueError):

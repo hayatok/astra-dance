@@ -8,7 +8,9 @@ from scipy.ndimage import gaussian_filter1d
 
 
 BOUNDS={"lean":(-29,29),"pitch":(-25,36),"turn":(-52,52),"gaze":(-55,55),"drop":(-.08,.32),
-        "shift":(-.23,.23),"nod":(-20,26),"roll":(-28,28),"accent":(0.,1.)}
+        "shift":(-.23,.23),"nod":(-20,26),"roll":(-28,28),"accent":(0.,1.),
+        "heading":(-2880,2880),"push":(-.22,.22),"pulse":(0.,1.),
+        "bank":(-18,18),"pelvis":(-38,38)}
 
 # 各行は拍、横への傾き、前屈、胸の向き、腰の沈み、腰の横移動、顔の向き、強調の度合いを表します。
 SHAPES={
@@ -68,7 +70,7 @@ def sample(plan,beat,fps):
     for key in BOUNDS:
         data=[(item["beat"],item[key]) for item in points if key in item]
         if len(data)<=1:
-            values[key]=np.full(len(beat),data[0][1] if data else 0.,dtype=float)
+            values[key]=np.full(len(beat),data[0][1] if data else float(key=="pulse"),dtype=float)
             continue
         x,y=map(np.asarray,zip(*data))
         # 開発者は強調動作の開始を着点の少し前に、頭の傾きの終了を少し後になるように設定しました。

@@ -12,8 +12,8 @@ def decide(before,after):
     flags=[]
     if not all(diff[k] for k in ("same_plan","same_rig","same_thresholds","same_sampling")):
         flags.append("比較処理は条件の違いを検出しました。担当者は計画、リグ、しきい値、標本をそろえてください。")
-    if before["metrics"].get("mesh_tested_frames")!=after["metrics"].get("mesh_tested_frames"):
-        flags.append("比較処理は衣装の検査枚数の違いを検出しました。担当者は同じ対象で再検査してください。")
+    if not diff["same_mesh_config"] or before["metrics"].get("mesh_tested_frames")!=after["metrics"].get("mesh_tested_frames"):
+        flags.append("比較処理はメッシュの検査条件の違いを検出しました。担当者は同じ対象と時刻で再検査してください。")
     a,b=before["summary"],after["summary"]
     if b["errors"]>a["errors"] or any(n>a["counts"].get(k,0) for k,n in b["counts"].items()):
         flags.append("修正処理は一部の種類の指摘を増やしました。担当者は変更区間を確認してください。")

@@ -98,11 +98,15 @@ def section_index(plan,beat):
 def validate_plan(plan):
     from .camera import validate_shots
     from .expression import validate_expression
+    from .jump import validate_jumps
+    from .spin import validate_spins
     if not isinstance(plan,dict) or plan.get("schema")!="astra.plan/1":
         raise ValueError("計画器が形式を識別できません。担当者は astra.plan/1 のデータを指定してください。")
     n=len(validate_score(plan.get("score"))["times"])-1
     validate_expression(plan.get("expression",{}),n)
     validate_shots(plan.get("shots",[]),n)
+    validate_jumps(plan,n)
+    validate_spins(plan,n)
     phrases=plan.get("phrases")
     if not isinstance(phrases,list) or not phrases:
         raise ValueError("計画器にはフレーズが必要です。担当者は phrases を指定してください。")
@@ -134,6 +138,7 @@ def validate_plan(plan):
     prev=-1.
     if not isinstance(plan.get("hands"),list) or not plan["hands"]:
         raise ValueError("手の動作がありません。担当者は hands に着点を指定してください。")
+    previous_side={"l":-1.,"r":-1.}
     for h in plan['hands']:
         if not isinstance(h,dict):
             raise ValueError("担当者は手の着点に拍と左右の動作を指定してください。")
@@ -144,9 +149,33 @@ def validate_plan(plan):
         _number(h.get("hold",0),0,n,"hold")
         _number(h.get("settle",0),0,1,"settle")
         _number(h.get("intensity",1),0,1.35,"intensity")
+        _number(h.get("flow",0.),0.,1.,"flow")
         for key in "lr":
             gesture(h.get(key))
+            _number(h.get(key+"_line",0.),0.,1.,key+"_line")
+            at=b+_number(h.get(key+"_delay",0.),-.5,.5,key+"_delay")
+            if at<=previous_side[key]+1e-7 or at < 0 or at>n:
+                raise ValueError(f"担当者は {b} 拍の {key}_delay を調整して、片手ごとの着点を曲の範囲で昇順にしてください。")
+            previous_side[key]=at
+            if key+"_arc" in h:
+                arc=h[key+"_arc"]
+                if not isinstance(arc,list) or len(arc)!=3:
+                    raise ValueError(f"担当者は {key}_arc に外向き、前方、上方の変位を指定してください。")
+                for v in arc:
+                    _number(v,-.75,.75,key+"_arc")
     _number(plan.get("stage_radius",1.6),.35,8,"stage_radius")
+    if "stance" in plan:
+        stance=plan["stance"]
+        if not isinstance(stance,dict) or set(stance)!={"l","r"}:
+            raise ValueError("担当者は stance に l、r の初期位置を指定してください。")
+        for row in stance.values():
+            if not isinstance(row,list) or len(row)!=3:
+                raise ValueError("担当者は stance に右方向、前方向、足の向きの順に値を指定してください。")
+            _number(row[2],-75.,75.,"stance.yaw")
+            if math.hypot(*[_number(v,-8.,8.,"stance") for v in row[:2]])>plan.get("stage_radius",1.6):
+                raise ValueError("担当者は初期位置を舞台の範囲内に置いてください。")
+        if not .125<=math.dist(stance["l"][:2],stance["r"][:2])<=1.12:
+            raise ValueError("担当者は両足の初期間隔を脚長の 0.125 倍から 1.12 倍の範囲にしてください。")
     footprints=plan.get("footprints",[])
     if not isinstance(footprints,list):
         raise ValueError("担当者は footprints に着地の配列を指定してください。")
@@ -156,11 +185,29 @@ def validate_plan(plan):
             raise ValueError("担当者は各着地の side に l または r を指定してください。")
         t=_number(step.get("beat"),0,n,"footprint.beat")
         duration=_number(step.get("air",.6),.24,2.2,"air")
+        if "rock" in step and "roll" not in step:
+            raise ValueError("担当者は足の傾きを変える時間 rock に加えて、roll で離地と着地の傾きを指定してください。")
+        if "roll" in step:
+            if not isinstance(step["roll"],list) or len(step["roll"])!=2:
+                raise ValueError("担当者は roll に離地時、着地時の足の傾きを度で指定してください。")
+            first,final=step["roll"]
+            _number(first,-18.,32.,"roll")
+            _number(final,-18.,32.,"roll")
+            span=_number(step.get("rock",.26),.12,1.,"rock")
+            if (first and t-duration<span-1.e-7) or (final and t+span>n+1.e-7):
+                raise ValueError(f"担当者は {t} 拍の足の傾きの開始から終了までを曲の中に収めてください。")
         index=section_index(plan,t-1e-7)
         if t>=n or t-duration<max(last,phrases[index]["start"])-1e-7:
             raise ValueError(f"担当者は {t} 拍の着地の離地を前の着地とフレーズ開始の後に置き、曲の終端より前に着地させてください。")
-        _number(step.get("lift",.075),.01,.32,"lift")
-        _number(step.get("yaw",0.),-75,75,"yaw")
+        _number(step.get("lift",.075),.01,.5,"lift")
+        _number(step.get("yaw",0.),-2880,2880,"yaw")
+        _number(step.get("pitch",0.),-38.,55.,"footprint.pitch")
+        _number(step.get("apex",.5),.25,.75,"apex")
+        if "swing" in step:
+            if not isinstance(step["swing"],list) or len(step["swing"])!=2:
+                raise ValueError("担当者は swing に画面右と前方の移動量を脚長に対する比率で指定してください。")
+            for v in step["swing"]:
+                _number(v,-.85,.85,"swing")
         u=_number(step.get("x"),-8,8,"x")
         v=_number(step.get("front"),-8,8,"front")
         if math.hypot(u,v)>plan.get("stage_radius",1.6):
@@ -206,6 +253,11 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
     style=intent.get("style",style)
     if not isinstance(style,str) or style not in STYLES:
         raise ValueError(f"担当者は style に {list(STYLES)} のいずれかを指定してください。")
+    if "arrangement" in intent or "sequences" in intent or "gestures" in intent:
+        from .sequence import arrange
+        if "arrangement" not in intent or "motifs" in intent:
+            raise ValueError("担当者は sequences と arrangement を組み合わせて指定してください。motifs は通常の自動計画で使用できます。")
+        return arrange(score,intent,style,variation)
     phrases=[]
     hands=[]
     repeats={}
@@ -318,6 +370,12 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
     plan["body"]=intent.get("body",design(phrases) if full else [])
     if "footprints" in intent:
         plan["footprints"]=intent["footprints"]
+    if "stance" in intent:
+        plan["stance"]=intent["stance"]
+    if "jumps" in intent:
+        plan["jumps"]=intent["jumps"]
+    if "spins" in intent:
+        plan["spins"]=intent["spins"]
     if "expression" in intent:
         plan["expression"]=intent["expression"]
     if "shots" in intent:

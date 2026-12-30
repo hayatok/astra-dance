@@ -70,21 +70,33 @@ def verify_model(model,motion,*,stride=1,blender=None,log=None):
 
 def audit_mesh(model,motion,config,*,frames=None,blender=None,log=None):
     m=_motion(motion)
+    if not isinstance(config,dict):
+        raise ValueError("担当者は検査の設定を JSON オブジェクトで渡してください。")
     def names(items):
         return isinstance(items,list) and items and all(isinstance(s,str) and s for s in items)
     groups=config.get('parts',{})
     pairs=config.get('pairs',[])
     soles=config.get('soles',{})
-    if (not pairs and not soles or not isinstance(groups,dict) or not isinstance(pairs,list) or
+    track=config.get("track_soles",False)
+    isolate=config.get("isolate_parts",False)
+    if type(isolate)!=bool or (isolate and not (pairs or soles)):
+        raise ValueError("担当者は isolate_parts に真偽値を指定してください。予備検査には pairs か soles が必要です。")
+    if (type(track)!=bool or not (pairs or soles or track) or not isinstance(groups,dict) or not isinstance(pairs,list) or
         not isinstance(soles,dict) or not set(soles)<=set("lr") or
         not all(names(v) for v in [*groups.values(),*soles.values()])):
-        raise ValueError("担当者は検査に使う物体の組を parts と pairs に、靴底の物体名を soles に指定してください。")
+        raise ValueError("担当者は検査する物体の組を parts と pairs に、靴底の物体名を soles に指定できます。自動追跡には track_soles を true にしてください。")
+    if any(len(items)!=len(set(items)) for items in [*groups.values(),*soles.values()]):
+        raise ValueError("担当者は parts と soles の各リストで重複する物体名を一つにまとめてください。")
     for row in pairs:
         if not names(row) or len(row)!=2 or set(row)-groups.keys() or set(groups[row[0]])&set(groups[row[1]]):
             raise ValueError("担当者は比較する二組を parts に登録し、両組の物体名が重複しないように指定してください。")
     schedule=_frames(m,config.get('frames') if frames is None else frames)
-    opts=dict(parts=groups,pairs=pairs,soles=soles,frames=sorted(set(schedule)))
-    return _apply(model,motion,blender=blender,log=log,audit=opts)
+    opts=dict(parts=groups,pairs=pairs,soles=soles,frames=sorted(set(schedule)),track_soles=track)
+    if isolate:
+        opts["isolate_parts"]=True
+    result=_apply(model,motion,blender=blender,log=log,audit=opts)
+    result["mesh"]["config_id"]=fingerprint(opts)
+    return result
 
 
 def _dimensions(width,height):
@@ -144,7 +156,9 @@ def _from_scene(model,motion,m,folder,options,blender,log):
                         raise ValueError(f"保存した画像 {path} の大きさが異なります。担当者は新しい保存場所を指定してください。")
                     file.verify()
     if todo:
-        _apply(model,motion,blender=blender,log=log,preview=dict(options,frames=sorted(todo),folder=folder))
+        result=_apply(model,motion,blender=blender,log=log,preview=dict(options,frames=sorted(todo),folder=folder))
+        if result and result.get("warnings"):
+            options["warnings"]=result["warnings"]
     for f in options["frames"]:
         yield columns([open_frame(_frame_path(folder,view,f)) for view in options["views"]],
                       options["views"] if len(options["views"])>1 else None)
@@ -181,10 +195,16 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
     _dimensions(width,height)
     if type(samples)!=int or not 1<=samples<=4096 or not .125<=speed<=2 or not 1<=selection<=96 or not 0<=trail<=3:
         raise ValueError("担当者は試料数、再生速度、一覧の件数、軌跡の秒数を確認してください。")
-    if engine not in ("eevee","cycles","workbench","source"):
-        raise ValueError("担当者は描画方式に eevee、cycles、workbench、source のいずれかを指定してください。")
-    if framing and (not .3<=framing["height"]<=12 or np.shape(framing.get("center",[0.,0.,.5]))!=(3,)):
-        raise ValueError("担当者はカメラの高さと中心位置を確認してください。")
+    if engine not in ("eevee","cycles","workbench","quick","source"):
+        raise ValueError("担当者は描画方式に eevee、cycles、workbench、quick、source のいずれかを指定してください。")
+    if framing is not None:
+        if (not isinstance(framing,dict) or type(framing.get("height")) not in (float,int)
+                or not .3<=framing["height"]<=12):
+            raise ValueError("担当者は固定カメラの height に身長の 0.3 から 12 倍の画面縦幅を指定してください。")
+        center=framing.get("center",[0.,0.,.5])
+        if (not isinstance(center,(tuple,list)) or len(center)!=3
+                or not all(type(v) in (float,int) and np.isfinite(v) for v in center)):
+            raise ValueError("担当者は固定カメラの center に有限の座標を三つ指定してください。")
     if frames is None and ext==".png":
         frames=np.rint(np.linspace(1,m["frames"],min(selection,m["frames"]))).astype(int).tolist()
     chosen=_frames(m,frames)
@@ -200,6 +220,13 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
         raise ValueError("担当者は画像保存、撮影用の照明、画角を設定する場合に対象モデルを指定してください。")
     if framing and ("mv" in panorama or "source" in panorama):
         raise ValueError("担当者は mv では shots で、source では入力シーンで画角を設定してください。")
+    if framing and "view" in framing and set(panorama)!={framing["view"]}:
+        raise ValueError("担当者は fit-camera と同じ方向を --views で指定してください。")
+    if framing and "aspect" in framing:
+        w,h=framing["aspect"]
+        _dimensions(w,h)
+        if w*height!=h*width:
+            raise ValueError("担当者は fit-camera と同じ縦横比を指定してください。")
     opts=dict(frames=chosen,views=panorama,width=width,height=height,engine=engine,studio=bool(studio),samples=samples,framing=framing)
     with _image_folder(cache) as folder:
         source=(_diagrams(m,chosen,panorama,width,height,trail) if model is None else
@@ -215,4 +242,8 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
                 sheet(dest,data,cols=sheet_cols,thumb=min(1200,300*len(panorama)))
             result=dict(path=str(dest),frames=chosen)
     result.update(views=panorama,kind="model" if model is not None else "diagram")
+    if model is not None and engine=="quick":
+        result["warnings"]=opts.get("warnings",[]) or [
+            "簡易描画は色、陰影、形状を省略します。担当者は最終画像を EEVEE でも確認してください。"
+        ]
     return result

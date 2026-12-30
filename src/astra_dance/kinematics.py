@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import warnings
 import numpy as np
+from scipy.ndimage import maximum_filter1d
 from scipy.spatial.transform import Rotation
 
-from .tracks import lowpass
+from .tracks import lowpass, smooth
 
 
 def norm(a):
@@ -168,7 +169,7 @@ class Body:
             applied=clamp_rotation(local,info)
             gap=Rotation.from_matrix(T(local)@applied).magnitude()
             if np.max(gap)>1e-4:
-                self.limited[name]=np.rad2deg(gap)
+                self.limited[name]=np.maximum(self.limited.get(name,0.),np.rad2deg(gap))
             local=applied
         self.local[name]=local
         self.delta[name]=inherit@basis@local@basis.T
@@ -236,7 +237,24 @@ def _bounded_arm(basis_a,basis_b,a0,b0,rest_a,rest_b,limits_a,limits_b,goal_a,go
     return Rotation.from_euler(oa,x[:,:3]).as_matrix(),Rotation.from_euler(ob,x[:,3:]).as_matrix()
 
 
-def arms(body,upper,side,sign,target,*,bounded=True):
+def arm_orientation(upper,b0,forearm,fps,method):
+    smoothed=smooth_rotation(upper,fps,.035)
+    natural=aim(mv(smoothed,b0),forearm)@smoothed
+    if method=="shoulder":
+        return smoothed,natural
+    raw=aim(mv(upper,b0),forearm)@upper
+    delayed=smooth_rotation(raw,fps,.035)
+    if method=="paired":
+        return smoothed,delayed
+    # 処理は素早く腕を引く前後だけ、上腕と前腕の回転を同じ時間幅でならします。
+    vel=np.r_[0.,np.rad2deg(Rotation.from_matrix(T(raw[:-1])@raw[1:]).magnitude())*fps]
+    fast=maximum_filter1d(vel,size=2*round(fps*.083)+1,mode="nearest")
+    w=lowpass(smooth((fast-390.)/260.),.048,fps)
+    diff=Rotation.from_matrix(T(natural)@delayed).as_rotvec()
+    return smoothed,natural@rotation_vector(diff*w[:,None])
+
+
+def arms(body,upper,side,sign,target,*,bounded=True,arm_filter="adaptive"):
     sk=body.sk
     a,b,c=[sk.roles[side+'_'+k] for k in ('upper_arm','forearm','hand')]
     start=body.location(a)
@@ -267,8 +285,7 @@ def arms(body,upper,side,sign,target,*,bounded=True):
         axis=np.cross(a0,np.array([0.,0.,1.]))
     goal_normal=np.cross(unit(aa),unit(bb))
     upper_rot=frame(aa,goal_normal)@frame(a0,axis).T
-    upper_rot=smooth_rotation(upper_rot,body.fps,.035)
-    fore_rot=aim(mv(upper_rot,b0),bb)@upper_rot
+    upper_rot,fore_rot=arm_orientation(upper_rot,b0,bb,body.fps,"shoulder" if limA or limB else arm_filter)
     if limA and limB and bounded:
         local_a=ba.T@T(chest)@upper_rot@ba
         local_b=be.T@T(upper_rot)@fore_rot@be

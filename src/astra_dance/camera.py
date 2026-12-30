@@ -145,14 +145,26 @@ def camera_track(motion,width=1280,height=720):
             return (depth>0)&np.all(np.abs(xy)<=np.array([.5*aspect,.5]),axis=1)
 
         face,depth=screen("face")
+        facing=np.ones(stop-f,dtype=bool)
+        if "look" in pos:
+            direct=pos['look'][sl]-skull[sl]
+            ray=eyes[sl]/H-skull[sl]
+            facing=_dot(direct,ray)>0.
         near=np.zeros(stop-f,dtype=bool)
+        parts={}
         for side in "lr":
-            wrist,d1=screen(side+"_hand")
-            tip,d2=screen(side+"_tip")
-            diff=tip-wrist
-            t=np.clip(_dot(face-wrist,diff)/np.maximum(_dot(diff,diff),1e-10),0.,1.)
-            dist=np.linalg.norm(wrist+t[:,None]*diff-face,axis=1)
-            near|=(dist<.054*ratio/np.maximum(.01,depth))&(d1+(d2-d1)*t<depth+.03)
+            for start,endpart in (("forearm","hand"),("hand","tip")):
+                x,d1=screen(side+"_"+start)
+                y,d2=screen(side+"_"+endpart)
+                diff=y-x
+                t=np.clip(_dot(face-x,diff)/np.maximum(_dot(diff,diff),1e-10),0.,1.)
+                dist=np.linalg.norm(x+t[:,None]*diff-face,axis=1)
+                # 補間処理は投影後の線分で求めた比率を使うので、奥行きの逆数を補間します。
+                z=d1*d2/np.maximum((1.-t)*d2+t*d1,1.e-8)
+                overlap=(dist<.054*ratio/np.maximum(.01,depth))&(z<depth+.03)&facing
+                near|=overlap
+                if np.any(overlap):
+                    parts[side+"_"+start]=_runs(overlap,f)
         masks={
             "face":visible("face")&visible("head"),
             "hands":np.logical_and.reduce([visible(s+"_"+k) for s in "lr" for k in ("hand","tip")]),
@@ -162,7 +174,8 @@ def camera_track(motion,width=1280,height=720):
             scale=round(float(np.max(distance/base)),5),
             visible={key:round(float(v.mean()),5) for key,v in masks.items()},
             clipped={k:_runs(~v,f) for k,v in masks.items() if k=="face" or mode=="full"},
-            near_face=_runs(near,f)))
+            facing=round(float(facing.mean()),5) if "look" in pos else None,
+            near_face_parts=parts,near_face=_runs(near,f)))
     return dict(eye=eyes,center=centers,shots=reports,lens=LENS,sensor=SENSOR)
 
 
@@ -177,9 +190,62 @@ def check_camera(motion,width=1280,height=720):
                 if part=="near_face" and b-a+1<max(2,round(motion["fps"]*.1)):
                     continue
                 items.append(dict(code=part,frames=[a,b],mode=shot["mode"],
-                     suggestion=("担当者は指が目元に重なるか映像を確認し、必要に応じてカメラの方位角を変えてください。"
+                     suggestion=("担当者は near_face_parts にある前腕か指が目元に重なるか映像を確認し、必要に応じて腕の通り道か撮影方向を変えてください。"
                                  if part=="near_face" else "担当者は span を大きくするか、protect を有効にしてください。")))
     items.sort(key=lambda q:q['frames'][0])
     return dict(schema="astra.camera/1",motion_id=motion_id(motion),width=width,height=height,
                 shots=track["shots"],issues=items,
-                limits="処理は手首、指先、足裏、顔の代表点を投影します。担当者は髪、衣装の端、実際の遮蔽と見せたい動作を動画で確認してください。")
+                limits="処理は肘、手首、指先、足裏、顔の代表点を投影します。facing は頭部の正面が撮影側を向く割合です。担当者は視線、髪、衣装の端、実際の遮蔽を動画で確認してください。")
+
+def fit_camera(motions, width=720, height=900, *, view="front", margin=.04):
+    """処理は複数モデルのポーズを身長比にそろえ、全時刻の手足を収める共通の固定カメラを求めます。"""
+    from .motion import validate_motion
+    if any(type(v)!=int or not 128<=v<=8192 or v%2 for v in (width,height)):
+        raise ValueError("担当者は幅と高さに 128 から 8192 までの偶数を指定してください。")
+    if not _within(margin,0,.5):
+        raise ValueError("担当者は margin に身長の 0 から 0.5 倍の余白を指定してください。")
+    angles={"front":0,"side":90,"back":180,"three":32}
+    if view not in angles:
+        raise ValueError("担当者は共通の固定カメラに front、three、side、back の一つを指定してください。")
+    angle=math.radians(angles[view])
+    axis=np.array([math.sin(angle),-math.cos(angle),0.])
+    across=np.array([math.cos(angle),math.sin(angle),0.])
+    rows=[]
+    pads={"head":.142,"face":.079,"pelvis":.115}
+    pads.update({side+"_"+part:value for side in "lr" for part,value in (
+        ("hand",.075),("tip",.04),("forearm",.06),("heel",.04),("ball",.05),("shin",.035))})
+    count=0
+    for m in motions:
+        validate_motion(m)
+        count+=1
+        for name,pad in pads.items():
+            if name not in m["positions"]:
+                continue
+            pts=np.asarray(m["positions"][name])/m["rig"]["height"]
+            rows.append(np.column_stack([pts@across,pts@axis,pts[:,2],np.full(len(pts),pad)]))
+    if not rows:
+        raise ValueError("担当者は画角の計算に一つ以上の動作を指定してください。")
+    x,d,z,pad=np.vstack(rows).T
+    cx=.5*((x+pad).max()+(x-pad).min())
+    cz=.5*(max(1.,(z+pad).max())+min(0.,(z-pad).min()))
+    center=cx*across
+    center[2]=cz
+    ratio=LENS/SENSOR
+    aspect=width/height
+    # 固定カメラは手前から少し見下ろすため、処理は上下の余白を傾きとともに計算し直します。
+    distance=1.12*ratio
+    for _ in range(8):
+        length=math.hypot(distance,.063)
+        cos=distance/length
+        sin=.063/length
+        forward=d*cos+(z-cz)*sin
+        vertical=(z-cz)*cos-d*sin
+        target=np.maximum((np.abs(x-cx)+pad+margin)/aspect,np.abs(vertical)+pad+margin)
+        needed=float(np.max(forward+2*ratio*target))
+        if length>=needed:
+            break
+        distance=needed+.001
+    if distance>12*ratio:
+        raise ValueError("所定の画角に全身が収まりません。担当者は横幅を広げるか移動の範囲を調整してください。")
+    return {"height":float(distance/ratio),"center":center.tolist(),"view":view,
+            "aspect":[width,height],"margin":margin,"motions":count}

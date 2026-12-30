@@ -186,12 +186,16 @@ def check_rest(rig,profile):
             raise ValueError(f"骨 {name} の基準姿勢が対応表と一致しません。担当者は新しい対応表で retarget を実行してください。")
 
 
-def set_controls(rig,m,add):
+def sibling(name):
     import importlib.util
-    spec=importlib.util.spec_from_file_location("astra_controls",Path(__file__).with_name("controllers.py"))
+    spec=importlib.util.spec_from_file_location("astra_"+name,Path(__file__).with_name(name+".py"))
     driver=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(driver)
-    driver.set_controls(rig,m,add)
+    return driver
+
+
+def set_controls(rig,m,add):
+    sibling("controllers").set_controls(rig,m,add)
 
 
 def apply_animation(rig,m):
@@ -276,73 +280,11 @@ def verify_pose(rig,m,stride):
 
 
 def mesh_audit(rig,m,options):
-    """処理はレンダリング前の評価済みメッシュを使い、別のオブジェクト間で面が交差するかを検査します。"""
-    from mathutils.bvhtree import BVHTree
-    s=bpy.context.scene
-    groups=options.get("parts",{})
-    pairs=options.get("pairs",[])
-    soles=options.get("soles",{})
-    frames=options["frames"]
-    names={x for collection in [*groups.values(),*soles.values()] for x in collection}
-    inputs={}
-    for name in names:
-        ob=s.objects.get(name)
-        if not ob or ob.type!="MESH" or not bound(ob,rig):
-            raise ValueError(f"担当者はメッシュ {name} の名前と骨格の関連付けを確認してください。")
-        inputs[name]=ob
-    hits=[dict(pair=pair,frames=[],max_intersecting_triangles=0) for pair in pairs]
-    traces={side:[] for side in soles}
-    for f in frames:
-        s.frame_set(f)
-        graph=bpy.context.evaluated_depsgraph_get()
-        bounds={}
-        trees={}
-        coords={}
-        def read_geo(name):
-            if name in coords:
-                return coords[name]
-            obj=inputs[name].evaluated_get(graph)
-            mesh=obj.data
-            xyz=np.empty(len(mesh.vertices)*3,dtype=np.float32)
-            mesh.vertices.foreach_get("co",xyz)
-            mat=np.asarray(obj.matrix_world)
-            xyz=xyz.reshape(-1,3)@mat[:3,:3].T+mat[:3,3]
-            if not xyz.size:
-                raise ValueError(f"メッシュ {name} が空です。担当者は検査するオブジェクトの表示設定を確認してください。")
-            coords[name]=(xyz,mesh)
-            bounds[name]=(xyz.min(axis=0),xyz.max(axis=0))
-            return coords[name]
-        def tree(name):
-            if name not in trees:
-                vertices,me=read_geo(name)
-                tri=np.empty(len(me.loop_triangles)*3,dtype=np.int32)
-                me.loop_triangles.foreach_get('vertices',tri)
-                trees[name]=BVHTree.FromPolygons(vertices.tolist(),tri.reshape(-1,3).tolist(),all_triangles=True)
-            return trees[name]
-        for record in hits:
-            first,second=record['pair']
-            count=0
-            for a in groups[first]:
-                read_geo(a)
-                for b in groups[second]:
-                    read_geo(b)
-                    if (bounds[a][0]>bounds[b][1]).any() or (bounds[b][0]>bounds[a][1]).any():
-                        continue
-                    count+=len(tree(a).overlap(tree(b)))
-            if count:
-                record['frames'].append(f)
-                record['max_intersecting_triangles']=max(count,record['max_intersecting_triangles'])
-        for side,objects in soles.items():
-            z=min(float(read_geo(o)[0][:,2].min()) for o in objects)
-            traces[side].append(z-m["rig"]["floor"])
-    clearance={}
-    for side,trace in traces.items():
-        v=np.asarray(trace)
-        mask=np.asarray(m["contact"][side],bool)[np.asarray(frames)-1]
-        clearance[side]=dict(min_height=float(v.min()),min_frame=int(frames[int(v.argmin())]),
-                   max_abs_contact_height=float(np.max(np.abs(v[mask]))) if np.any(mask) else None)
-    s.frame_set(1)
-    return dict(samples=len(frames),tested_frames=frames,intersections=hits,soles=clearance)
+    """処理は変形後の物体同士の交差と、指定された靴底の高さを調べます。"""
+    result=sibling("meshcheck").audit(rig,m,options,bound)
+    if options.get("track_soles"):
+        result["tracked_soles"]=sibling("sole").measure_soles(rig,m,options["frames"])
+    return result
 
 
 def export_selected(rig,dest,action):
@@ -379,7 +321,7 @@ def export_selected(rig,dest,action):
         raise ValueError("Blender はモデルを書き出せませんでした。担当者はログと出力形式を確認してください。")
 
 
-def stage(profile):
+def stage(profile,view=None):
     s=bpy.context.scene
     basis,O=layout(profile)
     H=profile["height"]
@@ -427,6 +369,18 @@ def stage(profile):
     bsdf.inputs["Base Color"].default_value=mat.diffuse_color
     bsdf.inputs["Roughness"].default_value=.82
     obj_mesh.materials.append(mat)
+    orient_studio_floor(obj,profile,view)
+    return obj
+
+
+def orient_studio_floor(floor,profile,view):
+    # 処理は標準撮影で新しく作った床と背景壁だけを回し、側面と背面の映像に床の端が映るのを防ぎます。
+    angle={"side":math.pi*.5,"back":math.pi}.get(view,0.)
+    if angle:
+        origin=Vector(profile["origin"])
+        floor.matrix_world=Matrix.Translation(origin)@Matrix.Rotation(angle,4,"Z")@Matrix.Translation(-origin)
+    else:
+        floor.matrix_world=Matrix.Identity(4)
 
 
 def fitted(profile,view,motion,aspect):
@@ -499,7 +453,7 @@ def studio_camera(profile,view,motion,framing=None,track=None):
     return camera
 
 
-def preview(job,motion):
+def preview(job,motion,rig):
     profile=motion["rig"]
     opts=job["preview"]
     s=bpy.context.scene
@@ -509,7 +463,7 @@ def preview(job,motion):
     render.resolution_percentage=100
     render.pixel_aspect_x=render.pixel_aspect_y=1.
     engine=opts.get("engine","eevee")
-    if engine!="source":
+    if engine not in ("source","quick"):
         render.engine={"eevee":"BLENDER_EEVEE","workbench":"BLENDER_WORKBENCH","cycles":"CYCLES"}[engine]
     if render.engine=="BLENDER_EEVEE":
         s.eevee.taa_render_samples=opts["samples"]
@@ -543,8 +497,7 @@ def preview(job,motion):
     render.use_border=False
     render.use_persistent_data=True
     render.film_transparent=False
-    if opts.get("studio"):
-        stage(profile)
+    studio_floor=stage(profile) if opts.get("studio") else None
     original=s.camera
     cameras={key:studio_camera(profile,key,motion,opts.get("framing"),job.get("camera_track")) for key in opts["views"] if key!="source"}
     if "source" in opts["views"]:
@@ -555,8 +508,12 @@ def preview(job,motion):
     for marker in s.timeline_markers:
         marker.camera=None
     render.use_stamp=False
+    if engine=="quick":
+        return sibling("quicklook").preview(rig,motion,s,cameras,opts)
     for view,camera in cameras.items():
         s.camera=camera
+        if studio_floor is not None:
+            orient_studio_floor(studio_floor,profile,view)
         todo=[f for f in opts["frames"] if not (folder/f"{view}-{f:06d}.png").is_file()]
         if len(todo)>2 and len(set(np.diff(todo)))==1 and 0<todo[1]-todo[0]<=100:
             s.frame_start=todo[0]
@@ -611,7 +568,7 @@ def production(job,rig):
         if dest.suffix.lower()==".blend":
             settings=job.get("scene",{})
             if settings.get("studio"):
-                stage(m["rig"])
+                stage(m["rig"],settings.get("camera"))
             if settings.get("camera"):
                 scene=bpy.context.scene
                 scene.render.resolution_x=settings["width"]
@@ -631,7 +588,9 @@ def production(job,rig):
         else:
             export_selected(rig,dest,action)
     if job.get("preview"):
-        result["images"]=preview(job,m)
+        result["images"]=preview(job,m,rig)
+        if job["preview"].get("warnings"):
+            result.setdefault("warnings",[]).extend(job["preview"]["warnings"])
     return result
 
 
@@ -640,6 +599,9 @@ def main(job):
     rig=armature(job.get("armature"))
     if job["mode"]=="inspect":
         return measure(rig)
+    if job["mode"]=="sample_soles":
+        check_rest(rig,job["profile"])
+        return sibling("sole").sample_soles(rig,job["profile"])
     return production(job,rig)
 
 

@@ -66,6 +66,8 @@ def layers(plan,beats,fps):
     fields["live"]=smooth((stop-beats)/1.12)*smooth((beats+.08)/.8)
     fields["pitch"]=lowpass(np.sin(2*np.pi*(beats-fields["phase"])),.025,fps)
     fields["body"]=sample(plan,beats,fps)
+    fields["oriented"]=any("heading" in q for q in plan.get("body",[]))
+    fields["live"]*=fields["body"]["pulse"]
     fields["still"]=lowpass(np.asarray([p["footwork"]=="still" for p in phrases],float)[
         np.clip(np.searchsorted([p["start"] for p in phrases],beats,side="right")-1,0,len(phrases)-1)],.15,fps)
     return fields
@@ -76,8 +78,10 @@ def _landings(plan,sk):
     radius=plan.get('stage_radius',1.6)
     base=np.clip((sk.point("l_thigh")[0]-sk.point("r_thigh")[0])/(2*L)+.057,.142,.24)
     start={s:np.array([sgn*base,0.,0.]) for s,sgn in SIDES}
+    if "stance" in plan:
+        start={s:np.array([x,-front,np.deg2rad(yaw)]) for s,(x,front,yaw) in plan["stance"].items()}
     current={k:x.copy() for k,x in start.items()}
-    center=np.zeros(2)
+    center=.5*(start["l"]+start["r"])[:2]
     events=[]
     for p in plan["phrases"]:
         step=p["footwork"]
@@ -94,7 +98,8 @@ def _landings(plan,sk):
                 gap=d[:2]-current[other][:2]
                 if np.linalg.norm(gap)>1.12 or np.linalg.norm(gap)<.125:
                     raise ValueError(f"指定の {b} 拍で両足の間隔が想定範囲を外れます。担当者は足の間隔を脚長の 0.125 倍から 1.12 倍の範囲にしてください。")
-                events.append((s,b-q.get("air",.6),b,current[s].copy(),d.copy(),q.get('lift',.075),np.zeros(2)))
+                swing=np.asarray(q.get("swing",[0.,0.]))*[1.,-1.]
+                events.append((s,b-q.get("air",.6),b,current[s].copy(),d.copy(),q.get('lift',.075),swing))
                 current[s]=d
             center=(current["l"][:2]+current["r"][:2])*.5
             continue
@@ -193,8 +198,9 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
     planted={s:np.ones(count,dtype=bool) for s,_ in SIDES}
     lift={s:np.zeros(count) for s,_ in SIDES}
     bend={s:np.zeros(count) for s,_ in SIDES}
-    knots=[(0.,np.zeros(3))]
+    knots=[(0.,.5*(start["l"]+start["r"]))]
     current={s:start[s].copy() for s,_ in SIDES}
+    specified={(q["side"],q["beat"]):q for q in plan.get("footprints",[])}
     last_time=0.
     for s,a,b,v,d,h,extra in events:
         # 足は離地時刻と着地時刻に床にあります。丸め誤差を除いて、その間だけを遊脚とします。
@@ -205,13 +211,22 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
         k=slice(i,j)
         t=(beat[k]-a)/(b-a)
         w=smooth(t)
-        arch=16*t*t*(1.-t)**2
+        mark=specified.get((s,b),{})
+        peak=mark.get("apex",.5)
+        # 遊脚は apex で最高点を通ります。時刻の変換は頂点の前後で速度を連続に保ちます。
+        u=t*(1-peak)/(peak+t*(1.-2.*peak))
+        arch=16*u*u*(1.-u)**2
         feet[s][k]=v+(d-v)*w[:,None]
         feet[s][k,:2]+=extra*arch[:,None]
         # 処理器は着地後の位置を次の離地まで保存します。
         feet[s][j:]=d
         lift[s][k]=h*arch
-        bend[s][k]=arch*((1-t)*.21-t*.12)
+        bend[s][k]=arch*((1-t)*.21-t*.12) if "pitch" not in mark else arch*np.deg2rad(mark["pitch"])
+        if "pitch" in mark:
+            # 目標は足首の高さです。つま先を伸ばす途中では、床を横切らないために必要な余裕も取ります。
+            toe=np.maximum(.0,np.sin(bend[s][k]))*.27
+            heel=np.maximum(.0,-np.sin(bend[s][k]))*.093
+            lift[s][k]=np.maximum(lift[s][k],np.maximum(toe,heel)+.008*arch)
         planted[s][k]=False
         other="r" if s=="l" else "l"
         q=current[other]
@@ -249,6 +264,7 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
     ctr[:,0]+=(.022+.053*engage)*wave*(.27+e*.77)
     ctr[:,0]+=pose["shift"]*(.09+.91*engage**2)
     ctr[:,1]+=.019*flow*np.sin(np.pi*(phase-.16))*(.4+.55*e)
+    ctr[:,1]-=pose["push"]*(.26+.74*engage**2)
     sign=fields["groove"]
     pulse=(.5+.5*sign*np.cos(2*np.pi*phase))
     compression=(.014+.060*e)*fields["bounce"]*fields["depth"]*pulse
@@ -256,7 +272,10 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
     yaw=ctr[:,2]+np.deg2rad((4.5+6*e)*live*np.sin(np.pi*(phase-.18)))
     no_steps=lowpass(contact2.astype(float),.28,fps)
     yaw+=(np.deg2rad(fields['yaw'])-ctr[:,2])*no_steps**3
-    tilt=np.deg2rad(wave*(2.8+2.9*e)-.27*pose["lean"])
+    if fields["oriented"]:
+        yaw=np.deg2rad(pose["heading"]+(4.5+6*e)*live*np.sin(np.pi*(phase-.18)))
+    yaw+=np.deg2rad(pose["pelvis"])
+    tilt=np.deg2rad(wave*(2.8+2.9*e)-.27*pose["lean"]+pose["bank"])
     pitch=np.deg2rad(1.5+2.3*e*fields['pitch']*live+.21*pose['pitch'])
     ankle={}
     for s,sgn in SIDES:
@@ -264,10 +283,11 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
         z=sk.point(s+'_foot')[2]+lift[s]*L
         ankle[s]=np.column_stack([xy,z])
     return dict(ankle=ankle,plant=planted,foot_yaw={s:f[:,2] for s,f in feet.items()},foot_pitch=bend,
-                hip_xy=L*ctr[:,:2],hip_lower=L*depression,yaw=yaw,pitch=pitch,tilt=tilt,events=events)
+                hip_xy=L*ctr[:,:2],hip_lower=L*depression,yaw=yaw,pitch=pitch,tilt=tilt,events=events,
+                heading=np.deg2rad(pose["heading"]))
 
 
-def _interpolate_hand(times,states,holds,sharp,t,mode):
+def _interpolate_hand(times,states,holds,sharp,t,mode,keys=None,side=None):
     if len(times)==1:
         return np.tile(states[0],(len(t),1))
     i=np.clip(np.searchsorted(times,t,side="right")-1,0,len(times)-2)
@@ -294,6 +314,17 @@ def _interpolate_hand(times,states,holds,sharp,t,mode):
     trailing=smooth(u-.32*u*(1-u))
     out[:,4:]=start[:,4:]+(target[:,4:]-start[:,4:])*trailing[:,None]
     out[:,5]+=8*arc*np.sign(target[:,2]-start[:,2])
+    if keys is not None:
+        # 腕が指定した点を通過するときは、隣接する区間の傾きから同じ接線を求めます。
+        flow=np.array([k.get("flow",0.) for k in keys])
+        if np.any(flow):
+            tangent=np.zeros_like(states)
+            tangent[1:-1]=(states[2:]-states[:-2])/(times[2:]-times[:-2])[:,None]
+            tangent*=np.where(holds>0.,0.,flow)[:,None]
+            delta=(u*(1-u)*length)[:,None]*((1-u)[:,None]*tangent[i]-u[:,None]*tangent[i+1])
+            out[:,:4]+=delta[:,:4]
+        path=np.array([k.get(side+"_arc",[0.,0.,0.]) for k in keys])
+        out[:,:3]+=path[i]*arc[:,None]
     return out
 
 
@@ -323,6 +354,7 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
     holds=np.array([k["hold"] if "hold" in k else .0 for k in keys])
     sharp=fields["sharpness"]
     wrists={}
+    lines={}
     for s,sgn in SIDES:
         states=[]
         for h in keys:
@@ -333,7 +365,9 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
             if isinstance(h[s],str) and h[s] not in ("rest","cheek","heart","waist","ear","guard","pocket","cross","center","back"):
                 pose[:3]=pose[:3]*gain+np.array(gesture("rest")[:3])*(1-gain)
             states.append(pose)
-        z=_interpolate_hand(times,np.asarray(states),holds,sharp,beat,curve)
+        arrivals=times+np.asarray([k.get(s+"_delay",0.) for k in keys])
+        lines[s]=lowpass(interp([(t,k.get(s+"_line",0.)) for t,k in zip(arrivals,keys)],beat),.05,fps)
+        z=_interpolate_hand(arrivals,np.asarray(states),holds,sharp,beat,curve,keys,s)
         if curve=="phrase":
             if pace=="adaptive":
                 level=smooth((rate*60.-112.)/43.)
@@ -363,5 +397,5 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
     pitch+=np.deg2rad(pose["pitch"])
     gaze+=np.deg2rad(pose["gaze"])
     accent+=pose["accent"]
-    up=dict(hands=wrists,pitch=pitch,tilt=tilt,yaw=yaw,gaze=gaze,breath=breath,accent=accent)
+    up=dict(hands=wrists,lines=lines,pitch=pitch,tilt=tilt,yaw=yaw,gaze=gaze,breath=breath,accent=accent)
     return steady(keys,beat,up,fps)

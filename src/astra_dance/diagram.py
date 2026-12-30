@@ -26,7 +26,7 @@ _HEADER = 80
 _FOOTER = 168
 
 
-def support_geometry(positions, contact):
+def support_geometry(positions, contact, pivot=None):
     """処理は足底の中点、支持線分の最近点、骨盤との水平距離、平均脚長を返します。"""
 
     def xy(name):
@@ -51,6 +51,10 @@ def support_geometry(positions, contact):
             "脚長を計算できません。担当者は股関節、膝と足首の対応を確認してください。"
         )
     centers = {s: (xy(s + "_heel") + xy(s + "_ball")) / 2 for s in "lr"}
+    for s,mode in (pivot or {}).items():
+        mode=np.asarray(mode)
+        centers[s][mode>0]=xy(s+"_ball")[mode>0]
+        centers[s][mode<0]=xy(s+"_heel")[mode<0]
     l_on, r_on = (np.asarray(contact[s], dtype=bool)[:, None] for s in "lr")
     pelvis = xy("pelvis")
     a, b = centers["l"], centers["r"]
@@ -531,7 +535,7 @@ def iter_diagrams(motion, frames, *, width=720, height=900, view="front", trail=
         raise ValueError("担当者は trail に 0 以上の有限な秒数を指定してください。")
     pos, contact, beats, score = _channels(motion)
     n, fps = motion["frames"], motion["fps"]
-    centers, nearest, gap, leg = support_geometry(pos, contact)
+    centers, nearest, gap, leg = support_geometry(pos, contact,motion.get("pivot"))
     extent = np.max(
         [
             np.max(np.abs(pos[s + "_" + k][:, :2] - pos["pelvis"][:, :2]), axis=0)

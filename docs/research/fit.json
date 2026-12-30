@@ -1,0 +1,987 @@
+{
+  "schema": "astra.fit-study/1",
+  "python": "3.13.5",
+  "numpy": "2.6.0",
+  "scipy": "1.18.1",
+  "fps": 30,
+  "models": {
+    "athlete": {
+      "signature": "1703c0945d03ca3ccea99d48273587d0ccb625ec9fe31c94f3ecfe8b0b8857a6",
+      "statuses": {
+        "l": "weighted",
+        "r": "weighted"
+      },
+      "base": {
+        "l": {
+          "vertices": 773,
+          "contact_frames": 290,
+          "max_drift_mm": 7.338288,
+          "drift_frame": 134,
+          "max_vertex_mm": 14.173985,
+          "max_residual_p90_mm": 7.341762,
+          "max_depth_mm": 0.204645,
+          "max_gap_mm": 0.25623,
+          "ankle_offset_mm": 0.0,
+          "foot_rotation_deg": 0.0,
+          "peak_local_deg_per_s": 196.034865,
+          "height_error_mm": 0.004574,
+          "drift_error_mm": 0.004488,
+          "swing_height_error_mm": 2.310713
+        },
+        "r": {
+          "vertices": 779,
+          "contact_frames": 290,
+          "max_drift_mm": 6.849958,
+          "drift_frame": 88,
+          "max_vertex_mm": 13.231022,
+          "max_residual_p90_mm": 6.849805,
+          "max_depth_mm": 0.415437,
+          "max_gap_mm": 0.456234,
+          "ankle_offset_mm": 0.0,
+          "foot_rotation_deg": 0.0,
+          "peak_local_deg_per_s": 157.655214,
+          "height_error_mm": 0.001206,
+          "drift_error_mm": 0.00194,
+          "swing_height_error_mm": 1.987915
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 0.0
+      },
+      "translation": {
+        "l": {
+          "vertices": 773,
+          "contact_frames": 290,
+          "max_drift_mm": 1.36702,
+          "drift_frame": 231,
+          "max_vertex_mm": 7.64798,
+          "max_residual_p90_mm": 7.167742,
+          "max_depth_mm": 0.003541,
+          "max_gap_mm": 0.025487,
+          "ankle_offset_mm": 9.270499,
+          "foot_rotation_deg": 2e-06,
+          "peak_local_deg_per_s": 190.416509,
+          "height_error_mm": 0.004497,
+          "drift_error_mm": 0.004475,
+          "swing_height_error_mm": 0.600628
+        },
+        "r": {
+          "vertices": 779,
+          "contact_frames": 290,
+          "max_drift_mm": 0.801737,
+          "drift_frame": 28,
+          "max_vertex_mm": 6.759449,
+          "max_residual_p90_mm": 6.680214,
+          "max_depth_mm": 0.001191,
+          "max_gap_mm": 0.023812,
+          "ankle_offset_mm": 8.408698,
+          "foot_rotation_deg": 2e-06,
+          "peak_local_deg_per_s": 152.746294,
+          "height_error_mm": 0.001226,
+          "drift_error_mm": 0.002122,
+          "swing_height_error_mm": 0.606548
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 0.0
+      },
+      "trial": {
+        "l": {
+          "vertices": 773,
+          "contact_frames": 290,
+          "max_drift_mm": 1.301895,
+          "drift_frame": 221,
+          "max_vertex_mm": 7.17173,
+          "max_residual_p90_mm": 7.177921,
+          "max_depth_mm": 0.003461,
+          "max_gap_mm": 0.024322,
+          "ankle_offset_mm": 4.055006,
+          "foot_rotation_deg": 3.400851,
+          "peak_local_deg_per_s": 201.960921,
+          "height_error_mm": 0.004483,
+          "drift_error_mm": 0.00261,
+          "swing_height_error_mm": 0.722687
+        },
+        "r": {
+          "vertices": 779,
+          "contact_frames": 290,
+          "max_drift_mm": 0.747419,
+          "drift_frame": 90,
+          "max_vertex_mm": 6.543536,
+          "max_residual_p90_mm": 4.991055,
+          "max_depth_mm": 0.001107,
+          "max_gap_mm": 0.040501,
+          "ankle_offset_mm": 4.629354,
+          "foot_rotation_deg": 2.616667,
+          "peak_local_deg_per_s": 163.613729,
+          "height_error_mm": 0.001174,
+          "drift_error_mm": 0.002121,
+          "swing_height_error_mm": 0.687552
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 0.0
+      },
+      "fit": {
+        "l": {
+          "vertices": 773,
+          "contact_frames": 290,
+          "max_drift_mm": 1.344383,
+          "drift_frame": 221,
+          "max_vertex_mm": 7.109948,
+          "max_residual_p90_mm": 7.076594,
+          "max_depth_mm": 0.003275,
+          "max_gap_mm": 0.028526,
+          "ankle_offset_mm": 4.368778,
+          "foot_rotation_deg": 3.090638,
+          "peak_local_deg_per_s": 201.44796,
+          "height_error_mm": 0.004493,
+          "drift_error_mm": 0.002428,
+          "swing_height_error_mm": 0.589251
+        },
+        "r": {
+          "vertices": 779,
+          "contact_frames": 290,
+          "max_drift_mm": 0.685323,
+          "drift_frame": 337,
+          "max_vertex_mm": 6.485877,
+          "max_residual_p90_mm": 4.942814,
+          "max_depth_mm": 0.001152,
+          "max_gap_mm": 0.032739,
+          "ankle_offset_mm": 4.953977,
+          "foot_rotation_deg": 2.371289,
+          "peak_local_deg_per_s": 163.159131,
+          "height_error_mm": 0.001201,
+          "drift_error_mm": 0.001857,
+          "swing_height_error_mm": 0.566989
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 4e-06
+      },
+      "stress": {
+        "wide": {
+          "plan_id": "ffb6aa95cb87d1e92e0302a16ea2a050d05c88c0cc5b64888dc09e9882c40e10",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 498.3614,
+            "role": "l_thigh",
+            "end_frame": 20
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 495.2959,
+            "role": "l_thigh",
+            "end_frame": 20
+          },
+          "predicted_drift_mm": 1.302264
+        },
+        "kick": {
+          "plan_id": "b09e753ed4ffb5b9ce1d6dc1883e2a953a68ab3757d4d07a2016fd9f81f5b8f1",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 600.1775,
+            "role": "r_shin",
+            "end_frame": 55
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 528.8192,
+            "role": "r_shin",
+            "end_frame": 55
+          },
+          "predicted_drift_mm": 1.467593,
+          "l": {
+            "vertices": 773,
+            "contact_frames": 59,
+            "max_drift_mm": 1.370212,
+            "drift_frame": 24,
+            "max_vertex_mm": 5.228851,
+            "max_residual_p90_mm": 6.280453,
+            "max_depth_mm": 0.003709,
+            "max_gap_mm": 0.048915,
+            "ankle_offset_mm": 11.511741,
+            "foot_rotation_deg": 4.04073,
+            "peak_local_deg_per_s": 487.839304,
+            "height_error_mm": 0.004686,
+            "drift_error_mm": 0.001965,
+            "swing_height_error_mm": 0.716002
+          },
+          "r": {
+            "vertices": 779,
+            "contact_frames": 58,
+            "max_drift_mm": 1.46953,
+            "drift_frame": 86,
+            "max_vertex_mm": 6.109564,
+            "max_residual_p90_mm": 7.073908,
+            "max_depth_mm": 0.000751,
+            "max_gap_mm": 0.031988,
+            "ankle_offset_mm": 13.815874,
+            "foot_rotation_deg": 4.527328,
+            "peak_local_deg_per_s": 422.742059,
+            "height_error_mm": 0.002392,
+            "drift_error_mm": 0.002162,
+            "swing_height_error_mm": 0.763598
+          }
+        },
+        "pivot": {
+          "plan_id": "9e80ac4a020d3ea4d8a4f01286412f1ecd8ecba98b60301f338701cd59c99c11",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 277.8988,
+            "role": "r_shin",
+            "end_frame": 73
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 274.4061,
+            "role": "r_shin",
+            "end_frame": 73
+          },
+          "predicted_drift_mm": 1.180981
+        },
+        "travel": {
+          "plan_id": "146c2ecce5452278b3ac66c4ea7616be870b57e0792d617059bec0f2ad81716d",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 489.2205,
+            "role": "l_thigh",
+            "end_frame": 20
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 486.8009,
+            "role": "l_thigh",
+            "end_frame": 20
+          },
+          "predicted_drift_mm": 1.259268
+        },
+        "manual": {
+          "plan_id": "18e8a1e1ba60b37e7c6d93ff2ab6c5cdc91d471d30ebe41b1eade2a2b1d1a0ce",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 1058.5068,
+            "role": "l_shin",
+            "end_frame": 34
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 1031.0104,
+            "role": "l_shin",
+            "end_frame": 34
+          },
+          "predicted_drift_mm": 1.697022,
+          "l": {
+            "vertices": 773,
+            "contact_frames": 76,
+            "max_drift_mm": 1.679674,
+            "drift_frame": 83,
+            "max_vertex_mm": 15.718147,
+            "max_residual_p90_mm": 15.408994,
+            "max_depth_mm": 0.004078,
+            "max_gap_mm": 0.238439,
+            "ankle_offset_mm": 10.149136,
+            "foot_rotation_deg": 3.502129,
+            "peak_local_deg_per_s": 688.213647,
+            "height_error_mm": 0.007428,
+            "drift_error_mm": 0.007571,
+            "swing_height_error_mm": 0.753008
+          },
+          "r": {
+            "vertices": 779,
+            "contact_frames": 77,
+            "max_drift_mm": 1.696904,
+            "drift_frame": 13,
+            "max_vertex_mm": 15.718484,
+            "max_residual_p90_mm": 13.065787,
+            "max_depth_mm": 0.002088,
+            "max_gap_mm": 0.206357,
+            "ankle_offset_mm": 15.725928,
+            "foot_rotation_deg": 4.804487,
+            "peak_local_deg_per_s": 819.546782,
+            "height_error_mm": 0.004596,
+            "drift_error_mm": 0.001957,
+            "swing_height_error_mm": 0.850544
+          }
+        },
+        "longer": {
+          "plan_id": "5ea994bc5b7e0e663c187f888825c42cb78ad282357c9b41b6e55df9a435c359",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 662.8104,
+            "role": "r_shin",
+            "end_frame": 39
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 606.489,
+            "role": "l_shin",
+            "end_frame": 33
+          },
+          "predicted_drift_mm": 1.838928,
+          "l": {
+            "vertices": 773,
+            "contact_frames": 71,
+            "max_drift_mm": 1.83242,
+            "drift_frame": 83,
+            "max_vertex_mm": 15.209278,
+            "max_residual_p90_mm": 15.188282,
+            "max_depth_mm": 0.003501,
+            "max_gap_mm": 0.213496,
+            "ankle_offset_mm": 8.576545,
+            "foot_rotation_deg": 3.146886,
+            "peak_local_deg_per_s": 411.931644,
+            "height_error_mm": 0.006428,
+            "drift_error_mm": 0.006864,
+            "swing_height_error_mm": 0.84263
+          },
+          "r": {
+            "vertices": 779,
+            "contact_frames": 72,
+            "max_drift_mm": 1.651767,
+            "drift_frame": 13,
+            "max_vertex_mm": 13.943638,
+            "max_residual_p90_mm": 12.273695,
+            "max_depth_mm": 0.002033,
+            "max_gap_mm": 0.241594,
+            "ankle_offset_mm": 14.845503,
+            "foot_rotation_deg": 4.36284,
+            "peak_local_deg_per_s": 470.795825,
+            "height_error_mm": 0.003796,
+            "drift_error_mm": 0.002082,
+            "swing_height_error_mm": 0.865015
+          }
+        }
+      }
+    },
+    "skater": {
+      "signature": "21350280f7aee6b721053ec75afc7eefd4f3731fcfa9e6b387684b97f321ac92",
+      "statuses": {
+        "l": "rigid",
+        "r": "rigid"
+      },
+      "base": {
+        "l": {
+          "vertices": 53,
+          "contact_frames": 290,
+          "max_drift_mm": 0.001182,
+          "drift_frame": 118,
+          "max_vertex_mm": 0.001313,
+          "max_residual_p90_mm": 0.000342,
+          "max_depth_mm": 0.035387,
+          "max_gap_mm": 0.000771,
+          "ankle_offset_mm": 0.0,
+          "foot_rotation_deg": 0.0,
+          "peak_local_deg_per_s": 175.167358
+        },
+        "r": {
+          "vertices": 53,
+          "contact_frames": 290,
+          "max_drift_mm": 0.002079,
+          "drift_frame": 96,
+          "max_vertex_mm": 0.002255,
+          "max_residual_p90_mm": 0.000536,
+          "max_depth_mm": 0.035757,
+          "max_gap_mm": 0.000528,
+          "ankle_offset_mm": 0.0,
+          "foot_rotation_deg": 0.0,
+          "peak_local_deg_per_s": 138.935569
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 0.0
+      },
+      "translation": {
+        "l": {
+          "vertices": 53,
+          "contact_frames": 290,
+          "max_drift_mm": 0.001182,
+          "drift_frame": 118,
+          "max_vertex_mm": 0.001313,
+          "max_residual_p90_mm": 0.000342,
+          "max_depth_mm": 0.035387,
+          "max_gap_mm": 0.000771,
+          "ankle_offset_mm": 0.0,
+          "foot_rotation_deg": 0.0,
+          "peak_local_deg_per_s": 175.167358
+        },
+        "r": {
+          "vertices": 53,
+          "contact_frames": 290,
+          "max_drift_mm": 0.002079,
+          "drift_frame": 96,
+          "max_vertex_mm": 0.002255,
+          "max_residual_p90_mm": 0.000536,
+          "max_depth_mm": 0.035757,
+          "max_gap_mm": 0.000528,
+          "ankle_offset_mm": 0.0,
+          "foot_rotation_deg": 0.0,
+          "peak_local_deg_per_s": 138.935569
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 0.0
+      },
+      "trial": {
+        "l": {
+          "vertices": 53,
+          "contact_frames": 290,
+          "max_drift_mm": 0.001182,
+          "drift_frame": 118,
+          "max_vertex_mm": 0.001313,
+          "max_residual_p90_mm": 0.000342,
+          "max_depth_mm": 0.035387,
+          "max_gap_mm": 0.000771,
+          "ankle_offset_mm": 0.0,
+          "foot_rotation_deg": 0.0,
+          "peak_local_deg_per_s": 175.167358
+        },
+        "r": {
+          "vertices": 53,
+          "contact_frames": 290,
+          "max_drift_mm": 0.002079,
+          "drift_frame": 96,
+          "max_vertex_mm": 0.002255,
+          "max_residual_p90_mm": 0.000536,
+          "max_depth_mm": 0.035757,
+          "max_gap_mm": 0.000528,
+          "ankle_offset_mm": 0.0,
+          "foot_rotation_deg": 0.0,
+          "peak_local_deg_per_s": 138.935569
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 0.0
+      },
+      "fit": {
+        "l": {
+          "vertices": 53,
+          "contact_frames": 290,
+          "max_drift_mm": 0.001182,
+          "drift_frame": 118,
+          "max_vertex_mm": 0.001313,
+          "max_residual_p90_mm": 0.000342,
+          "max_depth_mm": 0.035387,
+          "max_gap_mm": 0.000771,
+          "ankle_offset_mm": 8e-06,
+          "foot_rotation_deg": 1e-06,
+          "peak_local_deg_per_s": 175.167358
+        },
+        "r": {
+          "vertices": 53,
+          "contact_frames": 290,
+          "max_drift_mm": 0.002079,
+          "drift_frame": 96,
+          "max_vertex_mm": 0.002255,
+          "max_residual_p90_mm": 0.000536,
+          "max_depth_mm": 0.035757,
+          "max_gap_mm": 0.000528,
+          "ankle_offset_mm": 9e-06,
+          "foot_rotation_deg": 1e-06,
+          "peak_local_deg_per_s": 138.935569
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 9e-06
+      },
+      "stress": {
+        "wide": {
+          "plan_id": "ffb6aa95cb87d1e92e0302a16ea2a050d05c88c0cc5b64888dc09e9882c40e10",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 483.4202,
+            "role": "l_thigh",
+            "end_frame": 20
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 483.4202,
+            "role": "l_thigh",
+            "end_frame": 20
+          },
+          "predicted_drift_mm": 0.000245
+        },
+        "kick": {
+          "plan_id": "b09e753ed4ffb5b9ce1d6dc1883e2a953a68ab3757d4d07a2016fd9f81f5b8f1",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 624.5392,
+            "role": "r_shin",
+            "end_frame": 55
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 624.5392,
+            "role": "r_shin",
+            "end_frame": 55
+          },
+          "predicted_drift_mm": 0.0003,
+          "l": {
+            "vertices": 53,
+            "contact_frames": 59,
+            "max_drift_mm": 0.001136,
+            "drift_frame": 55,
+            "max_vertex_mm": 0.001422,
+            "max_residual_p90_mm": 0.000452,
+            "max_depth_mm": 9e-05,
+            "max_gap_mm": 0.000677,
+            "ankle_offset_mm": 0.0,
+            "foot_rotation_deg": 0.0,
+            "peak_local_deg_per_s": 476.104077
+          },
+          "r": {
+            "vertices": 53,
+            "contact_frames": 58,
+            "max_drift_mm": 0.001624,
+            "drift_frame": 33,
+            "max_vertex_mm": 0.002219,
+            "max_residual_p90_mm": 0.000767,
+            "max_depth_mm": 0.007919,
+            "max_gap_mm": 0.000235,
+            "ankle_offset_mm": 0.0,
+            "foot_rotation_deg": 0.0,
+            "peak_local_deg_per_s": 409.892444
+          }
+        },
+        "pivot": {
+          "plan_id": "9e80ac4a020d3ea4d8a4f01286412f1ecd8ecba98b60301f338701cd59c99c11",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 280.5083,
+            "role": "r_shin",
+            "end_frame": 73
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 280.5083,
+            "role": "r_shin",
+            "end_frame": 73
+          },
+          "predicted_drift_mm": 0.000245
+        },
+        "travel": {
+          "plan_id": "146c2ecce5452278b3ac66c4ea7616be870b57e0792d617059bec0f2ad81716d",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 483.9533,
+            "role": "r_thigh",
+            "end_frame": 9
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 483.9533,
+            "role": "r_thigh",
+            "end_frame": 9
+          },
+          "predicted_drift_mm": 0.0003
+        },
+        "manual": {
+          "plan_id": "18e8a1e1ba60b37e7c6d93ff2ab6c5cdc91d471d30ebe41b1eade2a2b1d1a0ce",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 1134.1328,
+            "role": "r_shin",
+            "end_frame": 42
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 1134.1328,
+            "role": "r_shin",
+            "end_frame": 42
+          },
+          "predicted_drift_mm": 0.000927,
+          "l": {
+            "vertices": 53,
+            "contact_frames": 76,
+            "max_drift_mm": 0.002034,
+            "drift_frame": 67,
+            "max_vertex_mm": 0.002664,
+            "max_residual_p90_mm": 0.00117,
+            "max_depth_mm": 0.000498,
+            "max_gap_mm": 0.000563,
+            "ankle_offset_mm": 0.0,
+            "foot_rotation_deg": 0.0,
+            "peak_local_deg_per_s": 656.809711
+          },
+          "r": {
+            "vertices": 53,
+            "contact_frames": 77,
+            "max_drift_mm": 0.004612,
+            "drift_frame": 76,
+            "max_vertex_mm": 0.00524,
+            "max_residual_p90_mm": 0.001361,
+            "max_depth_mm": 0.001926,
+            "max_gap_mm": 0.002103,
+            "ankle_offset_mm": 0.0,
+            "foot_rotation_deg": 0.0,
+            "peak_local_deg_per_s": 824.387141
+          }
+        },
+        "longer": {
+          "plan_id": "5ea994bc5b7e0e663c187f888825c42cb78ad282357c9b41b6e55df9a435c359",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 688.9782,
+            "role": "r_shin",
+            "end_frame": 39
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 688.9782,
+            "role": "r_shin",
+            "end_frame": 39
+          },
+          "predicted_drift_mm": 0.000806,
+          "l": {
+            "vertices": 53,
+            "contact_frames": 71,
+            "max_drift_mm": 0.002639,
+            "drift_frame": 67,
+            "max_vertex_mm": 0.00323,
+            "max_residual_p90_mm": 0.001216,
+            "max_depth_mm": 0.000368,
+            "max_gap_mm": 0.000517,
+            "ankle_offset_mm": 0.0,
+            "foot_rotation_deg": 0.0,
+            "peak_local_deg_per_s": 408.582427
+          },
+          "r": {
+            "vertices": 53,
+            "contact_frames": 72,
+            "max_drift_mm": 0.004454,
+            "drift_frame": 76,
+            "max_vertex_mm": 0.005079,
+            "max_residual_p90_mm": 0.001519,
+            "max_depth_mm": 0.001831,
+            "max_gap_mm": 0.001818,
+            "ankle_offset_mm": 0.0,
+            "foot_rotation_deg": 0.0,
+            "peak_local_deg_per_s": 470.204822
+          }
+        }
+      }
+    },
+    "infinity": {
+      "signature": "a2711cafd5f4b69f39a3e416057da0a35ea4fd09f8877775e1ba4fbd71d963a0",
+      "statuses": {
+        "l": "weighted",
+        "r": "weighted"
+      },
+      "base": {
+        "l": {
+          "vertices": 117,
+          "contact_frames": 290,
+          "max_drift_mm": 13.56858,
+          "drift_frame": 122,
+          "max_vertex_mm": 24.084119,
+          "max_residual_p90_mm": 9.190869,
+          "max_depth_mm": 27.512817,
+          "max_gap_mm": 0.0,
+          "ankle_offset_mm": 0.0,
+          "foot_rotation_deg": 0.0,
+          "peak_local_deg_per_s": 201.240215,
+          "height_error_mm": 0.000433,
+          "drift_error_mm": 0.000841,
+          "swing_height_error_mm": 31.816881
+        },
+        "r": {
+          "vertices": 117,
+          "contact_frames": 290,
+          "max_drift_mm": 10.858145,
+          "drift_frame": 89,
+          "max_vertex_mm": 16.414007,
+          "max_residual_p90_mm": 7.020139,
+          "max_depth_mm": 18.737927,
+          "max_gap_mm": 0.0,
+          "ankle_offset_mm": 0.0,
+          "foot_rotation_deg": 0.0,
+          "peak_local_deg_per_s": 161.083346,
+          "height_error_mm": 0.000859,
+          "drift_error_mm": 0.001538,
+          "swing_height_error_mm": 20.787716
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 0.0
+      },
+      "translation": {
+        "l": {
+          "vertices": 117,
+          "contact_frames": 290,
+          "max_drift_mm": 1.718099,
+          "drift_frame": 123,
+          "max_vertex_mm": 10.696459,
+          "max_residual_p90_mm": 9.388754,
+          "max_depth_mm": 0.001816,
+          "max_gap_mm": 0.489089,
+          "ankle_offset_mm": 41.445578,
+          "foot_rotation_deg": 2e-06,
+          "peak_local_deg_per_s": 194.422189,
+          "height_error_mm": 0.000388,
+          "drift_error_mm": 0.000882,
+          "swing_height_error_mm": 0.546148
+        },
+        "r": {
+          "vertices": 117,
+          "contact_frames": 290,
+          "max_drift_mm": 0.962902,
+          "drift_frame": 98,
+          "max_vertex_mm": 7.235669,
+          "max_residual_p90_mm": 6.634557,
+          "max_depth_mm": 0.002179,
+          "max_gap_mm": 0.296749,
+          "ankle_offset_mm": 26.461766,
+          "foot_rotation_deg": 2e-06,
+          "peak_local_deg_per_s": 154.940723,
+          "height_error_mm": 0.000854,
+          "drift_error_mm": 0.00148,
+          "swing_height_error_mm": 0.501474
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 0.0
+      },
+      "trial": {
+        "l": {
+          "vertices": 117,
+          "contact_frames": 290,
+          "max_drift_mm": 1.349966,
+          "drift_frame": 134,
+          "max_vertex_mm": 10.226138,
+          "max_residual_p90_mm": 9.41891,
+          "max_depth_mm": 0.000851,
+          "max_gap_mm": 0.561787,
+          "ankle_offset_mm": 30.748039,
+          "foot_rotation_deg": 9.667086,
+          "peak_local_deg_per_s": 221.113936,
+          "height_error_mm": 0.000419,
+          "drift_error_mm": 0.000801,
+          "swing_height_error_mm": 0.587646
+        },
+        "r": {
+          "vertices": 117,
+          "contact_frames": 290,
+          "max_drift_mm": 0.693487,
+          "drift_frame": 103,
+          "max_vertex_mm": 6.245226,
+          "max_residual_p90_mm": 4.53233,
+          "max_depth_mm": 0.001167,
+          "max_gap_mm": 0.392064,
+          "ankle_offset_mm": 21.079031,
+          "foot_rotation_deg": 7.794535,
+          "peak_local_deg_per_s": 181.734498,
+          "height_error_mm": 0.000913,
+          "drift_error_mm": 0.001738,
+          "swing_height_error_mm": 0.572902
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 0.0
+      },
+      "fit": {
+        "l": {
+          "vertices": 117,
+          "contact_frames": 290,
+          "max_drift_mm": 1.235074,
+          "drift_frame": 134,
+          "max_vertex_mm": 10.21929,
+          "max_residual_p90_mm": 9.410823,
+          "max_depth_mm": 0.000729,
+          "max_gap_mm": 0.432201,
+          "ankle_offset_mm": 32.025674,
+          "foot_rotation_deg": 8.553863,
+          "peak_local_deg_per_s": 218.928895,
+          "height_error_mm": 0.000463,
+          "drift_error_mm": 0.000917,
+          "swing_height_error_mm": 0.42703
+        },
+        "r": {
+          "vertices": 117,
+          "contact_frames": 290,
+          "max_drift_mm": 0.716594,
+          "drift_frame": 33,
+          "max_vertex_mm": 6.180286,
+          "max_residual_p90_mm": 4.741383,
+          "max_depth_mm": 0.001588,
+          "max_gap_mm": 0.303556,
+          "ankle_offset_mm": 21.888217,
+          "foot_rotation_deg": 6.836388,
+          "peak_local_deg_per_s": 179.283656,
+          "height_error_mm": 0.000886,
+          "drift_error_mm": 0.001967,
+          "swing_height_error_mm": 0.421738
+        },
+        "unchanged_root_contact_plan": true,
+        "upper_max_mm": 3e-06
+      },
+      "stress": {
+        "wide": {
+          "plan_id": "ffb6aa95cb87d1e92e0302a16ea2a050d05c88c0cc5b64888dc09e9882c40e10",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 491.4767,
+            "role": "l_thigh",
+            "end_frame": 20
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 484.6254,
+            "role": "l_thigh",
+            "end_frame": 20
+          },
+          "predicted_drift_mm": 2.022093
+        },
+        "kick": {
+          "plan_id": "b09e753ed4ffb5b9ce1d6dc1883e2a953a68ab3757d4d07a2016fd9f81f5b8f1",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 610.7472,
+            "role": "r_shin",
+            "end_frame": 55
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 551.5063,
+            "role": "l_foot",
+            "end_frame": 28
+          },
+          "predicted_drift_mm": 1.499389,
+          "l": {
+            "vertices": 117,
+            "contact_frames": 59,
+            "max_drift_mm": 1.216258,
+            "drift_frame": 25,
+            "max_vertex_mm": 8.557875,
+            "max_residual_p90_mm": 7.966693,
+            "max_depth_mm": 0.000267,
+            "max_gap_mm": 0.393728,
+            "ankle_offset_mm": 25.961381,
+            "foot_rotation_deg": 8.203329,
+            "peak_local_deg_per_s": 551.50626,
+            "height_error_mm": 0.000888,
+            "drift_error_mm": 0.000641,
+            "swing_height_error_mm": 1.551635
+          },
+          "r": {
+            "vertices": 117,
+            "contact_frames": 58,
+            "max_drift_mm": 1.498799,
+            "drift_frame": 75,
+            "max_vertex_mm": 9.76226,
+            "max_residual_p90_mm": 7.989753,
+            "max_depth_mm": 0.000647,
+            "max_gap_mm": 0.407372,
+            "ankle_offset_mm": 30.608818,
+            "foot_rotation_deg": 8.450684,
+            "peak_local_deg_per_s": 483.09788,
+            "height_error_mm": 0.001231,
+            "drift_error_mm": 0.000823,
+            "swing_height_error_mm": 1.383156
+          }
+        },
+        "pivot": {
+          "plan_id": "9e80ac4a020d3ea4d8a4f01286412f1ecd8ecba98b60301f338701cd59c99c11",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 276.6337,
+            "role": "r_shin",
+            "end_frame": 73
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 277.2106,
+            "role": "l_shin",
+            "end_frame": 42
+          },
+          "predicted_drift_mm": 1.19753
+        },
+        "travel": {
+          "plan_id": "146c2ecce5452278b3ac66c4ea7616be870b57e0792d617059bec0f2ad81716d",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 481.1611,
+            "role": "l_thigh",
+            "end_frame": 20
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 476.4688,
+            "role": "l_thigh",
+            "end_frame": 20
+          },
+          "predicted_drift_mm": 1.612918
+        },
+        "manual": {
+          "plan_id": "18e8a1e1ba60b37e7c6d93ff2ab6c5cdc91d471d30ebe41b1eade2a2b1d1a0ce",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 1070.7221,
+            "role": "r_shin",
+            "end_frame": 42
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 966.4002,
+            "role": "r_shin",
+            "end_frame": 42
+          },
+          "predicted_drift_mm": 2.635845,
+          "l": {
+            "vertices": 117,
+            "contact_frames": 76,
+            "max_drift_mm": 2.635807,
+            "drift_frame": 25,
+            "max_vertex_mm": 24.406794,
+            "max_residual_p90_mm": 18.515714,
+            "max_depth_mm": 0.011195,
+            "max_gap_mm": 0.788515,
+            "ankle_offset_mm": 37.601165,
+            "foot_rotation_deg": 8.13241,
+            "peak_local_deg_per_s": 729.279252,
+            "height_error_mm": 0.000558,
+            "drift_error_mm": 0.002579,
+            "swing_height_error_mm": 1.551542
+          },
+          "r": {
+            "vertices": 117,
+            "contact_frames": 77,
+            "max_drift_mm": 2.277166,
+            "drift_frame": 12,
+            "max_vertex_mm": 16.502116,
+            "max_residual_p90_mm": 12.549789,
+            "max_depth_mm": 0.003717,
+            "max_gap_mm": 0.739999,
+            "ankle_offset_mm": 34.776555,
+            "foot_rotation_deg": 9.344773,
+            "peak_local_deg_per_s": 858.560816,
+            "height_error_mm": 0.001903,
+            "drift_error_mm": 0.004354,
+            "swing_height_error_mm": 1.551509
+          }
+        },
+        "longer": {
+          "plan_id": "5ea994bc5b7e0e663c187f888825c42cb78ad282357c9b41b6e55df9a435c359",
+          "frames": 92,
+          "base_leg_peak": {
+            "deg_per_s": 678.0213,
+            "role": "r_shin",
+            "end_frame": 39
+          },
+          "fit_leg_peak": {
+            "deg_per_s": 560.3012,
+            "role": "r_shin",
+            "end_frame": 39
+          },
+          "predicted_drift_mm": 1.964794,
+          "l": {
+            "vertices": 117,
+            "contact_frames": 71,
+            "max_drift_mm": 1.90071,
+            "drift_frame": 83,
+            "max_vertex_mm": 24.35798,
+            "max_residual_p90_mm": 18.639699,
+            "max_depth_mm": 0.011195,
+            "max_gap_mm": 0.544319,
+            "ankle_offset_mm": 36.566821,
+            "foot_rotation_deg": 7.074778,
+            "peak_local_deg_per_s": 445.792139,
+            "height_error_mm": 0.000495,
+            "drift_error_mm": 0.002311,
+            "swing_height_error_mm": 1.550026
+          },
+          "r": {
+            "vertices": 117,
+            "contact_frames": 72,
+            "max_drift_mm": 1.96669,
+            "drift_frame": 73,
+            "max_vertex_mm": 14.975442,
+            "max_residual_p90_mm": 11.373276,
+            "max_depth_mm": 0.002575,
+            "max_gap_mm": 0.722482,
+            "ankle_offset_mm": 34.237731,
+            "foot_rotation_deg": 9.111094,
+            "peak_local_deg_per_s": 500.761861,
+            "height_error_mm": 0.001811,
+            "drift_error_mm": 0.003108,
+            "swing_height_error_mm": 0.992623
+          }
+        }
+      }
+    }
+  },
+  "plan_id": "efff980a0195822b3cc0b12388a45d00a162b948fbeb751354489558a79de139",
+  "frames": 360,
+  "blender": "5.3.0"
+}

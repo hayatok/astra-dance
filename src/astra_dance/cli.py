@@ -88,6 +88,7 @@ def _parser():
         if log:
             a.add_argument("--log",type=Path,help="処理は Blender の出力を新しいログに保存します。")
     def mapping(a):
+        a.add_argument("--calibrate-soles",action="store_true",help="解析器はすねの影響で変形する靴の頂点とウェイトを調べ、脚の補正に使える情報をリグに追加します。")
         a.add_argument("--map",dest="mapping",type=Path,help="担当者は骨や制御先を指定する対応表の JSON を指定します。")
         a.add_argument("--armature",help="担当者は複数の骨格から対象の名前を選択します。")
     def music(a):
@@ -104,6 +105,7 @@ def _parser():
         a.add_argument("--fps",type=int,default=30,help="担当者は毎秒のフレーム数を 12 から 120 で指定します。")
         a.add_argument("--support",choices=["early","late","none"],default="early",help="処理は腰を支持脚に寄せる時刻を変えます。")
         a.add_argument("--curve",choices=["phrase","linear","smooth"],default="phrase",help="処理は手の着点の間の軌道を変えます。")
+        a.add_argument("--arm-filter",choices=["adaptive","shoulder","paired"],default="adaptive",help="処理は角度制限がない腕で肩と肘の回転を平滑化します。adaptive は素早い動作の前後で前腕も滑らかにします。")
         a.add_argument("--pace",choices=list(PACING),default="adaptive",help="担当者は腰と手の加減速の方式を選びます。")
         for k,title in [("face_space","腕長に対する顔と手の間隔"),("extra_hem","脚長に対する裾の余裕")]:
             a.add_argument("--"+k.replace("_","-"),type=float,default=0.,help=f"担当者は{title}を指定します。")
@@ -121,7 +123,7 @@ def _parser():
         a.add_argument("--crf",type=int,default=17,help="処理は動画の圧縮品質を設定します。値が小さいほど容量が増えます。")
     def rendering(a):
         a.add_argument("--samples",type=int,default=8,help="担当者は描画時の試料数を指定します。")
-        a.add_argument("--engine",choices=["eevee","cycles","workbench","source"],default="eevee",help="担当者は Blender の描画方法を選びます。")
+        a.add_argument("--engine",choices=["eevee","cycles","workbench","quick","source"],default="eevee",help="担当者は Blender の描画方法を選びます。quick は頂点色を持つモデルの動作確認に使う簡易描画です。")
         studio(a)
         dimensions(a)
     def camera(a):
@@ -135,6 +137,7 @@ def _parser():
     a.add_argument("--preview",choices=["none","sheet","video","diagram"],default="sheet",help="担当者は作成する映像の種類を選びます。")
     a.add_argument("--export",choices=["blend","glb","fbx","none"],default="blend",help="担当者は書き出し形式を選びます。")
     a.add_argument("--audit",type=Path,help="担当者は衣装の検査用設定の JSON を指定できます。")
+    a.add_argument("--track-soles",action="store_true",help="検査処理は靴底の頂点を選び、Blender 内で高さと移動量を追跡します。")
     a.add_argument("--auto-refine",action=argparse.BooleanOptionalAction,default=True,
                    help="処理は問題を部分修正し、前後を比較して採否と両案を保存します。意図した顔の近くの手は --no-auto-refine で維持できます。")
     blender(a,False)
@@ -168,7 +171,8 @@ def _parser():
         a=cmd(name,description)
         motion(a);model(a);blender(a)
         if name=="audit-mesh":
-            a.add_argument("--config",type=Path,required=True,help="担当者は照合するメッシュと靴の物体名を JSON で指定します。")
+            a.add_argument("--config",type=Path,help="担当者は照合するメッシュと靴の物体名を JSON で指定します。予備検査では isolate_parts を true にすると対象外の形状を一時的に隠します。担当者は最終確認でこの項目を外してください。")
+            a.add_argument("--track-soles",action="store_true",help="検査処理は左右の靴底を自動で選び、変形を追跡します。")
             frames(a,False)
         else:
             stride(a,1 if name=="verify-model" else 8)
@@ -180,6 +184,17 @@ def _parser():
     a.add_argument("--thresholds",type=Path,help="担当者はしきい値を変更する JSON を指定します。")
     a.add_argument("--loop",action="store_true",help="処理は最後と最初のフレームの位置を比較します。")
     a.add_argument("--audit",type=Path,help="担当者は同じ動作に対する audit-mesh の結果を指定します。")
+    for name,description in (
+        ("study-shape","処理は正面での全身の広がり、左右の差、腕と脚の使い分け、静止と加速の候補時刻を測定します。"),
+        ("study-music","処理は身体の動きが音や拍より先行する時間と遅れる時間を、計画した時刻と分けて調べます。"),
+    ):
+        a=cmd(name,description,False)
+        motion(a)
+        a.add_argument("--start",type=float,default=0.,help="担当者は調べる区間の開始拍を 0 起点で指定します。")
+        a.add_argument("--end",type=float,help="担当者は調べる区間の次の開始拍を指定します。省略時は曲の末尾まで調べます。")
+        if name=="study-music":
+            a.add_argument("--audio",type=Path,help="担当者は使用できるローカル音源を曲頭から指定します。処理は音源を省略すると拍情報を使います。")
+            a.add_argument("--limit",type=int,default=8,help="担当者は表示する観測数の上限を指定します。")
     a=cmd("diagnose","処理は評価結果から該当区間と修正案を絞り込みます。",False)
     file(a,"report","担当者は評価結果の JSON を指定します。")
     a.add_argument("--code",help="担当者は問題の種類を指定します。")
@@ -199,6 +214,11 @@ def _parser():
     file(a,"after","担当者は変更後の動作か評価を指定します。")
     a=cmd("check-camera","処理は撮影計画を使って、手足の見切れと顔への重なりを検査します。",False)
     motion(a);dimensions(a)
+    a=cmd("fit-camera","処理は複数の動作を同じ身長比と画角で比較する固定カメラの設定を作成します。")
+    a.add_argument("motions",type=Path,nargs="+",help="担当者は比較する動作の JSON を指定してください。")
+    a.add_argument("--view",choices=["front","three","side","back"],default="front",help="担当者は全員を撮影する方向を一つ指定してください。")
+    a.add_argument("--margin",type=float,default=.04,help="担当者は身長比で画面端の余白を指定できます。")
+    dimensions(a)
     a=cmd("render-preview","処理は動作の図またはモデルを、静止画の一覧か無音の動画で保存します。")
     motion(a);blender(a);rendering(a);frames(a,False);speed(a)
     a.add_argument("--model",type=Path,help="担当者がモデルを省くと、処理は関節や接地の確認図を描きます。")
@@ -257,7 +277,7 @@ def _plan(a,score):
 def _generate(a,plan,rig):
     from .motion import generate_motion
     return generate_motion(plan,rig,**{k:getattr(a,k) for k in
-        ("fps","support","curve","pace","bounded","reach","cloth","avoid","face_space","extra_hem")})
+        ("fps","support","curve","pace","arm_filter","bounded","reach","cloth","avoid","face_space","extra_hem")})
 
 
 def _save(a,result,brief=None):
@@ -269,12 +289,13 @@ def _save(a,result,brief=None):
 
 def _inspect(a):
     from .rig import inspect_rig
-    return inspect_rig(a.model,mapping=_object(a.mapping,"override"),armature=a.armature,blender=a.blender,log=getattr(a,'log',None))
+    return inspect_rig(a.model,mapping=_object(a.mapping,"override"),armature=a.armature,blender=a.blender,log=getattr(a,'log',None),calibrate_soles=a.calibrate_soles)
 
 
 def _rig_info(r):
     return dict(ready=r['ready'],bones=len(r['bones']),mapped=len(r['roles']),
-                height=r['height'],armature=r["armature"],issues=r["issues"][:6])
+                  height=r['height'],armature=r["armature"],issues=r["issues"][:6],
+                  sole_profile={s:value["status"] for s,value in r.get("sole_profile",{}).items()})
 
 
 def _m_info(m):
@@ -298,6 +319,8 @@ def _one_run(a):
     score=_score(a)
     plan=_plan(a,score)
     config=_object(a.audit,"mesh_audit")
+    if a.track_soles:
+        config={**(config or {}),"track_soles":True}
     if a.camera=="source" and a.model.suffix.lower()!=".blend":
         raise ValueError("担当者は撮影用のカメラを含む .blend に対して source を指定してください。")
     rig=_inspect(a)
@@ -379,7 +402,11 @@ def dispatch(a):
         return _save(a,r,_rig_info(r))
     if c=="analyze-music":
         s=_score(a)
-        return _save(a,s,dict(beats=len(s["times"])-1,sections=len(s['sections']),analysis=s.get('analysis')))
+        analysis=dict(s.get("analysis") or {})
+        for k in ("subbeat_accents","reentries"):
+            if k in analysis:
+                analysis[k+"_count"]=len(analysis.pop(k))
+        return _save(a,s,dict(beats=len(s["times"])-1,sections=len(s['sections']),analysis=analysis))
     if c=="analyze-reference":
         from .reference import load_estimator,analyze
         path=a.video.resolve(strict=True)
@@ -394,6 +421,10 @@ def dispatch(a):
     if c=="generate-motion":
         m=_generate(a,_object(a.plan,"plan"),_object(a.rig,"rig"))
         return _save(a,m,_m_info(m))
+    if c=="fit-camera":
+        from .camera import fit_camera
+        frame=fit_camera((_object(path,"motion") for path in a.motions),a.width,a.height,view=a.view,margin=a.margin)
+        return _save(a,frame,frame)
     if c=="compare-preview":
         from .video import combine_videos
         return combine_videos(a.videos,a.out,labels=a.label,speed=a.speed,crf=a.crf)
@@ -405,6 +436,14 @@ def dispatch(a):
         result=quality.compare(_object(a.before),_object(a.after))
         return _save(a,result,{k:v for k,v in result.items() if k not in ("schema","change")})
     m=_object(a.motion,"motion")
+    if c=="study-music":
+        from .musicality import musicality
+        result=musicality(m,a.audio,start=a.start,end=a.end,limit=a.limit)
+        return _save(a,result,{k:result[k] for k in ("beats","frames","source","counts","checks")})
+    if c=="study-shape":
+        from .shape_study import shape_study
+        result=shape_study(m,start=a.start,end=a.end)
+        return _save(a,result,{k:result[k] for k in ("beats","frames","still","fast")})
     if c=="check-camera":
         from .camera import check_camera
         result=check_camera(m,a.width,a.height)
@@ -442,9 +481,20 @@ def dispatch(a):
         return _save(a,result,dict(max_error=result["verification"]["max_error"]))
     frames=_range(a.frames,m["frames"])
     if c=="audit-mesh":
-        result=production.audit_mesh(a.model,a.motion,_object(a.config,"mesh_audit"),frames=frames,**opts)
+        config=_object(a.config,"mesh_audit") or {}
+        if a.track_soles:
+            config["track_soles"]=True
+        if not config:
+            raise ValueError("担当者は --track-soles または --config で検査する物体を指定してください。")
+        result=production.audit_mesh(a.model,a.motion,config,frames=frames,**opts)
         mesh=result["mesh"]
-        return _save(a,result,dict(samples=mesh["samples"],intersections=[dict(pair=x["pair"],count=len(x["frames"])) for x in mesh["intersections"]],soles=mesh["soles"]))
+        brief=dict(samples=mesh["samples"],intersections=[dict(pair=x["pair"],count=len(x["frames"])) for x in mesh["intersections"]])
+        if mesh.get("warnings"):
+            brief.update(warnings=mesh["warnings"],isolated_meshes=mesh["isolated_meshes"])
+        for key in ("soles","tracked_soles"):
+            if key in mesh:
+                brief[key]={side:{k:v for k,v in item.items() if k not in ("trace","reasons","objects","min_vertex","contact_vertex","drift_vertex")} for side,item in mesh[key].items()}
+        return _save(a,result,brief)
     if c=="render-preview":
         if a.problems:
             if frames or a.out.suffix.lower()!=".png":

@@ -4,8 +4,19 @@
   "description": "生成器は各フレームの接地予定、位置、局所回転、動作目標を計画とリグに対応付けます。",
   "type": "object",
   "required": [
-    "schema", "fps", "frames", "plan_id", "rig", "plan", "settings", "beat", "root", "contact",
-    "positions", "rotations", "targets"
+    "schema",
+    "fps",
+    "frames",
+    "plan_id",
+    "rig",
+    "plan",
+    "settings",
+    "beat",
+    "root",
+    "contact",
+    "positions",
+    "rotations",
+    "targets"
   ],
   "properties": {
     "schema": {"const": "astra.motion/1"},
@@ -23,8 +34,20 @@
           "type": "object",
           "minProperties": 1,
           "required": [
-            "pelvis", "head", "l_thigh", "l_shin", "l_foot", "l_upper_arm", "l_forearm", "l_hand",
-            "r_thigh", "r_shin", "r_foot", "r_upper_arm", "r_forearm", "r_hand"
+            "pelvis",
+            "head",
+            "l_thigh",
+            "l_shin",
+            "l_foot",
+            "l_upper_arm",
+            "l_forearm",
+            "l_hand",
+            "r_thigh",
+            "r_shin",
+            "r_foot",
+            "r_upper_arm",
+            "r_forearm",
+            "r_hand"
           ],
           "propertyNames": {"type": "string", "minLength": 1},
           "additionalProperties": {"type": "string", "minLength": 1}
@@ -37,48 +60,44 @@
       "required": ["schema", "score", "phrases", "hands"],
       "properties": {
         "schema": {"const": "astra.plan/1"},
-        "score": {
-          "type": "object",
-          "required": ["schema"],
-          "properties": {"schema": {"const": "astra.score/1"}}
-        },
+        "score": {"type": "object", "required": ["schema"], "properties": {"schema": {"const": "astra.score/1"}}},
         "phrases": {"type": "array", "minItems": 1, "items": {"type": "object"}},
         "hands": {"type": "array", "minItems": 1, "items": {"type": "object"}}
       }
     },
     "settings": {"$ref": "#/$defs/settings"},
-    "beat": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 150000,
-      "items": {"type": "number", "minimum": 0}
-    },
+    "beat": {"type": "array", "minItems": 2, "maxItems": 150000, "items": {"type": "number", "minimum": 0}},
     "root": {"$ref": "#/$defs/xyzTrack"},
     "contact": {
       "type": "object",
       "required": ["l", "r"],
       "properties": {
-        "l": {
-          "type": "array",
-          "minItems": 2,
-          "maxItems": 150000,
-          "items": {"enum": [0, 1]}
-        },
-        "r": {
-          "type": "array",
-          "minItems": 2,
-          "maxItems": 150000,
-          "items": {"enum": [0, 1]}
-        }
+        "l": {"type": "array", "minItems": 2, "maxItems": 150000, "items": {"enum": [0, 1]}},
+        "r": {"type": "array", "minItems": 2, "maxItems": 150000, "items": {"enum": [0, 1]}}
       }
     },
     "positions": {
       "type": "object",
       "minProperties": 1,
       "required": [
-        "pelvis", "head", "l_thigh", "l_shin", "l_foot", "l_upper_arm", "l_forearm", "l_hand",
-        "r_thigh", "r_shin", "r_foot", "r_upper_arm", "r_forearm", "r_hand", "l_ball", "l_heel",
-        "r_ball", "r_heel"
+        "pelvis",
+        "head",
+        "l_thigh",
+        "l_shin",
+        "l_foot",
+        "l_upper_arm",
+        "l_forearm",
+        "l_hand",
+        "r_thigh",
+        "r_shin",
+        "r_foot",
+        "r_upper_arm",
+        "r_forearm",
+        "r_hand",
+        "l_ball",
+        "l_heel",
+        "r_ball",
+        "r_heel"
       ],
       "propertyNames": {"type": "string", "minLength": 1},
       "additionalProperties": {"$ref": "#/$defs/xyzTrack"}
@@ -104,11 +123,30 @@
         "required": ["max_correction_deg", "frame"],
         "properties": {
           "max_correction_deg": {"type": "number", "minimum": 0},
-          "frame": {"type": "integer", "minimum": 1, "maximum": 150000}
+          "frame": {"type": "integer", "minimum": 1, "maximum": 150000},
+          "samples": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 150000,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {"type": "integer", "minimum": 1, "maximum": 150000},
+                {"type": "number", "minimum": 0, "maximum": 180}
+              ]
+            }
+          }
         }
       }
     },
-    "changes": {"type": "array", "items": {"$ref": "#/$defs/change"}}
+    "changes": {"type": "array", "items": {"$ref": "#/$defs/change"}},
+    "pivot": {
+      "type": "object",
+      "propertyNames": {"enum": ["l", "r"]},
+      "additionalProperties": {"type": "array", "minItems": 2, "maxItems": 150000, "items": {"enum": [-1, 0, 1]}}
+    }
   },
   "$defs": {
     "xyzTrack": {
@@ -128,6 +166,7 @@
       "properties": {
         "support": {"enum": ["early", "late", "none"]},
         "curve": {"enum": ["phrase", "linear", "smooth"]},
+      "arm_filter": {"enum":["adaptive","shoulder","paired"]},
         "pace": {"enum": ["raw", "light", "balanced", "smooth", "adaptive"]},
         "bounded": {"type": "boolean"},
         "reach": {"type": "boolean"},
@@ -141,11 +180,7 @@
       "type": "object",
       "required": ["fix", "windows", "fade"],
       "properties": {
-        "fix": {
-          "enum": [
-            "feet", "support", "clothes", "face", "hands", "smooth", "angle", "refresh"
-          ]
-        },
+        "fix": {"enum": ["feet", "support", "clothes", "face", "hands", "smooth", "angle", "refresh"]},
         "windows": {
           "type": "array",
           "minItems": 1,

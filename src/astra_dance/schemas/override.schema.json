@@ -55,6 +55,8 @@
           "additionalProperties": {"type": "number", "minimum": -180, "maximum": 180}
         },
         "skirt_bones": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "skirt_follow": {"type": "number", "minimum": 0, "maximum": 1.8},
+        "skirt_knee": {"type": "number", "minimum": 0, "maximum": 1.3},
         "hem": {
           "type": "array",
           "minItems": 2,

@@ -7,7 +7,9 @@ import numpy as np
 
 from .assessment import derivative, project_practice, speeds_and_recurrence, timing
 from .diagram import support_geometry
-from .kinematics import norm, dot
+from . import corrections
+from .kinematics import norm, dot, reconstruct
+from .sole_fit import predict_contacts
 from .motion import refresh, validate_motion
 from .reference import qt, runs
 from .rig import Skeleton
@@ -16,9 +18,15 @@ from .rig import Skeleton
 # 開発者は数値誤差の検出と目視確認の優先順位付けで別のしきい値を使います。
 DEFAULTS={"slide":.004,"underground":.004,"float":.006,"target":.012,
           "support":.29,"hand":.105,"angular":780.,"jerk":2200.,
-          "face":.051,"overlap":.032,"limit":.15,"cache":.0001,
+          "face":.051,"overlap":.032,"limit":.15,"limited":.15,"cache":.0001,
           "hold":.09,"loop":.08,"low_variation":.07,"collision":0.}
 GUIDE={
+  "limited":("生成処理または編集処理が指定角度をリグの制限内に戻しました。","担当者は到達位置にずれがある場合、足先や掌の向きと目標への距離を調整してください。","chain","担当者は再生成後に補正量と着地点を比べ、出力に残る制約違反 limit を別に確認してください。"),
+  "sole_floor":("足裏の候補頂点が指定した床より低くなりました。","担当者は靴の最低点と床の位置を確認し、すねが靴底に与える影響を調べてください。","foot,shin","担当者は同じ時刻で実際の最低点と足首の基準点の両方を比較してください。"),
+  "sole_gap":("接地予定の足裏の候補頂点が床より高くなりました。","担当者は靴の選択範囲と膝の伸びを側面から確認してください。","foot,shin","担当者は靴の全体と床を同じ画角で拡大し、つま先まで確認してください。"),
+  "sole_drift":("靴底の複数の頂点が接地開始時から水平方向へ移動しました。","担当者は足の回転と足首の位置を確認し、靴の伸縮によるずれと区別してください。","foot,shin,pelvis","担当者は靴底の移動の中央値と周囲の頂点の動きを比較してください。"),
+  "sole_shape":("足裏の頂点が異なる方向や距離へ動きました。回転や靴の変形が考えられます。","担当者はすねと足首の骨が靴底に与える影響を確認してください。","foot,shin,toe","担当者は足裏の共通の移動分を除いた後の変位と、実際のつま先やかかとを比較してください。"),
+  "sole_uncertain":("処理は足裏の頂点を十分な確度で選べませんでした。","担当者は audit-mesh の tracked_soles にある理由を確認し、独立した靴には soles で物体名を指定できます。","foot","担当者は基準姿勢と接地中の靴の底を拡大して確認してください。"),
   "slide":("接地予定の間に靴底の基準点が移動しました。","担当者は接地を優先して脚を再計算し、腰の移動量と足の角度を確認してください。","pelvis,shin,foot","担当者は同じ接地区間の最大変位と正面、側面の動画を比較してください。"),
   "underground":("靴底の基準点が床より低くなりました。","担当者は floor の値と足首の回転を確認し、脚を再計算してください。","foot,shin,pelvis","担当者は靴の実頂点の最低位置も調べてください。"),
   "float":("接地予定の靴底が床から離れました。","担当者は床の設定と脚の届く範囲を確認し、接地点を再計算してください。","thigh,shin,foot","担当者は側面から、かかとと前足部の位置を調べてください。"),
@@ -27,7 +35,7 @@ GUIDE={
   "hand":("肩や肘の制限により手が着点から離れた可能性があります。","担当者は腕の届く範囲と肘の開きを確認し、手の軌道を修正してください。","collar,upper_arm,forearm,hand","担当者は手と顔の位置関係および元の演出意図を確認してください。"),
   "angular":("関節が短時間に大きく回転しました。","担当者は前後の着点の間隔を広げ、曲げ方向の反転と回転の上限を調べてください。","parent,children","担当者は半速の動画と最大角速度を比較してください。"),
   "jerk":("位置の加速度が急に変わりました。","担当者は動作を切り替える時刻と接続の速度を確認してください。","chain","担当者は前後の軌跡と同じ再生速度での動画を比べてください。"),
-  "face":("正面投影で手が顔の中心に近づきました。","担当者は意図した演出かを判断し、必要に応じて左右の手の間隔かカメラの角度を変えてください。","hand,forearm,head","担当者は本番のカメラで目と口の見え方を確認してください。"),
+  "face":("正面投影で手か前腕が顔の中心に近づきました。","担当者は意図した演出かを判断し、必要に応じて腕を上げる経路か撮影方向を変えてください。","hand,forearm,head","担当者は本番のカメラで目と口の見え方を確認してください。"),
   "overlap":("両手の中心が空間内で接近しました。","担当者は手を合わせる意図を確認し、必要に応じて着点の左右差か奥行きを広げてください。","hand,forearm","担当者は斜めから指先の重なりを確認してください。"),
   "limit":("局所回転がリグの角度制約にかかりました。","担当者は対象関節の制約を維持して目標位置を変更してください。","chain","担当者は補正角と手足の到達位置を比較してください。"),
   "cache":("記録した位置が局所回転から再計算した位置と異なります。","担当者は局所回転を確認してから位置を再計算してください。","chain","担当者は動作を再評価し、Blender の関節位置を比較してください。"),
@@ -63,10 +71,49 @@ def _angular(q,fps):
     return np.r_[0.,r]*fps
 
 
-def _to_segment(p,a,b):
-    d=b-a
-    w=np.clip(dot(p-a,d)/np.maximum(1e-10,dot(d,d)),0.,1.)
-    return norm(p-(a+d*w[:,None]))
+def _face_clearance(p,a,b,h):
+    d=(b-a)[:,[0,2]]
+    v=(p["face"]-a)[:,[0,2]]
+    w=np.clip(dot(v,d)/np.maximum(1e-10,dot(d,d)),0.,1.)
+    gap=norm(v-d*w[:,None])/h
+    behind=a[:,1]+(b[:,1]-a[:,1])*w>p["face"][:,1]+.03*h
+    back=p["look"][:,1]>=p["head"][:,1]
+    return np.where(behind|back,1.,gap)
+
+
+def _surface(data,planted,L,us,limits,metrics,emit):
+    # 処理は直接指定した靴の最低点を優先し、自動追跡から水平変位を追加します。
+    for s in "lr":
+        direct=data.get("soles",{}).get(s,{})
+        auto=data.get("tracked_soles",{}).get(s,{})
+        n=len(planted[s])
+        if auto and auto.get("confidence") in ("none","low"):
+            emit("sole_uncertain",s+"_foot",0,n,0 if auto["confidence"]=="none" else 1,"confidence",threshold=2)
+        if not auto and not direct:
+            continue
+        def examine(rows,field,code,measure,threshold):
+            values=np.full(n,np.nan)
+            for entry in rows:
+                frame=entry["frame"]
+                if type(frame)!=int or not 1<=frame<=n:
+                    raise ValueError("担当者は足裏の測定値に対象動作のフレーム番号を指定してください。")
+                if field in entry:
+                    value=entry[field]
+                    if type(value) not in (int,float) or not np.isfinite(value):
+                        raise ValueError("検査処理は足裏の測定値を読めません。担当者は audit-mesh を再実行してください。")
+                    values[frame-1]=measure(value,planted[s][frame-1])
+            peak=np.nanmax(values) if np.isfinite(values).any() else None
+            metrics[f"{s}_{code}_mm"]=None if peak is None else peak*us*1000
+            for a,b in events(values>threshold*L):
+                k=a+int(np.argmax(values[a:b]))
+                emit(code,s+"_foot",a,b,values[k]*us*1000,"mm",threshold=threshold*L*us*1000,peak=k)
+        rows=direct.get("trace") or auto.get("trace",[])
+        examine(rows,"height","sole_floor",lambda v,contact:max(0.,-v),limits["underground"])
+        examine(rows,"height","sole_gap",lambda v,contact:max(0.,v) if contact else np.nan,limits["float"])
+        for field,code in [("drift","sole_drift"),("residual_p90","sole_shape")]:
+            examine(auto.get("trace",[]),field,code,lambda v,contact:v if contact else np.nan,limits["slide"])
+        diff=auto.get("max_horizontal_drift")
+        metrics[s+"_sole_vertex_max_mm"]=None if diff is None else diff*us*1000
 
 
 def evaluate(motion,*,thresholds=None,loop=False,audit=None):
@@ -75,7 +122,7 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None):
     sk=Skeleton(motion["rig"])
     fps=motion["fps"]
     n=motion["frames"]
-    m=refresh(motion)
+    m=refresh(motion,preserve_history=False)
     p=m["positions"]
     beats=np.asarray(m["beat"])
     meter=m["plan"]["score"]["meter"]
@@ -111,16 +158,30 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None):
         discrepancies=np.max([norm(np.subtract(p[k],xyz)) for k,xyz in motion["positions"].items() if k in p],axis=0)
         scan("cache","body",discrepancies/L,"leg",level="error")
     for bone,record in m["constraints"].items():
-        gap=record["max_correction_deg"]
-        if gap>limits["limit"]:
-            i=record["frame"]
-            emit("limit",bone,i-1,i,gap,"deg",level="error")
+        scan("limit",bone,corrections.track(record,n),"deg",level="error")
+    for bone,record in motion.get("constraints",{}).items():
+        scan("limited",bone,corrections.track(record,n),"deg")
+    body=reconstruct(sk,m["root"],m["rotations"],fps) if sk.rig.get("sole_profile") else None
     for s in "lr":
         mask=planted[s]
         shoe=np.stack([p[s+"_ball"],p[s+"_heel"]],axis=1)
         slip=_slide(shoe,mask)
         low=np.maximum(0.,-shoe[:,:,2].min(axis=1))
         high=mask*np.maximum(0.,shoe[:,:,2].max(axis=1))
+        pivot=np.asarray(m.get("pivot",{}).get(s,np.zeros(n)))
+        if np.any(pivot):
+            slip=np.maximum(_slide(shoe[:,0:1],mask&(pivot>=0)),_slide(shoe[:,1:2],mask&(pivot<=0)))
+            high=np.where(pivot>0,np.maximum(0.,shoe[:,0,2]),np.where(pivot<0,np.maximum(0.,shoe[:,1,2]),high))
+            metrics[s+"_toe_frames"]=int(np.count_nonzero(pivot>0))
+            metrics[s+"_heel_frames"]=int(np.count_nonzero(pivot<0))
+        prediction=predict_contacts(body,s,mask&(pivot==0)) if body is not None else None
+        if prediction is not None:
+            for code,series in [("slide",slip),("underground",low),("float",high)]:
+                metrics[s+"_rigid_proxy_"+code+"_mm"]=float(series.max()*us*1000)
+            measured,height=prediction
+            slip=np.where(pivot!=0,slip,measured)
+            low=np.maximum(0.,-height)
+            high=mask*np.maximum(0.,height)
         foot=mask*norm(p[s+"_foot"]-m["targets"][s+"_foot"])
         for code,series in [("slide",slip),("underground",low),("float",high),("target",foot)]:
             scan(code,s+"_foot",series/L,"leg",level="error")
@@ -128,14 +189,14 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None):
         err=norm(p[s+"_hand"]-m["targets"][s+"_hand"])
         scan("hand",s+"_hand",err/L,"leg",minimum=max(1,round(.065*fps)))
         metrics[s+"_hand_goal_mm"]=float(err.max()*us*1000)
-        face=_to_segment(p["face"][:,[0,2]],p[s+"_hand"][:,[0,2]],p[s+"_tip"][:,[0,2]])
-        behind=np.minimum(p[s+"_hand"][:,1],p[s+"_tip"][:,1])>p["face"][:,1]+.065*h
-        face[behind]=h
-        metrics[s+"_face_near_fraction"]=float(np.mean(face/h<limits["face"]))
-        scan("face",s+"_hand",face/h,"height",minimum=max(2,round(fps*.11)),less=True)
+        face=_face_clearance(p,p[s+"_hand"],p[s+"_tip"],h)
+        sleeve=_face_clearance(p,p[s+"_forearm"],p[s+"_hand"],h)
+        metrics[s+"_face_near_fraction"]=float(np.mean(np.minimum(sleeve,face)<limits["face"]))
+        for part,values in (("hand",face),("forearm",sleeve)):
+            scan("face",s+"_"+part,values,"height",minimum=max(2,round(fps*.11)),less=True)
     palmd=norm((p["l_hand"]+p["l_tip"]-p["r_hand"]-p["r_tip"])*.5)
     scan("overlap","hands",palmd/h,"height",minimum=max(1,round(.08*fps)),less=True)
-    _,_,balance,measured_leg=support_geometry(p,planted)
+    _,_,balance,measured_leg=support_geometry(p,planted,m.get("pivot"))
     gap=balance/measured_leg
     scan("support","pelvis",gap,"leg",minimum=max(2,round(.083*fps)))
     metrics.update(support_gap_p50_legs=qt(gap),support_gap_p90_legs=qt(gap,.9),
@@ -170,10 +231,13 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None):
         metrics["loop_max_legs"]=gaps[key]
         if gaps[key]>limits['loop']:
             emit("loop",key,n-1,n,gaps[key],"leg")
+    inspection=None
     if audit is not None:
         if audit.get("plan_id",motion["plan_id"])!=motion["plan_id"] or audit.get("motion_id",motion_id(motion))!=motion_id(motion):
             raise ValueError("検査結果の計画が異なります。担当者は対象動作に対して audit-mesh を実行してください。")
         data=audit.get("mesh",audit)
+        _surface(data,planted,L,us,limits,metrics,emit)
+        inspection=data.get("config_id")
         for hit in data["intersections"]:
             flag=np.zeros(n,dtype=bool)
             for f in hit["frames"]:
@@ -190,9 +254,9 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None):
        fps=fps,frames=n,summary=dict(errors=sum(e["level"]=="error" for e in issues),
          reviews=sum(e["level"]=="review" for e in issues),counts=counts),
        metrics=metrics,choreography=structure,timing=pulse,reference=project_practice(p,fps),
-       thresholds=limits,issues=issues,units=dict(mm="評価処理はシーンの単位倍率をメートル換算の係数として使用します。",
+         thresholds=limits,issues=issues,mesh_config=inspection,units=dict(mm="評価処理はシーンの単位倍率をメートル換算の係数として使用します。",
        leg=L,height=h,unit_scale=us),
-       limits="評価処理は接地の予定と靴底の二点を使います。骨盤の位置は質量中心ではありません。担当者はカメラとモデル本体で動作を確認してください。")
+         limits="評価処理は接地の予定と靴底の二点を使います。sole_ の項目だけが実際の頂点の測定値を示します。骨盤の位置は質量中心を近似します。担当者はカメラとモデル本体で動作を確認してください。")
 
 
 def diagnose(report,*,code=None,level=None,frames=None,limit=6):
@@ -220,4 +284,5 @@ def compare(before,after):
     return dict(schema="astra.comparison/1",same_plan=a["plan_id"]==b["plan_id"],
                 same_rig=a["rig_id"]==b["rig_id"],same_thresholds=a["thresholds"]==b["thresholds"],
                 same_sampling=(a["fps"],a["frames"])==(b["fps"],b["frames"]),
+                same_mesh_config=a.get("mesh_config")==b.get("mesh_config"),
                 before=a["summary"],after=b["summary"],change=dict(sorted(change.items())))

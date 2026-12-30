@@ -86,3 +86,47 @@ def test_annotate(take):
     out=refine(take,report=bad)
     assert "clothes" in [op["fix"] for op in out["changes"]]
     assert bad["metrics"]["mesh_tested_frames"]==4
+
+
+def test_surface_direct_and_tracked_measurements(take):
+    auto=dict(confidence="medium",max_horizontal_drift=.019,trace=[
+        dict(frame=1,height=-.04,drift=.008,residual_p90=.011),
+        dict(frame=3,height=0,drift=.008,residual_p90=0)])
+    hand=dict(trace=[dict(frame=1,height=.02),dict(frame=2,height=-.012)])
+    audit=dict(intersections=[],samples=3,soles={"l":hand},tracked_soles={"l":auto},config_id="one")
+    report=evaluate(take,audit=audit)
+    metrics=report["metrics"]
+    mm=take['rig']['unit_scale']*1000
+    assert metrics['l_sole_floor_mm']==pytest.approx(.012*mm)
+    assert metrics['l_sole_gap_mm']==pytest.approx(.02*mm)
+    assert metrics['l_sole_vertex_max_mm']==pytest.approx(.019*mm)
+    assert metrics['l_sole_drift_mm']==pytest.approx(.008*mm)
+    assert metrics['l_sole_shape_mm']==pytest.approx(.011*mm)
+    assert all(row['frames'][0]==row['frames'][1] for row in report['issues'] if row['code'].startswith("sole_"))
+    audit['config_id']="two"
+    assert not compare(report,evaluate(take,audit=audit))["same_mesh_config"]
+
+
+def test_uncertain_measurements(take):
+    audit=dict(intersections=[],samples=2,tracked_soles={"r":{"confidence":"none","trace":[]}})
+    r=evaluate(take,audit=audit)
+    assert r["metrics"]["r_sole_drift_mm"] is None
+    assert diagnose(r,code="sole_uncertain")["total"]==1
+
+
+@pytest.mark.parametrize("sample",[dict(frame=-1,height=.1),dict(frame=0,height=0),dict(frame=2,height=None),dict(frame=2,height=np.inf)])
+def test_surface_bad_inputs(take,sample):
+    audit=dict(intersections=[],samples=1,soles={"l":dict(trace=[sample])})
+    with pytest.raises(ValueError):
+        evaluate(take,audit=audit)
+
+
+def test_first_hold_starts_when_music_begins(rig):
+    from astra_dance.music import make_score
+    plan=plan_choreography(make_score(120,8,offset=.2))
+    key=plan["hands"][0]
+    key.update(beat=0,hold=.4,accent=True)
+    report=evaluate(generate_motion(plan,rig,fps=60))["choreography"]
+    assert report["phrases"][0]["frames"][0]==13
+    assert report["holds"][0]["frames"]==[13,24]
+    assert report["holds"][0]["held_s"]<=.2

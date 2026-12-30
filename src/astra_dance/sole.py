@@ -37,6 +37,7 @@ def _empty(schedule, message):
         "max_horizontal_drift": None,
         "max_horizontal_frame": None,
         "anchor_frame": None,
+        "trace": [],
     }
 
 
@@ -145,7 +146,11 @@ def _topology(obj):
 def _points(obj, ids=None):
     mesh = obj.data
     buf = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
-    mesh.vertices.foreach_get("co", buf)
+    positions = mesh.attributes.get("position") if getattr(mesh, "attributes", None) is not None else None
+    if positions is not None and len(positions.data)==len(mesh.vertices):
+        positions.data.foreach_get("vector",buf)
+    else:
+        mesh.vertices.foreach_get("co", buf)
     xyz = buf.reshape(-1, 3)
     if ids is not None:
         xyz = xyz[ids]
@@ -257,8 +262,19 @@ class _Track:
         if row["min_height"] is None or height < row["min_height"]:
             row.update(min_height=height, min_frame=frame, min_vertex=self.vertex(low))
         start = self.schedule[frame]
+        sample = {"frame": frame, "height": height, "anchor": start or None}
+        row["trace"].append(sample)
         if not start:
             return
+        offset = xyz[:, :2] - self.anchor
+        common = np.median(offset, axis=0)
+        residual = np.linalg.norm(offset - common, axis=1)
+        sample.update(
+            xy=common.tolist(),
+            drift=float(np.linalg.norm(common)),
+            residual=float(residual.max()),
+            residual_p90=float(np.quantile(residual, 0.90)),
+        )
         if row["max_abs_contact_height"] is None or abs(height) > row["max_abs_contact_height"]:
             row.update(
                 max_abs_contact_height=abs(height),
@@ -268,7 +284,7 @@ class _Track:
             )
         if frame == start:
             return
-        d = np.linalg.norm(xyz[:, :2] - self.anchor, axis=1)
+        d = np.linalg.norm(offset, axis=1)
         idx = int(np.argmax(d))
         if row["max_horizontal_drift"] is None or d[idx] > row["max_horizontal_drift"]:
             row.update(
@@ -313,7 +329,9 @@ def measure_soles(rig, motion, frames):
     contact = motion["contact"]
     if any(np.shape(contact.get(s)) != (n,) or not np.isin(contact[s], [0, 1]).all() for s in _SIDES):
         raise ValueError("担当者は左右の接地指示が全フレームにある動作を指定してください。")
-    schedules = {s: _schedule(frames, contact[s]) for s in _SIDES}
+    # 足を傾ける区間では靴底の全面を固定しないため、水平移動の基準を平らな接地に限ります。
+    schedules = {s: _schedule(frames, np.asarray(contact[s],bool)&
+                    (np.asarray(motion.get("pivot",{}).get(s,0))==0)) for s in _SIDES}
     scene = bpy.context.scene
     old_frame, sub = scene.frame_current, scene.frame_subframe
     old_pose = rig.data.pose_position
@@ -388,4 +406,67 @@ def measure_soles(rig, motion, frames):
     finally:
         rig.data.pose_position = old_pose
         scene.frame_set(old_frame, subframe=sub)
+        bpy.context.view_layer.update()
+
+
+def sample_soles(rig, profile):
+    """解析器は足裏の候補点で線形のスキニングを再計算できる条件を調べます。"""
+    import bpy
+
+    scene=bpy.context.scene
+    old=rig.data.pose_position
+    active=scene.frame_current,scene.frame_subframe
+    result={}
+    try:
+        scene.frame_set(1)
+        rig.data.pose_position="REST"
+        bpy.context.view_layer.update()
+        graph=bpy.context.evaluated_depsgraph_get()
+        rows,_,feet=_discover(scene,graph,rig,profile)
+        for j,s in enumerate(_SIDES):
+            ids,info=_select(rows[s],feet[s],profile["height"],profile["floor"])
+            issue=None
+            side=_LABEL[s]
+            samples=[]
+            if not ids or info["confidence"]=="low":
+                issue=f"解析器は{side}の足裏を十分な確度で選べません。担当者は靴の形と床の高さを確認してください。"
+            elif not info["max_shin_weight"] or info["max_shin_weight"]<.005:
+                result[s]={"status":"rigid","objects":info["objects"],"vertices":len(ids)}
+                points=np.vstack([_points(scene.objects[name].evaluated_get(graph),
+                                       np.array([i for obj,i in ids if obj==name],int))
+                               for name in info["objects"]])
+                fore=(points-feet[s][0])@np.asarray(profile["front"])
+                z=points[:,2]-profile["floor"]
+                # 解析処理は、傾けた靴で最も低くなる点から床上の回転中心を近似します。
+                for key,sign in [("toe_lever",1),("heel_lever",-1)]:
+                    arm=(sign*fore-z/np.tan(np.deg2rad(18.))).max()
+                    if 0.<arm<profile["height"]*.35:
+                        result[s][key]=float(arm)
+                continue
+            elif profile.get("controls") or len(ids)>2048:
+                issue=f"解析器は{side}の既存の IK 制御または多数の頂点に対応しません。担当者は実測で足裏を確認してください。"
+            else:
+                for name in info["objects"]:
+                    ob=scene.objects[name].evaluated_get(graph)
+                    mods=[m for m in ob.modifiers if m.show_viewport]
+                    if (len(mods)!=1 or mods[0].type!="ARMATURE" or mods[0].use_deform_preserve_volume
+                        or mods[0].use_bone_envelopes or not mods[0].use_vertex_groups or mods[0].vertex_group):
+                        issue=f"解析器は{side}の {name} に線形の骨格変形以外の処理を検出しました。担当者は実際の頂点の検査を使用してください。"
+                        break
+                    indices=np.array([i for obj,i in ids if obj==name])
+                    weights,total=_weights(ob,indices,rig,feet)
+                    leg=weights[:,j]
+                    if np.any(total<1e-6) or np.any(leg.sum(axis=1)<.999*total):
+                        issue=f"{side}の足裏に他の骨の影響があります。担当者は audit-mesh で実際の変形を確認してください。"
+                        break
+                    offsets=_points(ob,indices)-feet[s][0]
+                    samples.extend(np.round(np.column_stack([offsets,leg[:,1]/total]),9).tolist())
+            if issue:
+                result[s]={"status":"unsupported","message":issue}
+            else:
+                result[s]={"status":"weighted","objects":info["objects"],"vertices":len(ids),"samples":samples}
+        return result
+    finally:
+        rig.data.pose_position=old
+        scene.frame_set(active[0],subframe=active[1])
         bpy.context.view_layer.update()

@@ -125,3 +125,34 @@ def test_cli_blender_flags(invoke,monkeypatch,rig):
     out=invoke("run","demo.glb","--beats",4,"--bpm",120,"--camera","mv","--preview","none","-o","run")
     assert out["files"]["camera"]=="camera.json"
     assert read("run/verification.json")["frames"]==60
+
+
+def test_camera_fit_and_surface(invoke,monkeypatch,rig):
+    monkeypatch.setattr(cli,"_inspect",lambda a:rig)
+    invoke("run","demo.glb","--bpm",116,"--beats",8,"--preview","none","--export","none","-o","project")
+    motion="project/motion.json"
+    assert invoke("fit-camera",motion,motion,"-o","view.json")["motions"]==2
+    invoke("audit-mesh",motion,"demo.glb","-o","bad.json",code=2)
+    def simulation(*args,**kwargs):
+        assert kwargs["audit"]["track_soles"]
+        return {"mesh":{"intersections":[],"samples":1,"soles":{},"tracked_soles":{"l":{"confidence":"high","trace":[{"frame":1,"height":0.}]}}}}
+    monkeypatch.setattr(production,"_apply",simulation)
+    result=invoke("audit-mesh",motion,"demo.glb","--track-soles","--frames","1","-o","sole.json")
+    assert "trace" not in result["tracked_soles"]["l"]
+    assert read("sole.json")["mesh"]["tracked_soles"]["l"]["trace"]
+    invoke("evaluate",motion,"--audit","sole.json","-o","result.json")
+
+
+def test_study_sound_and_shape(invoke):
+    invoke("analyze-music","--bpm",120,"--offset",.2,"--beats",8,"-o","sc.json")
+    invoke("plan-choreography","sc.json","-o","p.json")
+    invoke("generate-motion","p.json","rig.json","-o","motion.json")
+    study=invoke("study-music","motion.json","--start",0,"--end",4,"--limit",3)
+    assert study["source"]=="score"
+    assert study["frames"]==[7,66]
+    assert 0<len(study["observations"])<=3
+    shape=invoke("study-shape","motion.json")
+    assert shape["beats"]==[0,8]
+    assert shape["frames"]==[7,126]
+    invoke("study-music","motion.json","--limit",0,code=2)
+    invoke("study-music","motion.json","--start",4,"--end",4,code=2)

@@ -4,6 +4,15 @@
   "description": "担当者は検査対象のフレームと、交差を調べる組か靴底のメッシュを指定します。",
   "type": "object",
   "properties": {
+    "isolate_parts": {
+      "type": "boolean",
+      "default": false,
+      "description": "予備検査は指定外のメッシュを一時的に隠します。担当者は依存する物体の影響を含めて確認するため、最終検査では false を使ってください。"
+    },
+    "track_soles": {
+      "type": "boolean",
+      "description": "検査処理は基準姿勢で靴底の候補を選び、変形後の位置を追跡します。"
+    },
     "parts": {
       "type": "object",
       "propertyNames": {"type": "string", "minLength": 1},
@@ -31,11 +40,19 @@
     }
   },
   "anyOf": [
+    {"required": ["track_soles"], "properties": {"track_soles": {"const": true}}},
     {"required": ["pairs"], "properties": {"pairs": {"minItems": 1}}},
     {"required": ["soles"], "properties": {"soles": {"minProperties": 1}}}
   ],
   "if": {"required": ["pairs"], "properties": {"pairs": {"minItems": 1}}},
   "then": {"required": ["parts"], "properties": {"parts": {"minProperties": 2}}},
+  "allOf": [{
+    "if": {"required": ["isolate_parts"], "properties": {"isolate_parts": {"const": true}}},
+    "then": {"anyOf": [
+      {"required": ["pairs"], "properties": {"pairs": {"minItems": 1}}},
+      {"required": ["soles"], "properties": {"soles": {"minProperties": 1}}}
+    ]}
+  }],
   "$defs": {
     "names": {
       "type": "array",

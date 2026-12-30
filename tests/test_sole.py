@@ -211,3 +211,12 @@ def test_topology_change_discards_partial_result_for_affected_foot(monkeypatch):
     assert out["r"]["extra_anchors"] == 1
     assert rig.data.pose_position == "REST"
     assert (scene.frame_current, scene.frame_subframe) == (6, 0.25)
+
+
+def test_uniform_drift_is_distinct_from_bending():
+    points = {1:[[0,0,.2],[.2,0,.2]], 2:[[.004,0,.2],[.204,0,.2]], 3:[[.01,0,.2],[.19,0,.2]]}
+    records = track([1,1,1], [1,2,3], points)["trace"]
+    assert records[1]["drift"] == pytest.approx(.004)
+    assert records[1]["residual"] == pytest.approx(0)
+    assert records[2]["drift"] == pytest.approx(0)
+    assert records[2]["residual_p90"] == pytest.approx(.01)

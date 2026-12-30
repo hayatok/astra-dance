@@ -26,7 +26,36 @@
     "shots": {"type": "array", "items": {"$ref": "#/$defs/shot"}},
     "expression": {"$ref": "#/$defs/expression"},
     "edits": {"type": "array", "items": {"$ref": "#/$defs/edit"}},
-    "variation": {"type": "integer"}
+    "variation": {"type": "integer"},
+    "stance": {
+      "type": "object",
+      "required": ["l", "r"],
+      "properties": {
+        "l": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {"type": "number", "minimum": -8, "maximum": 8},
+            {"type": "number", "minimum": -8, "maximum": 8},
+            {"type": "number", "minimum": -75, "maximum": 75}
+          ]
+        },
+        "r": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {"type": "number", "minimum": -8, "maximum": 8},
+            {"type": "number", "minimum": -8, "maximum": 8},
+            {"type": "number", "minimum": -75, "maximum": 75}
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "jumps": {"type": "array", "items": {"$ref": "#/$defs/jump"}},
+    "spins": {"type": "array", "items": {"$ref": "#/$defs/spin"}}
   },
   "$defs": {
     "shot": {
@@ -37,11 +66,61 @@
         "mode": {"enum": ["full", "medium", "portrait"]},
         "follow": {"type": "number", "minimum": 0, "maximum": 1},
         "protect": {"type": "boolean"},
-        "angle": {"oneOf":[{"type":"number","minimum":-180,"maximum":180},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-180,"maximum":180}}]},
-        "tilt": {"oneOf":[{"type":"number","minimum":-25,"maximum":25},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-25,"maximum":25}}]},
-        "span": {"oneOf":[{"type":"number","minimum":0.26,"maximum":5},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0.26,"maximum":5}}]},
-        "center": {"oneOf":[{"type":"number","minimum":0.15,"maximum":1.2},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0.15,"maximum":1.2}}]},
-        "offset": {"oneOf":[{"type":"number","minimum":-0.6,"maximum":0.6},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-0.6,"maximum":0.6}}]}
+        "angle": {
+          "oneOf": [
+            {"type": "number", "minimum": -180, "maximum": 180},
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type": "number", "minimum": -180, "maximum": 180}
+            }
+          ]
+        },
+        "tilt": {
+          "oneOf": [
+            {"type": "number", "minimum": -25, "maximum": 25},
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type": "number", "minimum": -25, "maximum": 25}
+            }
+          ]
+        },
+        "span": {
+          "oneOf": [
+            {"type": "number", "minimum": 0.26, "maximum": 5},
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type": "number", "minimum": 0.26, "maximum": 5}
+            }
+          ]
+        },
+        "center": {
+          "oneOf": [
+            {"type": "number", "minimum": 0.15, "maximum": 1.2},
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type": "number", "minimum": 0.15, "maximum": 1.2}
+            }
+          ]
+        },
+        "offset": {
+          "oneOf": [
+            {"type": "number", "minimum": -0.6, "maximum": 0.6},
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type": "number", "minimum": -0.6, "maximum": 0.6}
+            }
+          ]
+        }
       }
     },
     "footprint": {
@@ -53,9 +132,25 @@
         "x": {"type": "number", "minimum": -8, "maximum": 8},
         "front": {"type": "number", "minimum": -8, "maximum": 8},
         "air": {"type": "number", "minimum": 0.24, "maximum": 2.2},
-        "lift": {"type": "number", "minimum": 0.01, "maximum": 0.32},
-        "yaw": {"type": "number", "minimum": -75, "maximum": 75}
-      }
+        "lift": {"type": "number", "minimum": 0.01, "maximum": 0.5},
+        "yaw": {"type": "number", "minimum": -2880, "maximum": 2880},
+        "pitch": {"type": "number", "minimum": -38, "maximum": 55},
+        "apex": {"type": "number", "minimum": 0.25, "maximum": 0.75},
+        "swing": {
+          "type": "array",
+          "items": {"type": "number", "minimum": -0.85, "maximum": 0.85},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "roll": {
+          "type": "array",
+          "items": {"type": "number", "minimum": -18, "maximum": 32},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "rock": {"type": "number", "minimum": 0.12, "maximum": 1.0}
+      },
+      "dependentRequired": {"rock": ["roll"]}
     },
     "body": {
       "type": "object",
@@ -71,7 +166,12 @@
         "roll": {"type": "number", "minimum": -28, "maximum": 28},
         "drop": {"type": "number", "minimum": -0.08, "maximum": 0.32},
         "shift": {"type": "number", "minimum": -0.23, "maximum": 0.23},
-        "accent": {"type": "number", "minimum": 0, "maximum": 1}
+        "accent": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+        "heading": {"type": "number", "minimum": -2880, "maximum": 2880},
+        "push": {"type": "number", "minimum": -0.22, "maximum": 0.22},
+        "pulse": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+        "bank": {"type": "number", "minimum": -18, "maximum": 18},
+        "pelvis": {"type": "number", "minimum": -38, "maximum": 38}
       }
     },
     "expression": {
@@ -87,10 +187,7 @@
             "items": {
               "type": "array",
               "minItems": 2,
-              "prefixItems": [
-                {"type": "number", "minimum": 0},
-                {"type": "number", "minimum": -1, "maximum": 1}
-              ],
+              "prefixItems": [{"type": "number", "minimum": 0}, {"type": "number", "minimum": -1, "maximum": 1}],
               "items": false
             }
           }
@@ -100,8 +197,21 @@
     "phrase": {
       "type": "object",
       "required": [
-        "start", "end", "name", "role", "motif", "style", "energy", "footwork", "groove", "lead",
-        "phase", "sharpness", "bounce", "stride", "yaw"
+        "start",
+        "end",
+        "name",
+        "role",
+        "motif",
+        "style",
+        "energy",
+        "footwork",
+        "groove",
+        "lead",
+        "phase",
+        "sharpness",
+        "bounce",
+        "stride",
+        "yaw"
       ],
       "properties": {
         "start": {"type": "integer", "minimum": 0},
@@ -113,8 +223,18 @@
         "energy": {"type": "number", "minimum": 0, "maximum": 1},
         "footwork": {
           "enum": [
-            "still", "sway", "groove", "march", "step_touch", "open_close", "diagonal", "travel",
-            "kick", "pivot", "tap", "wide"
+            "still",
+            "sway",
+            "groove",
+            "march",
+            "step_touch",
+            "open_close",
+            "diagonal",
+            "travel",
+            "kick",
+            "pivot",
+            "tap",
+            "wide"
           ]
         },
         "groove": {"enum": ["down", "up"]},
@@ -124,12 +244,7 @@
         "bounce": {"type": "number", "minimum": 0, "maximum": 1.8},
         "stride": {"type": "number", "minimum": 0, "maximum": 1.35},
         "yaw": {"type": "number", "minimum": -75, "maximum": 75},
-        "travel": {
-          "type": "array",
-          "minItems": 2,
-          "maxItems": 2,
-          "items": {"type": "number", "minimum": -2, "maximum": 2}
-        },
+        "travel": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -2, "maximum": 2}},
         "lean": {
           "type": "array",
           "minItems": 2,
@@ -137,7 +252,10 @@
           "items": {"type": "number", "minimum": -30, "maximum": 30}
         },
         "theme": {"type": "string"},
-        "repeat": {"type": "integer", "minimum": 0}
+        "repeat": {"type": "integer", "minimum": 0},
+        "mirror": {"type": "boolean"},
+        "sequence": {"type": "string", "minLength": 1},
+        "purpose": {"type": "string"}
       }
     },
     "hand": {
@@ -152,16 +270,59 @@
         "intensity": {"type": "number", "minimum": 0, "maximum": 1.35},
         "label": {"type": "string"},
         "accent": {"type": "boolean"},
-        "motif": {"type": "string", "minLength": 1}
+        "motif": {"type": "string", "minLength": 1},
+        "flow": {"type": "number", "minimum": 0, "maximum": 1},
+        "l_delay": {"type": "number", "minimum": -0.5, "maximum": 0.5},
+        "l_arc": {
+          "type": "array",
+          "items": {"type": "number", "minimum": -0.75, "maximum": 0.75},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "l_line": {"type": "number", "minimum": 0, "maximum": 1},
+        "r_delay": {"type": "number", "minimum": -0.5, "maximum": 0.5},
+        "r_arc": {
+          "type": "array",
+          "items": {"type": "number", "minimum": -0.75, "maximum": 0.75},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "r_line": {"type": "number", "minimum": 0, "maximum": 1}
       }
     },
     "gesture": {
       "oneOf": [
         {
           "enum": [
-            "rest", "drift", "back", "low", "pocket", "waist", "center", "heart", "guard", "cross",
-            "scoop", "offer", "punch", "reach", "open", "wing", "high", "star", "up", "arc",
-            "frame", "ear", "cheek", "wave", "snap", "elbow", "fold", "angle", "signal"
+            "rest",
+            "drift",
+            "back",
+            "low",
+            "pocket",
+            "waist",
+            "center",
+            "heart",
+            "guard",
+            "cross",
+            "scoop",
+            "offer",
+            "punch",
+            "reach",
+            "open",
+            "wing",
+            "high",
+            "star",
+            "up",
+            "arc",
+            "frame",
+            "ear",
+            "cheek",
+            "wave",
+            "snap",
+            "elbow",
+            "fold",
+            "angle",
+            "signal"
           ]
         },
         {
@@ -195,6 +356,39 @@
           "items": {"type": "number", "minimum": -150, "maximum": 150}
         }
       }
+    },
+    "jump": {
+      "type": "object",
+      "required": ["beat"],
+      "properties": {
+        "beat": {"type": "number", "minimum": 0},
+        "air": {"type": "number", "minimum": 0.16, "maximum": 0.88},
+        "prepare": {"type": "number", "minimum": 0.25, "maximum": 1.6},
+        "recover": {"type": "number", "minimum": 0.25, "maximum": 1.6},
+        "tuck": {"type": "number", "minimum": 0, "maximum": 0.32},
+        "pitch": {"type": "number", "minimum": 0, "maximum": 38},
+        "roll": {"type": "number", "minimum": 0, "maximum": 26},
+        "delay": {"type": "number", "minimum": 0, "maximum": 0.75},
+        "trail": {"enum": ["l", "r"]}
+      },
+      "additionalProperties": false
+    },
+    "spin": {
+      "type": "object",
+      "required": ["beat", "side"],
+      "properties": {
+        "beat": {"type": "number", "minimum": 0},
+        "side": {"enum": ["l", "r"]},
+        "duration": {"type": "number", "minimum": 0.9, "maximum": 6},
+        "prepare": {"type": "number", "minimum": 0.4, "maximum": 1.8},
+        "recover": {"type": "number", "minimum": 0.4, "maximum": 1.8},
+        "spot": {"type": "number", "minimum": 0, "maximum": 1},
+        "roll": {"type": "number", "minimum": 6, "maximum": 28},
+        "height": {"type": "number", "minimum": 0.09, "maximum": 0.48},
+        "pitch": {"type": "number", "minimum": 0, "maximum": 42},
+        "direction": {"enum": [-1, 1]}
+      },
+      "additionalProperties": false
     }
   }
 }

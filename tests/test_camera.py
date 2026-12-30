@@ -68,3 +68,42 @@ def test_settle_keeps_steps(score,rig):
     assert not np.any(x[np.abs(before["beat"]-8)>2.5])
     with pytest.raises(ValueError):
         plan_choreography(score,dict(cues=[dict(beat=8,settle=-1.)]))
+
+
+@pytest.mark.parametrize("view,angle", [("front",0),("back",180),("side",90),("three",32)])
+def test_fit_uses_both_dancers(rig,score,view,angle):
+    from astra_dance.camera import fit_camera
+    m=generate_motion(plan_choreography(score),rig)
+    other=deepcopy(m)
+    for x in other["positions"].values():
+        x[:,0]-=1.
+        x[:,1]-=.5
+    height=rig["height"]
+    scene=fit_camera([m,other],740,792,view=view)
+    assert scene['motions']==2
+    assert scene['aspect']==[740,792]
+    scale=scene['height']*1.75
+    a=np.deg2rad(angle)
+    toward=np.array([np.sin(a)*scale,-np.cos(a)*scale,.063])
+    right=np.array([np.cos(a),np.sin(a),0])
+    unit=toward/np.linalg.norm(toward)
+    up=np.cross(unit,right)
+    for take in (m,other):
+        for key in ("l_tip","r_tip","l_heel","r_ball","head","pelvis"):
+            pts=take["positions"][key]/height-scene["center"]-toward
+            assert np.all(np.abs(pts@right)*3.5/(-pts@unit)<740/792)
+            assert np.all(np.abs(pts@up)*3.5/(-pts@unit)<1.)
+
+
+def test_mismatched_frame(rig,score,tmp_path):
+    from astra_dance.camera import fit_camera
+    from astra_dance.production import render_preview
+    m=generate_motion(plan_choreography(score),rig)
+    frame=fit_camera([m])
+    with pytest.raises(ValueError,match="縦横比"):
+        render_preview(m,tmp_path/"out.png",model="unused.blend",framing=frame,width=600)
+    with pytest.raises(ValueError,match="方向"):
+        render_preview(m,tmp_path/"out.png",model="unused.blend",framing=frame,views=["side"])
+    for wrong in ([], [m]):
+        with pytest.raises(ValueError):
+            fit_camera(wrong,margin=.51 if wrong else 0)

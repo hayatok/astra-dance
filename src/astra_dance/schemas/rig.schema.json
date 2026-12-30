@@ -4,8 +4,23 @@
   "description": "解析器は骨格と対応表を保存します。担当者は ready と issues を参照して未解決の問題を確認してください。",
   "type": "object",
   "required": [
-    "schema", "signature", "armature", "front", "floor", "roles", "controls", "options", "scale",
-    "bounds", "bones", "origin", "height", "sources", "ik", "issues", "ready"
+    "schema",
+    "signature",
+    "armature",
+    "front",
+    "floor",
+    "roles",
+    "controls",
+    "options",
+    "scale",
+    "bounds",
+    "bones",
+    "origin",
+    "height",
+    "sources",
+    "ik",
+    "issues",
+    "ready"
   ],
   "properties": {
     "schema": {"const": "astra.rig/1"},
@@ -47,12 +62,7 @@
       }
     },
     "scale": {"$ref": "#/$defs/xyz"},
-    "bounds": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
-      "items": {"$ref": "#/$defs/xyz"}
-    },
+    "bounds": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/xyz"}},
     "bones": {
       "type": "object",
       "minProperties": 1,
@@ -102,15 +112,28 @@
     "actions": {"type": "array", "items": {"type": "string"}},
     "scene_rate": {"type": "number", "exclusiveMinimum": 0},
     "attached_shapes": {"type": "integer", "minimum": 0},
-    "objects_with_drivers": {"type": "integer", "minimum": 0}
+    "objects_with_drivers": {"type": "integer", "minimum": 0},
+    "sole_profile": {"type": "object", "propertyNames": {"enum": ["l", "r"]}, "additionalProperties": {"$ref": "#/$defs/sole"}}
   },
   "if": {"properties": {"ready": {"const": true}}},
   "then": {
     "properties": {
       "roles": {
         "required": [
-          "pelvis", "head", "l_thigh", "l_shin", "l_foot", "l_upper_arm", "l_forearm", "l_hand",
-          "r_thigh", "r_shin", "r_foot", "r_upper_arm", "r_forearm", "r_hand"
+          "pelvis",
+          "head",
+          "l_thigh",
+          "l_shin",
+          "l_foot",
+          "l_upper_arm",
+          "l_forearm",
+          "l_hand",
+          "r_thigh",
+          "r_shin",
+          "r_foot",
+          "r_upper_arm",
+          "r_forearm",
+          "r_hand"
         ]
       },
       "controls": {
@@ -121,8 +144,15 @@
           {"maxProperties": 0},
           {
             "required": [
-              "pelvis", "l_foot", "l_hand", "l_knee_pole", "l_elbow_pole", "r_foot", "r_hand",
-              "r_knee_pole", "r_elbow_pole"
+              "pelvis",
+              "l_foot",
+              "l_hand",
+              "l_knee_pole",
+              "l_elbow_pole",
+              "r_foot",
+              "r_hand",
+              "r_knee_pole",
+              "r_elbow_pole"
             ]
           }
         ]
@@ -146,18 +176,13 @@
           },
           "pole_angles_deg": {
             "type": "object",
-            "propertyNames": {
-              "enum": ["l_elbow_pole", "l_knee_pole", "r_elbow_pole", "r_knee_pole"]
-            },
+            "propertyNames": {"enum": ["l_elbow_pole", "l_knee_pole", "r_elbow_pole", "r_knee_pole"]},
             "additionalProperties": {"type": "number", "minimum": -180, "maximum": 180}
           },
           "skirt_bones": {"type": "array", "items": {"type": "string", "minLength": 1}},
-          "hem": {
-            "type": "array",
-            "minItems": 2,
-            "maxItems": 2,
-            "items": {"type": "number", "minimum": 0, "maximum": 1}
-          }
+          "skirt_follow": {"type": "number", "minimum": 0, "maximum": 1.8},
+          "skirt_knee": {"type": "number", "minimum": 0, "maximum": 1.3},
+          "hem": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 1}}
         }
       }
     }
@@ -166,35 +191,18 @@
     "xyz": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
     "bone": {
       "type": "object",
-      "required": [
-        "parent", "head", "tail", "axes", "deform", "inherit_rotation", "constraints"
-      ],
+      "required": ["parent", "head", "tail", "axes", "deform", "inherit_rotation", "constraints"],
       "properties": {
         "parent": {"type": ["string", "null"]},
         "head": {"$ref": "#/$defs/xyz"},
         "tail": {"$ref": "#/$defs/xyz"},
-        "axes": {
-          "type": "array",
-          "minItems": 3,
-          "maxItems": 3,
-          "items": {"$ref": "#/$defs/xyz"}
-        },
+        "axes": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/xyz"}},
         "roll": {"type": "number"},
         "deform": {"type": "boolean"},
         "connected": {"type": "boolean"},
         "inherit_rotation": {"type": "boolean"},
-        "locks": {
-          "type": "array",
-          "minItems": 3,
-          "maxItems": 3,
-          "items": {"type": "boolean"}
-        },
-        "location_locks": {
-          "type": "array",
-          "minItems": 3,
-          "maxItems": 3,
-          "items": {"type": "boolean"}
-        },
+        "locks": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "boolean"}},
+        "location_locks": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "boolean"}},
         "constraints": {"type": "array", "items": {"$ref": "#/$defs/constraint"}}
       }
     },
@@ -211,12 +219,7 @@
         "degrees": {
           "type": "object",
           "propertyNames": {"enum": ["x", "y", "z"]},
-          "additionalProperties": {
-            "type": "array",
-            "minItems": 2,
-            "maxItems": 2,
-            "items": {"type": "number"}
-          }
+          "additionalProperties": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
         },
         "target": {"type": ["string", "null"]},
         "self_target": {"type": "boolean"},
@@ -227,6 +230,36 @@
         "stretch": {"type": "boolean"},
         "rotation": {"type": "boolean"}
       }
+    },
+    "sole": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["rigid", "weighted", "unsupported"]},
+        "message": {"type": "string"},
+        "objects": {"type": "array", "items": {"type": "string"}},
+        "vertices": {"type": "integer", "minimum": 0},
+        "toe_lever": {"type": "number", "exclusiveMinimum": 0},
+        "heel_lever": {"type": "number", "exclusiveMinimum": 0},
+        "samples": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "prefixItems": [
+              {"type": "number"},
+              {"type": "number"},
+              {"type": "number"},
+              {"type": "number", "minimum": 0, "maximum": 1}
+            ]
+          },
+          "minItems": 3,
+          "maxItems": 2048
+        }
+      },
+      "if": {"properties": {"status": {"const": "weighted"}}},
+      "then": {"required": ["samples"]}
     }
   }
 }

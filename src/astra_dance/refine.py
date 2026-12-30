@@ -7,6 +7,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from .io import fingerprint
+from . import corrections
 from .kinematics import from_quat, T, to_quat, unit
 from .motion import generate_motion,refresh,validate_motion
 from .quality import evaluate
@@ -91,6 +92,7 @@ def patch(motion,op):
         start=out["rotations"].get(name,np.tile([1.,0.,0.,0.],(n,1)))
         adjust=Rotation.from_euler("xyz",xyz,degrees=True).as_matrix()
         out['rotations'][name]=_blend(start,to_quat(from_quat(start)@adjust),u)
+        out["constraints"]=corrections.replace(motion.get("constraints",{}),[name],u)
     elif fix=="smooth":
         joint=op.get("joint")
         names=[sk.roles.get(joint,joint)] if joint else [sk.roles[s+"_"+k] for s in "lr" for k in ("upper_arm","forearm","hand")]
@@ -99,6 +101,7 @@ def patch(motion,op):
                 raise ValueError(f"担当者は回転記録がある骨を指定してください。骨 {name} の記録がありません。")
             q=out["rotations"][name]
             out["rotations"][name]=_blend(q,unit(lowpass(q,.067,fps)),u)
+        out["constraints"]=corrections.replace(motion.get("constraints",{}),names,u)
     elif fix!="refresh":
         settings=dict(motion["settings"])
         lower=fix in ("feet","support")
@@ -118,6 +121,7 @@ def patch(motion,op):
             selected=set()
         selected.update(k for k in out["rotations"] if set(branch(sk.bones,k))&roots)
         fresh=generate_motion(motion["plan"],motion["rig"],fps=fps,**settings)
+        out["constraints"]=corrections.replace(motion.get("constraints",{}),selected,u,fresh["constraints"])
         if lower:
             out["root"][changed]+=(fresh["root"]-out["root"])[changed]*u[changed,None]
         for name in selected & fresh["rotations"].keys():

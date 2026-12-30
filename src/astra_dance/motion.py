@@ -9,9 +9,12 @@ from scipy.spatial.transform import Rotation
 from scipy.ndimage import minimum_filter1d
 
 from .io import fingerprint
-from . import clearance
+from . import clearance, corrections, spin
+from .jump import launch, prepare_landing
+from .rock import apply_rolls, levers, support as pivot_support
 from .kinematics import Body, T, aim, arms, from_quat, matrix, mv, norm, reconstruct, to_quat, two_link, unit
 from .plan import validate_plan
+from .sole_fit import fit_leg
 from .rig import Skeleton, SIDES, branch, normalized_name
 from .tracks import timeline, layers, lower_body, upper_body, lowpass, smooth
 
@@ -50,7 +53,7 @@ def _leg(body,lo,s,sign):
     start=body.location(thigh)
     ankle=lo["ankle"][s]
     yaw=lo['foot_yaw'][s]
-    direction=matrix(z=yaw+.21*lo['yaw'])
+    direction=matrix(z=yaw+.21*(lo['yaw']-lo["heading"]))
     pole=mv(direction,[sign*.195,-1.,0.])
     knee,placed=two_link(start,ankle,pole,sk.legs[s])
     a=sk.head[shin]-sk.head[thigh]
@@ -65,14 +68,14 @@ def _leg(body,lo,s,sign):
 def _torso(body,lo,up,fields,beat,fps):
     sk=body.sk
     torso=[n for n in sk.spine if n!=sk.roles.get('neck')]
-    chest_yaw=.30*lo["yaw"]+up["yaw"]
+    chest_yaw=.30*lo["yaw"]+up["yaw"]+.70*lo["heading"]
     for j,bone in enumerate(torso):
         w=(j+1)/len(torso)
         xyz=np.column_stack([lo["pitch"],lo["tilt"],lo["yaw"]])*(1-w)
         xyz+=np.column_stack([up["pitch"],up["tilt"],chest_yaw])*w
         xyz[:,0]+=.029*np.sin(np.pi*w)*np.sin(np.pi*beat+.37)*fields["live"]
         body.set(bone,world=Rotation.from_euler("xyz",xyz).as_matrix())
-    face_yaw=up["gaze"]+.18*lo["yaw"]
+    face_yaw=up["gaze"]+.18*lo["yaw"]+.82*lo["heading"]
     face_pitch=.048*fields["pitch"]*fields["energy"]*fields['live']+.14*up["pitch"]+.018*up["breath"]
     face_tilt=lowpass(up["tilt"]*.37+.029*fields["live"]*np.sin(np.pi*(beat-.17)),.056,fps)
     face_tilt+=np.deg2rad(fields["body"]["roll"])
@@ -111,6 +114,36 @@ def _fingers(body,s,sign,curl):
         body.set(name,local=matrix(x=angle))
 
 
+def _hand_line(body,s,curl,amount):
+    """処理は開いた手の指先を前腕の延長に近づけます。指の曲げと腕の着点は保ちます。"""
+    if not np.any(amount):
+        return
+    from .kinematics import clamp_rotation,limits
+    sk=body.sk
+    hand=sk.roles[s+"_hand"]
+    elbow=sk.roles[s+"_forearm"]
+    chain=[b for b in sk.order if hand in branch(sk.bones,b)[:-1]]
+    fingers=[b for b in chain if re.search(r'middle|中指',b,re.I)]
+    end=fingers[-1] if fingers else hand
+    tail=sk.world.T@(np.asarray(sk.bones[end]["tail"])-sk.origin)
+    body.ensure(end)
+    tip=body.pos[end]+mv(body.delta[end],tail-sk.head[end])
+    v=tip-body.pos[hand]
+    axis=body.pos[hand]-body.pos[elbow]
+    rotation=Rotation.from_matrix(aim(v,axis)).as_rotvec()
+    angle=norm(rotation)
+    # 握った手と、前腕に対し大きく逆向きになった補助骨は方向推定から外します。
+    gain=amount*(1-smooth((curl-.185)/.415))*(1-smooth((angle-1.12)/.4))
+    gain*=np.minimum(1.,np.deg2rad(38.)/np.maximum(angle,1.e-8))
+    gain*=norm(v)>sk.leg*.014
+    correction=Rotation.from_rotvec(lowpass(gain[:,None]*rotation,.033,body.fps)).as_matrix()
+    basis=sk.axes[hand]
+    local=basis.T@T(body.inherited(hand))@correction@body.delta[hand]@basis
+    body.set(hand,local=clamp_rotation(local,limits(sk.bones[hand])))
+    for name in chain:
+        body.set(name,local=body.local.get(name))
+
+
 def _cloth(body,lo,beat,fields):
     sk=body.sk
     # 処理は腰から放射状に配置した衣装の骨を検出し、脚に近い方向を優先して開きます。
@@ -118,6 +151,12 @@ def _cloth(body,lo,beat,fields):
     pelvis=sk.roles["pelvis"]
     if not items:
         return
+    follow=sk.rig.get("options",{}).get("skirt_follow",0.)
+    knee_gain=sk.rig.get("options",{}).get("skirt_knee",0.)
+    if type(follow) not in (float,int) or not 0.<=follow<=1.8:
+        raise ValueError("担当者は skirt_follow に 0 から 1.8 の範囲で裾を開く強さを指定してください。")
+    if type(knee_gain) not in (float,int) or not 0.<=knee_gain<=1.3:
+        raise ValueError("担当者は skirt_knee に 0 から 1.3 の範囲で膝の上のひだを持ち上げる強さを指定してください。")
     hiprot=body.delta[pelvis]
     thighs=[]
     for s,sign in SIDES:
@@ -134,10 +173,26 @@ def _cloth(body,lo,beat,fields):
         w=np.clip(.5+radial[0]*.82,0.,1.)
         d=thighs[0]*w+thighs[1]*(1-w)
         out=d@radial
-        extra=np.maximum(out-.06,0.)*.67+.042
+        # 正面のひだは両脚の平均だけでは片膝を上げる動作に追い付かないため、手前の腿も参照します。
+        near=np.maximum(thighs[0]@radial,thighs[1]@radial)
+        out+=follow*.88*max(0.,1.-abs(radial[0])/.82)*(near-out)
+        extra=np.maximum(out-.06,0.)*(.67+.195*follow)+.042+.024*follow
         amplitude=lowpass(extra,.053,body.fps)
         flutter=.018*np.sin(np.pi*beat*2+radial[0])*fields["live"]
-        body.set(name,world=hiprot@matrix(x=radial[1]*amplitude,y=-radial[0]*amplitude,z=flutter))
+        bend=matrix(x=radial[1]*amplitude,y=-radial[0]*amplitude,z=flutter)
+        if knee_gain:
+            # 腰から見た腿の中点の方向に近いひだを選び、腿が水平に近づくときだけ持ち上げます。
+            strength=np.zeros(len(beat))
+            for (s,_),leg in zip(SIDES,thighs):
+                mid=leg*.255*sk.leg+(sk.point(s+"_thigh")-sk.pelvis)
+                mid[:,2]=0.
+                direct=unit(mid)@radial
+                angle=np.arccos(np.clip(-leg[:,2],-1.,1.))
+                strength=np.maximum(strength,np.maximum(0.,angle-.9)*smooth((direct-.24)/.5))
+            lift=knee_gain*lowpass(strength,.046,body.fps)
+            lift=np.minimum(lift,np.maximum(0.,1.48-amplitude))
+            bend=matrix(x=radial[1]*lift,y=-radial[0]*lift)@bend
+        body.set(name,world=hiprot@bend)
     for name in sk.order:
         if re.search(r'ribbon|リボン',name,re.I) and any(k in items for k in branch(sk.bones,name)):
             wobble=lowpass(.036*np.sin(np.pi*beat-.82)*fields["live"]-.15*lo["tilt"],.076,body.fps)
@@ -156,7 +211,10 @@ def _edit(body,edits,beats):
         base=from_quat(rotations[name]) if name in rotations else body.identity
         rot=base@Rotation.from_euler("xyz",v[:,None]*edit["degrees"],degrees=True).as_matrix()
         rotations[name]=to_quat(rot)
-    return reconstruct(body.sk,body.root,rotations,body.fps)
+    after=reconstruct(body.sk,body.root,rotations,body.fps)
+    for name,values in body.limited.items():
+        after.limited[name]=np.maximum(after.limited.get(name,0.),values)
+    return after
 
 
 def _pack(body,beats,planted,targets,plan,options):
@@ -164,15 +222,16 @@ def _pack(body,beats,planted,targets,plan,options):
     point=body.points()
     head=sk.roles["head"]
     tips={"face":point["head"]+mv(body.delta[head],[0.,-.049*sk.height,.053*sk.height])}
+    tips["look"]=point["head"]+mv(body.delta[head],[0.,-.1*sk.height,0.])
     for s,sign in SIDES:
         name=sk.roles[s+"_foot"]
         floor=sk.point(s+"_foot")[2]
         delta=body.delta[name]
         # 処理は靴底を近似する二点を足と同じ回転で動かします。
         toe=sk.point(s+"_toe")-sk.point(s+"_foot") if s+"_toe" in sk.roles else np.array([0.,-.145*sk.leg,0.])
-        front=max(.135*sk.leg,min(.265*sk.leg,-toe[1]+.034*sk.leg))
+        front,rear=levers(sk,s)
         tips[s+"_ball"]=point[s+"_foot"]+mv(delta,[toe[0],-front,-floor])
-        tips[s+"_heel"]=point[s+"_foot"]+mv(delta,[0.,.042*sk.leg,-floor])
+        tips[s+"_heel"]=point[s+"_foot"]+mv(delta,[0.,rear,-floor])
         hand=sk.roles[s+"_hand"]
         fingers=[b for b in sk.order if hand in branch(sk.bones,b)[:-1]
                  and re.search(r'middle|中指',b,re.I)]
@@ -183,31 +242,40 @@ def _pack(body,beats,planted,targets,plan,options):
         else:
             extension=unit(tail-sk.head[hand])*sum(sk.arms[s])*.295
             tips[s+"_tip"]=point[s+"_hand"]+mv(body.delta[hand],extension)
-    return dict(schema="astra.motion/1",fps=body.fps,frames=len(beats),rig=sk.rig,plan=plan,
+    result=dict(schema="astra.motion/1",fps=body.fps,frames=len(beats),rig=sk.rig,plan=plan,
                 plan_id=fingerprint(plan),settings=options,
                 beat=np.round(beats,7),root=np.round(body.root,8),
                 contact={s:planted[s].astype(int) for s,_ in SIDES},
                 positions={k:np.round(x,7) for k,x in {**point,**tips}.items()},
                 rotations={k:np.round(x,8) for k,x in body.rotations().items()},
                 targets={k:np.round(x,7) for k,x in targets.items()},
-                constraints={k:{"max_correction_deg":round(float(np.max(v)),3),
-                                "frame":int(np.argmax(v))+1} for k,v in body.limited.items()})
+                constraints={k:corrections.record(v) for k,v in body.limited.items()})
+    pivot=pivot_support(plan,np.round(beats,7),planted)
+    if pivot:
+        result["pivot"]=pivot
+    return result
 
 
-def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=True,reach=True,cloth=True,avoid=True,face_space=0.,extra_hem=0.,pace="adaptive"):
+def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=True,reach=True,cloth=True,avoid=True,face_space=0.,extra_hem=0.,pace="adaptive",arm_filter="adaptive"):
     validate_plan(plan)
     if support not in ("early","late","none") or curve not in ("phrase","linear","smooth"):
         raise ValueError("担当者は support と curve の選択肢を確認してください。")
     if not isinstance(pace,str) or pace not in PACING:
         raise ValueError(f"担当者は pace に {list(PACING)} から加減速の設定を指定してください。")
+    if arm_filter not in ("adaptive","shoulder","paired"):
+        raise ValueError("担当者は腕の回転補間 arm_filter に adaptive、shoulder、paired のいずれかを指定してください。")
     if not (0<=face_space<=.9 and 0<=extra_hem<=.3):
         raise ValueError("担当者は face_space に 0 から 0.9、extra_hem に 0 から 0.3 の範囲の値を指定してください。")
     sk=Skeleton(rig)
     sec,beat,rate=timeline(plan,fps)
     fields=layers(plan,beat,fps)
     lo=lower_body(plan,sk,beat,fps,fields,support=support)
+    apply_rolls(plan,sk,beat,lo)
+    prepare_landing(plan,sk,beat,lo)
     up=upper_body(plan,beat,rate,fps,fields,curve=curve,pace=pace)
+    turns=spin.prepare(plan,sk,beat,lo,up)
     root,hip=_root(sk,lo,fps,reach,pace)
+    launch(plan,sk,sec,beat,lo,root)
     body=Body(sk,root,fps)
     body.set(sk.roles["pelvis"],world=hip)
     _torso(body,lo,up,fields,beat,fps)
@@ -215,16 +283,19 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
     planned,goals=clearance.targets(body,up,avoid,face_space,extra_hem)
     for s,sign in SIDES:
         _leg(body,lo,s,sign)
-        targets[s+"_foot"]=lo["ankle"][s]
-        dest,tip,curl=arms(body,up,s,sign,goals[s],bounded=bounded)
+        adjustment=fit_leg(body,s)
+        targets[s+"_foot"]=lo["ankle"][s] if adjustment is None else lo["ankle"][s]+adjustment
+        dest,tip,curl=arms(body,up,s,sign,goals[s],bounded=bounded,arm_filter=arm_filter)
         targets[s+"_request"]=planned[s]
         targets[s+"_hand"]=dest
         _fingers(body,s,sign,curl)
+        _hand_line(body,s,curl,up["lines"][s])
     if cloth:
         _cloth(body,lo,beat,fields)
+    spin.rotate(body.complete(),targets,turns)
     body=_edit(body.complete(),plan.get("edits",[]),beat)
     settings=dict(support=support,curve=curve,bounded=bounded,reach=reach,cloth=cloth,avoid=avoid,
-                  face_space=face_space,extra_hem=extra_hem,pace=pace)
+                  face_space=face_space,extra_hem=extra_hem,pace=pace,arm_filter=arm_filter)
     return _pack(body,beat,lo["plant"],targets,plan,settings)
 
 
@@ -260,6 +331,19 @@ def validate_motion(motion):
     for key in "lr":
         if not check(motion["contact"][key],(n,)) or not np.isin(motion["contact"][key],[0,1]).all():
             raise ValueError("担当者は接地を表す contact に各フレームの 0 または 1 を指定してください。")
+    history=motion.get("constraints",{})
+    if not isinstance(history,dict) or history.keys()-sk.bones.keys():
+        raise ValueError("担当者は補正の対象となった骨の名前とリグを確認してください。")
+    for info in history.values():
+        if info is None:
+            raise ValueError("担当者は角度補正の記録がある動作を再生成してください。")
+        corrections.track(info,n)
+    pivot=motion.get("pivot",{})
+    expected=pivot_support(motion["plan"],np.asarray(motion["beat"]),motion["contact"])
+    if not isinstance(pivot,dict) or set(pivot)!=set(expected) or any(
+        not check(pivot[k],(n,)) or not np.array_equal(pivot[k],v) for k,v in expected.items()
+    ):
+        raise ValueError("接地点の指定と計画が一致しません。担当者は計画から動作を再生成してください。")
     return motion
 
 
@@ -273,8 +357,11 @@ def retarget(motion,rig):
     return out
 
 
-def refresh(motion):
+def refresh(motion,*,preserve_history=True):
     sk=Skeleton(motion["rig"])
     body=reconstruct(sk,motion["root"],motion["rotations"],motion["fps"])
-    return _pack(body,np.asarray(motion["beat"]),{s:np.asarray(a) for s,a in motion["contact"].items()},
+    result=_pack(body,np.asarray(motion["beat"]),{s:np.asarray(a) for s,a in motion["contact"].items()},
                  motion["targets"],motion["plan"],motion["settings"])
+    if preserve_history:
+        result["constraints"]=corrections.combine(motion.get("constraints",{}),result["constraints"],motion["frames"])
+    return result

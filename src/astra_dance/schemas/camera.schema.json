@@ -3,76 +3,30 @@
   "$id": "urn:astra-dance:camera:1",
   "description": "検査処理は各カットに映る代表点と画角から外れる区間を報告します。",
   "type": "object",
-  "required": [
-    "schema",
-    "motion_id",
-    "width",
-    "height",
-    "shots",
-    "issues",
-    "limits"
-  ],
+  "required": ["schema", "motion_id", "width", "height", "shots", "issues", "limits"],
   "properties": {
-    "schema": {
-      "const": "astra.camera/1"
-    },
-    "motion_id": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
-    },
-    "width": {
-      "type": "integer",
-      "minimum": 128
-    },
-    "height": {
-      "type": "integer",
-      "minimum": 128
-    },
-    "limits": {
-      "type": "string"
-    },
+    "schema": {"const": "astra.camera/1"},
+    "motion_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "width": {"type": "integer", "minimum": 128},
+    "height": {"type": "integer", "minimum": 128},
+    "limits": {"type": "string"},
     "shots": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": [
-          "mode",
-          "frames",
-          "beats",
-          "scale",
-          "visible",
-          "clipped",
-          "near_face"
-        ],
+        "required": ["mode", "frames", "beats", "scale", "visible", "clipped", "near_face"],
         "properties": {
-          "mode": {
-            "enum": [
-              "full",
-              "medium",
-              "portrait"
-            ]
-          },
-          "frames": {
-            "$ref": "#/$defs/frames"
-          },
-          "scale": {
-            "type": "number",
-            "minimum": 1
-          },
-          "visible": {
+          "mode": {"enum": ["full", "medium", "portrait"]},
+          "frames": {"$ref": "#/$defs/frames"},
+          "scale": {"type": "number", "minimum": 1},
+          "visible": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}},
+          "near_face": {"type": "array", "items": {"$ref": "#/$defs/frames"}},
+          "facing": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+          "near_face_parts": {
             "type": "object",
-            "additionalProperties": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
-            }
-          },
-          "near_face": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/frames"
-            }
+            "propertyNames": {"enum": ["l_hand", "l_forearm", "r_hand", "r_forearm"]},
+            "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/frames"}}
           }
         }
       }
@@ -81,32 +35,10 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "mode",
-          "frames",
-          "suggestion",
-          "code"
-        ],
-        "properties": {
-          "frames": {
-            "$ref": "#/$defs/frames"
-          },
-          "suggestion": {
-            "type": "string"
-          }
-        }
+        "required": ["mode", "frames", "suggestion", "code"],
+        "properties": {"frames": {"$ref": "#/$defs/frames"}, "suggestion": {"type": "string"}}
       }
     }
   },
-  "$defs": {
-    "frames": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
-      "items": {
-        "type": "integer",
-        "minimum": 1
-      }
-    }
-  }
+  "$defs": {"frames": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}}}
 }

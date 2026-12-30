@@ -60,7 +60,6 @@ def shape_distance(a,b):
 
 def speeds_and_recurrence(m,p,L):
     fps=m["fps"]
-    beat=np.asarray(m["beat"])
     n=m['frames']
     hands=np.stack([p[s+"_hand"]-p[s+"_upper_arm"] for s in 'lr'],axis=1)/L
     travel=np.mean([norm(np.diff(p[s+"_hand"],axis=0)) for s in "lr"],axis=0)/L
@@ -69,17 +68,25 @@ def speeds_and_recurrence(m,p,L):
     hand_speed=norm(np.gradient(relative,axis=0)).mean(axis=1)*fps
     torso_speed=derivative(p["pelvis"]/L,fps,1)
     keys=m["plan"]["hands"]
+    # 拍の列は前奏前の余白でも 0 を保ちます。処理は曲の初拍の実時刻を基準に区間の境界を求めます。
+    times=np.asarray(m["plan"]["score"]["times"])
+    tick=np.arange(len(times))
+    def frame_at(b):
+        return np.minimum(n,np.ceil(np.interp(b,tick,times)*fps-1e-8).astype(int))
+    music_start=int(frame_at(0))
     marks=[]
     for i,k in enumerate(keys):
-        if not k.get("accent") and k.get("hold",0.)<.22:
+        hold=k.get("hold",0.)
+        if hold<=0 or (not k.get("accent") and hold<.22):
             continue
         pos=k["beat"]
-        start=min(n-1,np.searchsorted(beat,pos))
-        stop=min(pos+k.get("hold",.2),keys[i+1]["beat"] if i+1<len(keys) else beat[-1])
-        end=max(start+1,np.searchsorted(beat,stop,side="right"))
+        stop=min(pos+hold,keys[i+1]["beat"] if i+1<len(keys) else len(times)-1)
+        start,end=frame_at([pos,stop])
+        if start>=end:
+            continue
         h=hand_speed[start:end]
         # 評価処理はその場面の通常速度と比較し、腕の相対速度が遅い最長の連続時間を記録します。
-        l,r=np.searchsorted(beat,[pos-1.,pos+1.])
+        l,r=frame_at([pos-1.,pos+1.])
         limit=max(.16,float(np.quantile(hand_speed[l:max(l+1,r)],.75))*.35)
         longest=max((b-a for a,b in runs(h<=limit)),default=0)
         marks.append(dict(beat=pos,frames=[int(start+1),int(end)],planned_s=round((end-start)/fps,4),
@@ -90,11 +97,11 @@ def speeds_and_recurrence(m,p,L):
     comparisons=[]
     for ph in m['plan']['phrases']:
         start,end=ph["start"],ph["end"]
-        l,r=np.searchsorted(beat,[start,end])
+        l,r=frame_at([start,end])
         if l>=r:
             continue
         section=speed[l:r]
-        shape=hands[np.minimum(n-1,np.searchsorted(beat,np.linspace(start,end,33,endpoint=False)))]
+        shape=hands[np.minimum(n-1,frame_at(np.linspace(start,end,33,endpoint=False)))]
         phase=(ph.get("theme",ph['role']),end-start)
         if phase not in themes:
             themes[phase]=(ph,shape)
@@ -109,8 +116,8 @@ def speeds_and_recurrence(m,p,L):
                  hip_height_span=round(float(np.ptp(p["pelvis"][l:r,2])/L),5),
                  face_yaw=ph["yaw"],steps=sum(int(np.count_nonzero(np.diff(np.asarray(m['contact'][s],int)[l:r])>0)) for s in "lr")))
     return dict(phrases=by_phrase,holds=marks,recurrence=comparisons,
-        hand_travel_legs=round(float(travel.sum()),5),
-        hand_speed_p50=qt(speed),hand_speed_p90=qt(speed,.9),
+        hand_travel_legs=round(float(travel[music_start:].sum()),5),
+        hand_speed_p50=qt(speed[music_start:]),hand_speed_p90=qt(speed[music_start:],.9),
         held_s=round(sum(z["held_s"] for z in marks),4),
         unique_motifs=len(set(ph["motif"] for ph in by_phrase)))
 
@@ -122,9 +129,15 @@ def timing(m,p,L):
     departures=[]
     landings=[]
     for s in 'lr':
-        manual=np.asarray([step["beat"] for step in m["plan"].get("footprints",[]) if step["side"]==s])
+        manual=np.asarray(sorted([step["beat"] for step in m["plan"].get("footprints",[]) if step["side"]==s]
+                                 +[jump["beat"]+(jump.get("delay",0.) if jump.get("trail")==s else 0.)
+                                   for jump in m["plan"].get("jumps",[])]
+                                 +[q["beat"]+q.get("duration",2.5)+.81*q.get("recover",.85)
+                                   for q in m["plan"].get("spins",[]) if q["side"]!=s]))
         mask=np.asarray(m["contact"][s],bool)
         z=(p[s+"_foot"][:,2]-p[s+"_foot"][0,2])/L
+        if s in m.get("pivot",{}):
+            z=np.minimum(p[s+"_ball"][:,2],p[s+"_heel"][:,2])/L
         opposite="r" if s=="l" else "l"
         for a,b in runs(~mask):
             if b>=len(mask) or a==0:
@@ -145,6 +158,8 @@ def timing(m,p,L):
             if idx<len(manual) and manual[idx]<=beat[b]+1.e-7:
                 anchor=manual[idx]
             landings.append(beat[j]-anchor)
+            if not m["contact"][opposite][peak]:
+                continue
             l=max(0,a-round(.13*fps))
             q=p[opposite+"_foot"][a,:2]
             hip=p['pelvis'][[l,a],:2]
