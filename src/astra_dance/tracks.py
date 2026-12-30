@@ -278,7 +278,13 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early",calibration=None):
         peak=mark.get("apex",.5)
         # 遊脚は apex で最高点を通ります。時刻の変換は頂点の前後で速度を連続に保ちます。
         u=t*(1-peak)/(peak+t*(1.-2.*peak))
-        arch=16*u*u*(1.-u)**2
+        if any(mark.get("roll",())):
+            # 二つの三次式が、床での速度と加速度をゼロに保ったまま、頂点で速度をゼロにします。
+            x=2.*np.minimum(u,1.-u)
+            point=0.18
+            arch=(x**3-np.maximum(x-point,0.)**3/(1.-point)**2)/point
+        else:
+            arch=16*u*u*(1.-u)**2
         feet[s][k]=v+(d-v)*w[:,None]
         feet[s][k,:2]+=extra*arch[:,None]
         # 処理器は着地後の位置を次の離地まで保存します。

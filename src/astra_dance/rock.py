@@ -60,6 +60,16 @@ def _check_planted(side, start, stop, steps):
             raise ValueError(f"担当者は {start:g}〜{stop:g} 拍の {side} のかかと上げを、同じ足の離地、着地、足の傾きが重ならない時間に移してください。")
 
 
+def rock_times(step):
+    """処理は足を傾ける時間を離地前と着地後の拍数に分けます。"""
+    span=step.get("rock",.26)
+    if not isinstance(span,list):
+        return span,span
+    if len(span)!=2:
+        raise ValueError("担当者は rock に共通の拍数を指定するか、離地前と着地後の拍数を順に指定してください。")
+    return span
+
+
 def validate_heel_lifts(plan, n):
     """検証処理は、つま先が床に残る間のかかと上げと離着地の傾きを分離します。"""
     from .plan import _number
@@ -73,9 +83,9 @@ def validate_heel_lifts(plan, n):
     for step in plan.get("footprints", []):
         end = step["beat"]
         first, final = step.get("roll", [0, 0])
-        span = step.get("rock", .26)
-        busy.append((step["side"], end - step.get("air", .6) - (span if first else 0),
-                     end + (span if final else 0)))
+        before, after = rock_times(step)
+        busy.append((step["side"], end - step.get("air", .6) - (before if first else 0),
+                     end + (after if final else 0)))
     for jump in plan.get("jumps", []):
         end = jump["beat"]
         busy.extend((s, end - jump.get("air", .34) - jump.get("prepare", .78),
@@ -117,8 +127,8 @@ def _events(plan):
         first,last=step["roll"]
         b=step["beat"]
         a=b-step.get("air",.6)
-        duration=step.get("rock",.26)
-        yield step["side"],a,b,duration,duration,first,last
+        before,after=rock_times(step)
+        yield step["side"],a,b,before,after,first,last
     for q in plan.get("jumps",[]):
         peak=q.get("roll",0.)
         if peak:
@@ -184,6 +194,20 @@ def apply_rolls(plan,sk,beat,lo):
         # 処理は回転の前後で同じ足裏の点を床に保つ並進を、足の向きに合わせて加えます。
         radius=np.where(angle>=0.,front,-back)
         forward=radius*(1-np.cos(angle))+floor*np.sin(angle)
+        # 離地時と着地時で支点が反転する場合、処理は空中で足裏が水平になる付近の高さを補います。
+        for step in plan.get("footprints",[]):
+            start,end=step.get("roll",[0.,0.])
+            if step["side"]!=s or start*end>=0.:
+                continue
+            limit=.7*np.sin(np.deg2rad(min(abs(start),abs(end))))
+            if limit<=1.e-9:
+                continue
+            b=step["beat"]
+            k=slice(*np.searchsorted(beat,[b-step.get("air",.6),b]))
+            u=np.minimum(1.,np.abs(np.sin(angle[k]))/limit)
+            lift=(front+back)*limit*(1.-u)**3*(3.+u)/16.
+            lo["ankle"][s][k,2]+=lift
+            forward[k]+=lift*np.tan(.5*angle[k])
         yaw=lo["foot_yaw"][s]
         lo["ankle"][s][:,:2]+=forward[:,None]*np.column_stack([np.sin(yaw),-np.cos(yaw)])
         lo["ankle"][s][:,2]+=radius*np.sin(angle)-floor*(1-np.cos(angle))

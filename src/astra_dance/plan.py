@@ -99,7 +99,7 @@ def validate_plan(plan):
     from .camera import validate_shots
     from .expression import validate_expression
     from .jump import validate_jumps
-    from .rock import validate_heel_lifts
+    from .rock import rock_times, validate_heel_lifts
     from .spin import validate_spins
     if not isinstance(plan,dict) or plan.get("schema")!="astra.plan/1":
         raise ValueError("計画器が形式を識別できません。担当者は astra.plan/1 のデータを指定してください。")
@@ -194,8 +194,10 @@ def validate_plan(plan):
             first,final=step["roll"]
             _number(first,-18.,32.,"roll")
             _number(final,-18.,32.,"roll")
-            span=_number(step.get("rock",.26),.12,1.,"rock")
-            if (first and t-duration<span-1.e-7) or (final and t+span>n+1.e-7):
+            before,after=rock_times(step)
+            _number(before,.12,1.,"rock")
+            _number(after,.12,1.,"rock")
+            if (first and t-duration<before-1.e-7) or (final and t+after>n+1.e-7):
                 raise ValueError(f"担当者は {t} 拍の足の傾きの開始から終了までを曲の中に収めてください。")
         index=section_index(plan,t-1e-7)
         if t>=n or t-duration<max(last,phrases[index]["start"])-1e-7:

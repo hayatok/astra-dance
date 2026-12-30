@@ -152,7 +152,13 @@
           "minItems": 2,
           "maxItems": 2
         },
-        "rock": {"type": "number", "minimum": 0.12, "maximum": 1.0}
+        "rock": {
+          "oneOf": [
+            {"type": "number", "minimum": 0.12, "maximum": 1.0},
+            {"type": "array", "minItems": 2, "maxItems": 2,
+             "items": {"type": "number", "minimum": 0.12, "maximum": 1.0}}
+          ]
+        }
       },
       "dependentRequired": {"rock": ["roll"]}
     },
