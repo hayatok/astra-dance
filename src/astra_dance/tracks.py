@@ -86,17 +86,32 @@ def layers(plan,beats,fps):
     return fields
 
 
-def _landings(plan,sk):
+def _landings(plan,sk,calibration=None):
+    from .spin import align_spans, travel_step
     L=sk.leg
     radius=plan.get('stage_radius',1.6)
     base=np.clip((sk.point("l_thigh")[0]-sk.point("r_thigh")[0])/(2*L)+.057,.142,.24)
     start={s:np.array([sgn*base,0.,0.]) for s,sgn in SIDES}
     if "stance" in plan:
         start={s:np.array([x,-front,np.deg2rad(yaw)]) for s,(x,front,yaw) in plan["stance"].items()}
+    calibration=calibration or {}
+    adjusted=align_spans(plan,sk,start,calibration)
     current={k:x.copy() for k,x in start.items()}
+    # 処理は足跡の指定を舞台上の座標で受け取ります。移動旋回の変位だけを後で全身に加えます。
+    traveling=iter(q for q in plan.get("spins",[]) if q.get("mode")=="travel")
+    pending=next(traveling,None)
+    offset=np.zeros(2)
+    def advance(until):
+        nonlocal pending
+        while pending and pending["beat"]<=until:
+            offset[:]+=travel_step(sk,current,pending,calibration)
+            if any(np.linalg.norm(v[:2]+offset)>radius+1.e-6 for v in current.values()):
+                raise ValueError(f"移動旋回後の足が舞台の外へ出ます。担当者は {pending['beat']} 拍の前に両足の幅を狭めるか、開始位置を変えてください。")
+            pending=next(traveling,None)
     center=.5*(start["l"]+start["r"])[:2]
     events=[]
     for p in plan["phrases"]:
+        advance(p["start"])
         step=p["footwork"]
         energy=p['energy']
         lead=1 if p["lead"]=="l" else -1
@@ -107,7 +122,11 @@ def _landings(plan,sk):
                 s=q["side"]
                 other="r" if s=="l" else "l"
                 b=q["beat"]
+                advance(b)
                 d=np.array([q["x"],-q["front"],np.deg2rad(q.get("yaw",0.))])
+                if (s,b) in adjusted:
+                    d=adjusted[s,b].copy()
+                d[:2]-=offset
                 gap=d[:2]-current[other][:2]
                 if np.linalg.norm(gap)>1.12 or np.linalg.norm(gap)<.125:
                     raise ValueError(f"指定の {b} 拍で両足の間隔が想定範囲を外れます。担当者は足の間隔を脚長の 0.125 倍から 1.12 倍の範囲にしてください。")
@@ -118,13 +137,15 @@ def _landings(plan,sk):
             continue
         if step in ("still","sway"):
             continue
+        if pending and pending["beat"]<p["end"]:
+            raise ValueError("担当者は移動旋回を含むフレーズの足運びを明示するか、footwork を sway に設定してください。")
         move=np.array(p.get("travel",[0.,0.]),float)
         if step=="travel" and not np.any(move):
             move=[lead*.34,.10]
         goal=center+np.array(move)*[1.,-1.]
-        rad=float(np.linalg.norm(goal))
+        rad=float(np.linalg.norm(goal+offset))
         if rad>radius-base:
-            goal*=max(.0,radius-base)/rad
+            goal=(goal+offset)*(max(.0,radius-base)/rad)-offset
         n=p["end"]-p["start"]
         for i in range(n):
             if step=="wide" and i>=2:
@@ -184,8 +205,8 @@ def _landings(plan,sk):
             theta=np.deg2rad(np.clip(turn,-70,70))
             rot=np.array([[np.cos(theta),-np.sin(theta)],[np.sin(theta),np.cos(theta)]])
             dest=np.r_[pos+rot@np.array([x,y]),theta]
-            if np.linalg.norm(dest[:2])>radius:
-                dest[:2]*=radius/np.linalg.norm(dest[:2])
+            if np.linalg.norm(dest[:2]+offset)>radius:
+                dest[:2]=(dest[:2]+offset)*(radius/np.linalg.norm(dest[:2]+offset))-offset
             s="l" if side==1 else "r"
             stance="r" if side==1 else "l"
             gap=(dest[:2]-current[stance][:2])*side
@@ -200,12 +221,13 @@ def _landings(plan,sk):
             events.append((s,beat-air,beat,current[s].copy(),dest.copy(),height,swing))
             current[s]=dest
         center=goal
+    advance(plan["phrases"][-1]["end"])
     return start,events
 
 
-def lower_body(plan,sk,beat,fps,fields,*,support="early"):
+def lower_body(plan,sk,beat,fps,fields,*,support="early",calibration=None):
     L=sk.leg
-    start,events=_landings(plan,sk)
+    start,events=_landings(plan,sk,calibration)
     count=len(beat)
     feet={s:np.tile(start[s],(count,1)) for s,_ in SIDES}
     planted={s:np.ones(count,dtype=bool) for s,_ in SIDES}
@@ -297,7 +319,7 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
         xy=feet[s][:,:2]*L
         z=sk.point(s+'_foot')[2]+lift[s]*L
         ankle[s]=np.column_stack([xy,z])
-    return dict(ankle=ankle,plant=planted,foot_yaw={s:f[:,2] for s,f in feet.items()},foot_pitch=bend,
+    return dict(ankle=ankle,plant=planted,calibration=calibration or {},foot_yaw={s:f[:,2] for s,f in feet.items()},foot_pitch=bend,
                 hip_xy=L*ctr[:,:2],hip_lower=L*depression,yaw=yaw,pitch=pitch,tilt=tilt,events=events,
                 heading=np.deg2rad(pose["heading"]),knee_plane=pose["knee_plane"])
 

@@ -301,24 +301,34 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
     sk=Skeleton(rig)
     sec,beat,rate=timeline(plan,fps)
     fields=layers(plan,beat,fps)
-    lo=lower_body(plan,sk,beat,fps,fields,support=support)
-    apply_rolls(plan,sk,beat,lo)
-    prepare_landing(plan,sk,beat,lo)
     up=upper_body(plan,beat,rate,fps,fields,curve=curve,pace=pace)
-    turns=spin.prepare(plan,sk,beat,lo,up)
-    root,hip=_root(sk,lo,fps,reach,pace)
-    launch(plan,sk,sec,beat,lo,root)
-    body=Body(sk,root,fps)
-    body.set(sk.roles["pelvis"],world=hip)
+    gaze=up["gaze"].copy()
+    calibration={}
+    # 足裏の補正が一周後の移動量を変えるときだけ、処理は補正した支点で直前の二歩と次の着地を解き直します。
+    for _ in range(4):
+        lo=lower_body(plan,sk,beat,fps,fields,support=support,calibration=calibration)
+        apply_rolls(plan,sk,beat,lo)
+        prepare_landing(plan,sk,beat,lo)
+        up["gaze"]=gaze.copy()
+        turns=spin.prepare(plan,sk,beat,lo,up)
+        before=spin.travel_axes(plan,turns)
+        root,hip=_root(sk,lo,fps,reach,pace)
+        launch(plan,sk,sec,beat,lo,root)
+        body=Body(sk,root,fps)
+        body.set(sk.roles["pelvis"],world=hip)
+        pivots=pivot_support(plan,np.round(beat,7),lo["plant"])
+        targets={}
+        for s,sign in SIDES:
+            _leg(body,lo,s,sign)
+            supported=[event[s] for event in turns if s in event]
+            adjustment=fit_leg(body,s,planted=lo["plant"][s],pivot=pivots.get(s),turns=supported)
+            targets[s+"_foot"]=lo["ankle"][s] if adjustment is None else lo["ankle"][s]+adjustment
+        calibration,error=spin.measure(before,spin.travel_axes(plan,turns),calibration,sk.leg)
+        if error < .00005:
+            break
     _torso(body,lo,up,fields,beat,fps)
-    targets={}
     planned,goals=clearance.targets(body,up,avoid,face_space,extra_hem)
-    pivots=pivot_support(plan,np.round(beat,7),lo["plant"])
     for s,sign in SIDES:
-        _leg(body,lo,s,sign)
-        supported=[turn for event,turn in zip(plan.get("spins",[]),turns) if event["side"]==s]
-        adjustment=fit_leg(body,s,planted=lo["plant"][s],pivot=pivots.get(s),turns=supported)
-        targets[s+"_foot"]=lo["ankle"][s] if adjustment is None else lo["ankle"][s]+adjustment
         dest,tip,curl=arms(body,up,s,sign,goals[s],bounded=bounded,arm_filter=arm_filter)
         targets[s+"_request"]=planned[s]
         targets[s+"_hand"]=dest

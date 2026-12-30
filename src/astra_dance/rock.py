@@ -108,7 +108,9 @@ def _events(plan):
     for turn in plan.get("spins",[]):
         roll=turn.get("roll",18.)
         a=turn["beat"]
-        yield turn["side"],a,a+turn.get("duration",2.5),turn.get("prepare",.8)*.8,turn.get("recover",.85)*.8,roll,roll
+        sides="lr" if turn.get("mode")=="travel" else turn["side"]
+        for side in sides:
+            yield side,a,a+turn.get("duration",2.5),turn.get("prepare",.8)*.8,turn.get("recover",.85)*.8,roll,roll
     for step in plan.get("footprints",[]):
         if "roll" not in step:
             continue

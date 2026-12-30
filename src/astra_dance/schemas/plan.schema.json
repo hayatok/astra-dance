@@ -398,7 +398,14 @@
     "spin": {
       "type": "object",
       "required": ["beat", "side"],
+      "allOf": [{
+        "if": {"required":["mode"], "properties":{"mode":{"const":"travel"}}},
+        "then": {"not":{"required":["pitch"]}, "properties":{"height":{"minimum":0.025, "maximum":0.24}}},
+        "else": {"not":{"required":["pivot_span"]}, "properties":{"height":{"minimum":0.09, "maximum":0.48}}}
+      }],
       "properties": {
+        "mode": {"enum": ["single", "travel"]},
+        "pivot_span": {"type": "number", "minimum": 0.14, "maximum": 0.52},
         "beat": {"type": "number", "minimum": 0},
         "side": {"enum": ["l", "r"]},
         "duration": {"type": "number", "minimum": 0.9, "maximum": 6},
@@ -406,7 +413,7 @@
         "recover": {"type": "number", "minimum": 0.4, "maximum": 1.8},
         "spot": {"type": "number", "minimum": 0, "maximum": 1},
         "roll": {"type": "number", "minimum": 6, "maximum": 28},
-        "height": {"type": "number", "minimum": 0.09, "maximum": 0.48},
+        "height": {"type": "number", "minimum": 0.025, "maximum": 0.48},
         "pitch": {"type": "number", "minimum": 0, "maximum": 42},
         "direction": {"enum": [-1, 1]}
       },
