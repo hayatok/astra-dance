@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from copy import deepcopy
+from itertools import product
 
 import numpy as np
 from scipy.ndimage import maximum_filter1d
@@ -24,6 +25,8 @@ from .tracks import layers, lower_body, timeline
 _SCHEMA = "astra.support-edits/1"
 _PLANTED = 0.0005
 _SWING = 0.003
+_MIN_GAIN = 0.005
+_MAX_REMAINING = 0.92
 _RULES = {
     "inset": ("footprints", 0.058, -0.08, 0.16, 0.060),
     "transfer": ("footprints", 0.44, 0.25, 0.70, 0.135),
@@ -117,6 +120,46 @@ def _fields(m, start, end, peaks):
                 )
             )
     return selected
+
+
+def _nearby_short(m, bounds, report):
+    """処理は範囲全体の最大値を十分に下げるために調整が必要な、近くの短い逸脱を返します。"""
+    a, b = bounds
+    short = [(i - 1, j) for i, j in report["short_peaks"] if a < i and j <= b]
+    if not short:
+        return []
+    focus = [
+        m["beat"][r["peak_frame"] - 1]
+        for r in report["reviews"]
+        if a < r["frames"][0] and r["frames"][1] <= b
+    ]
+    if not focus:
+        return []
+    floor, usable = (report["trace"][k] for k in ("floor", "usable"))
+    peak = max(floor[i] for i in range(a, b) if usable[i])
+    nearby = []
+    for i, j in short:
+        f = max(range(i, j), key=floor.__getitem__)
+        if floor[f] > peak - _MIN_GAIN and min(abs(m["beat"][f] - beat) for beat in focus) <= 2.0:
+            nearby.append((f, i, j))
+    return nearby
+
+
+def _paired_steps(priority, lower, upper):
+    """処理は二つの時刻で支えの推定位置を足元に近づける指示を組み合わせます。"""
+    capacity = np.where(priority < 0.0, -priority * upper, -priority * lower)
+    choices = np.argsort(-capacity, axis=1)[:, :4]
+    for pair in product(*choices):
+        strongest = pair == tuple(choices[:, 0])
+        for factor in (2, 3) if strongest else (3,):
+            params = np.zeros(len(lower))
+            for row, col in zip(priority, pair):
+                # 二つ目の時刻では、処理は最初の変更で生じる移動を差し引きます。
+                remaining = factor * _MIN_GAIN + row @ params
+                if remaining > 0 and abs(row[col]) > 0.0005:
+                    params[col] = np.clip(params[col] - remaining / row[col], lower[col], upper[col])
+            if np.max(priority @ params) <= -_MIN_GAIN:
+                yield strongest, params
 
 
 def _edited(plan, edits):
@@ -250,6 +293,15 @@ def _trials(m, bounds, model, report):
     peaks = np.array([v["peak_frame"] - 1 - a for v in report["reviews"] if a < v["peak_frame"] <= b])
     outward = excess[peaks] / np.maximum(base[peaks, None], 0.001)
     influence = np.einsum("ij,ijk->ik", outward, response[peaks])
+    joint = _nearby_short(m, bounds, report)
+    if joint:
+        focus = [
+            r["peak_frame"] - 1 - a for r in report["reviews"] if a < r["frames"][0] and r["frames"][1] <= b
+        ]
+        short = [f - a for f, _, _ in joint]
+        pair = [max(indices, key=floor.__getitem__) for indices in (focus, short)]
+        axes = excess[pair] / np.maximum(base[pair, None], 0.001)
+        priority = np.einsum("ij,ijk->ik", axes, response[pair])
 
     def add(x):
         params = np.clip(x, lower, upper)
@@ -281,7 +333,10 @@ def _trials(m, bounds, model, report):
         penalty = float(np.linalg.norm(design @ params - rhs)) + 0.002 * len(changes)
         # 処理は複数の区間に指摘があるときに、ある区間だけを悪化させる案の順位を下げます。
         penalty += 6.0 * float(np.maximum(influence @ params, 0.0).sum())
+        if joint:
+            penalty += 12.0 * float(np.maximum(priority @ params + _MIN_GAIN, 0.0).sum())
         tried[key] = (penalty, changes, params)
+        return changes, predicted
 
     groups = [np.ones(cols, bool)]
     for track in ("footprints", "body"):
@@ -332,6 +387,26 @@ def _trials(m, bounds, model, report):
                         candidate = pair.copy()
                         candidate[idx] = -np.sign(influence[at, idx]) * max(0.04, 0.003 / variables[idx][-1])
                         add(candidate)
+    # 処理は少数の指示で済む案と、移動幅や速さの変化を抑えた案を選びます。
+    paired = []
+    if joint:
+        alternatives = []
+        for strongest, params in _paired_steps(priority, lower, upper):
+            proposal = add(params)
+            if not proposal:
+                continue
+            changes, predicted = proposal
+            if strongest:
+                paired.append(changes)
+                continue
+            before, after = reference[0], _trajectory(predicted, scopes[0], m["fps"])
+            cost = sum(
+                abs(after[k] - before[k]) / max(0.12, before[k])
+                for k in ("width_legs", "depth_legs", "path_legs", "speed_legs_s")
+            )
+            alternatives.append((cost, changes))
+        if alternatives:
+            paired.insert(0, min(alternatives, key=lambda item: item[0])[1])
     ordered = [edits for _, edits, _ in sorted(tried.values(), key=lambda pair: pair[0])]
     # 処理は複数の指示を変える上位案とともに、少数の指示で済む案も試します。
     result = []
@@ -339,6 +414,12 @@ def _trials(m, bounds, model, report):
         first = next((x for x in ordered if low <= len(x) <= high and x not in result), None)
         if first:
             result.append(first)
+    if paired:
+        result = (
+            result[:1]
+            + [x for x in paired if x not in result[:1]]
+            + [x for x in result[1:] if x not in paired]
+        )
     return result + [x for x in ordered if x not in result]
 
 
@@ -350,6 +431,8 @@ def _windows(m, bounds, report):
         i, j = event["frames"]
         if a < event["peak_frame"] <= b:
             windows.append((max(a, i - 1 - margin), min(b, j + margin)))
+    for _, i, j in _nearby_short(m, bounds, report):
+        windows.append((max(a, i - margin), min(b, j + margin)))
     return windows
 
 
@@ -516,16 +599,44 @@ def _verify(m, q, bounds, report, baseline, leg, height):
             return "extra", None
     old, new = _measure(report, bounds), _measure(checked, bounds)
     if (
-        new["lower_peak_legs"] > old["lower_peak_legs"] - 0.005
-        or new["excess_sum_legs"] > old["excess_sum_legs"] * 0.92
+        new["lower_peak_legs"] > old["lower_peak_legs"] - _MIN_GAIN
+        or new["excess_sum_legs"] > old["excess_sum_legs"] * _MAX_REMAINING
         or new["nominal_peak_legs"] > old["nominal_peak_legs"] + 0.0001
     ):
         return "weak", None
+    joint = _nearby_short(m, bounds, report)
+    if joint:
+        # 処理は短い逸脱だけを減らす案を除くため、元の継続区間でも改善の幅を確認します。
+        focus = np.zeros_like(usable)
+        for event in report["reviews"]:
+            i, j = event["frames"]
+            if a < i and j <= b:
+                focus[i - 1 : j] = True
+        previous = np.maximum(oldfloor[focus] - threshold, 0.0).sum()
+        current = np.maximum(newfloor[focus] - threshold, 0.0).sum()
+        if newfloor[focus].max() > oldfloor[focus].max() - _MIN_GAIN or current > previous * _MAX_REMAINING:
+            return "weak", None
+        for i, j in report["short_peaks"]:
+            if a < j and i <= b and np.any(newfloor[i - 1 : j] > oldfloor[i - 1 : j] + 1.0e-5):
+                return "extra", None
     issues = evaluate(q)["issues"]
     if _regression(baseline, issues):
         return "quality", None
     preserve["windows"] = examples
     notes = ["処理は指定範囲外の骨の回転、位置、目標、接地の記録が変わらないことを確認しました。"]
+    if joint:
+        notes.append(
+            f"処理は短い逸脱も考慮しました。元の継続区間で逸脱の下限の最大値は脚長の "
+            f"{oldfloor[focus].max():.5f} 倍から {newfloor[focus].max():.5f} 倍に下がりました。"
+            "担当者は preservation.windows の末尾に記録した短い逸脱の前後の動きも確認してください。"
+        )
+        before, after = examples[0]["before"], examples[0]["after"]
+        axis = "width_legs" if before["width_legs"] >= before["depth_legs"] else "depth_legs"
+        direction = "左右" if axis == "width_legs" else "前後"
+        notes.append(
+            f"指定範囲で腰の{direction}幅は調整前に脚長の {before[axis]:.5f} 倍、調整後に {after[axis]:.5f} 倍でした。"
+            f"腰の水平速度の最大値は調整前に毎秒脚長の {before['speed_legs_s']:.5f} 倍、調整後に {after['speed_legs_s']:.5f} 倍でした。"
+        )
     if issues:
         notes.append(
             "通常の検査では既存の問題が残りました。担当者は remaining_issues と適用後の evaluate の指摘を確認してください。"
@@ -624,6 +735,10 @@ def propose_support(motion, *, start_beat, end_beat, height_m=None, limit=3):
         return stop(
             "処理は候補付近に変更できる足か腰の指示を見つけませんでした。担当者は着地点か腰の移動を計画に明記してください。"
         )
+    joint = _nearby_short(motion, bounds, report)
+    if joint:
+        other = _fields(motion, start_beat, end_beat, [motion["beat"][f] for f, _, _ in joint])
+        variables.extend(x for x in other if x not in variables)
     model = _linear_model(motion, bounds, variables, report)
     if model is None:
         return stop(
