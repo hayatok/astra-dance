@@ -145,6 +145,10 @@ def _parser():
         op(a)
     a=cmd("inspect-rig","解析器は対象モデルの骨、制約、各部の対応を測定します。")
     model(a); mapping(a); blender(a)
+    a=cmd("measure-legs","計測処理は Blender で左右の脚と靴の表面の代表点とウェイトを記録します。")
+    model(a)
+    file(a,"rig","担当者は同じモデルを inspect-rig で調べた結果の JSON を指定します。")
+    blender(a,log=False)
     a=cmd("analyze-music","解析器はローカル音源または BPM と拍数から拍時刻表を作ります。")
     music(a)
     a=cmd("analyze-reference","解析器はローカルの実演映像から、指定区間の関節の速度や信頼指標を集計します。")
@@ -184,6 +188,28 @@ def _parser():
     a.add_argument("--thresholds",type=Path,help="担当者はしきい値を変更する JSON を指定します。")
     a.add_argument("--loop",action="store_true",help="処理は最後と最初のフレームの位置を比較します。")
     a.add_argument("--audit",type=Path,help="担当者は同じ動作に対する audit-mesh の結果を指定します。")
+    a=cmd("inspect-support","処理は重心の速度変化と足の接触の情報から、踏み替えの前後に見直す区間を推定します。")
+    motion(a)
+    a.add_argument("--height-m",type=float,help="担当者はモデルの実寸に対応する身長をメートル単位で指定できます。")
+    a.add_argument("--details",action="store_true",help="処理は各フレームの推定値を結果ファイルに追加します。")
+    a=cmd("propose-support","処理は指定した拍の範囲で支持脚へ腰を移動する時刻や位置の変更を試し、再生成して評価した案を返します。")
+    motion(a)
+    a.add_argument("--start",type=float,required=True,help="担当者は修正を許す区間の開始拍を 0 から数えて指定します。")
+    a.add_argument("--end",type=float,required=True,help="担当者は区間の終了拍を指定します。")
+    a.add_argument("--height-m",type=float,help="担当者はモデルの実寸に対応する身長をメートル単位で指定できます。")
+    a.add_argument("--limit",type=int,default=3,help="担当者は返す候補の上限を 1 から 3 で指定します。")
+    a=cmd("apply-support","処理は propose-support で選んだ案を元の動作に適用して新しい動作を保存します。")
+    motion(a)
+    file(a,"proposal","担当者は元の動作に対して propose-support で作った提案を指定します。")
+    a.add_argument("--candidate",type=int,default=1,help="担当者は適用する案の番号を 1 から数えて指定します。")
+    a=cmd("audit-legs","処理は Blender で指定したモデルを動かし、左右の脚と靴の表面が交差するフレームを検査します。")
+    motion(a); model(a); frames(a,False); blender(a,log=False)
+    a=cmd("inspect-legs","処理は左右の脚と靴が互いに重なる可能性がある区間を三次元の距離から推定します。")
+    motion(a)
+    a.add_argument("--dimensions",type=Path,help="担当者は必要に応じて measure-legs の結果を指定します。")
+    depth=a.add_mutually_exclusive_group()
+    depth.add_argument("--limit",type=int,default=8,help="担当者は確認する区間の数を指定します。既定値は 8 件です。")
+    depth.add_argument("--all",action="store_true",help="処理は検出した全区間を出力します。")
     for name,description in (
         ("study-shape","処理は正面での全身の広がり、左右の差、腕と脚の使い分け、静止と加速の候補時刻を測定します。"),
         ("study-music","処理は身体の動きが音や拍より先行する時間と遅れる時間を、計画した時刻と分けて調べます。"),
@@ -214,6 +240,13 @@ def _parser():
     file(a,"after","担当者は変更後の動作か評価を指定します。")
     a=cmd("check-camera","処理は撮影計画を使って、手足の見切れと顔への重なりを検査します。",False)
     motion(a);dimensions(a)
+    a=cmd("design-shots","撮影計画器は視線、腕と脚の見え方、動作の区切りを考慮して撮影方向と切り替えを提案します。")
+    motion(a)
+    dimensions(a)
+    source=a.add_mutually_exclusive_group()
+    source.add_argument("--brief",type=Path,help="担当者は強調したい部分と切り替えの頻度を JSON で指定します。")
+    source.add_argument("--proposal",type=Path,help="処理は前の提案で編集した shots を、提案に保存した画面の寸法で再評価します。")
+    a.add_argument("--motion-out",type=Path,help="処理は身体の動きを保ち、撮影計画を適用した新しい動作も保存します。")
     a=cmd("fit-camera","処理は複数の動作を同じ身長比と画角で比較する固定カメラの設定を作成します。")
     a.add_argument("motions",type=Path,nargs="+",help="担当者は比較する動作の JSON を指定してください。")
     a.add_argument("--view",choices=["front","three","side","back"],default="front",help="担当者は全員を撮影する方向を一つ指定してください。")
@@ -400,6 +433,10 @@ def dispatch(a):
     if c=="inspect-rig":
         r=_inspect(a)
         return _save(a,r,_rig_info(r))
+    if c=="measure-legs":
+        from .leg_space import leg_dimensions
+        result=leg_dimensions(a.model,_object(a.rig,"rig"),blender=a.blender)
+        return _save(a,result,dict(schema=result["schema"],rig_id=result["rig_id"]))
     if c=="analyze-music":
         s=_score(a)
         analysis=dict(s.get("analysis") or {})
@@ -436,6 +473,22 @@ def dispatch(a):
         result=quality.compare(_object(a.before),_object(a.after))
         return _save(a,result,{k:v for k,v in result.items() if k not in ("schema","change")})
     m=_object(a.motion,"motion")
+    if c=="design-shots":
+        from .shot_design import design_shots,reassess_shots,apply_shots
+        if a.motion_out:
+            if a.motion_out.resolve()==a.out.resolve():
+                raise ValueError("担当者は撮影計画と適用後の動作に異なる保存先を指定してください。")
+            available(a.motion_out)
+        if a.proposal:
+            result=reassess_shots(m,_object(a.proposal))
+        else:
+            result=design_shots(m,a.width,a.height,brief=_object(a.brief))
+        info={k:result.get(k) for k in ("before","after","warnings","width","height")}
+        if a.motion_out:
+            edited=apply_shots(m,result)
+            write(a.motion_out,edited,pretty=False)
+            info["motion_out"]=str(a.motion_out)
+        return _save(a,result,info)
     if c=="study-music":
         from .musicality import musicality
         result=musicality(m,a.audio,start=a.start,end=a.end,limit=a.limit)
@@ -451,6 +504,30 @@ def dispatch(a):
     if c=="evaluate":
         r=quality.evaluate(m,thresholds=_object(a.thresholds),loop=a.loop,audit=_object(a.audit))
         return _save(a,r,dict(**r['summary'],motion_id=r['motion_id']))
+    if c=="inspect-legs":
+        from .leg_space import leg_space
+        result=leg_space(m,limit=None if a.all else a.limit,dimensions=_object(a.dimensions))
+        return _save(a,result,result["summary"])
+    if c=="inspect-support":
+        from .dynamic_support import inspect_support
+        result=inspect_support(m,height_m=a.height_m,details=a.details)
+        return _save(a,result,result["summary"])
+    if c=="propose-support":
+        from .support_edit import propose_support
+        result=propose_support(m,start_beat=a.start,end_beat=a.end,height_m=a.height_m,limit=a.limit)
+        brief={k:result[k] for k in ("range_frames","trials","rejected","warnings")}
+        brief["before_lower_peak_legs"]=result["before"]["lower_peak_legs"]
+        brief["after_lower_peak_legs"]=[q["after"]["lower_peak_legs"] for q in result["candidates"]]
+        brief["candidates"]=len(result["candidates"])
+        return _save(a,result,brief)
+    if c=="apply-support":
+        from .support_edit import apply_support
+        result=apply_support(m,_object(a.proposal),candidate=a.candidate)
+        return _save(a,result,_m_info(result))
+    if c=="audit-legs":
+        from .leg_space import audit_legs
+        result=audit_legs(a.model,m,frames=_range(a.frames,m["frames"]),blender=a.blender)
+        return _save(a,result,result["summary"])
     if c=="retarget":
         from .motion import retarget
         out=retarget(m,_object(a.rig,"rig"))

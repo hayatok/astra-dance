@@ -156,3 +156,80 @@ def test_study_sound_and_shape(invoke):
     assert shape["frames"]==[7,126]
     invoke("study-music","motion.json","--limit",0,code=2)
     invoke("study-music","motion.json","--start",4,"--end",4,code=2)
+
+
+def test_design_shots_and_edited_proposal(invoke):
+    invoke("analyze-music","--bpm",120,"--beats",16,"-o","sc.json")
+    invoke("plan-choreography","sc.json","-o","p.json")
+    invoke("generate-motion","p.json","rig.json","-o","m.json")
+    write("brief.json",dict(focus="full",pace="flow"))
+    args=["design-shots","m.json","-o","proposal.json","--brief","brief.json"]
+    invoke(*args,"--motion-out","proposal.json",code=2)
+    assert not Path("proposal.json").exists()
+    out=invoke(*args,"--motion-out","take.json","--width",960,"--height",540)
+    m,updated=read("m.json"),read("take.json")
+    assert updated["rotations"]==m["rotations"]
+    assert out["width"]==960
+    proposal=read("proposal.json")
+    assert updated["plan"]["shots"]==proposal["shots"]
+    proposal["shots"][0]["angle"]=9.
+    write("manual.json",proposal)
+    out=invoke("design-shots","m.json","--proposal","manual.json","-o","edited.json","--motion-out","cut.json")
+    assert out["width"]==960
+    assert read("cut.json")["plan"]["shots"][0]["angle"]==9.
+    invoke("check-camera","cut.json","--width",960,"--height",540)
+
+
+def test_support_height_and_trace(invoke):
+    invoke("analyze-music","--bpm",120,"--beats",8,"-o","score.json")
+    invoke("plan-choreography","score.json","-o","plan.json")
+    invoke("generate-motion","plan.json","rig.json","-o","motion.json")
+    args=["inspect-support","motion.json"]
+    brief=invoke(*args,"-o","support.json")
+    assert brief["frames"]==120
+    assert "trace" not in read("support.json")
+    details=invoke(*args,"--height-m",1.65,"--details","-o","traced.json")
+    assert details["height_m"]==1.65
+    assert "trace" not in details
+    assert len(read("traced.json")["trace"]["usable"])==120
+    invoke(*args,"--height-m",-1,"-o","bad.json",code=2)
+    assert not Path("bad.json").exists()
+
+
+def test_leg_clearance_details(invoke):
+    invoke("analyze-music","--bpm",120,"--beats",8,"-o","score.json")
+    invoke("plan-choreography","score.json","-o","plan.json")
+    invoke("generate-motion","plan.json","rig.json","-o","motion.json")
+    args=["inspect-legs","motion.json"]
+    brief=invoke(*args,"--limit",0,"-o","legs.json")
+    assert read("legs.json")["issues"]==[]
+    invoke(*args,"--all","-o","full.json")
+    report=read("full.json")
+    assert len(report["issues"])==brief["reviews"]
+    assert report["schema"]=="astra.leg_space/1"
+    invoke(*args,"--limit",-1,"-o","wrong.json",code=2)
+    assert not Path("wrong.json").exists()
+
+
+def test_support_edits_and_leg_audit(invoke,monkeypatch):
+    from astra_dance import leg_space
+    invoke("analyze-music","--bpm",120,"--beats",8,"-o","sc.json")
+    invoke("plan-choreography","sc.json","-o","p.json")
+    invoke("generate-motion","p.json","rig.json","-o","m.json")
+    before=read("m.json")
+    args=["propose-support","m.json","--start",1,"--end",6]
+    info=invoke(*args,"-o","proposal.json")
+    proposal=read("proposal.json")
+    assert info["candidates"]==len(proposal["candidates"])
+    assert info["range_frames"]==[16,91]
+    invoke(*args,"--limit",0,"-o","bad.json",code=2)
+    invoke("apply-support","m.json","proposal.json","--candidate",0,"-o","bad.json",code=2)
+    assert not Path("bad.json").exists()
+    def audit(model,m,*,frames,blender):
+        assert frames==[3,5,7,10]
+        assert model==Path("scene.blend") and m==before
+        return {"summary":{"intersecting_frames":2,"pairs":1}}
+    monkeypatch.setattr(leg_space,"audit_legs",audit)
+    out=invoke("audit-legs","m.json","scene.blend","--frames","3:7:2,10","-o","contact.json")
+    assert out["intersecting_frames"]==2 and out["pairs"]==1
+    assert before==read("m.json")
