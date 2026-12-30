@@ -12,7 +12,10 @@ from PIL import Image, ImageDraw
 
 def sheet(segment, videos, cache, output, interval):
     files = [cache / f"{segment['key']}.{m}.npz" for m in MODELS]
-    points = [np.load(p)["xyvp"] for p in files]
+    points = []
+    for path in files:
+        with np.load(path) as saved:
+            points.append(saved["xyvp"])
     inputs = json.loads((cache / "inputs.json").read_text(encoding="utf-8"))
     stored = inputs["video"][segment["source"]]
     if (
@@ -46,7 +49,7 @@ def sheet(segment, videos, cache, output, interval):
                 u = x0 + (xp - x) * thumb.width / rgb.shape[1]
                 v = y0 + (yp - y) * thumb.height / rgb.shape[0]
                 ratio = min(vis, presence)
-                if ratio >= 0.6:
+                if ratio > 0.6:
                     draw.ellipse((u - 2, v - 2, u + 2, v + 2), fill=color)
                 else:
                     draw.ellipse((u - 3, v - 3, u + 3, v + 3), outline=color)
@@ -94,6 +97,12 @@ def main():
         help="調査者は対象区間の識別子を指定してください。",
     )
     args = p.parse_args()
+    if not set(args.select) <= {r["key"] for r in WINDOWS}:
+        p.error("調査者は windows.json にある区間を指定してください。")
+    if not np.isfinite(args.interval) or args.interval <= 0:
+        p.error("調査者は時間間隔に正の秒数を指定してください。")
+    if args.output.exists():
+        p.error("調査者は出力先として新しいフォルダー名を指定してください。")
     args.output.mkdir(parents=True, exist_ok=False)
     for segment in WINDOWS:
         if segment["key"] in args.select:

@@ -42,10 +42,10 @@ def bounds(segment, time, width, height):
     center = np.interp(time, samples[:, 0], samples[:, 1])
     left, right, top, bottom = segment["window"]
     return [
-        (center - left) * width,
-        (center + right) * width,
-        top * height,
-        bottom * height,
+        np.rint((center - left) * width),
+        np.rint((center + right) * width),
+        round(top * height),
+        round(bottom * height),
     ]
 
 
@@ -68,6 +68,8 @@ class Track:
         values = np.stack(values, axis=1)
         self.xy = values[..., :2]
         self.conf = np.minimum(values[..., 2], values[..., 3])
+        if len(self.t) < 5:
+            raise ValueError("調査者は 5 フレーム以上を含む区間を指定してください。")
         self.dt = np.median(np.diff(self.t))
         if self.dt <= 0 or np.max(np.abs(np.diff(self.t) - self.dt)) > 1e-4:
             raise ValueError("調査者は一定の間隔で映像を用意してください。")
@@ -81,7 +83,11 @@ class Track:
         self.hip = self.xy[:, :, 23:25].mean(axis=2)
         self.chest = self.xy[:, :, 11:13].mean(axis=2)
         clean = (self.conf[:, :, CORE] > 0.6).all(axis=2)
+        if not clean.any():
+            raise ValueError("調査者は左右の肩と腰を確認できる区間を選んでください。")
         self.length = float(np.nanmedian(norm(self.chest - self.hip)[clean]))
+        if not np.isfinite(self.length) or self.length <= 0:
+            raise ValueError("調査者は切り出した画像で体幹の位置を確認してください。")
         self.disagreement = (
             np.max(norm(self.xy - self.xy[:, [1, 2, 0]]), axis=1) / self.length
         )
