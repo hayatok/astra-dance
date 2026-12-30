@@ -172,6 +172,28 @@ def support(plan,beat,planted):
     return result
 
 
+def _rigid_motion(sk, side, angle, floor):
+    """処理は靴底の輪郭から足首の高さと、床を転がる距離を求めます。"""
+    from .sole_fit import _samples
+
+    entry = sk.rig.get("sole_profile", {}).get(side, {})
+    if entry.get("status") != "rigid" or entry.get("roll_outline") is not True:
+        return None
+    samples = _samples(sk, side, extra=True)
+    if samples is None:
+        return None
+    points = samples[0] + samples[1]
+    angles = np.deg2rad(np.arange(-40., 60.01, .25))
+    rotation = np.column_stack([np.sin(angles), np.cos(angles)])
+    z = -(rotation @ points[:, 1:].T).min(axis=1)
+    anchor = int(np.searchsorted(angles, 0.))
+    # 処理は直立時の床と靴の小さな差を、足を傾けた瞬間に段差として加えないようにします。
+    z -= (z[anchor] - floor) * np.cos(angles)
+    # 接点の速度をゼロとすると、前方変位の角度微分はその時刻の足首の高さです。
+    arc = np.r_[0., np.cumsum(np.diff(angles) * (z[:-1] + z[1:]) * .5)]
+    return np.interp(angle, angles, arc - arc[anchor]), np.interp(angle, angles, z - floor)
+
+
 def apply_rolls(plan,sk,beat,lo):
     previous={}
     for s,a,b,left,right,*_ in _lifts(plan):
@@ -194,6 +216,10 @@ def apply_rolls(plan,sk,beat,lo):
         # 処理は回転の前後で同じ足裏の点を床に保つ並進を、足の向きに合わせて加えます。
         radius=np.where(angle>=0.,front,-back)
         forward=radius*(1-np.cos(angle))+floor*np.sin(angle)
+        height=radius*np.sin(angle)-floor*(1-np.cos(angle))
+        contour=_rigid_motion(sk,s,angle,floor)
+        if contour is not None:
+            forward,height=contour
         # 離地時と着地時で支点が反転する場合、処理は空中で足裏が水平になる付近の高さを補います。
         for step in plan.get("footprints",[]):
             start,end=step.get("roll",[0.,0.])
@@ -210,5 +236,5 @@ def apply_rolls(plan,sk,beat,lo):
             forward[k]+=lift*np.tan(.5*angle[k])
         yaw=lo["foot_yaw"][s]
         lo["ankle"][s][:,:2]+=forward[:,None]*np.column_stack([np.sin(yaw),-np.cos(yaw)])
-        lo["ankle"][s][:,2]+=radius*np.sin(angle)-floor*(1-np.cos(angle))
+        lo["ankle"][s][:,2]+=height
         lo["foot_pitch"][s]+=angle

@@ -455,6 +455,54 @@ def _tilted(profile, xyz, weight):
     return np.concatenate([np.any(rows @ points[sl].T <= limit[:, None], axis=0) for sl in blocks])
 
 
+def _rigid_mask(profile, offsets):
+    """処理は靴を前後に傾けた各角度で床に最も近い頂点と、底面の外周を選びます。"""
+    front = np.asarray(profile["front"])
+    across = np.cross([0., 0., 1.], front)
+    y, x, z = -offsets @ front, offsets @ across, offsets[:, 2]
+    angles = np.deg2rad(np.arange(-40., 60.01, .5))
+    direction = np.column_stack([np.sin(angles), np.cos(angles)])
+    # 処理は最下点に加えて、同じ高さの面上の左右の端も残します。
+    height = np.column_stack([y, z])
+    best = np.full(len(angles), np.inf)
+    subset = np.zeros(len(x), dtype=bool)
+    for i in range(0, len(x), 1024):
+        best = np.minimum(best, (direction @ height[i:i+1024].T).min(axis=1))
+    extreme = np.full((2, len(angles)), -np.inf)
+    ids = np.zeros((3, len(angles)), dtype=int)
+    for i in range(0, len(x), 1024):
+        depths = direction @ height[i:i+1024].T
+        minimum = np.argmin(depths, axis=1)
+        match = depths.min(axis=1) <= best + 1.e-10 * profile["height"]
+        ids[0, match] = minimum[match] + i
+        close = depths <= best[:, None] + .00048 * profile["height"]
+        for j, sign in enumerate((-1, 1)):
+            values = np.where(close, sign * x[None, i:i+1024], -np.inf)
+            width = values.max(axis=1)
+            better = width > extreme[j]
+            ids[j+1, better] = i + values[better].argmax(axis=1)
+            extreme[j, better] = width[better]
+    subset[ids.ravel()] = True
+    # 担当者が幅と向きを調べられるように、直立時に見える足裏の各辺の端も加えます。
+    sole = np.flatnonzero(z <= z.min() + .005 * profile["height"])
+    for angle in np.linspace(0., 2*np.pi, 48, endpoint=False):
+        u = np.cos(angle) * x[sole] + np.sin(angle) * y[sole]
+        subset[sole[np.argmax(u)]] = True
+    return subset
+
+
+def _rigid_stack(obj):
+    """処理は頂点が足と一体で動く場合だけ、体積保持と厚み付けを伴う靴も扱います。"""
+    mods = [m for m in obj.modifiers if m.show_viewport]
+    if obj.parent_type == "BONE" and not mods:
+        return True
+    if not mods or mods[0].type != "ARMATURE":
+        return False
+    m = mods[0]
+    return (not m.use_bone_envelopes and m.use_vertex_groups and not m.vertex_group
+            and all(x.type in {"SOLIDIFY", "SUBSURF", "WEIGHTED_NORMAL"} for x in mods[1:]))
+
+
 def _pivot_samples(scene, graph, rig, profile, feet, rows, ids, index, result):
     if profile.get("controls") or result["status"] not in ("weighted", "rigid"):
         return
@@ -464,7 +512,8 @@ def _pivot_samples(scene, graph, rig, profile, feet, rows, ids, index, result):
     side = _SIDES[index]
     offsets = np.stack([row[2] for row in candidates]) - feet[side][0]
     weight = np.array([row[3] for row in candidates])
-    selected = _tilted(profile, offsets, weight)
+    rigid = result["status"] == "rigid"
+    selected = _rigid_mask(profile, offsets) if rigid else _tilted(profile, offsets, weight)
     # 処理は通常の補正で使う samples の順番と件数を保ち、重複しない頂点だけを追加します。
     if result["status"] == "weighted":
         existing = set(ids)
@@ -484,12 +533,14 @@ def _pivot_samples(scene, graph, rig, profile, feet, rows, ids, index, result):
         groups.setdefault(name, []).append(vertex)
     for name, vertices in groups.items():
         obj = scene.objects[name].evaluated_get(graph)
-        if not _linear(obj):
+        if not _linear(obj) and not (rigid and not samples[:, 3].any() and _rigid_stack(obj)):
             return
         weights, total = _weights(obj, np.array(vertices), rig, feet)
         if np.any(total < 1e-6) or np.any(weights[:, index].sum(axis=1) < .999 * total):
             return
     result["pivot_samples"] = samples.tolist()
+    if rigid:
+        result["roll_outline"] = True
 
 
 def sample_soles(rig, profile):

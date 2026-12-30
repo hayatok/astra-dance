@@ -260,3 +260,44 @@ def test_invalid_pivot_samples(extra):
     sk.rig["sole_profile"]["l"]["pivot_samples"] = extra
     with pytest.raises(ValueError, match="足裏"):
         _surface(sk, "l", _samples(sk, "l"))
+
+def test_rigid_outline_tracks_sidewall_and_keeps_standing_height():
+    from astra_dance.rock import _rigid_motion
+
+    rig = rigged()
+    sk = Skeleton(rig)
+    floor = sk.point("l_foot")[2]
+    points = np.array([[-.032, -.107, -floor], [.032, -.107, -floor],
+                       [.031, .049, -floor], [-.032, .049, -floor],
+                       [.006, -.146, -floor+.019], [.021, -.163, -floor+.032]])
+    world = points @ sk.world.T
+    far = np.tile((world[0] + [0, 0, .05])[None, :], (6555, 1))
+    pick = sole._rigid_mask(rig, np.concatenate((far, world)))
+    assert not pick[:len(far)].any()
+    assert pick[-1]
+    rig["sole_profile"]["l"] = dict(status="rigid", roll_outline=True,
+                                       pivot_samples=[[*row, 0.] for row in world[pick[-len(world):]]])
+    angle = np.deg2rad(np.linspace(-20, 50, 281))
+    forward, height = _rigid_motion(sk, "l", angle, floor)
+    z = points[:, 2] * np.cos(angle[:, None]) + points[:, 1] * np.sin(angle[:, None])
+    np.testing.assert_allclose(height + floor + z.min(axis=1), 0., atol=1.e-7)
+    assert height[80] == pytest.approx(0., abs=1.e-8)
+    assert forward[80] == pytest.approx(0., abs=1.e-8)
+    np.testing.assert_allclose(np.diff(forward)/np.diff(angle), .5*(height[1:]+height[:-1])+floor)
+    assert _rigid_motion(sk, "r", angle, floor) is None
+
+
+def test_rigid_outline_avoids_dipping_at_high_heel_angle(rig):
+    sk = Skeleton(rig)
+    floor = sk.point("r_foot")[2]
+    points = [[-.02, -.11, -floor, 0.], [.02, -.11, -floor, 0.],
+              [-.02, .05, -floor, 0.], [.02, .05, -floor, 0.], [0., -.16, -floor+.021, 0.]]
+    rig["sole_profile"] = {"r": dict(status="rigid", toe_lever=.11, heel_lever=.05, pivot_samples=points)}
+    plan = plan_choreography(make_score(120, 8), dict(footwork="sway", heel_lifts=[
+        dict(beat=2, side="r", rise=1.2, hold=1.4, fall=1.3, angle=49.5)]))
+    first = evaluate(generate_motion(plan, rig))["metrics"]
+    rig["sole_profile"]["r"]["roll_outline"] = True
+    second = evaluate(generate_motion(plan, rig))["metrics"]
+    assert first["r_underground_mm"] > 10.
+    assert second["r_underground_mm"] < .1
+    assert second["r_slide_mm"] < 1.
