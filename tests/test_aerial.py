@@ -447,3 +447,32 @@ def test_landing_shape_guard(rig):
                footprints=[dict(beat=2.39, side="l", x=.24, front=.12,air=.82)])
     with pytest.raises(ValueError, match="跳躍"):
         generate_motion(p,rig)
+
+
+def test_air_curves_reach_their_targets_with_no_reversal():
+    from astra_dance.jump import _cross_air, _fold_air
+
+    samples = np.linspace(0., 1., 2001)
+    lateral = _cross_air(samples)
+    fold = _fold_air(samples)
+    assert np.all(np.diff(lateral) >= 0.)
+    assert np.all(np.diff(fold[:1001]) >= 0.)
+    np.testing.assert_allclose(lateral, 1. - lateral[::-1], atol=1.e-12)
+    np.testing.assert_allclose(fold, fold[::-1], atol=1.e-12)
+    np.testing.assert_allclose(lateral[::1000], [0., .5, 1.])
+    np.testing.assert_allclose(fold[::1000], [0., 1., 0.])
+    for values in (fold, lateral):
+        np.testing.assert_allclose(values[2], 8. * values[1])
+        assert abs(values[1001] - 2. * values[1000] + values[999]) < .00002
+
+
+@pytest.mark.parametrize("fps", [24, 60, 120])
+def test_flight_correction_stays_local(rig, fps):
+    changed = exercise(jumps=[dict(beat=4., air=.41, prepare=.72, recover=.74,
+                             landing=dict(width=.82, turnout=12.), travel=[.16, .12])])
+    m = generate_motion(changed, rig, fps=fps)
+    original = generate_motion(exercise(), rig, fps=fps)
+    early = np.asarray(m["beat"]) < 2.2
+    np.testing.assert_allclose(np.asarray(m["root"])[early], np.asarray(original["root"])[early], atol=1.e-6)
+    assert np.all(np.isfinite(m["root"]))
+    validate_motion(m)

@@ -320,7 +320,7 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
         turns=spin.prepare(plan,sk,beat,lo,up)
         before=spin.travel_axes(plan,turns)
         root,hip=_root(sk,lo,fps,reach,pace)
-        launch(plan,sk,sec,beat,lo,root)
+        launch(plan,sk,sec,beat,lo,root,hip,PACING[pace][1] if reach else None)
         body=Body(sk,root,fps)
         body.set(sk.roles["pelvis"],world=hip)
         pivots=pivot_support(plan,np.round(beat,7),lo["plant"])

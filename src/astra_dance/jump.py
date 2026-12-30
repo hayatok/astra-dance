@@ -91,10 +91,27 @@ def landing_targets(event, current, times):
     return targets
 
 
+def _cross_air(t):
+    """処理は、足の移動と回転の両端で加速度をゼロにし、中央の時刻で半分まで進みます。"""
+    u=np.clip(t,0.,1.)
+    x=np.minimum(u,1.-u)
+    a=.235
+    y=(x**3-np.maximum(x-a,0.)**3/(1.-2*a))/(a*(1.-a))
+    return np.where(u<=.5,y,1.-y)
+
+
+def _fold_air(t):
+    """処理は、足を持ち上げる曲線の両端で速度と加速度をゼロにします。"""
+    x=2.*np.minimum(t,1.-t)
+    a=.28
+    return (x**3-np.maximum(x-a,0.)**3/(1.-a)**2)/a
+
+
 def distribute_feet(event, current, targets, feet, beat, times):
     """処理は各足が浮いている時間にだけ足の横幅、前後差、足先の向きを変えます。"""
     from .tracks import smooth
 
+    progress=smooth if event.get("trail") else _cross_air
     grid = np.arange(len(times))
     for side in "lr":
         first, last = foot_interval(event, side)
@@ -102,7 +119,7 @@ def distribute_feet(event, current, targets, feet, beat, times):
         start = np.searchsorted(beat, first, side="right")
         end = np.searchsorted(beat, last)
         seconds = np.interp(beat[start:end], grid, times)
-        w = smooth((seconds - a) / (b - a))
+        w = progress((seconds - a) / (b - a))
         source = current[side]
         feet[side][start:end] = source + w[:, None] * (targets[side] - source)
         feet[side][end:] = targets[side]
@@ -128,11 +145,12 @@ def _horizontal(ev,sk,lo,t,grid,times):
     delta=sk.leg*np.array([dx,-front])
     w=_progress(t,start,stop,.684*(start-pre),.684*(post-stop))
     lo["hip_xy"]+=w[:,None]*delta
+    progress=_cross_air if "landing" in ev and not ev.get("trail") else smooth
     for side in "lr":
         first,last=start,stop
         if side==ev.get("trail"):
             first,last=np.interp([a-ev.get("release",0.),b+ev.get("delay",0.)],grid,times)
-        lo["ankle"][side][:,:2]+=smooth((t-first)/(last-first))[:,None]*delta
+        lo["ankle"][side][:,:2]+=progress((t-first)/(last-first))[:,None]*delta
 
 
 def _bend(v,peak):
@@ -198,7 +216,50 @@ def prepare_landing(plan,sk,beat,lo):
                 _horizontal(ev,sk,lo,t,grid,times)
 
 
-def launch(plan,sk,sec,beat,lo,root):
+def _flight_reach(sk,hip,lo,root,sec,prep,start,stop,exit_time,ratio):
+    """処理は脚が伸び切る前に腰を寄せ、空中の移動距離と放物線の形を保ちます。"""
+    from .kinematics import mv,norm
+    from .tracks import smooth
+
+    k=slice(*np.searchsorted(sec,[prep,exit_time]))
+    t=sec[k]
+    offset=np.array([root[k]+mv(hip[k],sk.point(s+"_thigh")-sk.pelvis)-lo["ankle"][s][k] for s in "lr"])
+    limit=np.array([sum(sk.legs[s])*ratio for s in "lr"])[:,None]
+    # 処理は股関節から足首までの差を時間方向に補間し、フレーム間で脚が最も伸びる場合も調べます。
+    if t[1]-t[0]>1./120.+1.e-8:
+        from scipy.interpolate import CubicSpline
+        extra=np.linspace(start,stop,int(np.ceil((stop-start)*120))+1)
+        grid=np.unique(np.r_[t,extra[(extra>t[0])&(extra<t[-1])]])
+        offset=CubicSpline(t,offset,axis=1)(grid)
+    else:
+        grid=t
+    inside=(grid>=start)&(grid<=stop)
+    if np.all(norm(offset[:,inside])<=limit):
+        return
+    # 処理は準備中に補正を増やし、滞空中は一定に保ち、着地後に補正を解除します。
+    w=smooth((t-prep)/(0.65*(start-prep)))*smooth((exit_time-t)/(0.65*(exit_time-stop)))
+    blend=np.interp(grid,t,w)
+    xy=offset[:,:,:2]
+    z=offset[:,:,2]
+
+    def depth(shift):
+        cap=np.sqrt(np.maximum(limit**2-norm(xy+blend[:,None]*shift)**2,0.))
+        return max(0.,float(np.max((z-cap)/np.maximum(blend,.001))))
+
+    distance=norm(xy)
+    short=distance-np.sqrt(np.maximum(limit**2-z**2,0.))
+    idx=np.unravel_index(np.argmax(np.where(inside,short,-np.inf)),short.shape)
+    target=-min(.05*sk.leg,short[idx])*xy[idx]/max(distance[idx],1.e-8)
+    move=np.zeros(2)
+    lower=depth(move)
+    for gain in (1.,.75,.5,.25):
+        needed=depth(gain*target)
+        if needed<lower:
+            move,lower=gain*target,needed
+    root[k]+=w[:,None]*np.r_[move,-min(.05*sk.leg,lower)]
+
+
+def launch(plan,sk,sec,beat,lo,root,hip=None,ratio=None):
     """処理は自由落下の鉛直変位を腰に加え、両足で異なる時刻に足を引きます。"""
     if not plan.get("jumps"):
         return
@@ -228,12 +289,19 @@ def launch(plan,sk,sec,beat,lo,root):
         if np.linalg.norm(ev.get("travel",[0.,0.]))>dt*3.:
             raise ValueError(f"担当者は {b} 拍の跳躍の移動距離を減らすか、滞空時間を長くしてください。")
         speed=g*dt*.5
-        # 両端で基準軌道に戻る三次曲線が、離地と着地の瞬間の上下速度を放物線に合わせます。
+        # 処理は三次曲線で離着地の上下速度を合わせた後に、端の速度を保って加速度を調整します。
         for x,T in ((sec-prep,start-prep),(exit_time-sec,exit_time-stop)):
             u=np.clip(x/T,0.,1.)
             if speed*T*4/27>.24*L:
                 raise ValueError(f"担当者は {b} 拍の prepare、recover、air を短くしてください。屈曲の追加量が脚長の 0.24 倍を超えます。")
             root[:,2]-=speed*T*u*u*(1.-u)
+            # 処理は基準軌道の加速度と、空中の放物線の加速度をそれぞれの端で合わせます。
+            k=max(3.,25.0*T)
+            match=2.*speed*T+.5*g*T**2
+            # 処理は追加する屈曲が上限を超えないよう、端点での加速度の補正を制限します。
+            bound=(k/(k+2.))**k*(2./(k+2.))**2
+            match=min(match,(.24*L-speed*T*4/27)/bound)
+            root[:,2]+=speed*T*u**2*(1.-u)**k-match*u**k*(1.-u)**2
         u=np.clip((sec-start)/dt,0.,1.)
         elevation=4*h*u*(1.-u)
         root[:,2]+=elevation
@@ -246,8 +314,12 @@ def launch(plan,sk,sec,beat,lo,root):
             fly=elevation
             if coordinated(ev):
                 v=np.clip((sec-first)/(last-first),0.,1.)
-                knee=_bend(v,ev.get("tuck_peak",.58)) if trail else shape
-                fly=h*(4*v*(1-v))**3
+                if "landing" in ev and not ev.get("trail"):
+                    knee=_fold_air(v)
+                    fly=h*knee
+                else:
+                    knee=_bend(v,ev.get("tuck_peak",.58)) if trail else shape
+                    fly=h*(4*v*(1-v))**3
             elif trail and lag:
                 v=np.clip((sec-start)/(trailing_stop-start),0.,1.)
                 knee=16*v**2*(1.-v)**2
@@ -263,3 +335,5 @@ def launch(plan,sk,sec,beat,lo,root):
             lo["ankle"][s][:,2]+=fly+knee*L*lift
             lo["foot_pitch"][s]+=pitch*knee
             lo["plant"][s][(sec>first+1.e-8)&(sec<last-1.e-8)]=False
+        if ratio and hip is not None and "landing" in ev and not ev.get("trail"):
+            _flight_reach(sk,hip,lo,root,sec,prep,start,stop,exit_time,ratio)
