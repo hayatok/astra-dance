@@ -1,0 +1,60 @@
+"""連携処理は Blender を一時プロセスで実行し、実行結果を JSON で読み取ります。"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import sys
+
+from .io import encode, read, fresh
+
+
+def blender_path(executable=None):
+    requested = executable or os.environ.get("ASTRA_BLENDER")
+    if requested:
+        chosen=shutil.which(str(requested))
+        if chosen and Path(chosen).is_file():
+            return str(Path(chosen).absolute())
+        raise ValueError("ツールは指定の Blender 実行ファイルを見つけられません。担当者はパスを確認してください。")
+    exe=shutil.which("blender")
+    if exe:
+        return exe
+    if sys.platform=="win32":
+        folder=Path(os.environ.get("ProgramFiles",r"C:\Program Files"))/"Blender Foundation"
+        found=sorted(folder.glob("Blender */blender.exe"),reverse=True)
+        if found:
+            return str(found[0])
+    if sys.platform=="darwin":
+        exe=Path("/Applications/Blender.app/Contents/MacOS/Blender")
+        if exe.is_file():
+            return str(exe)
+    raise ValueError("ツールは Blender を検出できません。担当者は ASTRA_BLENDER に実行ファイルの絶対パスを指定してください。")
+
+
+def run_blender(mode,model,*,blender=None,log=None,**options):
+    src=Path(model).resolve(strict=True)
+    if src.suffix.lower() not in (".glb",".gltf",".fbx",".vrm",".blend"):
+        raise ValueError("ツールが読み込める入力は .blend、.glb、.gltf、.fbx、.vrm です。担当者は入力形式を確認してください。")
+    with tempfile.TemporaryDirectory(prefix="astra-job-") as temp:
+        job=Path(temp)/"job.json"
+        result=Path(temp)/"result.json"
+        job.write_text(encode(dict(mode=mode,model=src,result=result,**options)),encoding='utf8')
+        args=[blender_path(blender),"--background","--factory-startup","--disable-autoexec",
+              "--python-exit-code","13","--python",str(Path(__file__).with_name("worker.py").resolve()),"--",str(job)]
+        env=dict(os.environ,PYTHONUTF8="1",PYTHONNOUSERSITE="1")
+        for k in ("PYTHONPATH","PYTHONHOME"):
+            env.pop(k,None)
+        res=subprocess.run(args,cwd=temp,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False)
+        msg=res.stdout.decode('utf8',errors='replace')
+        if log is not None:
+            with fresh(log) as f:
+                f.write_text(msg,encoding='utf8')
+        info=read(result) if result.exists() else {}
+        if "error" in info:
+            raise ValueError(info["error"])
+        if res.returncode or not info:
+            raise RuntimeError(f"Blender は処理を完了できませんでした。担当者はモデルと Blender の版を確認してください。終了値は {res.returncode} です。\n{msg[-1400:]}")
+        return info
