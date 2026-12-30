@@ -9,6 +9,7 @@ from scipy.spatial.transform import Rotation
 from scipy.ndimage import minimum_filter1d
 
 from .io import fingerprint
+from . import clearance
 from .kinematics import Body, T, aim, arms, from_quat, matrix, mv, norm, reconstruct, to_quat, two_link, unit
 from .plan import validate_plan
 from .rig import Skeleton, SIDES, branch, normalized_name
@@ -105,16 +106,8 @@ def _fingers(body,s,sign,curl):
 def _cloth(body,lo,beat,fields):
     sk=body.sk
     # 処理は腰から放射状に配置した衣装の骨を検出し、脚に近い方向を優先して開きます。
-    items=[]
+    items=clearance.skirt(sk)
     pelvis=sk.roles["pelvis"]
-    for name,b in sk.bones.items():
-        if b["parent"]!=pelvis or name in sk.roles.values():
-            continue
-        delta=sk.head[name]-sk.pelvis
-        if np.linalg.norm(delta[:2])>.035*sk.leg and re.search(r'pleat|skirt|スカート',name,re.I):
-            items.append(name)
-    if sk.rig.get("options",{}).get("skirt_bones"):
-        items=sk.rig["options"]["skirt_bones"]
     if not items:
         return
     hiprot=body.delta[pelvis]
@@ -161,7 +154,8 @@ def _edit(body,edits,beats):
 def _pack(body,beats,planted,targets,plan,options):
     sk=body.sk
     point=body.points()
-    tips={}
+    head=sk.roles["head"]
+    tips={"face":point["head"]+mv(body.delta[head],[0.,-.049*sk.height,.053*sk.height])}
     for s,sign in SIDES:
         name=sk.roles[s+"_foot"]
         floor=sk.point(s+"_foot")[2]
@@ -171,6 +165,16 @@ def _pack(body,beats,planted,targets,plan,options):
         front=max(.135*sk.leg,min(.265*sk.leg,-toe[1]+.034*sk.leg))
         tips[s+"_ball"]=point[s+"_foot"]+mv(delta,[toe[0],-front,-floor])
         tips[s+"_heel"]=point[s+"_foot"]+mv(delta,[0.,.042*sk.leg,-floor])
+        hand=sk.roles[s+"_hand"]
+        fingers=[b for b in sk.order if hand in branch(sk.bones,b)[:-1]
+                 and re.search(r'middle|中指',b,re.I)]
+        end=fingers[-1] if fingers else hand
+        tail=sk.world.T@(np.asarray(sk.bones[end]["tail"])-sk.origin)
+        if fingers:
+            tips[s+"_tip"]=body.pos[end]+mv(body.delta[end],tail-sk.head[end])
+        else:
+            extension=unit(tail-sk.head[hand])*sum(sk.arms[s])*.295
+            tips[s+"_tip"]=point[s+"_hand"]+mv(body.delta[hand],extension)
     return dict(schema="astra.motion/1",fps=body.fps,frames=len(beats),rig=sk.rig,plan=plan,
                 plan_id=fingerprint(plan),settings=options,
                 beat=np.round(beats,7),root=np.round(body.root,8),
@@ -182,10 +186,12 @@ def _pack(body,beats,planted,targets,plan,options):
                                 "frame":int(np.argmax(v))+1} for k,v in body.limited.items()})
 
 
-def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=True,reach=True,cloth=True):
+def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=True,reach=True,cloth=True,avoid=True,face_space=0.,extra_hem=0.):
     validate_plan(plan)
     if support not in ("early","late","none") or curve not in ("phrase","linear","smooth"):
         raise ValueError("担当者は support と curve の選択肢を確認してください。")
+    if not (0<=face_space<=.9 and 0<=extra_hem<=.3):
+        raise ValueError("担当者は face_space に 0 から 0.9、extra_hem に 0 から 0.3 の範囲の値を指定してください。")
     sk=Skeleton(rig)
     sec,beat,rate=timeline(plan,fps)
     fields=layers(plan,beat,fps)
@@ -196,16 +202,19 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
     body.set(sk.roles["pelvis"],world=hip)
     _torso(body,lo,up,fields,beat,fps)
     targets={}
+    planned,goals=clearance.targets(body,up,avoid,face_space,extra_hem)
     for s,sign in SIDES:
         _leg(body,lo,s,sign)
         targets[s+"_foot"]=lo["ankle"][s]
-        dest,tip,curl=arms(body,up,s,sign,bounded=bounded)
+        dest,tip,curl=arms(body,up,s,sign,goals[s],bounded=bounded)
+        targets[s+"_request"]=planned[s]
         targets[s+"_hand"]=dest
         _fingers(body,s,sign,curl)
     if cloth:
         _cloth(body,lo,beat,fields)
     body=_edit(body.complete(),plan.get("edits",[]),beat)
-    settings=dict(support=support,curve=curve,bounded=bounded,reach=reach,cloth=cloth)
+    settings=dict(support=support,curve=curve,bounded=bounded,reach=reach,cloth=cloth,avoid=avoid,
+                  face_space=face_space,extra_hem=extra_hem)
     return _pack(body,beat,lo["plant"],targets,plan,settings)
 
 
@@ -217,6 +226,16 @@ def validate_motion(motion):
         raise ValueError("動作の長さか再生速度が不正です。担当者は動作を再生成してください。")
     validate_plan(motion.get("plan"))
     sk=Skeleton(motion["rig"])
+    if motion.get("plan_id")!=fingerprint(motion["plan"]):
+        raise ValueError("動作内の計画が変更されています。担当者は変更した計画から generate-motion を再実行してください。")
+    if any(not isinstance(motion.get(k),dict) for k in ("positions","rotations","targets","contact","settings")):
+        raise ValueError("処理に必要な関節か接地の情報がありません。担当者は動作を再生成してください。")
+    for s in "lr":
+        if not all(s+"_"+a in motion["positions"] for a in ("ball","heel")) or s not in motion["contact"] or not all(s+"_"+a in motion["targets"] for a in ("hand","foot")):
+            raise ValueError("手足の動作目標か接地の記録が不足しています。担当者は動作を再生成してください。")
+    expected=[sk.roles[r] for r in ("pelvis","head","l_shin","r_shin","l_thigh","r_thigh","l_foot","r_foot")]
+    if set(sk.roles)-motion["positions"].keys() or not all(n in motion["rotations"] for n in expected):
+        raise ValueError("担当者は対応表と関節位置、腰の回転がそろったファイルを指定してください。")
     def check(a,shape):
         x=np.asarray(a)
         return x.shape==shape and x.dtype.kind in "iuf" and np.isfinite(x).all()
@@ -236,7 +255,12 @@ def validate_motion(motion):
 
 def retarget(motion,rig):
     validate_motion(motion)
-    return generate_motion(deepcopy(motion["plan"]),rig,fps=motion["fps"],**motion["settings"])
+    out=generate_motion(deepcopy(motion["plan"]),rig,fps=motion["fps"],**motion["settings"])
+    if motion.get("changes"):
+        from .refine import patch
+        for op in motion["changes"]:
+            out=patch(out,op)
+    return out
 
 
 def refresh(motion):

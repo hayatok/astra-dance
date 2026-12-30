@@ -236,16 +236,14 @@ def _bounded_arm(basis_a,basis_b,a0,b0,rest_a,rest_b,limits_a,limits_b,goal_a,go
     return Rotation.from_euler(oa,x[:,:3]).as_matrix(),Rotation.from_euler(ob,x[:,3:]).as_matrix()
 
 
-def arms(body,upper,side,sign,*,bounded=True):
+def arms(body,upper,side,sign,target,*,bounded=True):
     sk=body.sk
     a,b,c=[sk.roles[side+'_'+k] for k in ('upper_arm','forearm','hand')]
     start=body.location(a)
     chest=body.inherited(a)
     values=upper['hands'][side]
     outward,front,high,spread,twist,flex,curl=values.T
-    move=np.column_stack([sign*outward,-front,high])
     lengths=sk.arms[side]
-    target=start+mv(chest,move*sum(lengths))
     # 肘の候補は手首と肩を結ぶ線に対して外側かつ下方に置きます。
     bias=np.column_stack([sign*(.19+1.21*spread-.44*np.maximum(0,outward)),
                           .48-.94*np.maximum(high,0)-.37*front,
