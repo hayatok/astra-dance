@@ -220,6 +220,8 @@ def validate_plan(plan):
             raise ValueError(f"担当者は {t} 拍の着点を舞台の半径内に置いてください。")
         last=t
     validate_heel_lifts(plan,n)
+    from .kneel import validate_kneels
+    validate_kneels(plan,n)
     if not isinstance(plan.get("edits",[]),list) or not isinstance(plan.get("body",[]),list):
         raise ValueError("担当者は edits と body に配列を指定してください。")
     for edit in plan.get("edits",[]):
@@ -385,6 +387,8 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
         plan["spins"]=intent["spins"]
     if "heel_lifts" in intent:
         plan["heel_lifts"]=intent["heel_lifts"]
+    if "kneels" in intent:
+        plan["kneels"]=intent["kneels"]
     if "expression" in intent:
         plan["expression"]=intent["expression"]
     if "shots" in intent:

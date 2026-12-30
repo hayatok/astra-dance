@@ -13,6 +13,7 @@
     "same_rig": {"type": "boolean"},
     "same_thresholds": {"type": "boolean"},
     "same_sampling": {"type": "boolean"},
+    "same_mesh_config": {"type": "boolean"},
     "before": {"$ref": "#/$defs/summary"},
     "after": {"$ref": "#/$defs/summary"},
     "change": {

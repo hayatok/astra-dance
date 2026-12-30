@@ -80,6 +80,10 @@ def test_annotate(take):
     audit=dict(samples=4,intersections=[dict(pair=["hand","hem"],frames=[31,32,34])])
     bad=evaluate(take,audit=audit,loop=True)
     assert bad["summary"]["counts"]["collision"]==2
+    short=evaluate(take,audit=audit,thresholds={"collision":1})
+    assert [q["frames"] for q in short["issues"] if q["code"]=="collision"]==[[31,32]]
+    with pytest.raises(ValueError):
+        evaluate(take,thresholds={"collision":True})
     assert bad["summary"]["counts"]["loop"]==1
     assert bad['timing']['landing']['n']>0
     assert bad["reference"]["panel"]["limb_contrast"]["zone"] in ("above","below","inside")

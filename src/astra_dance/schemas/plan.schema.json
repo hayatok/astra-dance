@@ -55,6 +55,7 @@
       "additionalProperties": false
     },
     "jumps": {"type": "array", "items": {"$ref": "#/$defs/jump"}},
+    "kneels": {"type": "array", "items": {"$ref": "#/$defs/kneel"}},
     "heel_lifts": {"type": "array", "items": {"$ref": "#/$defs/heel_lift"}},
     "spins": {"type": "array", "items": {"$ref": "#/$defs/spin"}}
   },
@@ -406,6 +407,21 @@
         "trail": {"enum": ["l", "r"]}
       },
       "additionalProperties": false
+    },
+    "kneel": {
+      "type": "object", "additionalProperties": false, "required": ["side", "beat"],
+      "properties": {
+        "side": {"enum": ["l", "r"]},
+        "beat": {"type": "number", "minimum": 0},
+        "lower": {"type": "number", "minimum": 0.35, "maximum": 4},
+        "rise": {"type": "number", "minimum": 0.35, "maximum": 4},
+        "hold": {"type": "number", "minimum": 0.16, "maximum": 8},
+        "height": {"type": "number", "minimum": 0.01, "maximum": 0.21},
+        "opening": {"type": "number", "minimum": -36, "maximum": 36},
+        "advance": {"type": "number", "minimum": -0.24, "maximum": 0.24},
+        "lateral": {"type": "number", "minimum": -0.24, "maximum": 0.24},
+        "tilt": {"type": "number", "minimum": -24, "maximum": 24}
+      }
     },
     "heel_lift": {
       "type": "object", "additionalProperties": false, "required": ["side", "beat"],

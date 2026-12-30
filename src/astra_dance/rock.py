@@ -70,15 +70,8 @@ def rock_times(step):
     return span
 
 
-def validate_heel_lifts(plan, n):
-    """検証処理は、つま先が床に残る間のかかと上げと離着地の傾きを分離します。"""
-    from .plan import _number
-
-    lifts = plan.get("heel_lifts", [])
-    if not isinstance(lifts, list):
-        raise ValueError("担当者は heel_lifts にかかとを上げる動作の配列を指定してください。")
-    if not lifts:
-        return
+def changing_support(plan):
+    """処理は足が床を離れる区間に準備と着地の時間を足します。"""
     busy = []
     for step in plan.get("footprints", []):
         end = step["beat"]
@@ -94,6 +87,19 @@ def validate_heel_lifts(plan, n):
         start = spin["beat"]
         busy.extend((s, start - spin.get("prepare", .8),
                      start + spin.get("duration", 2.5) + spin.get("recover", .85)) for s in "lr")
+    return busy
+
+
+def validate_heel_lifts(plan, n):
+    """検証処理は、つま先が床に残る間のかかと上げと離着地の傾きを分離します。"""
+    from .plan import _number
+
+    lifts = plan.get("heel_lifts", [])
+    if not isinstance(lifts, list):
+        raise ValueError("担当者は heel_lifts にかかとを上げる動作の配列を指定してください。")
+    if not lifts:
+        return
+    busy = changing_support(plan)
     previous = {"l": 0., "r": 0.}
     for lift in lifts:
         if not isinstance(lift, dict) or lift.get("side") not in ("l", "r"):

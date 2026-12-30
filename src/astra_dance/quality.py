@@ -19,8 +19,11 @@ from .rig import Skeleton
 DEFAULTS={"slide":.004,"underground":.004,"float":.006,"target":.012,
           "support":.29,"hand":.105,"angular":780.,"jerk":2200.,
           "face":.051,"overlap":.032,"limit":.15,"limited":.15,"cache":.0001,
-          "hold":.09,"loop":.08,"low_variation":.07,"collision":0.}
+          "hold":.09,"loop":.08,"low_variation":.07,"collision":0.,
+          "knee_height":.004,"knee_slide":.004}
 GUIDE={
+  "knee_height":("膝の回転中心が目標の高さから外れました。","担当者は膝を下げる側のつま先の位置と足首の制約を確認し、歩幅と腰の向きを調整してください。","shin,thigh,pelvis","担当者は膝の回転中心と脚の表面を区別し、床に近い頂点と指定した高さを側面で比較してください。"),
+  "knee_slide":("片膝を保つ間に膝の回転中心が水平方向へ動きました。","担当者はかかと上げの時間と腰の向きを調べ、膝を保つ間の脚の回転補正を減らしてください。","foot,shin,thigh,pelvis","担当者は膝の最初の位置からの最大変位と、脚の表面の動きを比べてください。"),
   "limited":("生成処理または編集処理が指定角度をリグの制限内に戻しました。","担当者は到達位置にずれがある場合、足先や掌の向きと目標への距離を調整してください。","chain","担当者は再生成後に補正量と着地点を比べ、出力に残る制約違反 limit を別に確認してください。"),
   "sole_floor":("足裏の候補頂点が指定した床より低くなりました。","担当者は靴の最低点と床の位置を確認し、すねが靴底に与える影響を調べてください。","foot,shin","担当者は同じ時刻で実際の最低点と足首の基準点の両方を比較してください。"),
   "sole_gap":("接地予定の足裏の候補頂点が床より高くなりました。","担当者は靴の選択範囲と膝の伸びを側面から確認してください。","foot,shin","担当者は靴の全体と床を同じ画角で拡大し、つま先まで確認してください。"),
@@ -133,7 +136,7 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None):
     limits=DEFAULTS.copy()
     if thresholds:
         for k,v in thresholds.items():
-            if k not in limits or not isinstance(v,(int,float)) or not np.isfinite(v) or v<0:
+            if k not in limits or type(v) not in (int,float) or not np.isfinite(v) or v<0:
                 raise ValueError(f"担当者は検査基準 {k} に既知の項目と 0 以上のしきい値を指定してください。")
             limits[k]=v
     issues=[]
@@ -154,6 +157,21 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None):
             idx=a+(np.argmin(data[a:b]) if less else np.argmax(data[a:b]))
             emit(code,part,a,b,data[idx],unit,peak=idx,level=level)
     metrics={}
+    for row in m["plan"].get("kneels",[]):
+        side=row["side"]
+        beat=row["beat"]
+        a,b=np.searchsorted(beats,[beat-1.e-7,beat+row.get("hold",1.)+1.e-7])
+        if b-a<2:
+            raise ValueError(f"担当者は {beat:g} 拍の膝の高さを検査できるように再生速度か保持時間を確認してください。")
+        knee=p[side+"_shin"][a:b]
+        height=np.abs(knee[:,2]-row.get("height",.06)*L)
+        drift=norm(knee[:,:2]-knee[0,:2])
+        for code,series in (("knee_height",height),("knee_slide",drift)):
+            key=side+"_"+code+"_mm"
+            metrics[key]=max(metrics.get(key,0.),series.max()*us*1000)
+            for start,end in events(series>limits[code]*L):
+                peak=start+np.argmax(series[start:end])
+                emit(code,side+"_shin",a+start,a+end,series[peak]/L,"leg",peak=a+peak,level="error")
     if "positions" in motion:
         discrepancies=np.max([norm(np.subtract(p[k],xyz)) for k,xyz in motion["positions"].items() if k in p],axis=0)
         scan("cache","body",discrepancies/L,"leg",level="error")
@@ -245,7 +263,8 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None):
                     raise ValueError("メッシュ検査のフレームが対象外です。担当者は同じ動作を選択してください。")
                 flag[f-1]=True
             for a,b in events(flag):
-                emit("collision","/".join(hit["pair"]),a,b,b-a,"frames")
+                if b-a>limits["collision"]:
+                    emit("collision","/".join(hit["pair"]),a,b,b-a,"frames")
         metrics["mesh_tested_frames"]=int(data["samples"])
     issues.sort(key=lambda d:(d["level"]!="error",d["frames"][0],d["code"],d["part"]))
     counts=dict(Counter(i["code"] for i in issues))
@@ -256,7 +275,7 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None):
        metrics=metrics,choreography=structure,timing=pulse,reference=project_practice(p,fps),
          thresholds=limits,issues=issues,mesh_config=inspection,units=dict(mm="評価処理はシーンの単位倍率をメートル換算の係数として使用します。",
        leg=L,height=h,unit_scale=us),
-         limits="評価処理は接地の予定と靴底の二点を使います。sole_ の項目だけが実際の頂点の測定値を示します。骨盤の位置は質量中心を近似します。担当者はカメラとモデル本体で動作を確認してください。")
+         limits="評価処理は接地予定と靴底の二点または計測した形状を使います。sole_ の項目は実際の頂点の測定値です。膝の数値は回転中心を示します。処理は骨盤の位置と両足で身体の支えを近似し、膝からの力を計算しません。担当者はモデルの表面とカメラからの見え方を確認してください。")
 
 
 def diagnose(report,*,code=None,level=None,frames=None,limit=6):

@@ -1,0 +1,970 @@
+{
+  "stance": {
+    "l": [
+      0.201422,
+      0.203557,
+      22
+    ],
+    "r": [
+      -0.526,
+      -0.168,
+      -42
+    ]
+  },
+  "style": "kpop",
+  "gestures": {
+    "fist": [
+      -0.052,
+      0.45,
+      0.2,
+      0.69,
+      15,
+      3,
+      0.9
+    ],
+    "swingBack": [
+      0.62,
+      -0.29,
+      -0.665,
+      0.67,
+      -13,
+      -8,
+      0.065
+    ],
+    "straight": [
+      0.969,
+      0.135,
+      -0.091,
+      0.29,
+      -12,
+      1,
+      0.081
+    ],
+    "elbowOut": [
+      0.061,
+      0.362,
+      0.233,
+      1.0,
+      -23,
+      -11,
+      0.42
+    ],
+    "sweepSide": [
+      0.891,
+      0.069,
+      -0.323,
+      0.24,
+      16,
+      2,
+      0.128
+    ],
+    "pike": [
+      0.422,
+      0.69,
+      -0.478,
+      0.38,
+      11,
+      -5,
+      0.361
+    ],
+    "liftSide": [
+      0.749,
+      0.394,
+      0.405,
+      0.503,
+      18,
+      -4,
+      0.075
+    ],
+    "raiseBack": [
+      0.759,
+      -0.26,
+      0.444,
+      0.72,
+      -27,
+      -7,
+      0.112
+    ],
+    "tug": [
+      0.226,
+      0.354,
+      -0.116,
+      0.968,
+      -41,
+      -8,
+      0.772
+    ],
+    "wideWing": [
+      0.578,
+      0.334,
+      0.124,
+      0.971,
+      38,
+      8,
+      0.307
+    ],
+    "fanFace": [
+      0.522,
+      0.303,
+      0.404,
+      0.785,
+      -40,
+      -7,
+      0.099
+    ],
+    "windHand": [
+      0.538,
+      0.413,
+      -0.008,
+      0.944,
+      48,
+      7,
+      0.108
+    ],
+    "knock": [
+      0.247,
+      0.353,
+      0.044,
+      0.98,
+      31,
+      14,
+      0.927
+    ],
+    "pointEdge": [
+      0.716,
+      0.422,
+      -0.37,
+      0.316,
+      -47,
+      -13,
+      0.206
+    ],
+    "cuff": [
+      0.435,
+      0.374,
+      -0.176,
+      0.973,
+      56,
+      13,
+      0.881
+    ],
+    "fistOut": [
+      0.228,
+      0.892,
+      -0.036,
+      0.6,
+      41,
+      -5,
+      0.961
+    ],
+    "crossFist": [
+      -0.624,
+      0.626,
+      0.018,
+      0.821,
+      33,
+      -9,
+      0.912
+    ]
+  },
+  "sequences": {
+    "undertow": {
+      "beats": 8,
+      "style": "hiphop",
+      "theme": "clasp",
+      "groove": "down",
+      "phase": 0.066,
+      "bounce": 0.322,
+      "sharpness": 0.872,
+      "purpose": "踊り手は片腕の打点を二度示した後、片膝を低く下ろし、胸と肩を逆向きに返します。踊り手は視線を客席へ戻してから身体を立てます。",
+      "steps": [
+        {
+          "beat": 1.124,
+          "side": "r",
+          "x": -0.129,
+          "front": -0.622,
+          "yaw": 4,
+          "air": 0.796,
+          "lift": 0.132,
+          "pitch": 24,
+          "swing": [
+            -0.072,
+            -0.022
+          ],
+          "apex": 0.424,
+          "roll": [
+            12,
+            0
+          ],
+          "rock": 0.211,
+          "inset": 0.112,
+          "transfer": 0.466
+        },
+        {
+          "beat": 7.52,
+          "side": "r",
+          "x": -0.259,
+          "front": 0.236,
+          "yaw": -16,
+          "air": 0.914,
+          "lift": 0.175,
+          "pitch": 24,
+          "swing": [
+            0.041,
+            0.056
+          ],
+          "apex": 0.522,
+          "roll": [
+            0,
+            -4
+          ],
+          "rock": 0.211,
+          "inset": 0.085,
+          "transfer": 0.475
+        }
+      ],
+      "heel_lifts": [
+        {
+          "beat": 2.718,
+          "side": "r",
+          "angle": 49.5,
+          "rise": 1.416,
+          "hold": 3.067,
+          "fall": 0.758
+        }
+      ],
+      "hands": [
+        {
+          "beat": 0.124,
+          "l": "fanFace",
+          "r": "straight",
+          "hold": 0.169,
+          "settle": 0.782,
+          "accent": true,
+          "l_line": 0.524,
+          "r_line": 0.906,
+          "l_delay": -0.041,
+          "r_arc": [
+            0.077,
+            -0.138,
+            -0.093
+          ],
+          "l_arc": [
+            0.112,
+            0.032,
+            -0.16
+          ]
+        },
+        {
+          "beat": 0.991,
+          "l": "fistOut",
+          "r": "cuff",
+          "hold": 0.361,
+          "settle": 0.874,
+          "accent": true,
+          "l_line": 0.848,
+          "r_line": 0.46,
+          "r_delay": -0.097,
+          "l_arc": [
+            0.161,
+            0.066,
+            0.084
+          ]
+        },
+        {
+          "beat": 1.937,
+          "l": "wideWing",
+          "r": "sweepSide",
+          "hold": 0.044,
+          "settle": 0.312,
+          "accent": true,
+          "l_line": 0.876,
+          "r_line": 0.523,
+          "r_delay": 0.112,
+          "r_arc": [
+            0.028,
+            0.089,
+            -0.067
+          ]
+        },
+        {
+          "beat": 2.582,
+          "l": "swingBack",
+          "r": "sweepSide",
+          "hold": 0.065,
+          "settle": 0.571,
+          "accent": true,
+          "l_line": 0.61,
+          "r_line": 0.943,
+          "l_delay": 0.041,
+          "r_arc": [
+            0.211,
+            0.064,
+            -0.017
+          ]
+        },
+        {
+          "beat": 3.136,
+          "l": "raiseBack",
+          "r": "pointEdge",
+          "hold": 0.246,
+          "settle": 0.538,
+          "accent": true,
+          "l_line": 0.803,
+          "r_line": 0.832,
+          "r_delay": -0.104,
+          "r_arc": [
+            0.128,
+            0.119,
+            0.162
+          ]
+        },
+        {
+          "beat": 3.967,
+          "l": "knock",
+          "r": "cuff",
+          "hold": 0.136,
+          "settle": 0.671,
+          "accent": true,
+          "l_line": 0.477,
+          "r_line": 0.302,
+          "l_delay": -0.039,
+          "l_arc": [
+            0.067,
+            0.133,
+            0.131
+          ]
+        },
+        {
+          "beat": 4.509,
+          "l": "windHand",
+          "r": "fistOut",
+          "hold": 0,
+          "settle": 0,
+          "accent": false,
+          "l_line": 0.422,
+          "r_line": 0.652,
+          "r_delay": 0.117,
+          "flow": 0.486,
+          "r_arc": [
+            0.076,
+            0.052,
+            0.079
+          ]
+        },
+        {
+          "beat": 5.044,
+          "l": "liftSide",
+          "r": "sweepSide",
+          "hold": 0.479,
+          "settle": 0.952,
+          "accent": true,
+          "l_line": 0.918,
+          "r_line": 0.828,
+          "r_delay": -0.054,
+          "r_arc": [
+            0.043,
+            0.095,
+            -0.118
+          ],
+          "l_arc": [
+            0.108,
+            0.02,
+            0.101
+          ]
+        },
+        {
+          "beat": 6.178,
+          "l": "elbowOut",
+          "r": "fist",
+          "hold": 0.072,
+          "settle": 0.414,
+          "accent": true,
+          "l_line": 0.399,
+          "r_line": 0.418,
+          "l_delay": 0.068,
+          "l_arc": [
+            0.119,
+            -0.043,
+            0.011
+          ]
+        },
+        {
+          "beat": 6.628,
+          "l": "sweepSide",
+          "r": "knock",
+          "hold": 0,
+          "settle": 0,
+          "accent": false,
+          "l_line": 0.88,
+          "r_line": 0.339,
+          "r_delay": 0.103,
+          "l_arc": [
+            0.122,
+            0.157,
+            0.091
+          ]
+        },
+        {
+          "beat": 7.226,
+          "l": "liftSide",
+          "r": "crossFist",
+          "hold": 0.176,
+          "settle": 0.538,
+          "accent": true,
+          "l_line": 0.906,
+          "r_line": 0.671,
+          "l_delay": 0.061,
+          "r_arc": [
+            0.032,
+            0.079,
+            0.012
+          ]
+        },
+        {
+          "beat": 7.838,
+          "l": "pike",
+          "r": "tug",
+          "hold": 0,
+          "settle": 0,
+          "accent": false,
+          "l_line": 0.701,
+          "r_line": 0.241,
+          "r_delay": 0.028
+        }
+      ],
+      "body": [
+        {
+          "beat": 0,
+          "heading": -25,
+          "lean": -14,
+          "pitch": 3,
+          "turn": 1,
+          "drop": 0.164,
+          "shift": -0.067,
+          "gaze": 17,
+          "nod": 4,
+          "roll": -4,
+          "accent": 0.781,
+          "pulse": 0.636,
+          "pelvis": 6,
+          "push": 0.065,
+          "bank": 11,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 0.08,
+          "rib_side": 1.4609999999999999,
+          "rib_front": 1.655,
+          "l_shrug": 8,
+          "r_shrug": 13,
+          "l_protract": -9,
+          "r_protract": 15
+        },
+        {
+          "beat": 0.363,
+          "heading": -21,
+          "lean": -4,
+          "pitch": 15,
+          "turn": 18,
+          "drop": 0.153,
+          "shift": -0.035,
+          "gaze": -4,
+          "nod": 12,
+          "roll": -7,
+          "accent": 0.312,
+          "pulse": 0.443,
+          "pelvis": 9,
+          "push": 0.045,
+          "bank": -3,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 0.558,
+          "rib_side": 4.383,
+          "rib_front": 4.965,
+          "l_shrug": 17,
+          "r_shrug": -4,
+          "l_protract": 16,
+          "r_protract": -15
+        },
+        {
+          "beat": 0.843,
+          "heading": 6,
+          "lean": 6,
+          "pitch": -11,
+          "turn": -19,
+          "drop": 0.046,
+          "shift": -0.071,
+          "gaze": 15,
+          "nod": -4,
+          "roll": 7,
+          "accent": 0.612,
+          "pulse": 0.316,
+          "pelvis": 9,
+          "push": -0.097,
+          "bank": -4,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 1.067,
+          "heading": 14,
+          "lean": 9,
+          "pitch": 6,
+          "turn": -33,
+          "drop": 0.115,
+          "shift": -0.071,
+          "gaze": -27,
+          "nod": 5,
+          "roll": 11,
+          "accent": 0.94,
+          "pulse": 0.391,
+          "pelvis": -3,
+          "push": -0.097,
+          "bank": -9,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 1.169,
+          "rib_side": 2.435,
+          "rib_front": -1.324,
+          "l_shrug": 15,
+          "r_shrug": 9,
+          "l_protract": 17,
+          "r_protract": -14
+        },
+        {
+          "beat": 1.573,
+          "heading": 16,
+          "lean": 7,
+          "pitch": 0.64,
+          "turn": -27,
+          "drop": 0.224,
+          "shift": -0.074,
+          "gaze": -32,
+          "nod": -2,
+          "roll": 9,
+          "accent": 0.243,
+          "pulse": 0.045,
+          "pelvis": -4.83,
+          "push": 0.019,
+          "bank": -9,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 1.73,
+          "rib_side": -1.948,
+          "rib_front": -4.965,
+          "l_shrug": -5,
+          "r_shrug": 9,
+          "l_protract": 6,
+          "r_protract": -9
+        },
+        {
+          "beat": 1.931,
+          "heading": -9,
+          "lean": -4.704000000000001,
+          "pitch": -8.96,
+          "turn": -9,
+          "drop": 0.286,
+          "shift": -0.057,
+          "gaze": -37,
+          "nod": -16,
+          "roll": -6,
+          "accent": 0.17,
+          "pulse": 0.078,
+          "pelvis": 7.59,
+          "push": 0.049,
+          "bank": 1.4,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 2.178,
+          "rib_side": -4.383,
+          "rib_front": 3.9720000000000004,
+          "l_shrug": 12,
+          "r_shrug": -6,
+          "l_protract": -5,
+          "r_protract": 6
+        },
+        {
+          "beat": 2.491,
+          "heading": -21,
+          "lean": -18.032,
+          "pitch": 17.28,
+          "turn": -2,
+          "drop": 0.406,
+          "shift": -0.089,
+          "gaze": -15,
+          "nod": 14,
+          "roll": -21,
+          "accent": 0.759,
+          "pulse": 0.094,
+          "pelvis": 35,
+          "push": -0.014,
+          "bank": -8.748,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 2.788,
+          "rib_side": -5.843999999999999,
+          "rib_front": 5.627000000000001,
+          "l_shrug": 14,
+          "r_shrug": -14,
+          "l_protract": -19,
+          "r_protract": 16
+        },
+        {
+          "beat": 2.953,
+          "heading": -17,
+          "lean": -21.168,
+          "pitch": 21.76,
+          "turn": 5,
+          "drop": 0.549,
+          "shift": -0.077,
+          "gaze": 7,
+          "nod": 21,
+          "roll": -19,
+          "accent": 0.793,
+          "pulse": 0.094,
+          "pelvis": 31,
+          "push": 0.183,
+          "bank": -8.622,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 3.221,
+          "rib_side": -7.792,
+          "rib_front": 1.9860000000000002,
+          "l_shrug": 13,
+          "r_shrug": -12,
+          "l_protract": -12,
+          "r_protract": 11
+        },
+        {
+          "beat": 3.267,
+          "heading": -4,
+          "lean": -16.464000000000002,
+          "pitch": 20.48,
+          "turn": 12,
+          "drop": 0.547,
+          "shift": -0.062,
+          "gaze": 21,
+          "nod": 11,
+          "roll": -11,
+          "accent": 0.362,
+          "pulse": 0.094,
+          "pelvis": 18,
+          "push": 0.175,
+          "bank": -8.7165,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 3.778,
+          "rib_side": -3.896,
+          "rib_front": -2.979,
+          "l_shrug": 13,
+          "r_shrug": 12,
+          "l_protract": -12,
+          "r_protract": -8
+        },
+        {
+          "beat": 3.862,
+          "heading": 21,
+          "lean": 3.92,
+          "pitch": 8.96,
+          "turn": -32,
+          "drop": 0.503,
+          "shift": 0.008,
+          "gaze": -6,
+          "nod": 12,
+          "roll": 22,
+          "accent": 0.692,
+          "pulse": 0.094,
+          "pelvis": -7,
+          "push": 0.166,
+          "bank": -9.0945,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 4.121,
+          "rib_side": 3.409,
+          "rib_front": -1.324,
+          "l_shrug": 11,
+          "r_shrug": 18,
+          "l_protract": 4,
+          "r_protract": 18
+        },
+        {
+          "beat": 4.132,
+          "heading": 16,
+          "lean": 9.408000000000001,
+          "pitch": -3.2,
+          "turn": -19,
+          "drop": 0.488,
+          "shift": 0.024,
+          "gaze": -27,
+          "nod": -12,
+          "roll": 18,
+          "accent": 0.746,
+          "pulse": 0.094,
+          "pelvis": -2,
+          "push": 0.148,
+          "bank": -9.0945,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 4.413,
+          "rib_side": -2.9219999999999997,
+          "rib_front": 4.634,
+          "l_shrug": -6,
+          "r_shrug": 7,
+          "l_protract": -6,
+          "r_protract": 15
+        },
+        {
+          "beat": 4.419,
+          "heading": 1,
+          "lean": -5.488,
+          "pitch": 9.6,
+          "turn": 17,
+          "drop": 0.519,
+          "shift": -0.042,
+          "gaze": -37,
+          "nod": 14,
+          "roll": 6,
+          "accent": 0.18,
+          "pulse": 0.094,
+          "pelvis": 13,
+          "push": 0.179,
+          "bank": -8.811,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 4.955,
+          "heading": -22,
+          "lean": -12.544,
+          "pitch": -8.32,
+          "turn": 19,
+          "drop": 0.489,
+          "shift": -0.059,
+          "gaze": 7,
+          "nod": -17,
+          "roll": -7,
+          "accent": 0.87,
+          "pulse": 0.094,
+          "pelvis": 36,
+          "push": 0.165,
+          "bank": -8.7165,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 5.124,
+          "rib_side": 1.948,
+          "rib_front": -5.627000000000001,
+          "l_shrug": 17,
+          "r_shrug": -5,
+          "l_protract": 15,
+          "r_protract": -9
+        },
+        {
+          "beat": 5.634,
+          "rib_side": 0.0,
+          "rib_front": -3.641,
+          "l_shrug": 11,
+          "r_shrug": -4,
+          "l_protract": 8,
+          "r_protract": -8
+        },
+        {
+          "beat": 5.663,
+          "heading": -21,
+          "lean": -7.056,
+          "pitch": -5.12,
+          "turn": 8,
+          "drop": 0.41,
+          "shift": 0.003,
+          "gaze": 33,
+          "nod": -4,
+          "roll": -9,
+          "accent": 0.126,
+          "pulse": 0.094,
+          "pelvis": 35,
+          "push": 0.196,
+          "bank": -8.748,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 6.095,
+          "heading": -6,
+          "lean": -1.568,
+          "pitch": 17,
+          "turn": -15,
+          "drop": 0.364,
+          "shift": 0.008,
+          "gaze": 24,
+          "nod": 14,
+          "roll": 9,
+          "accent": 0.269,
+          "pulse": 0.411,
+          "pelvis": 9.66,
+          "push": 0.158,
+          "bank": -4,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 6.122,
+          "rib_side": -2.435,
+          "rib_front": 2.648,
+          "l_shrug": -11,
+          "r_shrug": 17,
+          "l_protract": -8,
+          "r_protract": 12
+        },
+        {
+          "beat": 6.47,
+          "rib_side": 1.4609999999999999,
+          "rib_front": 4.965,
+          "l_shrug": -7,
+          "r_shrug": 16,
+          "l_protract": -15,
+          "r_protract": 13
+        },
+        {
+          "beat": 6.487,
+          "heading": 6,
+          "lean": 10.192,
+          "pitch": 11,
+          "turn": -29,
+          "drop": 0.26,
+          "shift": -0.044,
+          "gaze": 22,
+          "nod": 8,
+          "roll": 12,
+          "accent": 0.648,
+          "pulse": 0.519,
+          "pelvis": 5,
+          "push": 0.075,
+          "bank": -4,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 6.941,
+          "heading": 12,
+          "lean": 4,
+          "pitch": -10,
+          "turn": -11,
+          "drop": 0.071,
+          "shift": 0.051,
+          "gaze": -7,
+          "nod": -13,
+          "roll": -5,
+          "accent": 0.782,
+          "pulse": 0.452,
+          "pelvis": 8,
+          "push": -0.043,
+          "bank": 2,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 7.091,
+          "rib_side": 6.818,
+          "rib_front": -3.9720000000000004,
+          "l_shrug": 12,
+          "r_shrug": 8,
+          "l_protract": -6,
+          "r_protract": 11
+        },
+        {
+          "beat": 7.315,
+          "heading": 12,
+          "lean": -8,
+          "pitch": 3,
+          "turn": 22,
+          "drop": 0.139,
+          "shift": -0.067,
+          "gaze": -29,
+          "nod": -1,
+          "roll": -11,
+          "accent": 0.756,
+          "pulse": 0.492,
+          "pelvis": -14,
+          "push": -0.015,
+          "bank": -9,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 7.613,
+          "rib_side": 3.896,
+          "rib_front": 1.9860000000000002,
+          "l_shrug": 16,
+          "r_shrug": -8,
+          "l_protract": 13,
+          "r_protract": -9
+        },
+        {
+          "beat": 7.756,
+          "heading": -16,
+          "lean": -11,
+          "pitch": 12,
+          "turn": -11,
+          "drop": 0.068,
+          "shift": -0.041,
+          "gaze": 16,
+          "nod": 16,
+          "roll": -6,
+          "accent": 0.475,
+          "pulse": 0.38,
+          "pelvis": 17,
+          "push": 0.072,
+          "bank": 6,
+          "knee_plane": 0.98
+        },
+        {
+          "beat": 7.93,
+          "rib_side": -1.948,
+          "rib_front": 1.324,
+          "l_shrug": -9,
+          "r_shrug": 7,
+          "l_protract": 11,
+          "r_protract": -7
+        },
+        {
+          "beat": 7.971,
+          "heading": -22,
+          "lean": -7,
+          "pitch": 1,
+          "turn": 11,
+          "drop": 0.141,
+          "shift": -0.019,
+          "gaze": 22,
+          "nod": 3,
+          "roll": -8,
+          "accent": 0.84,
+          "pulse": 0.493,
+          "pelvis": 4,
+          "push": 0.061,
+          "bank": -8,
+          "knee_plane": 0.98
+        }
+      ],
+      "kneels": [
+        {
+          "beat": 2.82,
+          "side": "r",
+          "lower": 1.154,
+          "hold": 2.156,
+          "rise": 1.48,
+          "height": 0.061,
+          "advance": 0.048,
+          "opening": 2.0,
+          "lateral": 0.0,
+          "tilt": -8.0
+        }
+      ]
+    }
+  },
+  "arrangement": [
+    "undertow"
+  ]
+}

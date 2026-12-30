@@ -9,7 +9,7 @@ from scipy.spatial.transform import Rotation
 from scipy.ndimage import minimum_filter1d
 
 from .io import fingerprint
-from . import clearance, corrections, spin
+from . import clearance, corrections, kneel, spin
 from .jump import launch, prepare_landing
 from .rock import apply_rolls, levers, support as pivot_support
 from .kinematics import Body, T, aim, arms, from_quat, matrix, mv, norm, reconstruct, to_quat, two_link, unit
@@ -84,6 +84,7 @@ def _leg(body,lo,s,sign):
     yaw=lo['foot_yaw'][s]
     direction=matrix(z=yaw+.21*(lo['yaw']-lo["heading"]))
     pole=mv(direction,[sign*.195,-1.,0.])
+    pole=kneel.anchor_pole(lo,s,start,ankle,pole)
     knee,placed=two_link(start,ankle,pole,sk.legs[s])
     a=sk.head[shin]-sk.head[thigh]
     b=sk.head[foot]-sk.head[shin]
@@ -192,6 +193,13 @@ def _cloth(body,lo,beat,fields):
         return
     follow=sk.rig.get("options",{}).get("skirt_follow",0.)
     knee_gain=sk.rig.get("options",{}).get("skirt_knee",0.)
+    boost=sk.rig.get("options",{}).get("skirt_kneel",0.)
+    fall=sk.rig.get("options",{}).get("ribbon_fall",0.)
+    if type(boost) not in (float,int) or not 0.<=boost<=1.:
+        raise ValueError("担当者は skirt_kneel に 0 から 1 の範囲で片膝を下げるときに裾をさらに持ち上げる強さを指定してください。")
+    if type(fall) not in (float,int) or not 0.<=fall<=60.:
+        raise ValueError("担当者は ribbon_fall に 0 から 60 度の範囲でリボンの先端を下へ向ける角度を指定してください。")
+    depth=boost*lo.get("kneel_weight",0.)
     if type(follow) not in (float,int) or not 0.<=follow<=1.8:
         raise ValueError("担当者は skirt_follow に 0 から 1.8 の範囲で裾を開く強さを指定してください。")
     if type(knee_gain) not in (float,int) or not 0.<=knee_gain<=1.3:
@@ -228,14 +236,30 @@ def _cloth(body,lo,beat,fields):
                 direct=unit(mid)@radial
                 angle=np.arccos(np.clip(-leg[:,2],-1.,1.))
                 strength=np.maximum(strength,np.maximum(0.,angle-.9)*smooth((direct-.24)/.5))
-            lift=knee_gain*lowpass(strength,.046,body.fps)
-            lift=np.minimum(lift,np.maximum(0.,1.48-amplitude))
+            lift=(knee_gain+.22*depth)*lowpass(strength,.046,body.fps)
+            lift=np.minimum(lift,np.maximum(0.,1.48+.338*depth-amplitude))
             bend=matrix(x=radial[1]*lift,y=-radial[0]*lift)@bend
         body.set(name,world=hiprot@bend)
+    ribbons=[]
     for name in sk.order:
         if re.search(r'ribbon|リボン',name,re.I) and any(k in items for k in branch(sk.bones,name)):
             wobble=lowpass(.036*np.sin(np.pi*beat-.82)*fields["live"]-.15*lo["tilt"],.076,body.fps)
             body.set(name,local=matrix(x=-.054+abs(wobble),z=wobble))
+            ribbons.append(name)
+    if fall and ribbons:
+        from .kinematics import rotation_vector
+        # 処理は揺れの向きを残し、水平に近づいたリボンの先端だけを下へ向けます。
+        ancestors={k for name in ribbons for k in branch(sk.bones,name)[:-1]}
+        for name in ribbons:
+            if name in ancestors:
+                continue
+            given=body.delta[name]
+            tip=sk.world.T@(np.array(sk.bones[name]["tail"])-sk.origin)
+            direction=mv(given,unit(tip-sk.head[name]))
+            axis=unit(np.cross(direction,np.array([0.,0.,-1.])))
+            weight=smooth((direction[:,2]+.78)/.8)
+            bend=lowpass(weight[:,None]*axis*np.deg2rad(fall),.076,body.fps)
+            body.set(name,world=rotation_vector(bend)@given)
 
 
 def _edit(body,edits,beats):
@@ -321,6 +345,7 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
         before=spin.travel_axes(plan,turns)
         root,hip=_root(sk,lo,fps,reach,pace)
         launch(plan,sk,sec,beat,lo,root,hip,PACING[pace][1] if reach else None)
+        kneel.lower(sk,lo,root,hip,plan,beat)
         body=Body(sk,root,fps)
         body.set(sk.roles["pelvis"],world=hip)
         pivots=pivot_support(plan,np.round(beat,7),lo["plant"])
