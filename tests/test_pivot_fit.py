@@ -285,6 +285,14 @@ def test_rigid_outline_tracks_sidewall_and_keeps_standing_height():
     assert forward[80] == pytest.approx(0., abs=1.e-8)
     np.testing.assert_allclose(np.diff(forward)/np.diff(angle), .5*(height[1:]+height[:-1])+floor)
     assert _rigid_motion(sk, "r", angle, floor) is None
+    _, _, span = _rigid_motion(sk, "l", angle, floor, with_span=True)
+    assert span == pytest.approx(.156, abs=.001)
+    # 試験は同じ骨格に丸い靴底を指定し、接点の切り替えに伴う高さの折れがない場合を調べます。
+    arc = np.deg2rad(np.arange(-.75, .8, .25))
+    points = np.column_stack([np.zeros(len(arc)), -floor*np.sin(arc), -floor*np.cos(arc)])
+    rig["sole_profile"]["l"]["pivot_samples"] = [[*row, 0.] for row in points @ sk.world.T]
+    _, _, round_span = _rigid_motion(sk, "l", angle, floor, with_span=True)
+    assert abs(round_span) < 1.e-6
 
 
 def test_rigid_outline_avoids_dipping_at_high_heel_angle(rig):

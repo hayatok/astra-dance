@@ -172,7 +172,7 @@ def support(plan,beat,planted):
     return result
 
 
-def _rigid_motion(sk, side, angle, floor):
+def _rigid_motion(sk, side, angle, floor, *, with_span=False):
     """処理は靴底の輪郭から足首の高さと、床を転がる距離を求めます。"""
     from .sole_fit import _samples
 
@@ -191,7 +191,10 @@ def _rigid_motion(sk, side, angle, floor):
     z -= (z[anchor] - floor) * np.cos(angles)
     # 接点の速度をゼロとすると、前方変位の角度微分はその時刻の足首の高さです。
     arc = np.r_[0., np.cumsum(np.diff(angles) * (z[:-1] + z[1:]) * .5)]
-    return np.interp(angle, angles, arc - arc[anchor]), np.interp(angle, angles, z - floor)
+    # 処理は靴が水平なときの前後の勾配の差から、支点の切り替えで高さが折れる量を見積もります。
+    slope=(z[anchor+1]+z[anchor-1]-2*z[anchor])/(angles[anchor+1]-angles[anchor])
+    result = np.interp(angle, angles, arc - arc[anchor]), np.interp(angle, angles, z - floor)
+    return (*result, slope) if with_span else result
 
 
 def apply_rolls(plan,sk,beat,lo):
@@ -217,9 +220,11 @@ def apply_rolls(plan,sk,beat,lo):
         radius=np.where(angle>=0.,front,-back)
         forward=radius*(1-np.cos(angle))+floor*np.sin(angle)
         height=radius*np.sin(angle)-floor*(1-np.cos(angle))
-        contour=_rigid_motion(sk,s,angle,floor)
+        contour=_rigid_motion(sk,s,angle,floor,with_span=True)
+        width=front+back
         if contour is not None:
-            forward,height=contour
+            forward,height,slope=contour
+            width=np.clip(slope,0.,width)
         # 離地時と着地時で支点が反転する場合、処理は空中で足裏が水平になる付近の高さを補います。
         for step in plan.get("footprints",[]):
             start,end=step.get("roll",[0.,0.])
@@ -231,7 +236,7 @@ def apply_rolls(plan,sk,beat,lo):
             b=step["beat"]
             k=slice(*np.searchsorted(beat,[b-step.get("air",.6),b]))
             u=np.minimum(1.,np.abs(np.sin(angle[k]))/limit)
-            lift=(front+back)*limit*(1.-u)**3*(3.+u)/16.
+            lift=width*limit*(1.-u)**3*(3.+u)/16.
             lo["ankle"][s][k,2]+=lift
             forward[k]+=lift*np.tan(.5*angle[k])
         yaw=lo["foot_yaw"][s]
