@@ -23,6 +23,29 @@ def levers(sk,s):
     return float(length),float(heel)
 
 
+def pivot_point(sk,s):
+    """処理は足首から見た仮のつま先の横位置と、つま先と踵までの前後の距離を返します。"""
+    from .sole_fit import _samples
+
+    toe=sk.point(s+"_toe")[0]-sk.point(s+"_foot")[0] if s+"_toe" in sk.roles else 0.
+    front,back=levers(sk,s)
+    samples=_samples(sk,s)
+    if samples is not None:
+        # 処理は変形前の靴を基準角まで傾けたときに、床に近い頂点から最初の支点を求めます。
+        # 脚の補正処理が後で実際の足首とすねの回転を使って、支点を再計算します。
+        points=samples[0]+samples[1]
+        angle=np.deg2rad(18.)
+        for sign in (1,-1):
+            z=points[:,2]*np.cos(angle)+sign*points[:,1]*np.sin(angle)
+            x,y=points[z<=z.min()+.002*sk.leg,:2].mean(axis=0)
+            if .001*sk.leg<=-sign*y<=.7*sk.leg and abs(x)<=.7*sk.leg:
+                if sign>0:
+                    toe,front=x,-y
+                else:
+                    back=y
+    return toe,front,back
+
+
 def _events(plan):
     for turn in plan.get("spins",[]):
         roll=turn.get("roll",18.)
@@ -82,7 +105,7 @@ def apply_rolls(plan,sk,beat,lo):
             if (first and tb>a-left+1.e-6 and ta<a-1.e-6) or (last and ta<b+right-1.e-6 and tb>b+1.e-6):
                 raise ValueError(f"担当者は {b} 拍の足の傾きが別の一歩に重ならないように rock を短くしてください。")
     for s,angle in offsets(plan,beat).items():
-        front,back=levers(sk,s)
+        _,front,back=pivot_point(sk,s)
         floor=sk.point(s+"_foot")[2]
         # 処理は回転の前後で同じ足裏の点を床に保つ並進を、足の向きに合わせて加えます。
         radius=np.where(angle>=0.,front,-back)

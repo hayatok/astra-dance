@@ -174,12 +174,12 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None):
             high=np.where(pivot>0,np.maximum(0.,shoe[:,0,2]),np.where(pivot<0,np.maximum(0.,shoe[:,1,2]),high))
             metrics[s+"_toe_frames"]=int(np.count_nonzero(pivot>0))
             metrics[s+"_heel_frames"]=int(np.count_nonzero(pivot<0))
-        prediction=predict_contacts(body,s,mask&(pivot==0)) if body is not None else None
+        prediction=predict_contacts(body,s,mask,pivot=pivot) if body is not None else None
         if prediction is not None:
             for code,series in [("slide",slip),("underground",low),("float",high)]:
                 metrics[s+"_rigid_proxy_"+code+"_mm"]=float(series.max()*us*1000)
             measured,height=prediction
-            slip=np.where(pivot!=0,slip,measured)
+            slip=measured
             low=np.maximum(0.,-height)
             high=mask*np.maximum(0.,height)
         foot=mask*norm(p[s+"_foot"]-m["targets"][s+"_foot"])

@@ -281,9 +281,11 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
     _torso(body,lo,up,fields,beat,fps)
     targets={}
     planned,goals=clearance.targets(body,up,avoid,face_space,extra_hem)
+    pivots=pivot_support(plan,np.round(beat,7),lo["plant"])
     for s,sign in SIDES:
         _leg(body,lo,s,sign)
-        adjustment=fit_leg(body,s)
+        supported=[turn for event,turn in zip(plan.get("spins",[]),turns) if event["side"]==s]
+        adjustment=fit_leg(body,s,planted=lo["plant"][s],pivot=pivots.get(s),turns=supported)
         targets[s+"_foot"]=lo["ankle"][s] if adjustment is None else lo["ankle"][s]+adjustment
         dest,tip,curl=arms(body,up,s,sign,goals[s],bounded=bounded,arm_filter=arm_filter)
         targets[s+"_request"]=planned[s]

@@ -238,12 +238,17 @@ def _select(rows, foot, h, floor):
 class _Track:
     """検査処理は一つの接地区間の基準位置と最大値だけを保持します。"""
 
-    def __init__(self, schedule, ids, info, floor):
+    def __init__(self, schedule, ids, info, floor, height_ids=None):
         self.schedule = schedule
         self.anchors = set(schedule.values()) - {0}
-        self.ids = ids
+        self.ids = ids if height_ids is None else height_ids
         self.floor = floor
         self.data = {**_empty(schedule, ""), **info, "status": "ok"}
+        self.flat = None
+        if height_ids is not None:
+            order = {key: i for i, key in enumerate(height_ids)}
+            self.flat = np.array([order[key] for key in ids])
+            self.data["height_vertices"] = len(height_ids)
         self.data["extra_anchors"] = len(self.anchors - schedule.keys())
         self.anchor = None
 
@@ -252,8 +257,9 @@ class _Track:
         return {"object": name, "index": int(idx)}
 
     def add(self, frame, xyz):
+        planar = xyz if self.flat is None else xyz[self.flat]
         if frame in self.anchors:
-            self.anchor = xyz[:, :2].copy()
+            self.anchor = planar[:, :2].copy()
         if frame not in self.schedule:
             return
         row = self.data
@@ -266,7 +272,7 @@ class _Track:
         row["trace"].append(sample)
         if not start:
             return
-        offset = xyz[:, :2] - self.anchor
+        offset = planar[:, :2] - self.anchor
         common = np.median(offset, axis=0)
         residual = np.linalg.norm(offset - common, axis=1)
         sample.update(
@@ -291,7 +297,7 @@ class _Track:
                 max_horizontal_drift=float(d[idx]),
                 max_horizontal_frame=frame,
                 anchor_frame=start,
-                drift_vertex=self.vertex(idx),
+                drift_vertex=self.vertex(idx if self.flat is None else self.flat[idx]),
             )
 
     def result(self, side):
@@ -359,7 +365,14 @@ def measure_soles(rig, motion, frames):
                     f"{_LABEL[s]}の頂点番号が再構成される可能性があります。担当者は頂点の対応が変わらない作業用モデルで検査してください。",
                 )
             else:
-                tracks[s] = _Track(schedules[s], ids, info, floor)
+                # 新しい対応表で支点を使う場合、検査処理は靴の側面が下がる可能性も調べます。
+                # 高さは同じ物体の足首周辺で測り、水平移動の中央値には直立時の足裏だけを使います。
+                height_ids = None
+                calibrated = profile.get("sole_profile", {}).get(s, {}).get("pivot_samples")
+                if calibrated is not None and np.any(motion.get("pivot", {}).get(s, 0)):
+                    region = {(name, i) for name, i, _, w in rows[s] if w is not None and name in info["objects"]}
+                    height_ids = sorted(region.union(ids))
+                tracks[s] = _Track(schedules[s], ids, info, floor, height_ids)
         schedule = set(frames).union(*(t.anchors for t in tracks.values()))
         objects = {name for track in tracks.values() for name, _ in track.ids}
         # 検査処理は一つの物体が両足を含む場合も、各時刻に一度だけ座標を読み取ります。
@@ -409,6 +422,76 @@ def measure_soles(rig, motion, frames):
         bpy.context.view_layer.update()
 
 
+def _linear(obj):
+    mods = [m for m in obj.modifiers if m.show_viewport]
+    return (len(mods) == 1 and mods[0].type == "ARMATURE" and not mods[0].use_deform_preserve_volume
+            and not mods[0].use_bone_envelopes and mods[0].use_vertex_groups and not mods[0].vertex_group)
+
+
+def _tilted(profile, xyz, weight):
+    # 処理は足首とすねを別々に傾け、直立時に床から離れていた頂点も接地の候補として調べます。
+    def axes(x, y):
+        return np.column_stack([-np.sin(y), np.cos(y) * np.sin(x), np.cos(y) * np.cos(x)])
+
+    up = np.array([0., 0., 1.])
+    front = np.asarray(profile["front"])
+    local = xyz @ np.stack([np.cross(up, front), -front, up], axis=1)
+    lower = local * weight[:, None]
+    points = np.column_stack([local - lower, lower])
+    grid = np.meshgrid([-28., -15., 0., 8., 18., 28.], [-8., 0., 8.],
+                       [-60., -30., 0., 30.], [-30., 0., 30.])
+    a, b, c, d = [np.deg2rad(x.ravel()) for x in grid]
+    rows = np.column_stack([axes(a, b), axes(c, d)])
+    # 処理は全姿勢と全頂点の組をメモリに保持せず、各姿勢の最低点を先に求めます。
+    blocks = [slice(i, i + 1024) for i in range(0, len(points), 1024)]
+    bottom = np.full(len(rows), np.inf)
+    for sl in blocks:
+        bottom = np.minimum(bottom, (rows @ points[sl].T).min(axis=1))
+    legs = []
+    for s in _SIDES:
+        joints = [profile["bones"][profile["roles"][s+"_"+role]]["head"] for role in ("thigh", "shin", "foot")]
+        legs.append(np.linalg.norm(np.diff(joints, axis=0), axis=1).sum())
+    limit = bottom + 0.002 * np.mean(legs)
+    return np.concatenate([np.any(rows @ points[sl].T <= limit[:, None], axis=0) for sl in blocks])
+
+
+def _pivot_samples(scene, graph, rig, profile, feet, rows, ids, index, result):
+    if profile.get("controls") or result["status"] not in ("weighted", "rigid"):
+        return
+    candidates = [r for r in rows if r[3] is not None and r[0] in result["objects"]]
+    if not candidates:
+        return
+    side = _SIDES[index]
+    offsets = np.stack([row[2] for row in candidates]) - feet[side][0]
+    weight = np.array([row[3] for row in candidates])
+    selected = _tilted(profile, offsets, weight)
+    # 処理は通常の補正で使う samples の順番と件数を保ち、重複しない頂点だけを追加します。
+    if result["status"] == "weighted":
+        existing = set(ids)
+        selected &= np.array([(row[0], row[1]) not in existing for row in candidates])
+    count = int(selected.sum())
+    if not count or count + len(result.get("samples", [])) > 2048:
+        return
+    samples = np.round(np.column_stack([offsets[selected], weight[selected]]), 9)
+    # 読み込み時と同じ判定を適用するため、処理は保存精度に丸めた値で剛体の条件を確認します。
+    if result["status"] == "rigid" and (
+        count < 3 or samples[:, 3].max() >= 0.005 or not np.ptp(samples[:, :2], axis=0).any()
+    ):
+        return
+    groups = {}
+    for i in np.flatnonzero(selected):
+        name, vertex = candidates[i][:2]
+        groups.setdefault(name, []).append(vertex)
+    for name, vertices in groups.items():
+        obj = scene.objects[name].evaluated_get(graph)
+        if not _linear(obj):
+            return
+        weights, total = _weights(obj, np.array(vertices), rig, feet)
+        if np.any(total < 1e-6) or np.any(weights[:, index].sum(axis=1) < .999 * total):
+            return
+    result["pivot_samples"] = samples.tolist()
+
+
 def sample_soles(rig, profile):
     """解析器は足裏の候補点で線形のスキニングを再計算できる条件を調べます。"""
     import bpy
@@ -442,15 +525,14 @@ def sample_soles(rig, profile):
                     arm=(sign*fore-z/np.tan(np.deg2rad(18.))).max()
                     if 0.<arm<profile["height"]*.35:
                         result[s][key]=float(arm)
+                _pivot_samples(scene, graph, rig, profile, feet, rows[s], ids, j, result[s])
                 continue
             elif profile.get("controls") or len(ids)>2048:
                 issue=f"解析器は{side}の既存の IK 制御または多数の頂点に対応しません。担当者は実測で足裏を確認してください。"
             else:
                 for name in info["objects"]:
                     ob=scene.objects[name].evaluated_get(graph)
-                    mods=[m for m in ob.modifiers if m.show_viewport]
-                    if (len(mods)!=1 or mods[0].type!="ARMATURE" or mods[0].use_deform_preserve_volume
-                        or mods[0].use_bone_envelopes or not mods[0].use_vertex_groups or mods[0].vertex_group):
+                    if not _linear(ob):
                         issue=f"解析器は{side}の {name} に線形の骨格変形以外の処理を検出しました。担当者は実際の頂点の検査を使用してください。"
                         break
                     indices=np.array([i for obj,i in ids if obj==name])
@@ -465,6 +547,7 @@ def sample_soles(rig, profile):
                 result[s]={"status":"unsupported","message":issue}
             else:
                 result[s]={"status":"weighted","objects":info["objects"],"vertices":len(ids),"samples":samples}
+                _pivot_samples(scene, graph, rig, profile, feet, rows[s], ids, j, result[s])
         return result
     finally:
         rig.data.pose_position=old

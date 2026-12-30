@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from .kinematics import matrix, mv
-from .rock import levers
+from .rock import pivot_point
 from .tracks import smooth
 
 
@@ -75,8 +75,7 @@ def prepare(plan,sk,beat,lo,up):
         yaw=lo["foot_yaw"][s][k]
         pitch=lo["foot_pitch"][s][k]
         point=sk.point(s+"_foot")
-        toe=sk.point(s+"_toe")[0]-point[0] if s+"_toe" in sk.roles else 0.
-        radius=levers(sk,s)[0]
+        toe,radius,_=pivot_point(sk,s)
         ankle=lo["ankle"][s][k]
         axis=ankle+mv(matrix(x=pitch,z=yaw),[toe,-radius,-point[2]])
         if np.max(np.linalg.norm(axis-axis[0],axis=1))>.0001*sk.leg:

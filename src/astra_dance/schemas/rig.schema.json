@@ -231,6 +231,17 @@
         "rotation": {"type": "boolean"}
       }
     },
+    "sole_sample": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "prefixItems": [
+        {"type": "number"},
+        {"type": "number"},
+        {"type": "number"},
+        {"type": "number", "minimum": 0, "maximum": 1}
+      ]
+    },
     "sole": {
       "type": "object",
       "required": ["status"],
@@ -241,19 +252,15 @@
         "vertices": {"type": "integer", "minimum": 0},
         "toe_lever": {"type": "number", "exclusiveMinimum": 0},
         "heel_lever": {"type": "number", "exclusiveMinimum": 0},
+        "pivot_samples": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/sole_sample"},
+          "minItems": 1,
+          "maxItems": 2048
+        },
         "samples": {
           "type": "array",
-          "items": {
-            "type": "array",
-            "minItems": 4,
-            "maxItems": 4,
-            "prefixItems": [
-              {"type": "number"},
-              {"type": "number"},
-              {"type": "number"},
-              {"type": "number", "minimum": 0, "maximum": 1}
-            ]
-          },
+          "items": {"$ref": "#/$defs/sole_sample"},
           "minItems": 3,
           "maxItems": 2048
         }
