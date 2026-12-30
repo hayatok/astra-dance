@@ -312,3 +312,82 @@ def test_calibrated_pivot_feeds_next_step(weighted):
         # すねと足首の両方が靴を動かす場合は、処理が足首と靴の相対位置も変えます。
         np.testing.assert_allclose(track[83]-track[15],[.61,0.],atol=.002 if weighted else 1.e-5)
         np.testing.assert_allclose(track[-1],[step["x"],-step["front"]],atol=.004 if weighted else 1.e-5)
+
+
+@pytest.mark.parametrize("side",["l","r"])
+@pytest.mark.parametrize("fps",[30,60])
+def test_moving_jump_in_seconds(rig,side,fps):
+    from astra_dance.rig import Skeleton
+    sign=1 if side=="l" else -1
+    mark=dict(beat=3,trail=side,air=.4,release=.15,delay=.42,tuck_peak=.62,roll=15,
+              travel=[.37*sign,.13],tuck=.189)
+    steps=[dict(beat=5.1,side="r",x=-.03,front=.18),dict(beat=6.6,side="l",x=.316,front=.09)]
+    p=exercise(jumps=[mark],footprints=steps)
+    validator("plan").validate(p)
+    m=generate_motion(p,rig,fps=fps)
+    validate_motion(m)
+    leg=Skeleton(rig).leg
+    for s in "lr":
+        first=2.45 if s==side else 2.6
+        last=3.42 if s==side else 3.
+        time=m["beat"]
+        np.testing.assert_array_equal(m["contact"][s][time<4.],
+                                      ((time<=first)|(time>=last))[time<4.])
+        x=m["positions"][s+"_foot"][:,:2]/leg
+        np.testing.assert_allclose(x[round(2.1*fps)]-x[0],[sign*.37,-.13],atol=2.e-6)
+        step=next(q for q in steps if q["side"]==s)
+        np.testing.assert_allclose(x[-1],[step["x"],-step["front"]],atol=2.e-6)
+    assert not {"slide","float","underground","cache"} & evaluate(m)["summary"]["counts"].keys()
+
+
+def test_jump_before_and_after_travel_turn(rig):
+    from astra_dance.rig import Skeleton
+    j=[dict(beat=1.4,travel=[.31,.015],air=.38,prepare=.54,recover=.45),
+       dict(beat=6.4,travel=[.21,-.015],air=.38,prepare=.52,recover=.59)]
+    p=exercise(jumps=j,spins=[dict(mode="travel",beat=2.64,duration=2.1,side="r",
+                                 pivot_span=.26,prepare=.55,recover=.56)])
+    m=generate_motion(p,rig)
+    validate_motion(m)
+    for s in "lr":
+        leg=Skeleton(rig).leg
+        x=m["positions"][s+"_foot"][:,:2]/leg
+        np.testing.assert_allclose(x[30]-x[0],[.31,-.015],atol=1.e-6)
+        np.testing.assert_allclose(x[-1],x[0],atol=1.e-6)
+
+
+@pytest.mark.parametrize("jump_x",[-.18,.18])
+def test_turn_span_after_only_one_foot_takes_a_step_after_jump(rig,jump_x):
+    from astra_dance.rig import Skeleton
+    p=exercise(jumps=[dict(beat=2.22,travel=[jump_x,.081],air=.36,prepare=.51,recover=.46)],
+               footprints=[dict(beat=.85,side="r",x=-.18,front=.073,yaw=0),
+                           dict(beat=3.59,side="l",x=.28+jump_x,front=.154,yaw=0)],
+               spins=[dict(mode="travel",beat=4.41,duration=2.12,side="l",
+                           pivot_span=.315,prepare=.59,recover=.55)])
+    m=generate_motion(p,rig)
+    validate_motion(m)
+    leg=Skeleton(rig).leg
+    for side in "lr":
+        x=m["positions"][side+"_foot"][:,:2]/leg
+        np.testing.assert_allclose(x[-1]-x[59],[.63,0.],atol=1.e-6)
+
+
+def test_moving_jump_limits(rig):
+    from jsonschema.exceptions import ValidationError
+    raw=dict(beat=3,trail="l",air=.4,roll=9.)
+    for edit in [dict(release=.4),dict(tuck_peak=.7),dict(travel=[.3]),dict(travel=[.75,0.])]:
+        p=exercise()
+        p["jumps"]=[{**raw,**edit}]
+        with pytest.raises(ValueError):
+            validate_plan(p)
+        with pytest.raises(ValidationError):
+            validator("plan").validate(p)
+    for edit in [dict(travel=[.7,.7]),dict(release=.3,prepare=.32),dict(release=.1,trail=None)]:
+        with pytest.raises(ValueError):
+            exercise(jumps=[{**raw,**edit}])
+    p=exercise(jumps=[dict(**raw,travel=[.69,0.])])
+    with pytest.raises(ValueError,match="滞空"):
+        generate_motion(p,rig)
+    p=exercise(jumps=[dict(**raw,travel=[.42,0.])])
+    p["stage_radius"]=.53
+    with pytest.raises(ValueError,match="舞台"):
+        generate_motion(p,rig)

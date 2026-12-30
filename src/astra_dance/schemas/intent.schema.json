@@ -703,7 +703,11 @@
     "jump": {
       "type": "object",
       "required": ["beat"],
+      "dependentRequired": {"release": ["trail"], "tuck_peak": ["trail"]},
       "properties": {
+        "release": {"type": "number", "minimum": 0, "maximum": 0.36},
+        "tuck_peak": {"type": "number", "minimum": 0.36, "maximum": 0.68},
+        "travel": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -0.74, "maximum": 0.74}},
         "beat": {"type": "number", "minimum": 0},
         "air": {"type": "number", "minimum": 0.16, "maximum": 0.88},
         "prepare": {"type": "number", "minimum": 0.25, "maximum": 1.6},

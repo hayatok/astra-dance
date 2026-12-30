@@ -122,9 +122,20 @@ def _events(plan):
     for q in plan.get("jumps",[]):
         peak=q.get("roll",0.)
         if peak:
+            from .jump import coordinated
             b=q["beat"]
             for s in "lr":
-                yield s,b-q.get("air",.34),b,.58*q.get("prepare",.78),.58*q.get("recover",.72),peak,peak
+                pre,post=q.get("prepare",.78),q.get("recover",.72)
+                a=b-q.get("air",.34)
+                if coordinated(q) and s==q.get("trail"):
+                    early=q.get("release",0.)
+                    lag=q.get("delay",0.)
+                    ramp=min(.58*post,.8*(post-lag))
+                    # 後から着く足は、かかとを下ろす時間が短い場合に、着地前から足裏を床と平行に戻し始めます。
+                    landing=peak*(ramp/(.58*post))**1.8
+                    yield s,a-early,b+lag,min(.58*pre,.8*(pre-early)),ramp,peak,landing
+                else:
+                    yield s,a,b,.58*pre,.58*post,peak,peak
 
 
 def offsets(plan,beat):

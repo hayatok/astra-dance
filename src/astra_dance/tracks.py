@@ -97,16 +97,21 @@ def _landings(plan,sk,calibration=None):
     calibration=calibration or {}
     adjusted=align_spans(plan,sk,start,calibration)
     current={k:x.copy() for k,x in start.items()}
-    # 処理は足跡の指定を舞台上の座標で受け取ります。移動旋回の変位だけを後で全身に加えます。
-    traveling=iter(q for q in plan.get("spins",[]) if q.get("mode")=="travel")
+    # 処理は舞台上の足跡から、旋回や跳躍の段階で全身に加える移動量を先に引きます。
+    changes=[q for q in plan.get("spins",[]) if q.get("mode")=="travel"]
+    changes.extend(q for q in plan.get("jumps",[]) if "travel" in q and any(q["travel"]))
+    traveling=iter(sorted(changes,key=lambda q:q["beat"]))
     pending=next(traveling,None)
     offset=np.zeros(2)
     def advance(until):
         nonlocal pending
         while pending and pending["beat"]<=until:
-            offset[:]+=travel_step(sk,current,pending,calibration)
+            if "travel" in pending:
+                offset[:]+=np.array(pending["travel"])*[1.,-1.]
+            else:
+                offset[:]+=travel_step(sk,current,pending,calibration)
             if any(np.linalg.norm(v[:2]+offset)>radius+1.e-6 for v in current.values()):
-                raise ValueError(f"移動旋回後の足が舞台の外へ出ます。担当者は {pending['beat']} 拍の前に両足の幅を狭めるか、開始位置を変えてください。")
+                raise ValueError(f"旋回後か跳躍後に足が舞台の外へ出ます。担当者は {pending['beat']} 拍の移動量か開始位置を調整してください。")
             pending=next(traveling,None)
     center=.5*(start["l"]+start["r"])[:2]
     events=[]
@@ -138,7 +143,7 @@ def _landings(plan,sk,calibration=None):
         if step in ("still","sway"):
             continue
         if pending and pending["beat"]<p["end"]:
-            raise ValueError("担当者は移動旋回を含むフレーズの足運びを明示するか、footwork を sway に設定してください。")
+            raise ValueError("担当者は移動旋回か移動する跳躍を含むフレーズの足運びを明示するか、footwork を sway に設定してください。")
         move=np.array(p.get("travel",[0.,0.]),float)
         if step=="travel" and not np.any(move):
             move=[lead*.34,.10]

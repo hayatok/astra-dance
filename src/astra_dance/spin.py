@@ -82,11 +82,20 @@ def align_spans(plan, sk, start, calibration):
         if "pivot_span" in event:
             last = max([previous, *(t for t in automatic if t <= boundary)])
             pair = [q for q in steps if last < q["beat"] < boundary][-2:]
+            advances = {}
             if last == 0 and not pair:
                 points = start
             elif len({q["side"] for q in pair}) == 2:
                 points = {q["side"]: np.array([q["x"], -q["front"], np.deg2rad(q.get("yaw", 0.))])
                           for q in pair}
+                # 各足は最後に踏んだ時刻が異なります。処理はその後の跳躍による変位を足別に加え、旋回直前の位置をそろえます。
+                for q in pair:
+                    d = np.zeros(2)
+                    for jump in plan.get("jumps", []):
+                        if q["beat"] < jump["beat"] < boundary and "travel" in jump:
+                            d += np.array(jump["travel"]) * [1., -1.]
+                    advances[q["side"]] = d
+                    points[q["side"]][:2] += d
             else:
                 raise ValueError(f"担当者は {boundary} 拍の pivot_span の直前に両足を一歩ずつ明示するか、pivot_span を省いてください。")
             delta = points["l"][:2] - points["r"][:2]
@@ -104,6 +113,9 @@ def align_spans(plan, sk, start, calibration):
             if any(np.linalg.norm(v[:2]) > radius + 1.e-6 for v in points.values()):
                 raise ValueError(f"支点調整後の足が舞台の外へ出ます。担当者は {boundary} 拍の開始位置を中央へ寄せてください。")
             for q in pair:
+                points[q["side"]][:2] -= advances[q["side"]]
+                if np.linalg.norm(points[q["side"]][:2]) > radius + 1.e-6:
+                    raise ValueError(f"担当者は旋回前の {q['beat']} 拍で、踏み込む位置が舞台に収まるように調整してください。")
                 override[q["side"], q["beat"]] = points[q["side"]]
         previous = boundary + event.get("duration", 2.5)
     return override

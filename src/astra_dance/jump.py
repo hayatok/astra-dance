@@ -1,4 +1,4 @@
-"""動作生成器は両足踏み切りの小さな跳躍に、準備と着地時の屈曲を加えます。"""
+"""動作生成器は跳躍の準備、空中での移動、脚を畳む時刻、着地時の屈曲を制御します。"""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ def validate_jumps(plan,n):
     for ev in events:
         if not isinstance(ev,dict) or ev.get("trail") not in (None,"l","r"):
             raise ValueError("担当者は後ろへ引く側の脚を trail に l または r で指定してください。両脚をそろえる場合は省略できます。")
-        unknown=ev.keys()-{"beat","air","prepare","recover","trail","delay","pitch","tuck","roll"}
+        unknown=ev.keys()-{"beat","air","prepare","recover","trail","delay","pitch","tuck","roll","travel","release","tuck_peak"}
         if unknown:
             raise ValueError(f"担当者は跳躍の未対応の指定 {sorted(unknown)} を確認してください。")
         b=_number(ev.get("beat"),0,n,"jump.beat")
@@ -26,6 +26,20 @@ def validate_jumps(plan,n):
         _number(ev.get("pitch",17),0,38,"jump.pitch")
         _number(ev.get("roll",0.),0,26,"jump.roll")
         lag=_number(ev.get("delay",0.),0.,.75,"jump.delay")
+        early=_number(ev.get("release",0.),0.,.36,"jump.release")
+        _number(ev.get("tuck_peak",.58),.36,.68,"jump.tuck_peak")
+        if ("release" in ev or "tuck_peak" in ev) and not ev.get("trail"):
+            raise ValueError(f"担当者は {b} 拍で先に足を上げるか脚を引く側を trail に指定してください。")
+        if early>.8*pre or (coordinated(ev) and lag>.92*post):
+            raise ValueError(f"担当者は {b} 拍で release を prepare の 80% 以内、delay を recover の 92% 以内にしてください。")
+        if "travel" in ev:
+            step=ev["travel"]
+            if not isinstance(step,list) or len(step)!=2:
+                raise ValueError("担当者は跳躍の travel に横と前の移動量を配列で指定してください。")
+            for v in step:
+                _number(v,-.74,.74,"jump.travel")
+            if np.linalg.norm(step)>.74:
+                raise ValueError(f"担当者は {b} 拍の跳躍で移動距離を脚長の 0.74 倍以内にしてください。")
         if lag and (ev.get("trail") is None or lag>post):
             raise ValueError(f"担当者は {b} 拍で遅れて着く脚の trail を指定し、delay を recover 以内にしてください。")
         if a-pre<previous-1e-7 or b+post>n+1e-7:
@@ -33,12 +47,70 @@ def validate_jumps(plan,n):
         previous=b+post
 
 
+def coordinated(event):
+    return any(k in event for k in ("travel","release","tuck_peak"))
+
+
+def _progress(t,start,end,rise,fall):
+    """処理は離地前と着地後に余弦曲線で速度を変え、滞空中に水平速度を一定にします。"""
+    def integral(v,span):
+        u=np.clip(v/span,0.,1.)
+        return .5*span*(u-np.sin(np.pi*u)/np.pi)
+    distance=integral(t-start+rise,rise)+np.clip(t-start,0.,end-start)
+    distance+=.5*fall-integral(end+fall-t,fall)
+    return distance/(end-start+.5*(rise+fall))
+
+
+def _horizontal(ev,sk,lo,t,grid,times):
+    from .tracks import smooth
+    b=ev["beat"]
+    a=b-ev.get("air",.34)
+    x,y=a-ev.get("prepare",.78),b+ev.get("recover",.72)
+    pre,start,stop,post=np.interp([x,a,b,y],grid,times)
+    dx,front=ev["travel"]
+    delta=sk.leg*np.array([dx,-front])
+    w=_progress(t,start,stop,.684*(start-pre),.684*(post-stop))
+    lo["hip_xy"]+=w[:,None]*delta
+    for side in "lr":
+        first,last=start,stop
+        if side==ev.get("trail"):
+            first,last=np.interp([a-ev.get("release",0.),b+ev.get("delay",0.)],grid,times)
+        lo["ankle"][side][:,:2]+=smooth((t-first)/(last-first))[:,None]*delta
+
+
+def _bend(v,peak):
+    # この多項式は離地と着地の進行度を保ち、指定した時刻で引き上げ量が最大になります。
+    z=v+(.5-peak)*(v*(1-v)/(peak*(1.-peak)))**2
+    return np.maximum(0.,4*z*(1.-z))**2.75
+
+
+def _shoe_carry(sk,side,lo,beat,ev):
+    """処理はつま先が遠い靴での片脚着地に合わせて、腰が向かう位置を前へ移します。"""
+    from .rock import pivot_point
+    from .tracks import smooth
+
+    width,front,_=pivot_point(sk,side)
+    extra=np.clip(front-.19*sk.leg,0.,.16*sk.leg)
+    if extra==0.:
+        return
+    angle=lo["foot_yaw"][side]
+    ahead=np.column_stack([np.sin(angle),-np.cos(angle)])
+    across=np.column_stack([np.cos(angle),np.sin(angle)])
+    offset=.83*extra*ahead+np.clip(width,-.25*extra,.25*extra)*across
+    b=ev["beat"]
+    a=b-ev.get("air",.34)
+    pre,post=ev.get("prepare",.78),ev.get("recover",.72)
+    loading=smooth((beat-a+pre)/(.7*pre))
+    settle=smooth((b+post-beat)/(post-.62*ev.get("delay",0.)))
+    lo["hip_xy"]+=(loading*settle)[:,None]*offset*min(ev.get("roll",0.)/14.,1.)
+
+
 def prepare_landing(plan,sk,beat,lo):
     """処理は片脚で着地する前に、先に降りる靴の側へ腰を運びます。"""
     from .tracks import smooth
     for ev in plan.get("jumps",[]):
         lag=ev.get("delay",0.)
-        if not lag:
+        if not lag and not ev.get("release",0.):
             continue
         side="r" if ev["trail"]=="l" else "l"
         b=ev["beat"]
@@ -55,11 +127,22 @@ def prepare_landing(plan,sk,beat,lo):
             raise ValueError(f"処理は {b} 拍の着地で体重を支える脚に腰を運べません。担当者は跳ぶ前に両足を近づけてください。")
         gain=smooth((beat-x)/(b-x))*smooth((y-beat)/(y-b-.38*lag))
         gain*=min(.86,.58+amount*.54)
+        if coordinated(ev):
+            gain=.649*smooth((beat-x)/(a-x+.43*(b-a)))*smooth((y-beat)/(y-b-.48*lag))
+            if ev.get("roll"):
+                _shoe_carry(sk,side,lo,beat,ev)
         lo["hip_xy"]+=gain[:,None]*shift
+    if any("travel" in ev for ev in plan.get("jumps",[])):
+        times=plan["score"]["times"]
+        grid=np.arange(len(times))
+        t=np.interp(beat,grid,times)
+        for ev in plan["jumps"]:
+            if "travel" in ev:
+                _horizontal(ev,sk,lo,t,grid,times)
 
 
 def launch(plan,sk,sec,beat,lo,root):
-    """処理は同じ位置へ戻る跳躍に自由落下の鉛直変位を加え、足を引く時間を調整します。"""
+    """処理は自由落下の鉛直変位を腰に加え、両足で異なる時刻に足を引きます。"""
     if not plan.get("jumps"):
         return
     unit=sk.rig.get("unit_scale",1.)
@@ -75,13 +158,18 @@ def launch(plan,sk,sec,beat,lo,root):
         prep,start,stop,exit_time=np.interp([a-ev.get("prepare",.78),a,b,b+ev.get("recover",.72)],grid,times)
         dt=stop-start
         lag=ev.get("delay",0.)
+        early=ev.get("release",0.)
+        trailing_start=np.interp(a-early,grid,times)
         trailing_stop=np.interp(b+lag,grid,times)
         h=g*dt**2/8
         inside=(sec>start+1e-8)&(sec<stop-1e-8)
         if inside.sum()<2 or h>.28*L or dt>.45:
             raise ValueError(f"担当者は {b} 拍の滞空を 2 フレーム以上、0.45 秒以内で、上昇量が脚長の 0.28 倍以内となるように調整してください。処理は楽曲の秒数とモデルの単位倍率を使います。")
-        if any(x< b+(lag if s==ev.get("trail") else 0.)-1e-7 and y>a+1e-7 for s,x,y,*_ in lo["events"]):
-            raise ValueError(f"担当者は {b} 拍に着地する跳躍中のステップをずらしてください。処理は両足で踏み切り、同じ位置に降りる動きを扱います。")
+        if any(x<b+(lag if s==ev.get("trail") else 0.)-1e-7 and
+               y>a-(early if s==ev.get("trail") else 0.)+1e-7 for s,x,y,*_ in lo["events"]):
+            raise ValueError(f"担当者は {b} 拍に着地する跳躍と重なるステップをずらしてください。")
+        if np.linalg.norm(ev.get("travel",[0.,0.]))>dt*3.:
+            raise ValueError(f"担当者は {b} 拍の跳躍の移動距離を減らすか、滞空時間を長くしてください。")
         speed=g*dt*.5
         # 両端で基準軌道に戻る三次曲線が、離地と着地の瞬間の上下速度を放物線に合わせます。
         for x,T in ((sec-prep,start-prep),(exit_time-sec,exit_time-stop)):
@@ -96,7 +184,14 @@ def launch(plan,sk,sec,beat,lo,root):
         shape=16*u**2*(1.-u)**2
         for s in "lr":
             trail=ev.get("trail")==s
-            if trail and lag:
+            first=trailing_start if trail else start
+            last=trailing_stop if trail else stop
+            fly=elevation
+            if coordinated(ev):
+                v=np.clip((sec-first)/(last-first),0.,1.)
+                knee=_bend(v,ev.get("tuck_peak",.58)) if trail else shape
+                fly=h*(4*v*(1-v))**3
+            elif trail and lag:
                 v=np.clip((sec-start)/(trailing_stop-start),0.,1.)
                 knee=16*v**2*(1.-v)**2
             else:
@@ -108,7 +203,6 @@ def launch(plan,sk,sec,beat,lo,root):
             if trail:
                 facing=lo["foot_yaw"][s]
                 xy+=(knee*tuck*1.32*L)[:,None]*np.column_stack([-np.sin(facing),np.cos(facing)])
-            lo["ankle"][s][:,2]+=elevation+knee*L*lift
+            lo["ankle"][s][:,2]+=fly+knee*L*lift
             lo["foot_pitch"][s]+=pitch*knee
-            last=trailing_stop if trail else stop
-            lo["plant"][s][(sec>start+1.e-8)&(sec<last-1.e-8)]=False
+            lo["plant"][s][(sec>first+1.e-8)&(sec<last-1.e-8)]=False

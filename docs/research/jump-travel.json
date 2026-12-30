@@ -1,0 +1,790 @@
+{
+  "main": {
+    "air_only_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.364,
+          "hip_jerk_legs_s3": 434.1887,
+          "residual_m_s2": 4.848,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1410.1484
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 45.4388,
+          "hip_jerk_legs_s3": 977.2525,
+          "residual_m_s2": 24.2449,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1251.7474
+        }
+      ],
+      "basic": {
+        "limited": 1
+      },
+      "support": 1,
+      "legs": 0
+    },
+    "together_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.364,
+          "hip_jerk_legs_s3": 434.1662,
+          "residual_m_s2": 5.0339,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1410.1484
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 4.6171,
+          "hip_jerk_legs_s3": 432.73,
+          "residual_m_s2": 2.7956,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1129.258
+        }
+      ],
+      "basic": {
+        "jerk": 1,
+        "angular": 1
+      },
+      "support": 1,
+      "legs": 0
+    },
+    "same_spot_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.364,
+          "hip_jerk_legs_s3": 434.1887,
+          "residual_m_s2": 4.848,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1410.1484
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 5.9507,
+          "hip_jerk_legs_s3": 523.6478,
+          "residual_m_s2": 4.0656,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1013.9218
+        }
+      ],
+      "basic": {},
+      "support": 1,
+      "legs": 0
+    },
+    "travel_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.364,
+          "hip_jerk_legs_s3": 434.1887,
+          "residual_m_s2": 4.848,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1410.1484
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 4.6171,
+          "hip_jerk_legs_s3": 448.2109,
+          "residual_m_s2": 3.4876,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1129.258
+        }
+      ],
+      "basic": {},
+      "support": 1,
+      "legs": 0
+    },
+    "air_only_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.5624,
+          "hip_jerk_legs_s3": 908.6042,
+          "residual_m_s2": 5.2392,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2067.0711
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 47.6532,
+          "hip_jerk_legs_s3": 2647.9535,
+          "residual_m_s2": 26.613,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1969.1245
+        }
+      ],
+      "basic": {
+        "limited": 1,
+        "jerk": 3
+      },
+      "support": 1,
+      "legs": 0
+    },
+    "together_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.5624,
+          "hip_jerk_legs_s3": 908.5783,
+          "residual_m_s2": 5.4318,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2067.0711
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 6.7428,
+          "hip_jerk_legs_s3": 904.5301,
+          "residual_m_s2": 5.2938,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 3375.9661
+        }
+      ],
+      "basic": {
+        "jerk": 2,
+        "angular": 2
+      },
+      "support": 1,
+      "legs": 0
+    },
+    "same_spot_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.5624,
+          "hip_jerk_legs_s3": 908.6042,
+          "residual_m_s2": 5.2392,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2067.0711
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 6.0337,
+          "hip_jerk_legs_s3": 999.0695,
+          "residual_m_s2": 4.1707,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1349.9142
+        }
+      ],
+      "basic": {},
+      "support": 1,
+      "legs": 0
+    },
+    "travel_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.5624,
+          "hip_jerk_legs_s3": 908.6042,
+          "residual_m_s2": 5.2392,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2067.0711
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 6.7428,
+          "hip_jerk_legs_s3": 923.5691,
+          "residual_m_s2": 4.1782,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1833.4598
+        }
+      ],
+      "basic": {},
+      "support": 1,
+      "legs": 0
+    }
+  },
+  "athlete": {
+    "air_only_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.4359,
+          "hip_jerk_legs_s3": 479.6557,
+          "residual_m_s2": 4.514,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1509.9785
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 45.4388,
+          "hip_jerk_legs_s3": 1016.4297,
+          "residual_m_s2": 21.8,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1217.2972
+        }
+      ],
+      "basic": {},
+      "support": 2,
+      "legs": 0
+    },
+    "together_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.4359,
+          "hip_jerk_legs_s3": 479.6449,
+          "residual_m_s2": 4.6871,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1509.9785
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 4.6746,
+          "hip_jerk_legs_s3": 494.5148,
+          "residual_m_s2": 3.3299,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1222.0181
+        }
+      ],
+      "basic": {
+        "jerk": 1,
+        "angular": 2
+      },
+      "support": 2,
+      "legs": 0
+    },
+    "same_spot_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.4359,
+          "hip_jerk_legs_s3": 479.6557,
+          "residual_m_s2": 4.514,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1509.9785
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 6.1765,
+          "hip_jerk_legs_s3": 583.991,
+          "residual_m_s2": 4.5709,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1115.5626
+        }
+      ],
+      "basic": {},
+      "support": 2,
+      "legs": 0
+    },
+    "travel_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.4359,
+          "hip_jerk_legs_s3": 479.6557,
+          "residual_m_s2": 4.514,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1509.9785
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 4.6746,
+          "hip_jerk_legs_s3": 548.137,
+          "residual_m_s2": 4.4371,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1225.0772
+        }
+      ],
+      "basic": {},
+      "support": 2,
+      "legs": 0
+    },
+    "air_only_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.6367,
+          "hip_jerk_legs_s3": 1005.4322,
+          "residual_m_s2": 5.4753,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2237.3712
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 47.6529,
+          "hip_jerk_legs_s3": 2511.9876,
+          "residual_m_s2": 23.9769,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1955.1024
+        }
+      ],
+      "basic": {
+        "jerk": 5
+      },
+      "support": 1,
+      "legs": 0
+    },
+    "together_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.6367,
+          "hip_jerk_legs_s3": 1005.4322,
+          "residual_m_s2": 5.6274,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2237.3736
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 6.9203,
+          "hip_jerk_legs_s3": 1032.6848,
+          "residual_m_s2": 5.0605,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 3830.7887
+        }
+      ],
+      "basic": {
+        "jerk": 5,
+        "angular": 2
+      },
+      "support": 1,
+      "legs": 0
+    },
+    "same_spot_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.6367,
+          "hip_jerk_legs_s3": 1005.4322,
+          "residual_m_s2": 5.4753,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2237.3712
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 6.2638,
+          "hip_jerk_legs_s3": 1110.6263,
+          "residual_m_s2": 4.7336,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1470.2769
+        }
+      ],
+      "basic": {
+        "jerk": 2
+      },
+      "support": 1,
+      "legs": 0
+    },
+    "travel_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.6367,
+          "hip_jerk_legs_s3": 1005.4322,
+          "residual_m_s2": 5.4753,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2237.3712
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 6.9203,
+          "hip_jerk_legs_s3": 1094.0035,
+          "residual_m_s2": 5.5474,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1956.4814
+        }
+      ],
+      "basic": {
+        "jerk": 2
+      },
+      "support": 1,
+      "legs": 0
+    }
+  },
+  "skater": {
+    "air_only_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.4166,
+          "hip_jerk_legs_s3": 291.7741,
+          "residual_m_s2": 6.815,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1135.5933
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 45.4389,
+          "hip_jerk_legs_s3": 967.4639,
+          "residual_m_s2": 35.9089,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1034.9393
+        }
+      ],
+      "basic": {},
+      "support": 3,
+      "legs": 0
+    },
+    "together_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.4166,
+          "hip_jerk_legs_s3": 291.7762,
+          "residual_m_s2": 6.8415,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1140.3737
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 4.6592,
+          "hip_jerk_legs_s3": 292.6259,
+          "residual_m_s2": 4.2695,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1034.9382
+        }
+      ],
+      "basic": {
+        "jerk": 1
+      },
+      "support": 2,
+      "legs": 0
+    },
+    "same_spot_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.4166,
+          "hip_jerk_legs_s3": 291.7741,
+          "residual_m_s2": 6.815,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1135.5933
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 8.2783,
+          "hip_jerk_legs_s3": 359.8136,
+          "residual_m_s2": 6.0364,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 728.0062
+        }
+      ],
+      "basic": {},
+      "support": 3,
+      "legs": 0
+    },
+    "travel_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.4166,
+          "hip_jerk_legs_s3": 291.7741,
+          "residual_m_s2": 6.815,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1135.5933
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 4.6592,
+          "hip_jerk_legs_s3": 349.8399,
+          "residual_m_s2": 4.9289,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1034.9382
+        }
+      ],
+      "basic": {},
+      "support": 2,
+      "legs": 0
+    },
+    "air_only_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 7.62,
+          "hip_jerk_legs_s3": 612.2057,
+          "residual_m_s2": 6.5102,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 1761.5985
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 47.6526,
+          "hip_jerk_legs_s3": 3068.7334,
+          "residual_m_s2": 39.7282,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1639.683
+        }
+      ],
+      "basic": {
+        "jerk": 5
+      },
+      "support": 3,
+      "legs": 0
+    },
+    "together_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 7.62,
+          "hip_jerk_legs_s3": 612.2057,
+          "residual_m_s2": 6.5947,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 1761.5985
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 6.873,
+          "hip_jerk_legs_s3": 664.7892,
+          "residual_m_s2": 5.5539,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1703.4418
+        }
+      ],
+      "basic": {
+        "jerk": 4
+      },
+      "support": 2,
+      "legs": 0
+    },
+    "same_spot_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 7.62,
+          "hip_jerk_legs_s3": 612.2057,
+          "residual_m_s2": 6.5102,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 1761.5985
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 8.7681,
+          "hip_jerk_legs_s3": 682.3168,
+          "residual_m_s2": 5.7422,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1150.9002
+        }
+      ],
+      "basic": {
+        "jerk": 3
+      },
+      "support": 3,
+      "legs": 0
+    },
+    "travel_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 7.62,
+          "hip_jerk_legs_s3": 612.2057,
+          "residual_m_s2": 6.5102,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 1761.5985
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 6.873,
+          "hip_jerk_legs_s3": 687.5842,
+          "residual_m_s2": 5.2186,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1639.7354
+        }
+      ],
+      "basic": {
+        "jerk": 3
+      },
+      "support": 2,
+      "legs": 0
+    }
+  },
+  "infinity": {
+    "air_only_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.3063,
+          "hip_jerk_legs_s3": 463.5414,
+          "residual_m_s2": 4.7729,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1518.6109
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 45.4388,
+          "hip_jerk_legs_s3": 1060.4652,
+          "residual_m_s2": 22.4763,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1179.1243
+        }
+      ],
+      "basic": {},
+      "support": 1,
+      "legs": 0
+    },
+    "together_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.3063,
+          "hip_jerk_legs_s3": 463.5311,
+          "residual_m_s2": 4.8942,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1518.6074
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 4.5736,
+          "hip_jerk_legs_s3": 551.035,
+          "residual_m_s2": 3.4614,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1506.5
+        }
+      ],
+      "basic": {
+        "angular": 1
+      },
+      "support": 1,
+      "legs": 0
+    },
+    "same_spot_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.3063,
+          "hip_jerk_legs_s3": 463.5414,
+          "residual_m_s2": 4.7729,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1518.6109
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 5.7792,
+          "hip_jerk_legs_s3": 563.331,
+          "residual_m_s2": 4.3634,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1054.6509
+        }
+      ],
+      "basic": {},
+      "support": 1,
+      "legs": 0
+    },
+    "travel_30": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.3063,
+          "hip_jerk_legs_s3": 463.5414,
+          "residual_m_s2": 4.7729,
+          "samples": 3,
+          "ankle_jerk_legs_s3": 1518.6109
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 4.5736,
+          "hip_jerk_legs_s3": 560.6166,
+          "residual_m_s2": 4.2676,
+          "samples": 5,
+          "ankle_jerk_legs_s3": 1183.3266
+        }
+      ],
+      "basic": {},
+      "support": 1,
+      "legs": 0
+    },
+    "air_only_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.5239,
+          "hip_jerk_legs_s3": 970.1109,
+          "residual_m_s2": 5.4224,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2227.1835
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 47.6523,
+          "hip_jerk_legs_s3": 2030.9124,
+          "residual_m_s2": 24.5787,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1845.3359
+        }
+      ],
+      "basic": {
+        "jerk": 3
+      },
+      "support": 0,
+      "legs": 0
+    },
+    "together_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.5239,
+          "hip_jerk_legs_s3": 970.0832,
+          "residual_m_s2": 5.5483,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2227.2676
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 6.6097,
+          "hip_jerk_legs_s3": 1067.6192,
+          "residual_m_s2": 6.2926,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 5237.1108
+        }
+      ],
+      "basic": {
+        "jerk": 4,
+        "angular": 1
+      },
+      "support": 0,
+      "legs": 0
+    },
+    "same_spot_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.5239,
+          "hip_jerk_legs_s3": 970.1109,
+          "residual_m_s2": 5.4224,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2227.1835
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 5.8603,
+          "hip_jerk_legs_s3": 1069.2292,
+          "residual_m_s2": 4.4476,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1411.9226
+        }
+      ],
+      "basic": {
+        "jerk": 2
+      },
+      "support": 0,
+      "legs": 0
+    },
+    "travel_60": {
+      "jumps": [
+        {
+          "landing_beat": 2.168,
+          "hip_xy_accel_legs_s2": 5.5239,
+          "hip_jerk_legs_s3": 970.1109,
+          "residual_m_s2": 5.4224,
+          "samples": 8,
+          "ankle_jerk_legs_s3": 2227.1835
+        },
+        {
+          "landing_beat": 6.225,
+          "hip_xy_accel_legs_s2": 6.6097,
+          "hip_jerk_legs_s3": 1066.6705,
+          "residual_m_s2": 5.1081,
+          "samples": 12,
+          "ankle_jerk_legs_s3": 1857.5772
+        }
+      ],
+      "basic": {
+        "jerk": 2
+      },
+      "support": 0,
+      "legs": 0
+    }
+  }
+}

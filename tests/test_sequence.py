@@ -324,3 +324,16 @@ def test_built_in_landing_cannot_lift_heel(music,rig):
     p["heel_lifts"]=[dict(side=s,beat=(a+b)/2)]
     with pytest.raises(ValueError,match="同じ足"):
         generate_motion(p,rig)
+
+
+def test_mirror_displacement_and_trailing_leg(block,music,rig):
+    valid(block)
+    block["sequences"]["A"].pop("steps")
+    block["sequences"]["A"]["jumps"]=[dict(beat=2,air=.39,trail="l",release=.1,delay=.27,
+                                          travel=[.355,.023],tuck_peak=.6)]
+    original=deepcopy(block)
+    p=plan_choreography(music,block)
+    assert block==original
+    assert [q["trail"] for q in p["jumps"]]==["l","r"]
+    assert [q["travel"] for q in p["jumps"]]==[[.355,.023],[-.355,.023]]
+    validate_motion(generate_motion(p,rig))
