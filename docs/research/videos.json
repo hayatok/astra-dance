@@ -1,0 +1,2886 @@
+[
+  {
+    "id": "32si5cfrCNc",
+    "title": "BLACKPINK - 'How You Like That' DANCE PERFORMANCE VIDEO",
+    "channel": "BLACKPINK",
+    "url": "https://www.youtube.com/watch?v=32si5cfrCNc",
+    "genre": "K-POP 実演",
+    "people": "4",
+    "view": "正面、寄りと引き",
+    "subject": "左から二人目付近の前列",
+    "observation": "腕を広げる区間では左右の間隔が大きく、接近する区間では上体を強調しています。",
+    "exclusion": "担当者は背景の特徴点が少なく、画角も変わるため、全体の速度比較から外しました。",
+    "editing": {
+      "source_id": "32si5cfrCNc",
+      "offset": 48.0,
+      "sample_start": 48.0,
+      "sample_end": 71.982,
+      "width": 1920,
+      "height": 1080,
+      "fps": 23.97602,
+      "samples": 576,
+      "frame_mae_p50": 5.538,
+      "frame_mae_p95": 10.353,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.7932,
+        "usable_fraction": 0.9744,
+        "discarded": {
+          "confidence": 3
+        },
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            63.14,
+            65.726
+          ],
+          [
+            65.851,
+            67.061
+          ],
+          [
+            67.144,
+            67.978
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.7504,
+          "torso_tilt_p90_deg": 14.497,
+          "projected_knee_bend_p50_deg": 20.8552,
+          "hand_height_gap_p50": 0.2209,
+          "wrist_near_nose_fraction": 0.0439,
+          "hip_y_spread": 0.3882,
+          "limb_speed_p10": 0.744,
+          "limb_speed_p50": 1.6945,
+          "limb_speed_p90": 2.8116,
+          "speed_p75": {
+            "shoulder": 0.998,
+            "elbow": 2.6788,
+            "wrist": 3.5462,
+            "ankle": 1.2835
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 23.97602,
+        "samples": 117,
+        "tracking_fps": 23.976,
+        "first_s": 63.140100000000004,
+        "last_s": 67.9783,
+        "median_people": 4.0,
+        "center_match": 0.53,
+        "processing_s": 13.055,
+        "camera": {
+          "coverage": 0.761,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.3416,
+          "zoom_p90_per_s": 0.3792
+        },
+        "source_id": "32si5cfrCNc",
+        "offset": 48,
+        "interval": [
+          63.1,
+          68
+        ],
+        "target": [
+          0.32,
+          0.55
+        ],
+        "requested_fps": 24,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "5C-lqAnYuyU",
+    "title": "【THE FIRST TAKE DANCE】imase  - NIGHT DANCER",
+    "channel": "Hoodie famちゃんねる",
+    "url": "https://www.youtube.com/watch?v=5C-lqAnYuyU",
+    "genre": "J-POP 実演",
+    "people": "5",
+    "view": "青い照明、正面固定",
+    "subject": "左端の演者",
+    "observation": "別の人が大きく動く間、左の人物は腕を小さく動かして待ちます。",
+    "exclusion": "担当者は暗い背景と衣服の境界が不鮮明なため、強弱だけを参考にしました。",
+    "editing": {
+      "source_id": "5C-lqAnYuyU",
+      "offset": 5.0,
+      "sample_start": 5.0,
+      "sample_end": 27.022,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97003,
+      "samples": 661,
+      "frame_mae_p50": 0.619,
+      "frame_mae_p95": 0.958,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.8033,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            9.504,
+            17.379
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.9527,
+          "torso_tilt_p90_deg": 7.2228,
+          "projected_knee_bend_p50_deg": 2.877,
+          "hand_height_gap_p50": 0.0435,
+          "wrist_near_nose_fraction": 0.0759,
+          "hip_y_spread": 0.0494,
+          "limb_speed_p10": 0.3904,
+          "limb_speed_p50": 0.6921,
+          "limb_speed_p90": 1.3918,
+          "speed_p75": {
+            "shoulder": 0.2703,
+            "elbow": 0.6558,
+            "wrist": 1.6273,
+            "ankle": 0.5069
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 29.97003,
+        "samples": 237,
+        "tracking_fps": 29.97,
+        "first_s": 9.5045,
+        "last_s": 17.378999999999998,
+        "median_people": 6.0,
+        "center_match": 0.0,
+        "processing_s": 29.308,
+        "camera": {
+          "coverage": 0.996,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0149,
+          "zoom_p90_per_s": 0.0354
+        },
+        "source_id": "5C-lqAnYuyU",
+        "offset": 5,
+        "interval": [
+          9.5,
+          17.4
+        ],
+        "target": [
+          0.2,
+          0.55
+        ],
+        "requested_fps": 30,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "5NofAb0jW0k",
+    "title": "【ミリシタ】ゲーム内楽曲『ダンス・ダンス・ダンス』MV【アイドルマスター】",
+    "channel": "アイドルマスターチャンネル",
+    "url": "https://www.youtube.com/watch?v=5NofAb0jW0k",
+    "genre": "3DCG アイドル MV",
+    "people": "主に2人",
+    "view": "俯瞰、顔の近景、斜め",
+    "subject": "二人の向きと間隔",
+    "observation": "向き合う場面の後に、顔の近景と二人の位置関係を示す俯瞰が入ります。",
+    "exclusion": "担当者は実写用の姿勢推定器の妥当性を確認できないため、実写の集計から外しました。",
+    "editing": {
+      "source_id": "5NofAb0jW0k",
+      "offset": 48.0,
+      "sample_start": 48.0,
+      "sample_end": 71.991,
+      "width": 1280,
+      "height": 720,
+      "fps": 59.94006,
+      "samples": 1439,
+      "frame_mae_p50": 5.193,
+      "frame_mae_p95": 13.444,
+      "change_candidates_s": [
+        49.118,
+        50.586,
+        51.754,
+        52.521,
+        54.006,
+        54.707,
+        56.508,
+        58.277,
+        59.044,
+        60.196,
+        62.064,
+        62.398,
+        62.848,
+        63.966,
+        65.167,
+        65.834,
+        66.151,
+        66.552,
+        67.303,
+        70.906
+      ]
+    },
+    "pose": []
+  },
+  {
+    "id": "7L_eq5C2VWQ",
+    "title": "Locking Tutorial 7",
+    "channel": "Style Dance Industry",
+    "url": "https://www.youtube.com/watch?v=7L_eq5C2VWQ",
+    "genre": "ロッキングの解説",
+    "people": "3",
+    "view": "正面、画角の変化",
+    "subject": "帽子を着けた中央の演者",
+    "observation": "脚を曲げる場面で肘を大きく開き、次に足を閉じます。",
+    "exclusion": "担当者は冒頭の表題と足が切れる近景を除きました。背景の特徴が少ないため、速度は参考値です。",
+    "editing": {
+      "source_id": "7L_eq5C2VWQ",
+      "offset": 39.0,
+      "sample_start": 39.0,
+      "sample_end": 62.991,
+      "width": 1280,
+      "height": 720,
+      "fps": 29.97003,
+      "samples": 720,
+      "frame_mae_p50": 1.715,
+      "frame_mae_p95": 10.264,
+      "change_candidates_s": [
+        42.937,
+        44.639,
+        46.341
+      ]
+    },
+    "pose": [
+      {
+        "score_median": 0.804,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            47.909,
+            54.983
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.9248,
+          "torso_tilt_p90_deg": 9.5427,
+          "projected_knee_bend_p50_deg": 9.8805,
+          "hand_height_gap_p50": 0.1341,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.5236,
+          "limb_speed_p10": 0.4942,
+          "limb_speed_p50": 0.9839,
+          "limb_speed_p90": 3.0799,
+          "speed_p75": {
+            "shoulder": 0.4987,
+            "elbow": 1.2977,
+            "wrist": 2.8511,
+            "ankle": 1.1657
+          }
+        },
+        "width": 1280,
+        "height": 720,
+        "fps": 29.97003,
+        "samples": 213,
+        "tracking_fps": 29.97,
+        "first_s": 47.9089,
+        "last_s": 54.9826,
+        "median_people": 3.0,
+        "center_match": 1.0,
+        "processing_s": 22.109,
+        "camera": {
+          "coverage": 0.995,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0921,
+          "zoom_p90_per_s": 0.2028
+        },
+        "source_id": "7L_eq5C2VWQ",
+        "offset": 39,
+        "interval": [
+          47.9,
+          55
+        ],
+        "target": [
+          0.5,
+          0.55
+        ],
+        "requested_fps": 30,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "97adPgS5tjI",
+    "title": "【ダンス基礎】基本ステップ練習まとめ15種類",
+    "channel": "LIttle Starダンスレッスンチャンネル",
+    "url": "https://www.youtube.com/watch?v=97adPgS5tjI",
+    "genre": "基礎ステップ解説",
+    "people": "1、鏡像あり",
+    "view": "背面固定",
+    "subject": "中央手前の実像",
+    "observation": "床から片脚を離すときに支持脚の膝が曲がります。",
+    "exclusion": "担当者は表題画面と膝が重なる場面を除き、背面を正面の集計から外しました。",
+    "editing": {
+      "source_id": "97adPgS5tjI",
+      "offset": 39.0,
+      "sample_start": 39.0,
+      "sample_end": 62.967,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "samples": 720,
+      "frame_mae_p50": 1.654,
+      "frame_mae_p95": 2.754,
+      "change_candidates_s": [
+        43.233,
+        60.733
+      ]
+    },
+    "pose": [
+      {
+        "score_median": 0.7296,
+        "usable_fraction": 0.746,
+        "discarded": {
+          "confidence": 24
+        },
+        "short_runs": 56,
+        "accepted_s": [
+          [
+            50.067,
+            51.0
+          ],
+          [
+            51.567,
+            53.167
+          ],
+          [
+            53.8,
+            55.367
+          ],
+          [
+            56.0,
+            57.0
+          ],
+          [
+            57.067,
+            58.067
+          ],
+          [
+            58.2,
+            59.233
+          ],
+          [
+            59.3,
+            59.767
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.9738,
+          "torso_tilt_p90_deg": 3.6338,
+          "projected_knee_bend_p50_deg": 32.5948,
+          "hand_height_gap_p50": 0.2476,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.2387,
+          "limb_speed_p10": 0.9556,
+          "limb_speed_p50": 1.5246,
+          "limb_speed_p90": 2.859,
+          "speed_p75": {
+            "shoulder": 0.4924,
+            "elbow": 1.3688,
+            "wrist": 2.3128,
+            "ankle": 2.9199
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 30.0,
+        "samples": 315,
+        "tracking_fps": 30.0,
+        "first_s": 49.5,
+        "last_s": 59.9667,
+        "median_people": 2.0,
+        "center_match": 1.0,
+        "processing_s": 32.655,
+        "camera": {
+          "coverage": 0.997,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.004,
+          "zoom_p90_per_s": 0.0042
+        },
+        "source_id": "97adPgS5tjI",
+        "offset": 39,
+        "interval": [
+          49.5,
+          60
+        ],
+        "target": [
+          0.4,
+          0.55
+        ],
+        "requested_fps": 30,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "_u8XfHfihFI",
+    "title": "超ときめき♡宣伝部 / 「最上級にかわいいの！」Dance Practice FIX ver.",
+    "channel": "Cho Tokimeki♡Sendenbu Official（超ときめき♡宣伝部）",
+    "url": "https://www.youtube.com/watch?v=_u8XfHfihFI",
+    "genre": "アイドル練習",
+    "people": "6",
+    "view": "正面固定、上下に帯",
+    "subject": "黄色い衣装の人",
+    "observation": "広い隊形から中央へ集まり、片脚を曲げた姿勢を挟みます。",
+    "exclusion": "担当者は被写体が小さく背景が明るいため、測定を集計から外しました。",
+    "editing": {
+      "source_id": "_u8XfHfihFI",
+      "offset": 40.0,
+      "sample_start": 40.0,
+      "sample_end": 63.941,
+      "width": 1920,
+      "height": 1080,
+      "fps": 23.97602,
+      "samples": 575,
+      "frame_mae_p50": 1.208,
+      "frame_mae_p95": 2.182,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.5508,
+        "usable_fraction": 0.2857,
+        "discarded": {
+          "confidence": 50
+        },
+        "short_runs": 30,
+        "accepted_s": [
+          [
+            49.551,
+            50.135
+          ],
+          [
+            51.512,
+            52.179
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.6652,
+          "torso_tilt_p90_deg": 26.3277,
+          "projected_knee_bend_p50_deg": 16.6901,
+          "hand_height_gap_p50": 0.0173,
+          "wrist_near_nose_fraction": 0.25,
+          "hip_y_spread": 0.0873,
+          "limb_speed_p10": 0.4623,
+          "limb_speed_p50": 1.3479,
+          "limb_speed_p90": 2.4554,
+          "speed_p75": {
+            "shoulder": 1.2332,
+            "elbow": 2.7018,
+            "wrist": 2.9472,
+            "ankle": 1.2462
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 23.97602,
+        "samples": 112,
+        "tracking_fps": 23.976,
+        "first_s": 48.3417,
+        "last_s": 52.9713,
+        "median_people": 6.0,
+        "center_match": 0.107,
+        "processing_s": 13.447,
+        "camera": {
+          "coverage": 0.991,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0062,
+          "zoom_p90_per_s": 0.0089
+        },
+        "source_id": "_u8XfHfihFI",
+        "offset": 40,
+        "interval": [
+          48.3,
+          53
+        ],
+        "target": [
+          0.5,
+          0.5
+        ],
+        "requested_fps": 24,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "aJ55DJE4Os4",
+    "title": "[Choreography Video] SEVENTEEN(세븐틴)-울고 싶지 않아(Don't Wanna Cry) Front Ver.",
+    "channel": "SEVENTEEN",
+    "url": "https://www.youtube.com/watch?v=aJ55DJE4Os4",
+    "genre": "K-POP 練習",
+    "people": "13",
+    "view": "正面固定、遠景",
+    "subject": "隊形全体",
+    "observation": "立位から低い姿勢を挟み、集団の外形が変わります。",
+    "exclusion": "担当者は遠景と膝をつく場面の重なりのため、個別の関節速度を測っていません。",
+    "editing": {
+      "source_id": "aJ55DJE4Os4",
+      "offset": 48.0,
+      "sample_start": 48.0,
+      "sample_end": 71.991,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97003,
+      "samples": 720,
+      "frame_mae_p50": 0.639,
+      "frame_mae_p95": 2.02,
+      "change_candidates_s": []
+    },
+    "pose": []
+  },
+  {
+    "id": "aWJqUqC0s6w",
+    "title": "Snow Man「D.D.」(dance ver.)",
+    "channel": "Snow Man",
+    "url": "https://www.youtube.com/watch?v=aWJqUqC0s6w",
+    "genre": "J-POP 実演",
+    "people": "9",
+    "view": "正面固定",
+    "subject": "前列中央",
+    "observation": "前列が立つ間に後列が低い姿勢をとり、のちに一列に広がります。",
+    "exclusion": "担当者は床に手をつく序盤を直立動作の比較から外しました。",
+    "editing": {
+      "source_id": "aWJqUqC0s6w",
+      "offset": 48.0,
+      "sample_start": 48.0,
+      "sample_end": 71.991,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97003,
+      "samples": 720,
+      "frame_mae_p50": 1.115,
+      "frame_mae_p95": 2.566,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.7812,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            58.711,
+            64.083
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.7946,
+          "torso_tilt_p90_deg": 9.0409,
+          "projected_knee_bend_p50_deg": 4.1499,
+          "hand_height_gap_p50": 0.9365,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.1553,
+          "limb_speed_p10": 0.1599,
+          "limb_speed_p50": 0.3864,
+          "limb_speed_p90": 0.6995,
+          "speed_p75": {
+            "shoulder": 0.2418,
+            "elbow": 0.3803,
+            "wrist": 0.5537,
+            "ankle": 0.4421
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 29.97003,
+        "samples": 162,
+        "tracking_fps": 29.97,
+        "first_s": 58.7107,
+        "last_s": 64.0827,
+        "median_people": 9.0,
+        "center_match": 1.0,
+        "processing_s": 17.232,
+        "camera": {
+          "coverage": 0.994,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0001,
+          "zoom_p90_per_s": 0.0002
+        },
+        "source_id": "aWJqUqC0s6w",
+        "offset": 48,
+        "interval": [
+          58.7,
+          64.1
+        ],
+        "target": [
+          0.48,
+          0.55
+        ],
+        "requested_fps": 30,
+        "compare": true
+      }
+    ]
+  },
+  {
+    "id": "CN4fffh7gmk",
+    "title": "[CHOREOGRAPHY] BTS (방탄소년단) 'Dynamite' Dance Practice",
+    "channel": "BANGTANTV",
+    "url": "https://www.youtube.com/watch?v=CN4fffh7gmk",
+    "genre": "K-POP 練習",
+    "people": "7",
+    "view": "正面ほぼ固定",
+    "subject": "画面左の淡い緑の上着",
+    "observation": "左右の足を開いて上半身に重心を置く構図と、斜めに移る構図が続きます。",
+    "exclusion": "担当者は後半の隊形が交差する場面を除きました。",
+    "editing": {
+      "source_id": "CN4fffh7gmk",
+      "offset": 48.0,
+      "sample_start": 48.0,
+      "sample_end": 71.991,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97003,
+      "samples": 720,
+      "frame_mae_p50": 1.866,
+      "frame_mae_p95": 3.7,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.7633,
+        "usable_fraction": 0.9892,
+        "discarded": {
+          "confidence": 2
+        },
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            54.306,
+            58.978
+          ],
+          [
+            59.078,
+            60.479
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.9257,
+          "torso_tilt_p90_deg": 15.1337,
+          "projected_knee_bend_p50_deg": 11.3766,
+          "hand_height_gap_p50": 0.1948,
+          "wrist_near_nose_fraction": 0.1304,
+          "hip_y_spread": 0.2282,
+          "limb_speed_p10": 0.3003,
+          "limb_speed_p50": 1.0348,
+          "limb_speed_p90": 2.1996,
+          "speed_p75": {
+            "shoulder": 0.6096,
+            "elbow": 1.0446,
+            "wrist": 1.7853,
+            "ankle": 1.2921
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 29.97003,
+        "samples": 186,
+        "tracking_fps": 29.97,
+        "first_s": 54.3063,
+        "last_s": 60.4791,
+        "median_people": 7.0,
+        "center_match": 0.0,
+        "processing_s": 20.021,
+        "camera": {
+          "coverage": 0.995,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0072,
+          "zoom_p90_per_s": 0.0071
+        },
+        "source_id": "CN4fffh7gmk",
+        "offset": 48,
+        "interval": [
+          54.3,
+          60.5
+        ],
+        "target": [
+          0.17,
+          0.55
+        ],
+        "requested_fps": 30,
+        "compare": true
+      }
+    ]
+  },
+  {
+    "id": "CQb_OH_9we0",
+    "title": "【振付秘話】ラストアイドル 「好きで好きでしょうがない」振付師本人がダンス解説します【フリフリトーク】",
+    "channel": "振付師 CRE8BOY",
+    "url": "https://www.youtube.com/watch?v=CQb_OH_9we0",
+    "genre": "アイドルの振付解説",
+    "people": "対談3人、実演なし",
+    "view": "室内固定",
+    "subject": "話者の身振りと表示される解説",
+    "observation": "表情の選び方についての字幕があります。",
+    "exclusion": "担当者はダンス実演がないため身体計測から完全に外しました。",
+    "editing": {
+      "source_id": "CQb_OH_9we0",
+      "offset": 39.0,
+      "sample_start": 39.0,
+      "sample_end": 62.991,
+      "width": 1280,
+      "height": 720,
+      "fps": 29.97003,
+      "samples": 720,
+      "frame_mae_p50": 0.644,
+      "frame_mae_p95": 1.579,
+      "change_candidates_s": []
+    },
+    "pose": []
+  },
+  {
+    "id": "DgV61rMOoMM",
+    "title": "EVERY BODY (Backstreet’s Back) - Hiphop dance | Dance kids | MK Dance",
+    "channel": "MK Dance Studio",
+    "url": "https://www.youtube.com/watch?v=DgV61rMOoMM",
+    "genre": "ヒップホップ群舞",
+    "people": "複数",
+    "view": "正面、緩いズーム",
+    "subject": "前列中央の黒い服",
+    "observation": "腕を大きく広げる場面と同じ向きへ小さく移動する場面があります。",
+    "exclusion": "担当者はカメラの動きと隣の腕の重なりがあるため、集団の構図を参考にしました。",
+    "editing": {
+      "source_id": "DgV61rMOoMM",
+      "offset": 5.0,
+      "sample_start": 5.0,
+      "sample_end": 27.04,
+      "width": 1920,
+      "height": 1080,
+      "fps": 50.0,
+      "samples": 1101,
+      "frame_mae_p50": 1.661,
+      "frame_mae_p95": 3.056,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.716,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            6.9,
+            14.46
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.7612,
+          "torso_tilt_p90_deg": 10.8715,
+          "projected_knee_bend_p50_deg": 8.4305,
+          "hand_height_gap_p50": 0.1553,
+          "wrist_near_nose_fraction": 0.0211,
+          "hip_y_spread": 0.2922,
+          "limb_speed_p10": 1.0615,
+          "limb_speed_p50": 2.1864,
+          "limb_speed_p90": 4.2389,
+          "speed_p75": {
+            "shoulder": 0.829,
+            "elbow": 2.441,
+            "wrist": 3.7526,
+            "ankle": 3.0918
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 50.0,
+        "samples": 190,
+        "tracking_fps": 25.0,
+        "first_s": 6.9,
+        "last_s": 14.46,
+        "median_people": 11.0,
+        "center_match": 1.0,
+        "processing_s": 21.221,
+        "camera": {
+          "coverage": 0.995,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0158,
+          "zoom_p90_per_s": 0.1026
+        },
+        "source_id": "DgV61rMOoMM",
+        "offset": 5,
+        "interval": [
+          6.9,
+          14.5
+        ],
+        "target": [
+          0.52,
+          0.55
+        ],
+        "requested_fps": 25,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "fE2h3lGlOsk",
+    "title": "ITZY \"WANNABE\" M/V @ITZY",
+    "channel": "JYP Entertainment",
+    "url": "https://www.youtube.com/watch?v=fE2h3lGlOsk",
+    "genre": "K-POP MV",
+    "people": "単独と5人",
+    "view": "広角、斜め、寄り",
+    "subject": "前列中央と群舞",
+    "observation": "同じ背景で全身と上半身の構図を切り替え、別の場面も差し込んでいます。",
+    "exclusion": "担当者は編集点にまたがる位置の比較を除外しました。",
+    "editing": {
+      "source_id": "fE2h3lGlOsk",
+      "offset": 48.0,
+      "sample_start": 48.0,
+      "sample_end": 71.982,
+      "width": 1920,
+      "height": 1080,
+      "fps": 23.97602,
+      "samples": 576,
+      "frame_mae_p50": 15.664,
+      "frame_mae_p95": 33.281,
+      "change_candidates_s": [
+        49.502,
+        50.753,
+        50.961,
+        51.462,
+        51.962,
+        52.88,
+        53.422,
+        55.424,
+        56.342,
+        56.675,
+        57.51,
+        58.135,
+        58.844,
+        59.345,
+        59.762,
+        60.763,
+        61.055,
+        61.889,
+        62.765,
+        63.307,
+        63.724,
+        65.226,
+        65.809,
+        67.019,
+        67.269,
+        67.978,
+        68.145,
+        68.562,
+        68.938,
+        69.48,
+        70.022,
+        70.481,
+        71.357,
+        71.732
+      ]
+    },
+    "pose": []
+  },
+  {
+    "id": "G_Lhkhxl8BU",
+    "title": "ITZY \"WANNABE\" Dance Practice",
+    "channel": "ITZY",
+    "url": "https://www.youtube.com/watch?v=G_Lhkhxl8BU",
+    "genre": "K-POP 練習",
+    "people": "5",
+    "view": "正面固定",
+    "subject": "中央および左端",
+    "observation": "左右の足を広げた状態で、上体と腕の形を切り替えています。",
+    "exclusion": "追跡器が 20 秒台に予定していた奥の人物と異なる人を選びました。担当者は 20.00–25.75 秒を集計から除きました。",
+    "editing": {
+      "source_id": "G_Lhkhxl8BU",
+      "offset": 0.0,
+      "sample_start": 26.0,
+      "sample_end": 49.983,
+      "width": 1920,
+      "height": 1080,
+      "fps": 60.0,
+      "samples": 1440,
+      "frame_mae_p50": 0.282,
+      "frame_mae_p95": 0.654,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.8045,
+        "usable_fraction": 0.9762,
+        "discarded": {
+          "confidence": 6
+        },
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            112.0,
+            115.15
+          ],
+          [
+            115.267,
+            116.183
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 1.0027,
+          "torso_tilt_p90_deg": 8.1454,
+          "projected_knee_bend_p50_deg": 15.2446,
+          "hand_height_gap_p50": 0.1506,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.1915,
+          "limb_speed_p10": 0.624,
+          "limb_speed_p50": 1.3261,
+          "limb_speed_p90": 3.2377,
+          "speed_p75": {
+            "shoulder": 0.7919,
+            "elbow": 1.3622,
+            "wrist": 2.8657,
+            "ankle": 1.4504
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 60.0,
+        "samples": 252,
+        "tracking_fps": 60.0,
+        "first_s": 112.0,
+        "last_s": 116.1833,
+        "median_people": 5.0,
+        "center_match": 0.0,
+        "processing_s": 27.378,
+        "camera": {
+          "coverage": 0.996,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0082,
+          "zoom_p90_per_s": 0.0192
+        },
+        "source_id": "G_Lhkhxl8BU",
+        "offset": 0,
+        "interval": [
+          112,
+          116.19
+        ],
+        "target": [
+          0.245,
+          0.55
+        ],
+        "requested_fps": 60,
+        "compare": true
+      },
+      {
+        "score_median": 0.7781,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            120.1,
+            121.667
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.9988,
+          "torso_tilt_p90_deg": 3.9607,
+          "projected_knee_bend_p50_deg": 24.9973,
+          "hand_height_gap_p50": 0.0431,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.2251,
+          "limb_speed_p10": 0.4997,
+          "limb_speed_p50": 1.1771,
+          "limb_speed_p90": 2.7568,
+          "speed_p75": {
+            "shoulder": 1.17,
+            "elbow": 2.3564,
+            "wrist": 2.6574,
+            "ankle": 0.9783
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 60.0,
+        "samples": 95,
+        "tracking_fps": 60.0,
+        "first_s": 120.1,
+        "last_s": 121.6667,
+        "median_people": 5.0,
+        "center_match": 0.0,
+        "processing_s": 10.051,
+        "camera": {
+          "coverage": 0.989,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0001,
+          "zoom_p90_per_s": 0.0002
+        },
+        "source_id": "G_Lhkhxl8BU",
+        "offset": 0,
+        "interval": [
+          120.1,
+          121.68
+        ],
+        "target": [
+          0.284,
+          0.55
+        ],
+        "requested_fps": 60,
+        "compare": true
+      },
+      {
+        "score_median": 0.7409,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            20.0,
+            25.733
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.6841,
+          "torso_tilt_p90_deg": 6.6072,
+          "projected_knee_bend_p50_deg": 5.1227,
+          "hand_height_gap_p50": 0.1194,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.0601,
+          "limb_speed_p10": 0.3008,
+          "limb_speed_p50": 0.6505,
+          "limb_speed_p90": 1.0928,
+          "speed_p75": {
+            "shoulder": 0.8944,
+            "elbow": 1.8781,
+            "wrist": 1.1081,
+            "ankle": 0.7016
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 60.0,
+        "samples": 173,
+        "tracking_fps": 30.0,
+        "first_s": 20.0,
+        "last_s": 25.7333,
+        "median_people": 5.0,
+        "center_match": 1.0,
+        "processing_s": 14.452,
+        "camera": {
+          "coverage": 0.994,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0,
+          "zoom_p90_per_s": 0.0001
+        },
+        "source_id": "G_Lhkhxl8BU",
+        "offset": 0,
+        "interval": [
+          20,
+          25.75
+        ],
+        "target": [
+          0.5,
+          0.55
+        ],
+        "requested_fps": 30,
+        "compare": false
+      },
+      {
+        "score_median": 0.7807,
+        "usable_fraction": 0.9679,
+        "discarded": {
+          "confidence": 3
+        },
+        "short_runs": 2,
+        "accepted_s": [
+          [
+            28.3,
+            29.5
+          ],
+          [
+            29.7,
+            33.467
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.8213,
+          "torso_tilt_p90_deg": 6.546,
+          "projected_knee_bend_p50_deg": 6.5861,
+          "hand_height_gap_p50": 0.033,
+          "wrist_near_nose_fraction": 0.0993,
+          "hip_y_spread": 0.3596,
+          "limb_speed_p10": 0.1397,
+          "limb_speed_p50": 0.7036,
+          "limb_speed_p90": 2.1014,
+          "speed_p75": {
+            "shoulder": 0.5367,
+            "elbow": 1.2337,
+            "wrist": 1.4772,
+            "ankle": 0.7929
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 60.0,
+        "samples": 156,
+        "tracking_fps": 30.0,
+        "first_s": 28.3,
+        "last_s": 33.4667,
+        "median_people": 5.0,
+        "center_match": 1.0,
+        "processing_s": 21.617,
+        "camera": {
+          "coverage": 0.994,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0,
+          "zoom_p90_per_s": 0.0001
+        },
+        "source_id": "G_Lhkhxl8BU",
+        "offset": 0,
+        "interval": [
+          28.3,
+          33.5
+        ],
+        "target": [
+          0.5,
+          0.6
+        ],
+        "requested_fps": 30,
+        "compare": true
+      }
+    ]
+  },
+  {
+    "id": "GY9rDZ48jH8",
+    "title": "[POPPIN'] Hit (Foot) RISING Dance School Rising Dance HIT LEG POPS",
+    "channel": "RISINGDanceSchoolCh",
+    "url": "https://www.youtube.com/watch?v=GY9rDZ48jH8",
+    "genre": "ポッピングの解説",
+    "people": "1",
+    "view": "正面固定、後半に足元の近景",
+    "subject": "中央の指導者",
+    "observation": "足の一部だけを強調する動きでは腕の移動は小さくなります。",
+    "exclusion": "担当者は説明中の停止が多いため、ダンス実演の集計から外しました。",
+    "editing": {
+      "source_id": "GY9rDZ48jH8",
+      "offset": 39.0,
+      "sample_start": 39.0,
+      "sample_end": 62.991,
+      "width": 1280,
+      "height": 720,
+      "fps": 29.97003,
+      "samples": 720,
+      "frame_mae_p50": 0.499,
+      "frame_mae_p95": 1.945,
+      "change_candidates_s": [
+        53.348
+      ]
+    },
+    "pose": [
+      {
+        "score_median": 0.8245,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            43.504,
+            52.08
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.9976,
+          "torso_tilt_p90_deg": 3.926,
+          "projected_knee_bend_p50_deg": 2.9007,
+          "hand_height_gap_p50": 0.0209,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.1105,
+          "limb_speed_p10": 0.0737,
+          "limb_speed_p50": 0.18,
+          "limb_speed_p90": 0.4887,
+          "speed_p75": {
+            "shoulder": 0.1557,
+            "elbow": 0.206,
+            "wrist": 0.3597,
+            "ankle": 0.2083
+          }
+        },
+        "width": 1280,
+        "height": 720,
+        "fps": 29.97003,
+        "samples": 258,
+        "tracking_fps": 29.97,
+        "first_s": 43.5045,
+        "last_s": 52.0797,
+        "median_people": 1.0,
+        "center_match": 1.0,
+        "processing_s": 27.465,
+        "camera": {
+          "coverage": 0.996,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0093,
+          "zoom_p90_per_s": 0.0056
+        },
+        "source_id": "GY9rDZ48jH8",
+        "offset": 39,
+        "interval": [
+          43.5,
+          52.1
+        ],
+        "target": [
+          0.53,
+          0.6
+        ],
+        "requested_fps": 30,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "hxyMIqa0PoY",
+    "title": "How LA Choreographers Make Iconic K-Pop Dance Routines | STEEZY.CO",
+    "channel": "STEEZY",
+    "url": "https://www.youtube.com/watch?v=hxyMIqa0PoY",
+    "genre": "振付家の制作解説",
+    "people": "単独と複数",
+    "view": "対談、実演、完成映像の切り替え",
+    "subject": "実演とステージ映像",
+    "observation": "スタジオの動きと演出を加えた映像が切り替わります。",
+    "exclusion": "担当者は連続する同一人物の測定を行わず、構図の違いだけを確認しました。",
+    "editing": {
+      "source_id": "hxyMIqa0PoY",
+      "offset": 39.0,
+      "sample_start": 39.0,
+      "sample_end": 62.958,
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "samples": 576,
+      "frame_mae_p50": 2.332,
+      "frame_mae_p95": 11.488,
+      "change_candidates_s": [
+        44.542,
+        45.667,
+        48.125,
+        51.875,
+        53.042,
+        55.667,
+        58.375,
+        62.708
+      ]
+    },
+    "pose": []
+  },
+  {
+    "id": "HyYoViAt-Ns",
+    "title": "【Dance Practice】CUTIE STREET「かわいいだけじゃだめですか？」",
+    "channel": "CUTIE STREET",
+    "url": "https://www.youtube.com/watch?v=HyYoViAt-Ns",
+    "genre": "アイドル練習",
+    "people": "8",
+    "view": "正面固定、遠景",
+    "subject": "黄色いシャツの人",
+    "observation": "一列の配置と体の傾きが揃う時点を確認できます。",
+    "exclusion": "担当者は人物の小ささによって有効区間が短いため、集計から外しました。",
+    "editing": {
+      "source_id": "HyYoViAt-Ns",
+      "offset": 40.0,
+      "sample_start": 40.0,
+      "sample_end": 63.982,
+      "width": 1920,
+      "height": 1080,
+      "fps": 23.97602,
+      "samples": 576,
+      "frame_mae_p50": 1.031,
+      "frame_mae_p95": 2.111,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.6704,
+        "usable_fraction": 0.0791,
+        "discarded": {
+          "scale": 69,
+          "confidence": 10
+        },
+        "short_runs": 49,
+        "accepted_s": [
+          [
+            58.435,
+            58.852
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 1.0312,
+          "torso_tilt_p90_deg": 2.1624,
+          "projected_knee_bend_p50_deg": 43.7113,
+          "hand_height_gap_p50": 0.9746,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.1619,
+          "limb_speed_p10": 0.996,
+          "limb_speed_p50": 3.0856,
+          "limb_speed_p90": 3.2452,
+          "speed_p75": {
+            "shoulder": 0.535,
+            "elbow": 2.296,
+            "wrist": 3.9597,
+            "ankle": 3.8203
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 23.97602,
+        "samples": 139,
+        "tracking_fps": 23.976,
+        "first_s": 54.723,
+        "last_s": 60.4788,
+        "median_people": 8.0,
+        "center_match": 0.0,
+        "processing_s": 17.321,
+        "camera": {
+          "coverage": 0.993,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0016,
+          "zoom_p90_per_s": 0.0021
+        },
+        "source_id": "HyYoViAt-Ns",
+        "offset": 40,
+        "interval": [
+          54.7,
+          60.5
+        ],
+        "target": [
+          0.32,
+          0.55
+        ],
+        "requested_fps": 24,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "I3V-8uTVj4k",
+    "title": "FLOOR WORK TECHNIQUE | contemporary dance by Aleksei Terentev",
+    "channel": "Aleksei Terentev",
+    "url": "https://www.youtube.com/watch?v=I3V-8uTVj4k",
+    "genre": "床運動の実演",
+    "people": "複数",
+    "view": "斜め上から移動",
+    "subject": "手前中央の演者",
+    "observation": "踊り手は背中と肩から体を起こし、手を着いて進みます。",
+    "exclusion": "担当者は足の支持だけで説明できないため、立位の計測から外しました。",
+    "editing": {
+      "source_id": "I3V-8uTVj4k",
+      "offset": 5.0,
+      "sample_start": 5.0,
+      "sample_end": 27.0,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "samples": 661,
+      "frame_mae_p50": 3.57,
+      "frame_mae_p95": 8.106,
+      "change_candidates_s": []
+    },
+    "pose": []
+  },
+  {
+    "id": "ioNng23DkIM",
+    "title": "BLACKPINK - 'How You Like That' M/V",
+    "channel": "BLACKPINK",
+    "url": "https://www.youtube.com/watch?v=ioNng23DkIM",
+    "genre": "K-POP MV",
+    "people": "単独と4人",
+    "view": "顔の近景と広角の全身",
+    "subject": "画面中央と群舞",
+    "observation": "手のひらがレンズに近づく区間を挟み、顔の近景と群舞が切り替わります。",
+    "exclusion": "担当者は編集と奥行きの影響が大きいため、身体の連続計測を行いませんでした。",
+    "editing": {
+      "source_id": "ioNng23DkIM",
+      "offset": 48.0,
+      "sample_start": 48.0,
+      "sample_end": 71.982,
+      "width": 1920,
+      "height": 1080,
+      "fps": 23.97602,
+      "samples": 576,
+      "frame_mae_p50": 11.757,
+      "frame_mae_p95": 38.512,
+      "change_candidates_s": [
+        48.584,
+        50.002,
+        50.419,
+        51.003,
+        51.962,
+        52.546,
+        53.297,
+        54.048,
+        54.757,
+        55.424,
+        56.258,
+        56.759,
+        57.259,
+        57.676,
+        59.637,
+        59.803,
+        60.221,
+        61.305,
+        61.889,
+        62.598,
+        63.39,
+        63.599,
+        64.308,
+        64.642,
+        65.309,
+        65.726,
+        66.227,
+        66.977,
+        67.561,
+        68.854,
+        69.939,
+        70.606,
+        71.232,
+        71.857
+      ]
+    },
+    "pose": []
+  },
+  {
+    "id": "JipcAMJcOB8",
+    "title": "LE SSERAFIM (르세라핌) ‘EASY’ Dance Practice (Fix ver.)",
+    "channel": "LE SSERAFIM",
+    "url": "https://www.youtube.com/watch?v=JipcAMJcOB8",
+    "genre": "K-POP 練習",
+    "people": "5",
+    "view": "正面固定",
+    "subject": "左奥の明るい上着の人",
+    "observation": "前屈の深さと体を起こす時刻に差があります。",
+    "exclusion": "担当者は急な前屈で腕の位置を追えないため、測定を集計から外しました。",
+    "editing": {
+      "source_id": "JipcAMJcOB8",
+      "offset": 40.0,
+      "sample_start": 40.0,
+      "sample_end": 63.991,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97003,
+      "samples": 720,
+      "frame_mae_p50": 1.954,
+      "frame_mae_p95": 3.283,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.6763,
+        "usable_fraction": 0.7432,
+        "discarded": {
+          "confidence": 9
+        },
+        "short_runs": 10,
+        "accepted_s": [
+          [
+            58.185,
+            59.987
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.493,
+          "torso_tilt_p90_deg": 21.3493,
+          "projected_knee_bend_p50_deg": 6.0059,
+          "hand_height_gap_p50": 0.1378,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.1157,
+          "limb_speed_p10": 0.2082,
+          "limb_speed_p50": 0.3079,
+          "limb_speed_p90": 1.7562,
+          "speed_p75": {
+            "shoulder": 0.5274,
+            "elbow": 0.7265,
+            "wrist": 0.5923,
+            "ankle": 0.2903
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 29.97003,
+        "samples": 74,
+        "tracking_fps": 29.97,
+        "first_s": 57.5509,
+        "last_s": 59.986599999999996,
+        "median_people": 5.0,
+        "center_match": 0.095,
+        "processing_s": 9.544,
+        "camera": {
+          "coverage": 0.986,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0021,
+          "zoom_p90_per_s": 0.0021
+        },
+        "source_id": "JipcAMJcOB8",
+        "offset": 40,
+        "interval": [
+          57.55,
+          60
+        ],
+        "target": [
+          0.2,
+          0.5
+        ],
+        "requested_fps": 30,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "jr1NX4Jo8GE",
+    "title": "【まなこ】金曜日のおはよう 踊ってみた",
+    "channel": "まなこ",
+    "url": "https://www.youtube.com/watch?v=jr1NX4Jo8GE",
+    "genre": "J-POP ソロ",
+    "people": "1",
+    "view": "屋外正面固定",
+    "subject": "中央の単独演者",
+    "observation": "片手の高さを保ちながら足幅と体の向きを変えています。",
+    "exclusion": "担当者は回り込みで片腕が隠れた標本と、足が画面下端で切れた標本を除外しました。",
+    "editing": {
+      "source_id": "jr1NX4Jo8GE",
+      "offset": 40.0,
+      "sample_start": 40.0,
+      "sample_end": 63.991,
+      "width": 1280,
+      "height": 720,
+      "fps": 29.97003,
+      "samples": 720,
+      "frame_mae_p50": 2.593,
+      "frame_mae_p95": 4.134,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.7746,
+        "usable_fraction": 0.9209,
+        "discarded": {
+          "confidence": 17
+        },
+        "short_runs": 16,
+        "accepted_s": [
+          [
+            49.009,
+            53.914
+          ],
+          [
+            54.147,
+            59.82
+          ],
+          [
+            60.554,
+            62.689
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.9065,
+          "torso_tilt_p90_deg": 12.1992,
+          "projected_knee_bend_p50_deg": 5.0927,
+          "hand_height_gap_p50": 0.0965,
+          "wrist_near_nose_fraction": 0.0391,
+          "hip_y_spread": 0.1722,
+          "limb_speed_p10": 0.4167,
+          "limb_speed_p50": 1.0913,
+          "limb_speed_p90": 2.6317,
+          "speed_p75": {
+            "shoulder": 0.7262,
+            "elbow": 1.4721,
+            "wrist": 1.9633,
+            "ankle": 1.3464
+          }
+        },
+        "width": 1280,
+        "height": 720,
+        "fps": 29.97003,
+        "samples": 417,
+        "tracking_fps": 29.97,
+        "first_s": 49.009,
+        "last_s": 62.8895,
+        "median_people": 1.0,
+        "center_match": 1.0,
+        "processing_s": 44.598,
+        "camera": {
+          "coverage": 0.998,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0032,
+          "zoom_p90_per_s": 0.002
+        },
+        "source_id": "jr1NX4Jo8GE",
+        "offset": 40,
+        "interval": [
+          49,
+          62.9
+        ],
+        "target": [
+          0.5,
+          0.54
+        ],
+        "requested_fps": 30,
+        "compare": true
+      }
+    ]
+  },
+  {
+    "id": "jVtD6Hg844w",
+    "title": "【Dance Practice】FRUITS ZIPPER「わたしの一番かわいいところ - Watashino Ichiban Kawaii Tokoro」",
+    "channel": "FRUITS ZIPPER",
+    "url": "https://www.youtube.com/watch?v=jVtD6Hg844w",
+    "genre": "アイドル練習",
+    "people": "7",
+    "view": "正面ほぼ固定",
+    "subject": "画面左手前の緑の飾りの人",
+    "observation": "一人が腕を斜め上に保つ時間に、別の人が次の位置へ移動します。",
+    "exclusion": "担当者は隊形が入れ替わる前半を除きました。",
+    "editing": {
+      "source_id": "jVtD6Hg844w",
+      "offset": 40.0,
+      "sample_start": 40.0,
+      "sample_end": 63.967,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "samples": 720,
+      "frame_mae_p50": 1.844,
+      "frame_mae_p95": 3.591,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.7453,
+        "usable_fraction": 0.9864,
+        "discarded": {
+          "confidence": 2
+        },
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            51.1,
+            55.9
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 1.0225,
+          "torso_tilt_p90_deg": 14.1654,
+          "projected_knee_bend_p50_deg": 5.5798,
+          "hand_height_gap_p50": 0.1719,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.1053,
+          "limb_speed_p10": 0.0596,
+          "limb_speed_p50": 0.3476,
+          "limb_speed_p90": 1.6244,
+          "speed_p75": {
+            "shoulder": 0.4128,
+            "elbow": 0.886,
+            "wrist": 1.1314,
+            "ankle": 0.2738
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 30.0,
+        "samples": 147,
+        "tracking_fps": 30.0,
+        "first_s": 51.1,
+        "last_s": 55.9667,
+        "median_people": 6.0,
+        "center_match": 0.0,
+        "processing_s": 17.372,
+        "camera": {
+          "coverage": 0.993,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0028,
+          "zoom_p90_per_s": 0.0069
+        },
+        "source_id": "jVtD6Hg844w",
+        "offset": 40,
+        "interval": [
+          51.1,
+          56
+        ],
+        "target": [
+          0.23,
+          0.53
+        ],
+        "requested_fps": 30,
+        "compare": true
+      }
+    ]
+  },
+  {
+    "id": "jYZ3Qy26Omc",
+    "title": "『映画プリキュアミラクルユニバース』３ＤＣＧエンディングダンス　ＴＶ特別Ｖｅｒ①",
+    "channel": "プリキュア公式YouTubeチャンネル",
+    "url": "https://www.youtube.com/watch?v=jYZ3Qy26Omc",
+    "genre": "アニメ MV",
+    "people": "複数、場面で変化",
+    "view": "切り替えと引き",
+    "subject": "群舞の輪郭",
+    "observation": "実演部分に相当する場面では左右の手を上げた輪郭が遠景にも残ります。",
+    "exclusion": "担当者は前半の物語場面を除き、後半を構図だけの確認に使いました。",
+    "editing": {
+      "source_id": "jYZ3Qy26Omc",
+      "offset": 48.0,
+      "sample_start": 48.0,
+      "sample_end": 71.982,
+      "width": 1920,
+      "height": 1080,
+      "fps": 23.97602,
+      "samples": 576,
+      "frame_mae_p50": 4.52,
+      "frame_mae_p95": 20.088,
+      "change_candidates_s": [
+        49.043,
+        50.336,
+        51.545,
+        52.796,
+        54.548,
+        54.965,
+        55.841,
+        57.134,
+        58.26,
+        64.517,
+        66.101,
+        67.228,
+        69.563
+      ]
+    },
+    "pose": []
+  },
+  {
+    "id": "KM3biRbDjVc",
+    "title": "XG - WOKE UP (Choreography)",
+    "channel": "XG",
+    "url": "https://www.youtube.com/watch?v=KM3biRbDjVc",
+    "genre": "ヒップホップ系実演",
+    "people": "複数",
+    "view": "寄り、回り込み、低照度",
+    "subject": "前景の腕の輪郭",
+    "observation": "手の形を大きく見せる近景と群舞が入れ替わります。",
+    "exclusion": "担当者は袖と背景の重なりがあるため、画角だけを調べました。",
+    "editing": {
+      "source_id": "KM3biRbDjVc",
+      "offset": 48.0,
+      "sample_start": 48.0,
+      "sample_end": 71.982,
+      "width": 1920,
+      "height": 1080,
+      "fps": 23.97602,
+      "samples": 576,
+      "frame_mae_p50": 10.561,
+      "frame_mae_p95": 29.541,
+      "change_candidates_s": [
+        48.792,
+        51.42,
+        52.087,
+        55.591,
+        55.883,
+        56.383,
+        58.802,
+        59.053,
+        59.47,
+        59.637,
+        60.888,
+        61.18,
+        61.889,
+        63.098,
+        63.307,
+        63.516,
+        65.559,
+        68.687,
+        69.313,
+        70.189
+      ]
+    },
+    "pose": []
+  },
+  {
+    "id": "MIGCjK-9TDA",
+    "title": "BE:FIRST / Mainstream -Dance Practice-",
+    "channel": "BE:FIRST Official",
+    "url": "https://www.youtube.com/watch?v=MIGCjK-9TDA",
+    "genre": "J-POP 練習",
+    "people": "7",
+    "view": "正面固定、暗い舞台",
+    "subject": "赤い上着の右後方",
+    "observation": "一人が前に出る時点と後列が左右に開く時点が異なります。",
+    "exclusion": "担当者は暗部で手足が重なるため、この測定を生成の目安から外しました。",
+    "editing": {
+      "source_id": "MIGCjK-9TDA",
+      "offset": 40.0,
+      "sample_start": 40.0,
+      "sample_end": 63.991,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97003,
+      "samples": 720,
+      "frame_mae_p50": 0.665,
+      "frame_mae_p95": 1.323,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.7176,
+        "usable_fraction": 0.7821,
+        "discarded": {
+          "confidence": 19
+        },
+        "short_runs": 20,
+        "accepted_s": [
+          [
+            56.95,
+            58.285
+          ],
+          [
+            58.752,
+            61.388
+          ],
+          [
+            61.455,
+            62.055
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.9197,
+          "torso_tilt_p90_deg": 7.2979,
+          "projected_knee_bend_p50_deg": 8.4213,
+          "hand_height_gap_p50": 0.0853,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.1486,
+          "limb_speed_p10": 0.3256,
+          "limb_speed_p50": 0.8335,
+          "limb_speed_p90": 2.1721,
+          "speed_p75": {
+            "shoulder": 0.5333,
+            "elbow": 1.0988,
+            "wrist": 1.9357,
+            "ankle": 0.7219
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 29.97003,
+        "samples": 179,
+        "tracking_fps": 29.97,
+        "first_s": 56.9503,
+        "last_s": 62.8895,
+        "median_people": 5.0,
+        "center_match": 0.0,
+        "processing_s": 20.062,
+        "camera": {
+          "coverage": 0.994,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0005,
+          "zoom_p90_per_s": 0.0012
+        },
+        "source_id": "MIGCjK-9TDA",
+        "offset": 40,
+        "interval": [
+          56.95,
+          62.9
+        ],
+        "target": [
+          0.55,
+          0.5
+        ],
+        "requested_fps": 30,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "mL7g54hXfhI",
+    "title": "BE:FIRST / Mainstream -Music Video-",
+    "channel": "BE:FIRST Official",
+    "url": "https://www.youtube.com/watch?v=mL7g54hXfhI",
+    "genre": "J-POP MV",
+    "people": "単独と複数",
+    "view": "ローアングル、移動、広角",
+    "subject": "前列と消失点の位置",
+    "observation": "通路の奥行きと、腕や脚をカメラ側に出す動きが重なります。",
+    "exclusion": "担当者は遠近の影響が大きく、暗部で服と背景が重なるため、画面構成だけを調べました。",
+    "editing": {
+      "source_id": "mL7g54hXfhI",
+      "offset": 48.0,
+      "sample_start": 48.0,
+      "sample_end": 71.982,
+      "width": 1920,
+      "height": 1080,
+      "fps": 23.97602,
+      "samples": 576,
+      "frame_mae_p50": 3.314,
+      "frame_mae_p95": 22.255,
+      "change_candidates_s": [
+        54.715,
+        57.092,
+        59.386,
+        62.181,
+        62.723,
+        63.766,
+        64.308,
+        65.517,
+        65.809,
+        67.978,
+        68.187,
+        70.356,
+        70.648,
+        70.898
+      ]
+    },
+    "pose": []
+  },
+  {
+    "id": "msxTiOHymaU",
+    "title": "O.G. Style - Playing It Cool hip hop dance choreography IRO",
+    "channel": "MOVE Dance Studio",
+    "url": "https://www.youtube.com/watch?v=msxTiOHymaU",
+    "genre": "ヒップホップ",
+    "people": "3",
+    "view": "正面から被写体に追従",
+    "subject": "中央の灰色の上着",
+    "observation": "上体の傾きと足を置く方向が変化し、対角の線ができます。",
+    "exclusion": "担当者はズームを検出したため、カメラに対する絶対速度を集計から外しました。",
+    "editing": {
+      "source_id": "msxTiOHymaU",
+      "offset": 5.0,
+      "sample_start": 5.0,
+      "sample_end": 27.122,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97003,
+      "samples": 661,
+      "frame_mae_p50": 3.043,
+      "frame_mae_p95": 5.538,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.7312,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            5.367,
+            12.574
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.8897,
+          "torso_tilt_p90_deg": 19.1668,
+          "projected_knee_bend_p50_deg": 10.4458,
+          "hand_height_gap_p50": 0.2953,
+          "wrist_near_nose_fraction": 0.0507,
+          "hip_y_spread": 0.2806,
+          "limb_speed_p10": 1.0325,
+          "limb_speed_p50": 1.9621,
+          "limb_speed_p90": 4.8586,
+          "speed_p75": {
+            "shoulder": 1.3114,
+            "elbow": 2.9908,
+            "wrist": 4.2389,
+            "ankle": 2.6191
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 29.97003,
+        "samples": 217,
+        "tracking_fps": 29.97,
+        "first_s": 5.367,
+        "last_s": 12.574200000000001,
+        "median_people": 3.0,
+        "center_match": 0.995,
+        "processing_s": 26.685,
+        "camera": {
+          "coverage": 0.995,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0265,
+          "zoom_p90_per_s": 0.2212
+        },
+        "source_id": "msxTiOHymaU",
+        "offset": 5,
+        "interval": [
+          5.35,
+          12.6
+        ],
+        "target": [
+          0.5,
+          0.54
+        ],
+        "requested_fps": 30,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "NQUo3vITjgY",
+    "title": "【MV】FRUITS ZIPPER「Watashino Ichiban Kawaiitokoro」Official Music Video",
+    "channel": "KAWAII LAB. and FRUITS ZIPPER",
+    "url": "https://www.youtube.com/watch?v=NQUo3vITjgY",
+    "genre": "アイドル MV",
+    "people": "単独と複数",
+    "view": "顔の近景と場面転換",
+    "subject": "顔の横に置いた両手",
+    "observation": "手を頬の近くに置く構図で表情を読める時間があります。",
+    "exclusion": "担当者は字幕と小道具で関節が隠れるため、画面構成だけを調べました。",
+    "editing": {
+      "source_id": "NQUo3vITjgY",
+      "offset": 48.0,
+      "sample_start": 48.0,
+      "sample_end": 71.982,
+      "width": 1920,
+      "height": 1080,
+      "fps": 23.97602,
+      "samples": 576,
+      "frame_mae_p50": 6.1,
+      "frame_mae_p95": 17.743,
+      "change_candidates_s": [
+        49.96,
+        51.462,
+        52.88,
+        53.839,
+        56.217,
+        57.593,
+        58.928,
+        59.887,
+        60.888,
+        62.306,
+        63.557,
+        65.184,
+        66.393,
+        68.229,
+        69.188,
+        70.773,
+        71.857
+      ]
+    },
+    "pose": []
+  },
+  {
+    "id": "nR393C6ZBos",
+    "title": "Floorwork contemporary dance (release technique)",
+    "channel": "Kalivas Nikos",
+    "url": "https://www.youtube.com/watch?v=nR393C6ZBos",
+    "genre": "コンテンポラリー",
+    "people": "複数",
+    "view": "俯瞰から追従",
+    "subject": "灰色の服の演者",
+    "observation": "踊り手は腰や手を床につけ、支持点を足以外にも移しています。",
+    "exclusion": "担当者は立位の両足を前提とする計測を適用しませんでした。",
+    "editing": {
+      "source_id": "nR393C6ZBos",
+      "offset": 5.0,
+      "sample_start": 5.0,
+      "sample_end": 27.04,
+      "width": 1920,
+      "height": 1080,
+      "fps": 50.0,
+      "samples": 1101,
+      "frame_mae_p50": 3.058,
+      "frame_mae_p95": 6.052,
+      "change_candidates_s": []
+    },
+    "pose": []
+  },
+  {
+    "id": "oLFtXY7WM0c",
+    "title": "【Liella!】「Let's be ONE」Dance Practice",
+    "channel": "(Love Live! series)ラブライブ！シリーズ公式チャンネル",
+    "url": "https://www.youtube.com/watch?v=oLFtXY7WM0c",
+    "genre": "アニメ関連の実演",
+    "people": "複数、遠景",
+    "view": "体育館の正面固定",
+    "subject": "画面左の水色の人",
+    "observation": "踊り手は対角の方向へ腕を伸ばし、横一列に広がります。",
+    "exclusion": "担当者は人物の像が小さく手首を確認しにくいため、測定を参考値としました。",
+    "editing": {
+      "source_id": "oLFtXY7WM0c",
+      "offset": 40.0,
+      "sample_start": 40.0,
+      "sample_end": 63.991,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97003,
+      "samples": 720,
+      "frame_mae_p50": 0.385,
+      "frame_mae_p95": 1.051,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.7336,
+        "usable_fraction": 0.8238,
+        "discarded": {
+          "confidence": 16,
+          "scale": 7
+        },
+        "short_runs": 14,
+        "accepted_s": [
+          [
+            56.016,
+            58.085
+          ],
+          [
+            58.986,
+            59.72
+          ],
+          [
+            60.12,
+            62.99
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.7992,
+          "torso_tilt_p90_deg": 12.2361,
+          "projected_knee_bend_p50_deg": 9.3978,
+          "hand_height_gap_p50": 0.1816,
+          "wrist_near_nose_fraction": 0.0116,
+          "hip_y_spread": 0.1667,
+          "limb_speed_p10": 0.4821,
+          "limb_speed_p50": 1.6026,
+          "limb_speed_p90": 2.5981,
+          "speed_p75": {
+            "shoulder": 0.5075,
+            "elbow": 2.0873,
+            "wrist": 3.4619,
+            "ankle": 1.4121
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 29.97003,
+        "samples": 210,
+        "tracking_fps": 29.97,
+        "first_s": 56.016,
+        "last_s": 62.989599999999996,
+        "median_people": 11.0,
+        "center_match": 0.0,
+        "processing_s": 21.437,
+        "camera": {
+          "coverage": 0.995,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0054,
+          "zoom_p90_per_s": 0.0209
+        },
+        "source_id": "oLFtXY7WM0c",
+        "offset": 40,
+        "interval": [
+          56,
+          63
+        ],
+        "target": [
+          0.15,
+          0.52
+        ],
+        "requested_fps": 30,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "R5KZon9z5_c",
+    "title": "RUKA’s solo dance practice🩶",
+    "channel": "BABYMONSTER",
+    "url": "https://www.youtube.com/watch?v=R5KZon9z5_c",
+    "genre": "ヒップホップ系実演",
+    "people": "複数",
+    "view": "白黒、寄りと傾き",
+    "subject": "前列の演者",
+    "observation": "腕の角度とカメラの傾きを合わせて見せる場面があります。",
+    "exclusion": "担当者はカメラが傾き、手前の人物が変わるため、身体の傾きの定量比較から外しました。",
+    "editing": {
+      "source_id": "R5KZon9z5_c",
+      "offset": 5.0,
+      "sample_start": 5.0,
+      "sample_end": 27.0,
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "samples": 529,
+      "frame_mae_p50": 8.661,
+      "frame_mae_p95": 20.992,
+      "change_candidates_s": [
+        5.542,
+        16.917,
+        18.958,
+        22.125,
+        23.083,
+        24.708
+      ]
+    },
+    "pose": []
+  },
+  {
+    "id": "VbytAZQogH0",
+    "title": "TWICE(트와이스) MOMO \"FANCY\" Dance Video",
+    "channel": "TWICE",
+    "url": "https://www.youtube.com/watch?v=VbytAZQogH0",
+    "genre": "K-POP ソロ",
+    "people": "1",
+    "view": "縦長の正面固定",
+    "subject": "中央の単独演者",
+    "observation": "左右の手を交互に上げる場面と、姿勢を低くする場面があります。",
+    "exclusion": "担当者は重なりの多い低姿勢を速度比較から除きました。追加の分析は practice.md にあります。",
+    "editing": {
+      "source_id": "VbytAZQogH0",
+      "offset": 39.0,
+      "sample_start": 39.0,
+      "sample_end": 62.991,
+      "width": 1080,
+      "height": 1920,
+      "fps": 59.94006,
+      "samples": 1439,
+      "frame_mae_p50": 0.591,
+      "frame_mae_p95": 1.334,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.8004,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            39.5,
+            50.979
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.82,
+          "torso_tilt_p90_deg": 17.0014,
+          "projected_knee_bend_p50_deg": 5.2507,
+          "hand_height_gap_p50": 0.0774,
+          "wrist_near_nose_fraction": 0.3246,
+          "hip_y_spread": 0.2344,
+          "limb_speed_p10": 0.3842,
+          "limb_speed_p50": 1.017,
+          "limb_speed_p90": 2.3142,
+          "speed_p75": {
+            "shoulder": 0.7401,
+            "elbow": 2.6517,
+            "wrist": 2.6417,
+            "ankle": 0.6971
+          }
+        },
+        "width": 1080,
+        "height": 1920,
+        "fps": 59.94006,
+        "samples": 345,
+        "tracking_fps": 29.97,
+        "first_s": 39.5005,
+        "last_s": 50.9786,
+        "median_people": 1.0,
+        "center_match": 1.0,
+        "processing_s": 42.045,
+        "camera": {
+          "coverage": 0.997,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0008,
+          "zoom_p90_per_s": 0.0008
+        },
+        "source_id": "VbytAZQogH0",
+        "offset": 39,
+        "interval": [
+          39.5,
+          51
+        ],
+        "target": [
+          0.51,
+          0.52
+        ],
+        "requested_fps": 30,
+        "compare": false
+      },
+      {
+        "score_median": 0.8265,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            39.0,
+            45.89
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.8071,
+          "torso_tilt_p90_deg": 9.1582,
+          "projected_knee_bend_p50_deg": 4.6063,
+          "hand_height_gap_p50": 0.0632,
+          "wrist_near_nose_fraction": 0.2947,
+          "hip_y_spread": 0.1998,
+          "limb_speed_p10": 0.398,
+          "limb_speed_p50": 1.2889,
+          "limb_speed_p90": 2.4618,
+          "speed_p75": {
+            "shoulder": 0.633,
+            "elbow": 2.9282,
+            "wrist": 2.825,
+            "ankle": 0.9342
+          }
+        },
+        "width": 1080,
+        "height": 1920,
+        "fps": 59.94006,
+        "samples": 414,
+        "tracking_fps": 59.9401,
+        "first_s": 39.0,
+        "last_s": 45.8902,
+        "median_people": 1.0,
+        "center_match": 0.998,
+        "processing_s": 38.699,
+        "camera": {
+          "coverage": 0.998,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0012,
+          "zoom_p90_per_s": 0.0013
+        },
+        "source_id": "VbytAZQogH0",
+        "offset": 39,
+        "interval": [
+          39,
+          45.9
+        ],
+        "target": [
+          0.5,
+          0.55
+        ],
+        "requested_fps": 60,
+        "compare": true
+      }
+    ]
+  },
+  {
+    "id": "w_kF7RYR4sc",
+    "title": "[Contemporary-Lyrical Jazz] You Are The Reason - Calum Scott Choreography. MIA | 재즈댄스 | 발레 | 컨템포러리재즈",
+    "channel": "GNI Dance Company[지니댄스 컴퍼니]",
+    "url": "https://www.youtube.com/watch?v=w_kF7RYR4sc",
+    "genre": "コンテンポラリージャズ",
+    "people": "2",
+    "view": "低い位置から追従",
+    "subject": "画面右の演者",
+    "observation": "床の動作から立位、跳躍へと高さが変化します。",
+    "exclusion": "担当者はカメラの動きと跳躍時の見切れがあるため、速度比較から外しました。",
+    "editing": {
+      "source_id": "w_kF7RYR4sc",
+      "offset": 39.0,
+      "sample_start": 39.0,
+      "sample_end": 62.991,
+      "width": 1920,
+      "height": 1080,
+      "fps": 59.94006,
+      "samples": 1439,
+      "frame_mae_p50": 2.933,
+      "frame_mae_p95": 5.483,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.699,
+        "usable_fraction": 0.7135,
+        "discarded": {
+          "confidence": 27
+        },
+        "short_runs": 22,
+        "accepted_s": [
+          [
+            45.106,
+            46.14
+          ],
+          [
+            47.775,
+            49.844
+          ],
+          [
+            49.911,
+            50.778
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 1.1839,
+          "torso_tilt_p90_deg": 28.1357,
+          "projected_knee_bend_p50_deg": 37.9992,
+          "hand_height_gap_p50": 0.417,
+          "wrist_near_nose_fraction": 0.0082,
+          "hip_y_spread": 0.5562,
+          "limb_speed_p10": 1.5451,
+          "limb_speed_p50": 2.677,
+          "limb_speed_p90": 4.0973,
+          "speed_p75": {
+            "shoulder": 1.235,
+            "elbow": 2.6513,
+            "wrist": 4.5939,
+            "ankle": 2.6741
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 59.94006,
+        "samples": 171,
+        "tracking_fps": 29.97,
+        "first_s": 45.1061,
+        "last_s": 50.7784,
+        "median_people": 2.0,
+        "center_match": 0.778,
+        "processing_s": 18.5,
+        "camera": {
+          "coverage": 0.994,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.2443,
+          "zoom_p90_per_s": 0.3076
+        },
+        "source_id": "w_kF7RYR4sc",
+        "offset": 39,
+        "interval": [
+          45.1,
+          50.8
+        ],
+        "target": [
+          0.65,
+          0.52
+        ],
+        "requested_fps": 30,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "xbvjjhyaoSA",
+    "title": "NewJeans (뉴진스) 'OMG' Dance Practice (Fix ver.)",
+    "channel": "NewJeans",
+    "url": "https://www.youtube.com/watch?v=xbvjjhyaoSA",
+    "genre": "K-POP 練習",
+    "people": "5",
+    "view": "正面固定",
+    "subject": "左側の灰色のパンツおよび薄い上着と茶色のパンツ",
+    "observation": "被写体は横へ移動しながら片手を上げ、同じ形に戻ります。",
+    "exclusion": "担当者は中央で複数人が交差する序盤を除きました。",
+    "editing": {
+      "source_id": "xbvjjhyaoSA",
+      "offset": 36.0,
+      "sample_start": 36.0,
+      "sample_end": 59.982,
+      "width": 1920,
+      "height": 1080,
+      "fps": 23.97602,
+      "samples": 576,
+      "frame_mae_p50": 2.238,
+      "frame_mae_p95": 3.673,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.7707,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            45.134,
+            49.472
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.9229,
+          "torso_tilt_p90_deg": 9.9938,
+          "projected_knee_bend_p50_deg": 14.1481,
+          "hand_height_gap_p50": 0.3319,
+          "wrist_near_nose_fraction": 0.0095,
+          "hip_y_spread": 0.166,
+          "limb_speed_p10": 0.5442,
+          "limb_speed_p50": 1.0396,
+          "limb_speed_p90": 1.9526,
+          "speed_p75": {
+            "shoulder": 0.8491,
+            "elbow": 1.3233,
+            "wrist": 1.4446,
+            "ankle": 1.3086
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 23.97602,
+        "samples": 105,
+        "tracking_fps": 23.976,
+        "first_s": 45.134100000000004,
+        "last_s": 49.4718,
+        "median_people": 5.0,
+        "center_match": 0.038,
+        "processing_s": 10.474,
+        "camera": {
+          "coverage": 0.99,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0143,
+          "zoom_p90_per_s": 0.0246
+        },
+        "source_id": "xbvjjhyaoSA",
+        "offset": 36,
+        "interval": [
+          45.1,
+          49.48
+        ],
+        "target": [
+          0.27,
+          0.54
+        ],
+        "requested_fps": 24,
+        "compare": true
+      },
+      {
+        "score_median": 0.721,
+        "usable_fraction": 0.9866,
+        "discarded": {
+          "confidence": 2
+        },
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            54.727,
+            57.313
+          ],
+          [
+            57.396,
+            59.565
+          ],
+          [
+            59.649,
+            60.9
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.834,
+          "torso_tilt_p90_deg": 10.2253,
+          "projected_knee_bend_p50_deg": 11.1055,
+          "hand_height_gap_p50": 0.6923,
+          "wrist_near_nose_fraction": 0.1633,
+          "hip_y_spread": 0.2029,
+          "limb_speed_p10": 0.9043,
+          "limb_speed_p50": 1.2993,
+          "limb_speed_p90": 2.1493,
+          "speed_p75": {
+            "shoulder": 0.8439,
+            "elbow": 1.6718,
+            "wrist": 2.5909,
+            "ankle": 1.362
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 23.97602,
+        "samples": 149,
+        "tracking_fps": 23.976,
+        "first_s": 54.727000000000004,
+        "last_s": 60.8999,
+        "median_people": 5.0,
+        "center_match": 0.074,
+        "processing_s": 20.067,
+        "camera": {
+          "coverage": 0.993,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0013,
+          "zoom_p90_per_s": 0.0007
+        },
+        "source_id": "xbvjjhyaoSA",
+        "offset": 36,
+        "interval": [
+          54.7,
+          60.9
+        ],
+        "target": [
+          0.47,
+          0.6
+        ],
+        "requested_fps": 24,
+        "compare": true
+      }
+    ]
+  },
+  {
+    "id": "XCLajejueU0",
+    "title": "【オトナブルー 】Dance Practice　ATARASHII GAKKO!",
+    "channel": "ATARASHII GAKKO! - 新しい学校のリーダーズ",
+    "url": "https://www.youtube.com/watch?v=XCLajejueU0",
+    "genre": "J-POP 練習",
+    "people": "4",
+    "view": "正面固定、人物が接近",
+    "subject": "中央の後方の人物",
+    "observation": "前後の距離が変わると首の向きと手振りが強調されます。",
+    "exclusion": "担当者は長い衣装と前後の重なりで膝が見えないため、集計から外しました。",
+    "editing": {
+      "source_id": "XCLajejueU0",
+      "offset": 40.0,
+      "sample_start": 40.0,
+      "sample_end": 63.967,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "samples": 720,
+      "frame_mae_p50": 1.692,
+      "frame_mae_p95": 3.44,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.6218,
+        "usable_fraction": 0.675,
+        "discarded": {
+          "confidence": 25,
+          "cropped": 3
+        },
+        "short_runs": 11,
+        "accepted_s": [
+          [
+            55.5,
+            56.233
+          ],
+          [
+            56.667,
+            57.7
+          ],
+          [
+            58.633,
+            59.467
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.3726,
+          "torso_tilt_p90_deg": 2.4294,
+          "projected_knee_bend_p50_deg": 7.4709,
+          "hand_height_gap_p50": 0.0715,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.4066,
+          "limb_speed_p10": 0.5399,
+          "limb_speed_p50": 0.8555,
+          "limb_speed_p90": 1.3483,
+          "speed_p75": {
+            "shoulder": 0.479,
+            "elbow": 0.5189,
+            "wrist": 1.0021,
+            "ankle": 1.3269
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 30.0,
+        "samples": 120,
+        "tracking_fps": 30.0,
+        "first_s": 55.5,
+        "last_s": 59.4667,
+        "median_people": 3.0,
+        "center_match": 0.517,
+        "processing_s": 12.907,
+        "camera": {
+          "coverage": 0.992,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.005,
+          "zoom_p90_per_s": 0.0133
+        },
+        "source_id": "XCLajejueU0",
+        "offset": 40,
+        "interval": [
+          55.5,
+          59.5
+        ],
+        "target": [
+          0.5,
+          0.5
+        ],
+        "requested_fps": 30,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "yEB6qceqCbg",
+    "title": "Courtney Ortiz: Steps on Broadway - Adv/Int Theatre Jazz",
+    "channel": "Courtney Ortiz",
+    "url": "https://www.youtube.com/watch?v=yEB6qceqCbg",
+    "genre": "シアタージャズ",
+    "people": "主に3人",
+    "view": "横移動、寄りと引き",
+    "subject": "手前中央の演者",
+    "observation": "身体の回転と腕が伸びる着点を追って画角が移ります。",
+    "exclusion": "担当者は前後移動とカメラの追従を分離できないため、速度比較から外しました。",
+    "editing": {
+      "source_id": "yEB6qceqCbg",
+      "offset": 5.0,
+      "sample_start": 5.0,
+      "sample_end": 27.022,
+      "width": 1920,
+      "height": 1080,
+      "fps": 23.97602,
+      "samples": 529,
+      "frame_mae_p50": 5.341,
+      "frame_mae_p95": 14.53,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.7579,
+        "usable_fraction": 0.8681,
+        "discarded": {
+          "confidence": 5,
+          "cropped": 8,
+          "torso": 1
+        },
+        "short_runs": 5,
+        "accepted_s": [
+          [
+            17.512,
+            18.013
+          ],
+          [
+            18.347,
+            19.264
+          ],
+          [
+            19.723,
+            21.433
+          ],
+          [
+            21.516,
+            23.435
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 1.1835,
+          "torso_tilt_p90_deg": 10.4249,
+          "projected_knee_bend_p50_deg": 29.3525,
+          "hand_height_gap_p50": 0.1137,
+          "wrist_near_nose_fraction": 0.04,
+          "hip_y_spread": 0.5237,
+          "limb_speed_p10": 1.4018,
+          "limb_speed_p50": 3.5307,
+          "limb_speed_p90": 5.1509,
+          "speed_p75": {
+            "shoulder": 1.5176,
+            "elbow": 3.7524,
+            "wrist": 5.4738,
+            "ankle": 4.0658
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 23.97602,
+        "samples": 144,
+        "tracking_fps": 23.976,
+        "first_s": 17.5125,
+        "last_s": 23.4768,
+        "median_people": 2.0,
+        "center_match": 0.424,
+        "processing_s": 16.586,
+        "camera": {
+          "coverage": 0.993,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.1973,
+          "zoom_p90_per_s": 0.2629
+        },
+        "source_id": "yEB6qceqCbg",
+        "offset": 5,
+        "interval": [
+          17.5,
+          23.5
+        ],
+        "target": [
+          0.54,
+          0.55
+        ],
+        "requested_fps": 24,
+        "compare": false
+      }
+    ]
+  },
+  {
+    "id": "YYdL-0xf8aU",
+    "title": "Professional Dancer's Guide to Dance Fundamentals!! [Rhythm Edition]",
+    "channel": "りょすんちゃんねる",
+    "url": "https://www.youtube.com/watch?v=YYdL-0xf8aU",
+    "genre": "ヒップホップのリズム解説",
+    "people": "1、鏡像あり",
+    "view": "背面斜め固定",
+    "subject": "左手前の実像",
+    "observation": "膝を曲げる動作に肩と腕の動作を順に加えています。",
+    "exclusion": "担当者は鏡像を別人として数えず、背面の区間を正面の比較から外しました。",
+    "editing": {
+      "source_id": "YYdL-0xf8aU",
+      "offset": 39.0,
+      "sample_start": 39.0,
+      "sample_end": 62.991,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97003,
+      "samples": 720,
+      "frame_mae_p50": 0.822,
+      "frame_mae_p95": 1.637,
+      "change_candidates_s": []
+    },
+    "pose": [
+      {
+        "score_median": 0.7549,
+        "usable_fraction": 1.0,
+        "discarded": {},
+        "short_runs": 0,
+        "accepted_s": [
+          [
+            43.504,
+            51.179
+          ]
+        ],
+        "motion": {
+          "arm_radius_p90": 0.9546,
+          "torso_tilt_p90_deg": 13.102,
+          "projected_knee_bend_p50_deg": 22.2087,
+          "hand_height_gap_p50": 0.0862,
+          "wrist_near_nose_fraction": 0.0,
+          "hip_y_spread": 0.4213,
+          "limb_speed_p10": 0.2055,
+          "limb_speed_p50": 0.6044,
+          "limb_speed_p90": 1.3423,
+          "speed_p75": {
+            "shoulder": 0.5689,
+            "elbow": 0.5129,
+            "wrist": 0.8678,
+            "ankle": 1.2887
+          }
+        },
+        "width": 1920,
+        "height": 1080,
+        "fps": 29.97003,
+        "samples": 231,
+        "tracking_fps": 29.97,
+        "first_s": 43.5045,
+        "last_s": 51.1788,
+        "median_people": 2.0,
+        "center_match": 1.0,
+        "processing_s": 21.144,
+        "camera": {
+          "coverage": 0.996,
+          "cut_candidates_s": [],
+          "pan_p90_width_per_s": 0.0011,
+          "zoom_p90_per_s": 0.0014
+        },
+        "source_id": "YYdL-0xf8aU",
+        "offset": 39,
+        "interval": [
+          43.5,
+          51.2
+        ],
+        "target": [
+          0.345,
+          0.5
+        ],
+        "requested_fps": 30,
+        "compare": false
+      }
+    ]
+  }
+]
