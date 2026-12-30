@@ -391,3 +391,59 @@ def test_moving_jump_limits(rig):
     p["stage_radius"]=.53
     with pytest.raises(ValueError,match="舞台"):
         generate_motion(p,rig)
+
+
+@pytest.mark.parametrize("fps", [24, 30, 60])
+def test_jump_opens_then_closes_with_return_to_world_coordinates(rig, fps):
+    from astra_dance.rig import Skeleton
+
+    opening = dict(width=.925, facing=11., turnout=21., stagger=-.046)
+    steps = [dict(beat=6.56, side="l", x=.284, front=.355),
+             dict(beat=7.62, side="r", x=-.313, front=.058)]
+    p = exercise(jumps=[
+        dict(beat=2., air=.412, roll=12., landing=opening, travel=[.13, -.09]),
+        dict(beat=4., air=.417, roll=16., landing=dict(width=.23, turnout=4.)),
+    ], footprints=steps)
+    validator("plan").validate(p)
+    original = deepcopy(p)
+    m = generate_motion(p, rig, fps=fps)
+    assert original == p
+    validate_motion(m)
+    leg = Skeleton(rig).leg
+    angle = np.deg2rad(11.)
+    c, s = np.cos(angle), np.sin(angle)
+    half = .5 * (np.array([[c, -s], [s, c]]) @ [.925, .046])
+    for side, sign in (("l", 1), ("r", -1)):
+        x = m["positions"][side + "_foot"][:, :2] / leg
+        np.testing.assert_allclose(x[round(1.31 * fps)], [.14, .04] + sign * half, atol=2.e-5)
+        np.testing.assert_allclose(x[round(2.44 * fps)], [.14 + sign * .115, .04], atol=2.e-5)
+        step = next(q for q in steps if q["side"] == side)
+        np.testing.assert_allclose(x[-1], [step["x"], -step["front"]], atol=2.e-5)
+    assert not {"slide", "underground"} & evaluate(m)["summary"]["counts"].keys()
+
+
+@pytest.mark.parametrize("landing", [None, {}, {"width": .09}, {"width": .45, "stagger": .68},
+                                     {"width": .65, "turnout": 65}, {"width": .6, "direction": 3}])
+def test_invalid_landing_shape(landing):
+    from jsonschema.exceptions import ValidationError
+
+    p=exercise()
+    p["jumps"]=[dict(beat=2., landing=landing)]
+    with pytest.raises(ValueError):
+        validate_plan(p)
+    with pytest.raises(ValidationError):
+        validator("plan").validate(p)
+
+
+def test_landing_shape_guard(rig):
+    with pytest.raises(ValueError):
+        exercise(jumps=[dict(beat=2., landing=dict(width=1.07, stagger=.5))])
+    for keys in [dict(air=.18, landing=dict(width=1.04)),
+                 dict(landing=dict(width=.52, facing=116.))]:
+        p=exercise(jumps=[dict(beat=2., **keys)])
+        with pytest.raises(ValueError):
+            generate_motion(p,rig)
+    p=exercise(jumps=[dict(beat=2., landing=dict(width=.56))],
+               footprints=[dict(beat=2.39, side="l", x=.24, front=.12,air=.82)])
+    with pytest.raises(ValueError, match="跳躍"):
+        generate_motion(p,rig)

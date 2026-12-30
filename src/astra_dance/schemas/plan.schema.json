@@ -169,6 +169,8 @@
         "nod": {"type": "number", "minimum": -20, "maximum": 26},
         "roll": {"type": "number", "minimum": -28, "maximum": 28},
         "knee_plane": {"type": "number", "minimum": 0, "maximum": 1},
+        "l_swivel": {"type": "number", "minimum": -60, "maximum": 60},
+        "r_swivel": {"type": "number", "minimum": -60, "maximum": 60},
         "drop": {"type": "number", "minimum": -0.08, "maximum": 0.55},
         "shift": {"type": "number", "minimum": -0.23, "maximum": 0.23},
         "accent": {"type": "number", "minimum": 0.0, "maximum": 1.0},
@@ -373,6 +375,17 @@
       "required": ["beat"],
       "dependentRequired": {"release": ["trail"], "tuck_peak": ["trail"]},
       "properties": {
+        "landing": {
+          "type": "object",
+          "required": ["width"],
+          "additionalProperties": false,
+          "properties": {
+            "width": {"type": "number", "minimum": 0.15, "maximum": 1.1},
+            "stagger": {"type": "number", "minimum": -0.65, "maximum": 0.65},
+            "facing": {"type": "number", "minimum": -2880, "maximum": 2880},
+            "turnout": {"type": "number", "minimum": -15, "maximum": 60}
+          }
+        },
         "release": {"type": "number", "minimum": 0, "maximum": 0.36},
         "tuck_peak": {"type": "number", "minimum": 0.36, "maximum": 0.68},
         "travel": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -0.74, "maximum": 0.74}},

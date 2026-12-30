@@ -8,7 +8,8 @@ from scipy.ndimage import gaussian_filter1d
 
 
 ISOLATIONS={"rib_side":(-19,19),"rib_front":(-21,21),"l_shrug":(-14,20),"r_shrug":(-14,20),
-            "l_protract":(-23,21),"r_protract":(-23,21),"knee_plane":(0.,1.)}
+            "l_protract":(-23,21),"r_protract":(-23,21),"knee_plane":(0.,1.),
+            "l_swivel":(-60.,60.),"r_swivel":(-60.,60.)}
 BOUNDS={"lean":(-29,29),"pitch":(-25,36),"turn":(-52,52),"gaze":(-55,55),"drop":(-.08,.55),
         "shift":(-.23,.23),"nod":(-20,26),"roll":(-28,28),"accent":(0.,1.),
         "heading":(-2880,2880),"push":(-.22,.22),"pulse":(0.,1.),
@@ -72,7 +73,7 @@ def sample(plan,beat,fps):
     for key in BOUNDS:
         data=[(item["beat"],item[key]) for item in points if key in item]
         if data and key in ISOLATIONS:
-            # 処理は肩と胸の指示がないフレーズで、前のポーズが続かないように中立の姿勢を補います。
+            # 処理は各部位の指示がないフレーズで、前のポーズが続かないように中立の姿勢を補います。
             requested=np.array([t for t,_ in data])
             for phrase in plan.get("phrases",[]):
                 a,b=phrase["start"],phrase["end"]

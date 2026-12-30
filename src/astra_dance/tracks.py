@@ -86,7 +86,8 @@ def layers(plan,beats,fps):
     return fields
 
 
-def _landings(plan,sk,calibration=None):
+def _landings(plan,sk,calibration=None,landed=None):
+    from .jump import landing_targets
     from .spin import align_spans, travel_step
     L=sk.leg
     radius=plan.get('stage_radius',1.6)
@@ -99,15 +100,20 @@ def _landings(plan,sk,calibration=None):
     current={k:x.copy() for k,x in start.items()}
     # 処理は舞台上の足跡から、旋回や跳躍の段階で全身に加える移動量を先に引きます。
     changes=[q for q in plan.get("spins",[]) if q.get("mode")=="travel"]
-    changes.extend(q for q in plan.get("jumps",[]) if "travel" in q and any(q["travel"]))
+    changes.extend(q for q in plan.get("jumps",[]) if "landing" in q or any(q.get("travel",[])))
     traveling=iter(sorted(changes,key=lambda q:q["beat"]))
     pending=next(traveling,None)
     offset=np.zeros(2)
     def advance(until):
         nonlocal pending
         while pending and pending["beat"]<=until:
-            if "travel" in pending:
-                offset[:]+=np.array(pending["travel"])*[1.,-1.]
+            if "travel" in pending or "landing" in pending:
+                if "landing" in pending:
+                    targets=landing_targets(pending,current,plan["score"]["times"])
+                    if landed is not None:
+                        landed.setdefault(len(events),[]).append((pending,targets))
+                    current.update(targets)
+                offset[:]+=np.array(pending.get("travel",[0.,0.]))*[1.,-1.]
             else:
                 offset[:]+=travel_step(sk,current,pending,calibration)
             if any(np.linalg.norm(v[:2]+offset)>radius+1.e-6 for v in current.values()):
@@ -231,8 +237,10 @@ def _landings(plan,sk,calibration=None):
 
 
 def lower_body(plan,sk,beat,fps,fields,*,support="early",calibration=None):
+    from .jump import distribute_feet
     L=sk.leg
-    start,events=_landings(plan,sk,calibration)
+    landed={}
+    start,events=_landings(plan,sk,calibration,landed)
     count=len(beat)
     feet={s:np.tile(start[s],(count,1)) for s,_ in SIDES}
     planted={s:np.ones(count,dtype=bool) for s,_ in SIDES}
@@ -242,7 +250,22 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early",calibration=None):
     current={s:start[s].copy() for s,_ in SIDES}
     specified={(q["side"],q["beat"]):q for q in plan.get("footprints",[])}
     last_time=0.
-    for s,a,b,v,d,h,extra in events:
+    for index in range(len(events)+1):
+        for jump,targets in landed.get(index,()):
+            first=jump["beat"]-jump.get("air",.34)-jump.get("release",0.)
+            last=jump["beat"]+jump.get("delay",0.)
+            if (first<last_time-1.e-7 or
+                    (index<len(events) and events[index][1]<last-1.e-7)):
+                raise ValueError(f"担当者は {jump['beat']} 拍で足幅を変える跳躍と、前後のステップの時間を分けてください。")
+            distribute_feet(jump,current,targets,feet,beat,plan["score"]["times"])
+            center=.5*(current["l"]+current["r"])
+            knots.append((first,center))
+            current.update(targets)
+            knots.append((last,.5*(current["l"]+current["r"])))
+            last_time=last
+        if index==len(events):
+            break
+        s,a,b,v,d,h,extra=events[index]
         # 足は離地時刻と着地時刻に床にあります。丸め誤差を除いて、その間だけを遊脚とします。
         i=np.searchsorted(beat,a+1e-7,side="right")
         j=np.searchsorted(beat,b-1e-7,side="left")
@@ -441,4 +464,5 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
     gaze+=np.deg2rad(pose["gaze"])
     accent+=pose["accent"]
     up=dict(hands=wrists,lines=lines,pitch=pitch,tilt=tilt,yaw=yaw,gaze=gaze,breath=breath,accent=accent)
+    up["swivel"]={s:np.deg2rad(pose[s+"_swivel"]) for s in "lr"}
     return steady(keys,beat,up,fps)

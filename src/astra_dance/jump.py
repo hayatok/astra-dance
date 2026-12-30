@@ -15,7 +15,7 @@ def validate_jumps(plan,n):
     for ev in events:
         if not isinstance(ev,dict) or ev.get("trail") not in (None,"l","r"):
             raise ValueError("担当者は後ろへ引く側の脚を trail に l または r で指定してください。両脚をそろえる場合は省略できます。")
-        unknown=ev.keys()-{"beat","air","prepare","recover","trail","delay","pitch","tuck","roll","travel","release","tuck_peak"}
+        unknown=ev.keys()-{"beat","air","prepare","recover","trail","delay","pitch","tuck","roll","travel","release","tuck_peak","landing"}
         if unknown:
             raise ValueError(f"担当者は跳躍の未対応の指定 {sorted(unknown)} を確認してください。")
         b=_number(ev.get("beat"),0,n,"jump.beat")
@@ -40,6 +40,16 @@ def validate_jumps(plan,n):
                 _number(v,-.74,.74,"jump.travel")
             if np.linalg.norm(step)>.74:
                 raise ValueError(f"担当者は {b} 拍の跳躍で移動距離を脚長の 0.74 倍以内にしてください。")
+        if "landing" in ev:
+            target=ev["landing"]
+            if not isinstance(target,dict) or target.keys()-{"width","stagger","facing","turnout"}:
+                raise ValueError(f"担当者は {b} 拍の landing に足の間隔 width、前後差 stagger、正面の向き facing、足先の開き turnout を指定できます。")
+            width=_number(target.get("width"),.15,1.1,"landing.width")
+            stagger=_number(target.get("stagger",0.),-.65,.65,"landing.stagger")
+            _number(target.get("facing",0.),-2880.,2880.,"landing.facing")
+            _number(target.get("turnout",0.),-15.,60.,"landing.turnout")
+            if np.hypot(width,stagger)>1.12:
+                raise ValueError(f"担当者は {b} 拍の着地時に両足の間隔が脚長の 1.12 倍以内となるように調整してください。")
         if lag and (ev.get("trail") is None or lag>post):
             raise ValueError(f"担当者は {b} 拍で遅れて着く脚の trail を指定し、delay を recover 以内にしてください。")
         if a-pre<previous-1e-7 or b+post>n+1e-7:
@@ -48,7 +58,54 @@ def validate_jumps(plan,n):
 
 
 def coordinated(event):
-    return any(k in event for k in ("travel","release","tuck_peak"))
+    return any(k in event for k in ("travel","release","tuck_peak","landing"))
+
+
+def foot_interval(event, side):
+    first = event["beat"] - event.get("air", .34)
+    last = event["beat"]
+    if side == event.get("trail"):
+        first -= event.get("release", 0.)
+        last += event.get("delay", 0.)
+    return first, last
+
+
+def landing_targets(event, current, times):
+    """処理は着地時の足首の間隔を舞台の座標に変換し、跳躍後もその位置を保持します。"""
+    q = event["landing"]
+    center = .5 * (current["l"][:2] + current["r"][:2])
+    angle = np.deg2rad(q.get("facing", 0.))
+    c, s = np.cos(angle), np.sin(angle)
+    gap = np.array([[c, -s], [s, c]]) @ [q["width"], -q.get("stagger", 0.)]
+    travel = np.array(event.get("travel", [0., 0.])) * [1., -1.]
+    targets = {}
+    for side, sign in (("l", 1), ("r", -1)):
+        first, last = np.interp(foot_interval(event, side), np.arange(len(times)), times)
+        dest = center + .5 * sign * gap
+        yaw = angle + sign * np.deg2rad(q.get("turnout", 0.))
+        if np.linalg.norm(dest + travel - current[side][:2]) > 3. * (last - first):
+            raise ValueError(f"担当者は {event['beat']} 拍の跳躍の滞空を長くするか、着地点か足幅の変化を小さくしてください。")
+        if abs(yaw - current[side][2]) > np.deg2rad(105.):
+            raise ValueError(f"担当者は {event['beat']} 拍の跳躍で、足の向きの変化を片方ずつ 105 度以内にしてください。")
+        targets[side] = np.r_[dest, yaw]
+    return targets
+
+
+def distribute_feet(event, current, targets, feet, beat, times):
+    """処理は各足が浮いている時間にだけ足の横幅、前後差、足先の向きを変えます。"""
+    from .tracks import smooth
+
+    grid = np.arange(len(times))
+    for side in "lr":
+        first, last = foot_interval(event, side)
+        a, b = np.interp([first, last], grid, times)
+        start = np.searchsorted(beat, first, side="right")
+        end = np.searchsorted(beat, last)
+        seconds = np.interp(beat[start:end], grid, times)
+        w = smooth((seconds - a) / (b - a))
+        source = current[side]
+        feet[side][start:end] = source + w[:, None] * (targets[side] - source)
+        feet[side][end:] = targets[side]
 
 
 def _progress(t,start,end,rise,fall):

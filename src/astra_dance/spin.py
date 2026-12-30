@@ -75,6 +75,7 @@ def align_spans(plan, sk, start, calibration):
     automatic = [p["end"] for p in plan["phrases"]
                  if p["footwork"] not in ("still", "sway")
                  and not any(p["start"] < q["beat"] <= p["end"] for q in steps)]
+    automatic.extend(j["beat"] for j in plan.get("jumps", []) if "landing" in j)
     override = {}
     previous = 0.
     for event in turns:

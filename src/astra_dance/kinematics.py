@@ -267,6 +267,10 @@ def arms(body,upper,side,sign,target,*,bounded=True,arm_filter="adaptive"):
                           .48-.94*np.maximum(high,0)-.37*front,
                           -.86+.38*spread+.11*np.minimum(0,high)])
     pole=mv(chest,bias)
+    # 処理は肩と手首を結ぶ軸の周りで、肘が曲がる方向だけを変えます。左右の正負は鏡映に合わせます。
+    swivel=upper.get("swivel",{}).get(side)
+    if swivel is not None and np.any(swivel):
+        pole=mv(rotation_vector(unit(target-start)*(sign*swivel)[:,None]),pole)
     elbow,wrist=two_link(start,target,pole,lengths,.011)
     a0=sk.head[b]-sk.head[a]
     b0=sk.head[c]-sk.head[b]

@@ -337,3 +337,39 @@ def test_mirror_displacement_and_trailing_leg(block,music,rig):
     assert [q["trail"] for q in p["jumps"]]==["l","r"]
     assert [q["travel"] for q in p["jumps"]]==[[.355,.023],[-.355,.023]]
     validate_motion(generate_motion(p,rig))
+
+
+def test_mirror_jump_placement(block,music,rig):
+    block["sequences"]["A"].pop("steps")
+    block["sequences"]["A"]["jumps"]=[
+        dict(beat=2.,air=.438,landing=dict(width=.72,stagger=-.113,facing=12,turnout=21))]
+    valid(block)
+    initial=deepcopy(block)
+    plan=plan_choreography(music,block)
+    assert block==initial
+    assert plan["jumps"][1]["landing"]==dict(width=.72,stagger=.113,facing=-12,turnout=21)
+    validate_motion(generate_motion(plan,rig))
+
+
+def test_swivel_changes_elbow_but_preserves_wrist_targets(music, block, rig):
+    valid(block)
+    plan = plan_choreography(music, block)
+    base = generate_motion(plan, rig)
+    body = block["sequences"]["A"]["body"]
+    body[0].update(l_swivel=22., r_swivel=-9.)
+    body[1].update(l_swivel=-16., r_swivel=8.)
+    validator("intent").validate(block)
+    edited = plan_choreography(music, block)
+    validator("plan").validate(edited)
+    second = next(q for q in edited["body"] if q["beat"] == 4.)
+    assert (second["l_swivel"], second["r_swivel"]) == (-9., 22.)
+    test = generate_motion(edited, rig)
+    validate_motion(test)
+    for side in "lr":
+        np.testing.assert_array_equal(base["positions"][side + "_foot"],test["positions"][side + "_foot"])
+        np.testing.assert_allclose(base["targets"][side + "_hand"],test["targets"][side + "_hand"])
+        diff = test["positions"][side + "_forearm"] - base["positions"][side + "_forearm"]
+        assert np.linalg.norm(diff, axis=1).max() > .012 * Skeleton(rig).leg
+    body[0]["l_swivel"] = 61
+    with pytest.raises(ValueError, match="l_swivel"):
+        plan_choreography(music, block)

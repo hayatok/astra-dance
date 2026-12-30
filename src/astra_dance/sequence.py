@@ -211,6 +211,12 @@ def arrange(score,intent,style,variation):
                 if not isinstance(dx_jump,list) or len(dx_jump)!=2:
                     raise ValueError("担当者は跳躍の travel に横と前の移動量を配列で指定してください。")
                 dx_jump[0]=-_number(dx_jump[0],-.74,.74,"jump.travel")
+            landing=jump.get("landing")
+            if isinstance(landing,dict):
+                if "stagger" in landing:
+                    landing["stagger"]=sign*_number(landing["stagger"],-.65,.65,"landing.stagger")
+                if "facing" in landing or rot:
+                    landing["facing"]=sign*_number(landing.get("facing",0.),-2880.,2880.,"landing.facing")+rot
             jumps.append(jump)
         for spin in _items(library[entry.get("steps",name)],"spins",length):
             spin["beat"]=round(start+spin["beat"],6)

@@ -1,0 +1,322 @@
+{
+  "lite": [
+    {
+      "window_s": [
+        54.04,
+        54.57
+      ],
+      "feet_half_s": 54.3964,
+      "elbow_minus_feet_ms": -111.3,
+      "wrist_minus_feet_ms": -210.84,
+      "hip_minus_feet_ms": -105.4,
+      "visibility_p05": 0.9249,
+      "min_visibility": 0.9168,
+      "samples": 16
+    },
+    {
+      "window_s": [
+        54.77,
+        55.23
+      ],
+      "feet_half_s": 54.9512,
+      "elbow_minus_feet_ms": -60.61,
+      "wrist_minus_feet_ms": 49.5,
+      "hip_minus_feet_ms": 93.96,
+      "visibility_p05": 0.956,
+      "min_visibility": 0.949,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        55.31,
+        55.78
+      ],
+      "feet_half_s": 55.5898,
+      "elbow_minus_feet_ms": -141.79,
+      "wrist_minus_feet_ms": -170.72,
+      "hip_minus_feet_ms": -98.41,
+      "visibility_p05": 0.9636,
+      "min_visibility": 0.9437,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        59.04,
+        59.57
+      ],
+      "feet_half_s": 59.4101,
+      "elbow_minus_feet_ms": -90.94,
+      "wrist_minus_feet_ms": -195.23,
+      "hip_minus_feet_ms": -88.95,
+      "visibility_p05": 0.8685,
+      "min_visibility": 0.826,
+      "samples": 16
+    },
+    {
+      "window_s": [
+        59.77,
+        60.23
+      ],
+      "feet_half_s": 59.9589,
+      "elbow_minus_feet_ms": -77.74,
+      "wrist_minus_feet_ms": 34.27,
+      "hip_minus_feet_ms": 76.96,
+      "visibility_p05": 0.9463,
+      "min_visibility": 0.9287,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        60.31,
+        60.78
+      ],
+      "feet_half_s": 60.5892,
+      "elbow_minus_feet_ms": -132.12,
+      "wrist_minus_feet_ms": -163.65,
+      "hip_minus_feet_ms": -97.21,
+      "visibility_p05": 0.96,
+      "min_visibility": 0.9555,
+      "samples": 14
+    }
+  ],
+  "lite_reverse": [
+    {
+      "window_s": [
+        54.04,
+        54.57
+      ],
+      "feet_half_s": 54.3867,
+      "elbow_minus_feet_ms": -104.41,
+      "wrist_minus_feet_ms": -199.93,
+      "hip_minus_feet_ms": -110.45,
+      "visibility_p05": 0.9394,
+      "min_visibility": 0.9162,
+      "samples": 16
+    },
+    {
+      "window_s": [
+        54.77,
+        55.23
+      ],
+      "feet_half_s": 54.9446,
+      "elbow_minus_feet_ms": -63.48,
+      "wrist_minus_feet_ms": 61.33,
+      "hip_minus_feet_ms": 92.14,
+      "visibility_p05": 0.9595,
+      "min_visibility": 0.9557,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        55.31,
+        55.78
+      ],
+      "feet_half_s": 55.5806,
+      "elbow_minus_feet_ms": -107.97,
+      "wrist_minus_feet_ms": -147.38,
+      "hip_minus_feet_ms": -102.05,
+      "visibility_p05": 0.9459,
+      "min_visibility": 0.927,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        59.04,
+        59.57
+      ],
+      "feet_half_s": 59.399,
+      "elbow_minus_feet_ms": -89.22,
+      "wrist_minus_feet_ms": -183.4,
+      "hip_minus_feet_ms": -88.37,
+      "visibility_p05": 0.9415,
+      "min_visibility": 0.8688,
+      "samples": 16
+    },
+    {
+      "window_s": [
+        59.77,
+        60.23
+      ],
+      "feet_half_s": 59.9441,
+      "elbow_minus_feet_ms": -70.94,
+      "wrist_minus_feet_ms": 47.61,
+      "hip_minus_feet_ms": 83.99,
+      "visibility_p05": 0.9638,
+      "min_visibility": 0.9586,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        60.31,
+        60.78
+      ],
+      "feet_half_s": 60.5802,
+      "elbow_minus_feet_ms": -114.81,
+      "wrist_minus_feet_ms": -144.82,
+      "hip_minus_feet_ms": -97.32,
+      "visibility_p05": 0.9626,
+      "min_visibility": 0.957,
+      "samples": 14
+    }
+  ],
+  "full": [
+    {
+      "window_s": [
+        54.04,
+        54.57
+      ],
+      "feet_half_s": 54.3923,
+      "elbow_minus_feet_ms": -109.17,
+      "wrist_minus_feet_ms": -205.78,
+      "hip_minus_feet_ms": -91.77,
+      "visibility_p05": 0.9515,
+      "min_visibility": 0.9379,
+      "samples": 16
+    },
+    {
+      "window_s": [
+        54.77,
+        55.23
+      ],
+      "feet_half_s": 54.9563,
+      "elbow_minus_feet_ms": -63.8,
+      "wrist_minus_feet_ms": 48.55,
+      "hip_minus_feet_ms": 89.16,
+      "visibility_p05": 0.95,
+      "min_visibility": 0.9285,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        55.31,
+        55.78
+      ],
+      "feet_half_s": 55.591,
+      "elbow_minus_feet_ms": -131.42,
+      "wrist_minus_feet_ms": -175.63,
+      "hip_minus_feet_ms": -86.8,
+      "visibility_p05": 0.9502,
+      "min_visibility": 0.9434,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        59.04,
+        59.57
+      ],
+      "feet_half_s": 59.4122,
+      "elbow_minus_feet_ms": -86.4,
+      "wrist_minus_feet_ms": -197.45,
+      "hip_minus_feet_ms": -84.77,
+      "visibility_p05": 0.8788,
+      "min_visibility": 0.8509,
+      "samples": 16
+    },
+    {
+      "window_s": [
+        59.77,
+        60.23
+      ],
+      "feet_half_s": 59.9561,
+      "elbow_minus_feet_ms": -75.33,
+      "wrist_minus_feet_ms": 32.27,
+      "hip_minus_feet_ms": 82.53,
+      "visibility_p05": 0.9517,
+      "min_visibility": 0.9448,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        60.31,
+        60.78
+      ],
+      "feet_half_s": 60.5935,
+      "elbow_minus_feet_ms": -121.18,
+      "wrist_minus_feet_ms": -164.75,
+      "hip_minus_feet_ms": -86.69,
+      "visibility_p05": 0.9558,
+      "min_visibility": 0.952,
+      "samples": 14
+    }
+  ],
+  "full_reverse": [
+    {
+      "window_s": [
+        54.04,
+        54.57
+      ],
+      "feet_half_s": 54.3797,
+      "elbow_minus_feet_ms": -110.29,
+      "wrist_minus_feet_ms": -193.5,
+      "hip_minus_feet_ms": -95.7,
+      "visibility_p05": 0.9474,
+      "min_visibility": 0.9133,
+      "samples": 16
+    },
+    {
+      "window_s": [
+        54.77,
+        55.23
+      ],
+      "feet_half_s": 54.9445,
+      "elbow_minus_feet_ms": -58.08,
+      "wrist_minus_feet_ms": 60.66,
+      "hip_minus_feet_ms": 88.39,
+      "visibility_p05": 0.9483,
+      "min_visibility": 0.9392,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        55.31,
+        55.78
+      ],
+      "feet_half_s": 55.5772,
+      "elbow_minus_feet_ms": -93.33,
+      "wrist_minus_feet_ms": -146.2,
+      "hip_minus_feet_ms": -87.94,
+      "visibility_p05": 0.952,
+      "min_visibility": 0.9438,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        59.04,
+        59.57
+      ],
+      "feet_half_s": 59.4005,
+      "elbow_minus_feet_ms": -92.33,
+      "wrist_minus_feet_ms": -188.07,
+      "hip_minus_feet_ms": -87.95,
+      "visibility_p05": 0.9319,
+      "min_visibility": 0.8524,
+      "samples": 16
+    },
+    {
+      "window_s": [
+        59.77,
+        60.23
+      ],
+      "feet_half_s": 59.9471,
+      "elbow_minus_feet_ms": -72.83,
+      "wrist_minus_feet_ms": 40.68,
+      "hip_minus_feet_ms": 78.33,
+      "visibility_p05": 0.9558,
+      "min_visibility": 0.9455,
+      "samples": 14
+    },
+    {
+      "window_s": [
+        60.31,
+        60.78
+      ],
+      "feet_half_s": 60.5802,
+      "elbow_minus_feet_ms": -107.07,
+      "wrist_minus_feet_ms": -141.36,
+      "hip_minus_feet_ms": -92.14,
+      "visibility_p05": 0.966,
+      "min_visibility": 0.9613,
+      "samples": 14
+    }
+  ]
+}
