@@ -347,7 +347,7 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early",calibration=None):
         yaw=np.deg2rad(pose["heading"]+yaw_pulse)
     yaw+=np.deg2rad(pose["pelvis"])
     tilt=np.deg2rad(wave*(2.8+2.9*e)-.27*pose["lean"]+pose["bank"])
-    pitch=np.deg2rad(1.5+2.3*e*fields['pitch']*live+.21*pose['pitch'])
+    pitch=np.deg2rad(1.5+2.3*e*fields['pitch']*live+.21*pose['pitch']+pose['hinge'])
     ankle={}
     for s,sgn in SIDES:
         xy=feet[s][:,:2]*L
@@ -471,4 +471,7 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
     accent+=pose["accent"]
     up=dict(hands=wrists,lines=lines,pitch=pitch,tilt=tilt,yaw=yaw,gaze=gaze,breath=breath,accent=accent)
     up["swivel"]={s:np.deg2rad(pose[s+"_swivel"]) for s in "lr"}
-    return steady(keys,beat,up,fps)
+    steady(keys,beat,up,fps)
+    # 処理は手の静止に合わせて胸だけを止めた後、股関節から倒す角度を骨盤と胸に同じ量だけ加えます。
+    up["pitch"]+=np.deg2rad(pose["hinge"])
+    return up

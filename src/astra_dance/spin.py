@@ -136,8 +136,12 @@ def travel_step(sk, current, event, calibration):
 
 def _axis(sk, side, k, lo):
     toe, radius, _ = pivot_point(sk, side)
-    rot = matrix(x=lo["foot_pitch"][side][k], z=lo["foot_yaw"][side][k])
-    axis = lo["ankle"][side][k] + mv(rot, [toe, -radius, -sk.point(side+"_foot")[2]])
+    base = lo.get("roll_base", {}).get(side)
+    # 旋回処理は靴の位置が固定されているかを確認し、脚の計算後に回転中の接点で軸を更新します。
+    pitch = lo["foot_pitch"][side][k] if base is None else 0.
+    ankle = lo["ankle"][side] if base is None else base
+    rot = matrix(x=pitch, z=lo["foot_yaw"][side][k])
+    axis = ankle[k] + mv(rot, [toe, -radius, -sk.point(side+"_foot")[2]])
     if np.max(np.linalg.norm(axis-axis[0], axis=1)) > .0001 * sk.leg:
         raise ValueError("処理は固定した回転軸を確保できません。担当者は回転前後の足先の動きを離してください。")
     return axis[0].copy()

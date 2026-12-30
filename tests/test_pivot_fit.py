@@ -309,3 +309,42 @@ def test_rigid_outline_avoids_dipping_at_high_heel_angle(rig):
     assert first["r_underground_mm"] > 10.
     assert second["r_underground_mm"] < .1
     assert second["r_slide_mm"] < 1.
+
+@pytest.mark.parametrize("mode,side", [("single", "l"), ("travel", "r")])
+def test_outline_keeps_turn_axis(mode, side):
+    rig = rigged()
+    sk = Skeleton(rig)
+    for s in "lr":
+        floor = sk.point(s + "_foot")[2]
+        points = np.array([[0., -.109, -floor], [0., .053, -floor], [.027, -.153, .026 - floor],
+                           [.005, -.146, .011 - floor], [-.023, -.171, .055 - floor]])
+        rig["sole_profile"][s] = dict(status="rigid", roll_outline=True,
+                                      pivot_samples=[[*p, 0.] for p in points @ sk.world.T])
+    plan = choreography(side, 1)
+    plan.pop("footprints")
+    plan.pop("jumps")
+    plan["spins"][0].update(mode=mode, roll=23.)
+    if mode == "travel":
+        plan["spins"][0]["pivot_span"] = .3
+    m = generate_motion(plan, rig)
+    q = evaluate(m)
+    for s in "lr":
+        assert q["metrics"][s + "_slide_mm"] < DEFAULTS["slide"] * sk.leg * 1000.
+        assert q["metrics"][s + "_underground_mm"] < .1
+
+    # 試験処理は跳躍で移動した後の旋回と、移動しなかった場合の旋回を重ねて比較します。
+    plan["spins"][0]["beat"] = 8.
+    plan["jumps"] = [dict(beat=3., air=.48)]
+    anchor = generate_motion(plan, rig)
+    plan["jumps"][0]["travel"] = [.31, .18]
+    moved = generate_motion(plan, rig)
+    delta = np.array([.31, -.18, 0.]) * sk.leg
+    np.testing.assert_allclose(np.array(moved["root"])[210:350],
+                               np.array(anchor["root"])[210:350] + delta, atol=2.e-5)
+
+
+def test_cannot_turn_on_a_step_with_rocking_shoe(rig):
+    plan = choreography("r", 1)
+    plan["footprints"][0]["beat"] = 3.
+    with pytest.raises(ValueError, match="(下ろし|回転|旋回|足を傾ける)"):
+        generate_motion(plan, rig)

@@ -176,6 +176,7 @@
         "nod": {"type": "number", "minimum": -20, "maximum": 26},
         "roll": {"type": "number", "minimum": -28, "maximum": 28},
         "knee_plane": {"type": "number", "minimum": 0, "maximum": 1},
+        "hinge": {"type": "number", "minimum": -20, "maximum": 50},
         "l_swivel": {"type": "number", "minimum": -60, "maximum": 60},
         "r_swivel": {"type": "number", "minimum": -60, "maximum": 60},
         "drop": {"type": "number", "minimum": -0.08, "maximum": 0.55},

@@ -150,7 +150,11 @@ def _horizontal(ev,sk,lo,t,grid,times):
         first,last=start,stop
         if side==ev.get("trail"):
             first,last=np.interp([a-ev.get("release",0.),b+ev.get("delay",0.)],grid,times)
-        lo["ankle"][side][:,:2]+=progress((t-first)/(last-first))[:,None]*delta
+        offset=progress((t-first)/(last-first))[:,None]*delta
+        lo["ankle"][side][:,:2]+=offset
+        # 旋回処理は跳躍の後に移った位置で、靴底を傾ける前の足首を参照します。
+        if side in lo.get("roll_base",{}):
+            lo["roll_base"][side][:,:2]+=offset
 
 
 def _bend(v,peak):

@@ -9,7 +9,7 @@ from scipy.ndimage import gaussian_filter1d
 
 ISOLATIONS={"rib_side":(-19,19),"rib_front":(-21,21),"l_shrug":(-14,20),"r_shrug":(-14,20),
             "l_protract":(-23,21),"r_protract":(-23,21),"knee_plane":(0.,1.),
-            "l_swivel":(-60.,60.),"r_swivel":(-60.,60.)}
+            "l_swivel":(-60.,60.),"r_swivel":(-60.,60.),"hinge":(-20.,50.)}
 BOUNDS={"lean":(-29,29),"pitch":(-25,36),"turn":(-52,52),"gaze":(-55,55),"drop":(-.08,.55),
         "shift":(-.23,.23),"nod":(-20,26),"roll":(-28,28),"accent":(0.,1.),
         "heading":(-2880,2880),"push":(-.22,.22),"pulse":(0.,1.),

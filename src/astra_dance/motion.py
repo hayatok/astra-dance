@@ -117,7 +117,7 @@ def _torso(body,lo,up,fields,beat,fps):
     face_pitch=.048*fields["pitch"]*fields["energy"]*fields['live']+.14*up["pitch"]+.018*up["breath"]
     face_tilt=lowpass(up["tilt"]*.37+.029*fields["live"]*fields["lateral"]*np.sin(np.pi*(beat-.17)),.056,fps)
     face_tilt+=np.deg2rad(fields["body"]["roll"])
-    face_pitch+=np.deg2rad(fields["body"]["nod"])
+    face_pitch+=np.deg2rad(fields["body"]["nod"]+.52*fields["body"]["hinge"])
     if "neck" in sk.roles:
         neck=sk.roles["neck"]
         body.set(neck,world=matrix(.47*(face_pitch+up["pitch"]),.55*(face_tilt+up["tilt"]),.56*(face_yaw+chest_yaw)))
@@ -305,7 +305,8 @@ def _pack(body,beats,planted,targets,plan,options):
         else:
             extension=unit(tail-sk.head[hand])*sum(sk.arms[s])*.295
             tips[s+"_tip"]=point[s+"_hand"]+mv(body.delta[hand],extension)
-    result=dict(schema="astra.motion/1",fps=body.fps,frames=len(beats),rig=sk.rig,plan=plan,
+    # 呼び出し側が同じ計画や対応表を次の案に使う場合も、以前の動作が作成時の条件を保ちます。
+    result=dict(schema="astra.motion/1",fps=body.fps,frames=len(beats),rig=deepcopy(sk.rig),plan=deepcopy(plan),
                 plan_id=fingerprint(plan),settings=options,
                 beat=np.round(beats,7),root=np.round(body.root,8),
                 contact={s:planted[s].astype(int) for s,_ in SIDES},

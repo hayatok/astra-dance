@@ -231,6 +231,9 @@ def apply_rolls(plan,sk,beat,lo):
         if contour is not None:
             forward,height,slope=contour
             width=np.clip(slope,0.,width)
+            # 丸い靴底では接点が移るので、旋回処理は傾ける前の足首から最初の仮の支点を求めます。
+            if plan.get("spins"):
+                lo.setdefault("roll_base",{})[s]=lo["ankle"][s].copy()
         # 離地時と着地時で支点が反転する場合、処理は空中で足裏が水平になる付近の高さを補います。
         for step in plan.get("footprints",[]):
             start,end=step.get("roll",[0.,0.])
