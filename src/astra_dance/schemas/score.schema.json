@@ -63,7 +63,12 @@
             "required": ["bpm", "correlation"],
             "properties": {
               "bpm": {"type": "number", "exclusiveMinimum": 0},
-              "correlation": {"type": "number"}
+              "correlation": {"type": "number"},
+              "offset": {"type": "number", "minimum": 0},
+              "coverage": {"type": "number", "minimum": 0, "maximum": 1},
+              "onset_share": {"type": "number", "minimum": 0, "maximum": 1},
+              "near_coverage": {"type": "number", "minimum": 0, "maximum": 1},
+              "rank": {"type": "number", "minimum": 0}
             }
           }
         },
@@ -81,6 +86,32 @@
             "properties": {
               "start": {"type": "integer", "minimum": 0},
               "end": {"type": "integer", "minimum": 1}
+            }
+          }
+        },
+        "reentries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["start", "end", "strength"],
+            "properties": {
+              "start": {"type": "number", "minimum": 0},
+              "end": {"type": "number", "exclusiveMinimum": 0},
+              "strength": {"type": "number", "minimum": 0, "maximum": 1}
+            }
+          }
+        },
+        "subbeat_accents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["beat", "kind", "strength", "offset_ms", "in_accents"],
+            "properties": {
+              "beat": {"type": "number", "minimum": 0},
+              "kind": {"const": "pulse"},
+              "strength": {"type": "number", "minimum": 0, "maximum": 1},
+              "offset_ms": {"type": "number"},
+              "in_accents": {"type": "boolean"}
             }
           }
         }

@@ -6,6 +6,7 @@ import itertools
 import math
 import os
 import subprocess
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -256,8 +257,12 @@ def _periods(n, peaks, weights):
     ac /= ac[0]
     lags = np.arange(57, min(241, n - 1))
     maxima = lags[(ac[lags] > ac[lags - 1]) & (ac[lags] >= ac[lags + 1]) & (ac[lags] > 0.03)]
-    ranks = ac[maxima] * (maxima / 100.0) ** -0.10
-    return [(float(maxima[k]) / _RATE, float(ac[maxima[k]])) for k in np.argsort(-ranks)[:5]]
+    # 解析器は山の頂点が測定窓の間にある場合の過小評価を減らすため、隣接 3 点に放物線を当てます。
+    left, center, right = ac[maxima - 1], ac[maxima], ac[maxima + 1]
+    curvature = (center - left) + (center - right)
+    height = np.minimum(1.0, center + (left - right) ** 2 / (8 * curvature))
+    ranks = height * (maxima / 100.0) ** -0.10
+    return [(float(maxima[k]) / _RATE, float(height[k])) for k in np.argsort(-ranks)[:5]]
 
 
 def _nearest(array, targets):
@@ -306,6 +311,89 @@ def _phase(events, weights, step, fit_period):
     return max(float(start), 0.0), step
 
 
+def _tail(start, step, duration):
+    count = (duration - start - 2 / _RATE) / step
+    if not math.isfinite(count):
+        raise ValueError("解析器は拍数を計算できません。担当者は BPM と offset を見直してください。")
+    return _grid(start, step, max(1, math.ceil(count)))
+
+
+def _matches(events, weights, boundaries):
+    """解析器は各拍から見た一致率と、各立ち上がりから見た強度の割合を分けて測ります。"""
+    target = boundaries[:-1]
+    margin = np.minimum(0.06, 0.12 * np.diff(boundaries)) + 1e-10
+    close = np.minimum(2 / _RATE + 1e-10, margin)
+    distance = np.abs(events[_nearest(events, target)] - target)
+    nearest = _nearest(target, events)
+    error = np.abs(events - target[nearest])
+    return (
+        float(np.mean(distance <= margin)),
+        float(np.average(error <= margin[nearest], weights=weights**2)),
+        float(np.mean(distance <= close)),
+        float(np.average(error <= close[nearest], weights=weights**2)),
+    )
+
+
+@dataclass(frozen=True)
+class _Estimate:
+    step: float
+    start: float
+    correlation: float
+    coverage: float
+    share: float
+    close: float
+    close_share: float
+    rank: float = 0.0
+
+    @property
+    def alignment(self):
+        return math.sqrt(self.coverage * self.share)
+
+    def describe(self):
+        return {
+            "bpm": round(60 / self.step, 5),
+            "offset": round(self.start, 6),
+            "correlation": round(self.correlation, 4),
+            "coverage": round(self.coverage, 4),
+            "onset_share": round(self.share, 4),
+            "near_coverage": round(self.close, 4),
+            "rank": round(self.rank, 6),
+        }
+
+
+def _compare_periods(events, weights, duration, periods):
+    """解析器は同じ音源に各候補を当てはめ、拍と音の両方から候補を比較します。"""
+    peaks = np.rint(events * _RATE).astype(int)
+    results = []
+    for period, corr in periods:
+        step = _refine_period(events, weights, period)
+        start, step = _phase(events, weights, step, True)
+        grid = np.asarray(_tail(start, step, duration))
+        fit = _Estimate(step, start, corr, *_matches(events, weights, grid))
+
+        # 規則正しい打音では、周囲の強い音に引かれた回帰直線が終盤の拍をずらす場合があります。
+        # 解析器は測定窓の整数倍の周期でも、立ち上がりの強さの和が最大になる位置を試します。
+        size = round(period * _RATE)
+        phase = peaks % size
+        origin = int(np.argmax(np.bincount(phase, weights=weights)))
+        hit = np.flatnonzero(np.abs((phase - origin + size // 2) % size - size // 2) <= 2)[0]
+        first = max(0, origin + size * round((int(peaks[hit]) - origin) / size)) / _RATE
+        grid = np.asarray(_tail(first, period, duration))
+        fixed = _Estimate(period, first, corr, *_matches(events, weights, grid))
+        if (
+            fixed.close > max(0.5, fit.close)
+            and fixed.close_share > fit.close_share
+            and fixed.alignment >= fit.alignment
+        ):
+            fit = fixed
+        results.append(fit)
+    # 音がほぼすべて拍に収まる候補があるときは、解析器は強弱の反復を重視します。
+    # どの候補でも拍の間に音が多く残るときは、解析器は拍と立ち上がりの一致を相対的に重視します。
+    exponent = 1 + max((c.share for c in results), default=0.0)
+    ranked = (replace(c, rank=c.correlation**exponent * c.alignment) for c in results)
+    return sorted(ranked, key=lambda item: item.rank, reverse=True)
+
+
 def _local_boundaries(events, weights):
     """解析器は連続した立ち上がりの間隔が局所的に安定する場合に限り変速を追います。"""
     if len(events) < 9:
@@ -352,28 +440,33 @@ def _timeline(events, weights, duration, candidates, bpm, offset):
         start = float(path[-1])
         step = float(np.median(np.diff(path[-5:])))
     else:
-        step = 60.0 / bpm if bpm is not None else _refine_period(events, weights, candidates[0][0])
-        if offset is None or bpm is None:
-            start, step = _phase(events, weights, step, bpm is None)
+        if bpm is None:
+            start, step = candidates[0].start, candidates[0].step
+        else:
+            step = 60.0 / bpm
+            if offset is None:
+                chosen = next((c for c in candidates if round(60 / c.step, 5) == bpm), None)
+                start = chosen.start if chosen else _phase(events, weights, step, False)[0]
         if offset is not None:
             start = float(offset)
-    count = (duration - start - 2 / _RATE) / step
-    if not math.isfinite(count):
-        raise ValueError("解析器は拍数を計算できません。担当者は BPM と offset を見直してください。")
-    tail = _grid(start, step, max(1, math.ceil(count)))
+    tail = _tail(start, step, duration)
     if path is not None:
         return path[:-1].tolist() + tail, "variable"
     return tail, "fixed"
+
+
+def _relative_level(power, start, end):
+    sums = np.r_[0.0, np.cumsum(power, dtype=float)]
+    rms = np.sqrt((sums[end] - sums[start]) / np.maximum(1, end - start))
+    ref = max(float(np.percentile(rms, 95)), float(rms.max()) * 0.25, 1e-12)
+    return np.round(np.minimum(1.0, rms / ref), 4)
 
 
 def _measure_energy(power, boundaries):
     # 処理は拍付近の立ち上がりを同じ区間に収めるため、測定窓を 10 ミリ秒だけ先行させます。
     indices = np.rint((boundaries - 0.010) * _RATE).clip(0, len(power)).astype(int)
     indices[-1] = len(power)
-    sums = np.r_[0.0, np.cumsum(power, dtype=float)]
-    rms = np.sqrt(np.diff(sums[indices]) / np.maximum(1, np.diff(indices)))
-    ref = max(float(np.percentile(rms, 95)), float(rms.max()) * 0.25, 1e-12)
-    return np.round(np.minimum(1.0, rms / ref), 4)
+    return _relative_level(power, indices[:-1], indices[1:])
 
 
 def _sections(energy, meter):
@@ -449,21 +542,77 @@ def _accents(events, weights, boundaries):
     return cues
 
 
-def _confidence(events, weights, boundaries, candidates):
-    if not candidates:
+def _reentries(power, boundaries, meter):
+    """解析器は半拍以上の静けさに続く音量の回復を探し、強い再開の候補だけを返します。"""
+    n = len(boundaries) - 1
+    if 4 * n > len(power):
+        return []
+    quarters = np.interp(np.arange(4 * n + 1) / 4, np.arange(n + 1), boundaries)
+    # 解析器は静かな区画に隣の音が混ざるのを防ぐため、両端を最大 10 ミリ秒ずつ除きます。
+    indices = np.rint(quarters * _RATE).clip(0, len(power)).astype(int)
+    trim = np.minimum(2, np.diff(indices) // 4)
+    level = _relative_level(power, indices[:-1] + trim, indices[1:] - trim)
+    quiet = level <= 0.05
+    edges = np.flatnonzero(np.diff(np.r_[0, quiet, 0])).reshape(-1, 2)
+    count = np.r_[0, np.cumsum(quiet)]
+    results = []
+    for a, b in edges.tolist():
+        if b - a < 2 or a < 4 or b + 4 > len(level) or level[b] < 0.3:
+            continue
+        # 解析器はまばらな打音の隙間を休止と誤認しないように、前後の音の持続も確かめます。
+        left, right = max(0, a - 4 * meter), min(len(level), b + 4 * meter)
+        if 2 * (count[a] - count[left]) >= a - left or 2 * (count[right] - count[b]) >= right - b:
+            continue
+        results.append({"start": a / 4, "end": b / 4, "strength": float(level[b])})
+    return results
+
+
+def _subbeat_accents(events, weights, boundaries, meter, accents):
+    """解析器は拍の中の際立った立ち上がりを小節ごとに選び、自動適用せずに提示します。"""
+    n = len(boundaries) - 1
+    if len(events) < 3 or 4 * n > (boundaries[-1] - boundaries[0]) * _RATE:
+        return []
+    beats = np.interp(events, boundaries, np.arange(n + 1))
+    slots = np.rint(4 * beats).astype(int)
+    error = events - np.interp(slots / 4, np.arange(n + 1), boundaries)
+    limits = np.minimum(0.025, np.diff(boundaries)[np.minimum(slots // 4, n - 1)] / 16)
+    valid = (slots % 4 != 0) & (np.abs(error) <= limits + 1e-10)
+    # 解析器は同じ拍内位置の立ち上がりを前後 3 拍と比べ、規則的な細かい打音を除きます。
+    cells = np.zeros(4 * n)
+    np.maximum.at(cells, slots[valid], weights[valid])
+    scale = max(float(np.percentile(weights, 95)), float(weights.max()) * 0.25)
+    selected = np.flatnonzero(valid & (weights > 0.75 * scale))
+    padded = np.pad(cells.reshape(n, 4), ((3, 3), (0, 0)), mode="reflect")
+    neighbors = slots[selected, None] + 4 * np.arange(7)
+    typical = np.median(padded.ravel()[neighbors], axis=1)
+    winners = {}
+    for i in selected[weights[selected] > 1.20 * typical]:
+        bar = int(slots[i]) // 4 // meter
+        if bar not in winners or weights[i] > weights[winners[bar]]:
+            winners[bar] = i
+    applied = {cue["beat"] for cue in accents}
+    return [
+        {
+            "beat": int(slots[i]) / 4,
+            "kind": "pulse",
+            "strength": round(min(1.0, float(weights[i] / scale)), 4),
+            "offset_ms": round(float(error[i]) * 1000, 3),
+            "in_accents": round(float(beats[i]), 4) in applied,
+        }
+        for i in winners.values()
+    ]
+
+
+def _confidence(events, weights, boundaries, correlation):
+    if not len(events):
         return 0.0, 0.0
-    target = boundaries[:-1]
-    margin = np.minimum(0.06, 0.12 * np.diff(boundaries))
-    matched = np.abs(events[_nearest(events, target)] - target) <= margin
-    coverage = float(matched.mean())
-    nearest = _nearest(target, events)
-    aligned = np.abs(events - target[nearest]) <= margin[nearest]
-    relevant = events >= target[0] - margin[0]
+    margin = min(0.06, 0.12 * (boundaries[1] - boundaries[0]))
+    relevant = events >= boundaries[0] - margin - 1e-10
     if not relevant.any():
         return 0.0, 0.0
-    support = float(np.average(aligned[relevant], weights=weights[relevant] ** 2))
+    coverage, support, _, _ = _matches(events[relevant], weights[relevant], boundaries)
     sufficient = min(1.0, int(relevant.sum()) / 8.0)
-    score = math.sqrt(coverage * support * candidates[0][1]) * sufficient
+    score = math.sqrt(coverage * support * correlation) * sufficient
     return round(min(1.0, score), 4), round(coverage, 4)
 
 
@@ -474,12 +623,19 @@ def analyze_music(path, *, bpm=None, offset=None, meter=4) -> dict:
     duration = len(samples) / _SR
     power, peaks, weights = _peaks(samples)
     events = peaks / _RATE
-    candidates = _periods(len(power), peaks, weights)
+    periods = _periods(len(power), peaks, weights)
+    candidates = _compare_periods(events, weights, duration, periods)
     times, mode = _timeline(events, weights, duration, candidates, bpm, offset)
     boundaries = np.asarray(times)
     energy = _measure_energy(power, boundaries)
     sections, pauses = _sections(energy, meter)
-    confidence, coverage = _confidence(events, weights, boundaries, candidates)
+    accents = _accents(events, weights, boundaries)
+    correlation = periods[0][1] if periods else 0.0
+    if mode == "fixed":
+        step = boundaries[1] - boundaries[0]
+        selected = min(candidates, key=lambda c: abs(c.step - step), default=None)
+        correlation = selected.correlation if selected and abs(selected.step - step) < 0.03 * step else 0.0
+    confidence, coverage = _confidence(events, weights, boundaries, correlation)
     warnings = [_STRUCTURE_NOTE]
     if confidence < 0.6:
         warnings.append(
@@ -492,13 +648,14 @@ def analyze_music(path, *, bpm=None, offset=None, meter=4) -> dict:
             "担当者は変速前後で times と休止区間を確認してください。"
         )
     ambiguous = any(
-        min(abs(step / candidates[0][0] - 0.5), abs(step / candidates[0][0] - 2)) < 0.04
-        and strength > 0.8 * candidates[0][1]
-        for step, strength in candidates[1:]
+        min(abs(c.step / candidates[0].step - 0.5), abs(c.step / candidates[0].step - 2)) < 0.04
+        and c.correlation > 0.8 * candidates[0].correlation
+        for c in candidates[1:]
     )
     if ambiguous:
         warnings.append(
-            "解析器は半分または倍の周期にも強い反復を検出しました。担当者は候補を小節の長さと照合してください。"
+            "解析器は半分または倍の周期にも強い反復を検出しました。担当者は analysis.candidates を"
+            "小節の長さと照合し、必要な場合は候補の bpm と offset を指定して再解析してください。"
         )
     analysis = {
         "mode": mode,
@@ -512,11 +669,10 @@ def analyze_music(path, *, bpm=None, offset=None, meter=4) -> dict:
         "peak_count": len(peaks),
         "tempo_ambiguous": ambiguous,
         "end_margin_seconds": round(times[-1] - duration, 6),
-        "candidates": [
-            {"bpm": round(60 / _refine_period(events, weights, step), 4), "correlation": round(corr, 4)}
-            for step, corr in candidates
-        ],
+        "candidates": [candidate.describe() for candidate in candidates],
         "pauses": pauses,
+        "reentries": _reentries(power, boundaries, meter),
+        "subbeat_accents": _subbeat_accents(events, weights, boundaries, meter, accents),
         "review_required": True,
         "warnings": warnings,
     }
@@ -531,7 +687,7 @@ def analyze_music(path, *, bpm=None, offset=None, meter=4) -> dict:
             "meter": meter,
             "sections": sections,
             "energy": energy.tolist(),
-            "accents": _accents(events, weights, boundaries),
+            "accents": accents,
             "analysis": analysis,
         }
     )

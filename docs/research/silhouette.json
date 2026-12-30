@@ -1,0 +1,1832 @@
+{
+  "I3": {
+    "source": "G_Lhkhxl8BU.mp4",
+    "offset": 0,
+    "measurement_frames": 582,
+    "silhouette_frames": 21,
+    "h_px": 137.4472,
+    "scenes": {
+      "diagonal": {
+        "prepare": {
+          "local_s": 113.1833,
+          "source_s": 113.1833,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.7046,
+            "max_difference_h": 0.0416,
+            "lean_deg": -4.6936,
+            "shoulder_deg": 2.5177,
+            "hip_deg": -5.4751,
+            "eye_deg": 2.8632,
+            "nose_from_shoulders_x": 0.0578,
+            "nose_from_hips_x": -0.0309,
+            "shoulders_above_hips": 1.048,
+            "hips_above_lower_ankle": 1.5708,
+            "elbow_width": 0.8313,
+            "hand_width": 0.7116,
+            "hand_high": 0.0369,
+            "hand_low": 0.0214,
+            "hand_center_from_hips_x": 0.0235,
+            "reach_short": 0.0849,
+            "reach_long": 0.1463,
+            "knee_width": 0.7419,
+            "ankle_width": 1.098,
+            "ankle_gap_y": 0.046,
+            "joint_hull_h2": 2.6519
+          },
+          "image": {
+            "width": 1.4988,
+            "height": 3.6596,
+            "hull_h2": 4.6406,
+            "empty_fraction": 0.4414,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.6378,
+                3.6814
+              ],
+              "width": [
+                1.4354,
+                1.506
+              ],
+              "hull_h2": [
+                4.5247,
+                4.6731
+              ],
+              "empty_fraction": [
+                0.4311,
+                0.4521
+              ]
+            },
+            "usable": true
+          }
+        },
+        "side": {
+          "local_s": 114.0167,
+          "source_s": 114.0167,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.8987,
+            "max_difference_h": 0.043,
+            "lean_deg": -10.5978,
+            "shoulder_deg": -15.7849,
+            "hip_deg": -3.995,
+            "eye_deg": 3.21,
+            "nose_from_shoulders_x": 0.0326,
+            "nose_from_hips_x": -0.177,
+            "shoulders_above_hips": 1.1016,
+            "hips_above_lower_ankle": 1.5016,
+            "elbow_width": 1.2274,
+            "hand_width": 1.5228,
+            "hand_high": 0.4194,
+            "hand_low": -0.2817,
+            "hand_center_from_hips_x": 0.35,
+            "reach_short": 0.2192,
+            "reach_long": 1.0549,
+            "knee_width": 0.882,
+            "ankle_width": 1.1478,
+            "ankle_gap_y": 0.0158,
+            "joint_hull_h2": 4.1846
+          },
+          "image": {
+            "width": 2.0299,
+            "height": 3.5359,
+            "hull_h2": 6.4156,
+            "empty_fraction": 0.587,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.5286,
+                3.6232
+              ],
+              "width": [
+                1.9353,
+                2.1172
+              ],
+              "hull_h2": [
+                6.3183,
+                6.544
+              ],
+              "empty_fraction": [
+                0.5764,
+                0.5938
+              ]
+            },
+            "usable": true
+          }
+        },
+        "high": {
+          "local_s": 114.5333,
+          "source_s": 114.5333,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.794,
+            "max_difference_h": 0.0623,
+            "lean_deg": -11.9465,
+            "shoulder_deg": -23.9523,
+            "hip_deg": -8.0832,
+            "eye_deg": 1.9426,
+            "nose_from_shoulders_x": -0.0985,
+            "nose_from_hips_x": -0.3218,
+            "shoulders_above_hips": 1.0816,
+            "hips_above_lower_ankle": 1.5286,
+            "elbow_width": 0.9963,
+            "hand_width": 1.2144,
+            "hand_high": 0.9273,
+            "hand_low": -0.2215,
+            "hand_center_from_hips_x": 0.1144,
+            "reach_short": 0.1157,
+            "reach_long": 1.0807,
+            "knee_width": 0.8743,
+            "ankle_width": 1.183,
+            "ankle_gap_y": 0.026,
+            "joint_hull_h2": 3.8311
+          },
+          "image": {
+            "width": 1.6152,
+            "height": 3.9142,
+            "hull_h2": 5.9032,
+            "empty_fraction": 0.5612,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.856,
+                3.987
+              ],
+              "width": [
+                1.5133,
+                1.6952
+              ],
+              "hull_h2": [
+                5.7392,
+                5.9836
+              ],
+              "empty_fraction": [
+                0.5473,
+                0.569
+              ]
+            },
+            "usable": true
+          }
+        },
+        "close": {
+          "local_s": 114.8667,
+          "source_s": 114.8667,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.8678,
+            "max_difference_h": 0.0451,
+            "lean_deg": 2.5668,
+            "shoulder_deg": 0.2212,
+            "hip_deg": 2.869,
+            "eye_deg": 15.3379,
+            "nose_from_shoulders_x": 0.0127,
+            "nose_from_hips_x": 0.0599,
+            "shoulders_above_hips": 1.0378,
+            "hips_above_lower_ankle": 1.5293,
+            "elbow_width": 1.3831,
+            "hand_width": 0.8996,
+            "hand_high": 0.3331,
+            "hand_low": -0.0055,
+            "hand_center_from_hips_x": 0.0275,
+            "reach_short": 0.184,
+            "reach_long": 0.3623,
+            "knee_width": 0.178,
+            "ankle_width": 0.2566,
+            "ankle_gap_y": 0.0408,
+            "joint_hull_h2": 2.4758
+          },
+          "image": {
+            "width": 1.4187,
+            "height": 3.5156,
+            "hull_h2": 3.9736,
+            "empty_fraction": 0.3851,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.5068,
+                3.5577
+              ],
+              "width": [
+                1.3241,
+                1.4769
+              ],
+              "hull_h2": [
+                3.8896,
+                4.0151
+              ],
+              "empty_fraction": [
+                0.3791,
+                0.4028
+              ]
+            },
+            "usable": true
+          }
+        }
+      },
+      "lower": {
+        "prepare": {
+          "local_s": 116.0333,
+          "source_s": 116.0333,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.9227,
+            "max_difference_h": 0.044,
+            "lean_deg": 2.5352,
+            "shoulder_deg": 3.9997,
+            "hip_deg": 2.3745,
+            "eye_deg": -4.7096,
+            "nose_from_shoulders_x": -0.0658,
+            "nose_from_hips_x": -0.013,
+            "shoulders_above_hips": 1.039,
+            "hips_above_lower_ankle": 1.6161,
+            "elbow_width": 0.8433,
+            "hand_width": 0.9365,
+            "hand_high": -0.8614,
+            "hand_low": -0.98,
+            "hand_center_from_hips_x": -0.0228,
+            "reach_short": 0.9075,
+            "reach_long": 0.9781,
+            "knee_width": 0.4386,
+            "ankle_width": 0.352,
+            "ankle_gap_y": 0.0579,
+            "joint_hull_h2": 1.9897
+          },
+          "image": {
+            "width": 1.0404,
+            "height": 3.645,
+            "hull_h2": 3.4899,
+            "empty_fraction": 0.2034,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.5941,
+                3.7032
+              ],
+              "width": [
+                1.0134,
+                1.1423
+              ],
+              "hull_h2": [
+                3.4123,
+                3.6543
+              ],
+              "empty_fraction": [
+                0.1793,
+                0.2584
+              ]
+            },
+            "usable": true
+          }
+        },
+        "low": {
+          "local_s": 116.45,
+          "source_s": 116.45,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [
+              13,
+              14,
+              15,
+              16
+            ],
+            "min_detection": 0.304,
+            "max_difference_h": 0.2989,
+            "lean_deg": 7.0369,
+            "shoulder_deg": 18.1439,
+            "hip_deg": 4.8224,
+            "eye_deg": 2.9361,
+            "nose_from_shoulders_x": -0.0298,
+            "nose_from_hips_x": 0.0583,
+            "shoulders_above_hips": 0.6921,
+            "hips_above_lower_ankle": 1.3377,
+            "elbow_width": null,
+            "hand_width": null,
+            "hand_high": null,
+            "hand_low": null,
+            "hand_center_from_hips_x": null,
+            "reach_short": null,
+            "reach_long": null,
+            "knee_width": 1.0115,
+            "ankle_width": 0.8366,
+            "ankle_gap_y": 0.0602,
+            "joint_hull_h2": null
+          },
+          "image": {
+            "width": 1.2805,
+            "height": 2.9719,
+            "hull_h2": 3.3753,
+            "empty_fraction": 0.3711,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                2.9539,
+                3.0193
+              ],
+              "width": [
+                1.2659,
+                1.3023
+              ],
+              "hull_h2": [
+                3.3535,
+                3.5169
+              ],
+              "empty_fraction": [
+                0.3581,
+                0.3871
+              ]
+            },
+            "usable": true
+          }
+        },
+        "recover": {
+          "local_s": 116.9,
+          "source_s": 116.9,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.8036,
+            "max_difference_h": 0.0385,
+            "lean_deg": -0.975,
+            "shoulder_deg": 1.4074,
+            "hip_deg": -4.4184,
+            "eye_deg": -5.7824,
+            "nose_from_shoulders_x": -0.0777,
+            "nose_from_hips_x": -0.098,
+            "shoulders_above_hips": 1.0792,
+            "hips_above_lower_ankle": 1.5594,
+            "elbow_width": 0.9025,
+            "hand_width": 0.6016,
+            "hand_high": -0.0855,
+            "hand_low": -1.0013,
+            "hand_center_from_hips_x": 0.1723,
+            "reach_short": 0.2444,
+            "reach_long": 1.0128,
+            "knee_width": 0.9169,
+            "ankle_width": 1.0295,
+            "ankle_gap_y": 0.0854,
+            "joint_hull_h2": 2.7879
+          },
+          "image": {
+            "width": 1.5424,
+            "height": 3.6378,
+            "hull_h2": 4.8063,
+            "empty_fraction": 0.4052,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.6232,
+                3.6814
+              ],
+              "width": [
+                1.5133,
+                1.5642
+              ],
+              "hull_h2": [
+                4.5516,
+                4.8566
+              ],
+              "empty_fraction": [
+                0.3792,
+                0.417
+              ]
+            },
+            "usable": true
+          }
+        }
+      }
+    },
+    "hands_up": {
+      "diagonal": {
+        "n": 102,
+        "valid": 102,
+        "longest_s": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "lower": {
+        "n": 53,
+        "valid": 28,
+        "longest_s": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "M1": {
+    "source": "VbytAZQogH0_39.mp4",
+    "offset": 39,
+    "measurement_frames": 1559,
+    "silhouette_frames": 21,
+    "h_px": 271.8584,
+    "scenes": {
+      "bend": {
+        "prepare": {
+          "local_s": 7.1571,
+          "source_s": 46.1572,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [
+              25,
+              26,
+              27
+            ],
+            "min_detection": 0.5797,
+            "max_difference_h": 0.0648,
+            "lean_deg": 2.2421,
+            "shoulder_deg": 13.1249,
+            "hip_deg": -4.6279,
+            "eye_deg": null,
+            "nose_from_shoulders_x": 0.1931,
+            "nose_from_hips_x": 0.2309,
+            "shoulders_above_hips": 1.003,
+            "hips_above_lower_ankle": null,
+            "elbow_width": 0.5475,
+            "hand_width": 0.5142,
+            "hand_high": 0.8322,
+            "hand_low": 0.7532,
+            "hand_center_from_hips_x": 0.2925,
+            "reach_short": 0.8137,
+            "reach_long": 0.8553,
+            "knee_width": null,
+            "ankle_width": null,
+            "ankle_gap_y": null,
+            "joint_hull_h2": null
+          },
+          "image": {
+            "width": 1.7509,
+            "height": 3.7041,
+            "hull_h2": 4.9204,
+            "empty_fraction": 0.5729,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.6784,
+                3.7372
+              ],
+              "width": [
+                1.7376,
+                1.784
+              ],
+              "hull_h2": [
+                4.8201,
+                5.067
+              ],
+              "empty_fraction": [
+                0.5578,
+                0.5834
+              ]
+            },
+            "usable": true
+          }
+        },
+        "lean": {
+          "local_s": 8.0747,
+          "source_s": 47.0747,
+          "caution": "profile",
+          "samples": 7,
+          "pose": {
+            "rejected": [
+              13,
+              14,
+              15,
+              16,
+              26,
+              27,
+              28
+            ],
+            "min_detection": 0.1184,
+            "max_difference_h": 0.1057,
+            "lean_deg": -53.2753,
+            "shoulder_deg": null,
+            "hip_deg": -26.5332,
+            "eye_deg": null,
+            "nose_from_shoulders_x": -0.119,
+            "nose_from_hips_x": -0.9989,
+            "shoulders_above_hips": 0.6542,
+            "hips_above_lower_ankle": null,
+            "elbow_width": null,
+            "hand_width": null,
+            "hand_high": null,
+            "hand_low": null,
+            "hand_center_from_hips_x": null,
+            "reach_short": null,
+            "reach_long": null,
+            "knee_width": null,
+            "ankle_width": null,
+            "ankle_gap_y": null,
+            "joint_hull_h2": null
+          },
+          "image": {
+            "width": 1.9054,
+            "height": 2.9096,
+            "hull_h2": 4.5965,
+            "empty_fraction": 0.5646,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                2.8875,
+                2.928
+              ],
+              "width": [
+                1.7803,
+                1.9275
+              ],
+              "hull_h2": [
+                4.3297,
+                4.6489
+              ],
+              "empty_fraction": [
+                0.556,
+                0.5796
+              ]
+            },
+            "usable": true
+          }
+        },
+        "recover": {
+          "local_s": 9.1925,
+          "source_s": 48.1925,
+          "caution": "profile",
+          "samples": 7,
+          "pose": {
+            "rejected": [
+              14,
+              16
+            ],
+            "min_detection": 0.1077,
+            "max_difference_h": 0.139,
+            "lean_deg": -3.6953,
+            "shoulder_deg": -0.6759,
+            "hip_deg": -10.1903,
+            "eye_deg": null,
+            "nose_from_shoulders_x": 0.0763,
+            "nose_from_hips_x": 0.0093,
+            "shoulders_above_hips": 0.9712,
+            "hips_above_lower_ankle": 1.5301,
+            "elbow_width": null,
+            "hand_width": null,
+            "hand_high": null,
+            "hand_low": null,
+            "hand_center_from_hips_x": null,
+            "reach_short": null,
+            "reach_long": null,
+            "knee_width": 0.7523,
+            "ankle_width": 1.2393,
+            "ankle_gap_y": 0.029,
+            "joint_hull_h2": null
+          },
+          "image": {
+            "width": 1.5817,
+            "height": 3.2958,
+            "hull_h2": 4.3934,
+            "empty_fraction": 0.541,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.2848,
+                3.3142
+              ],
+              "width": [
+                1.556,
+                1.5927
+              ],
+              "hull_h2": [
+                4.1802,
+                4.4962
+              ],
+              "empty_fraction": [
+                0.5287,
+                0.5436
+              ]
+            },
+            "usable": true
+          }
+        }
+      },
+      "rise": {
+        "low": {
+          "local_s": 24.0073,
+          "source_s": 63.0073,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.8082,
+            "max_difference_h": 0.0906,
+            "lean_deg": 0.3043,
+            "shoulder_deg": -8.8577,
+            "hip_deg": 1.0956,
+            "eye_deg": -24.3721,
+            "nose_from_shoulders_x": -0.249,
+            "nose_from_hips_x": -0.2448,
+            "shoulders_above_hips": 0.776,
+            "hips_above_lower_ankle": 1.2282,
+            "elbow_width": 1.2707,
+            "hand_width": 1.7449,
+            "hand_high": -0.833,
+            "hand_low": -1.084,
+            "hand_center_from_hips_x": -0.0621,
+            "reach_short": 1.0041,
+            "reach_long": 1.2111,
+            "knee_width": 1.1107,
+            "ankle_width": 1.0356,
+            "ankle_gap_y": 0.0168,
+            "joint_hull_h2": 2.938
+          },
+          "image": {
+            "width": 2.1371,
+            "height": 2.9243,
+            "hull_h2": 4.8826,
+            "empty_fraction": 0.4524,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                2.9022,
+                3.0163
+              ],
+              "width": [
+                1.898,
+                2.2144
+              ],
+              "hull_h2": [
+                4.6782,
+                5.1248
+              ],
+              "empty_fraction": [
+                0.4301,
+                0.5068
+              ]
+            },
+            "usable": true
+          }
+        },
+        "high": {
+          "local_s": 24.6079,
+          "source_s": 63.6079,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.8197,
+            "max_difference_h": 0.0637,
+            "lean_deg": -2.1028,
+            "shoulder_deg": 1.1889,
+            "hip_deg": -5.8257,
+            "eye_deg": -3.6421,
+            "nose_from_shoulders_x": 0.0377,
+            "nose_from_hips_x": -0.0043,
+            "shoulders_above_hips": 1.0393,
+            "hips_above_lower_ankle": 1.7121,
+            "elbow_width": 1.3207,
+            "hand_width": 1.078,
+            "hand_high": 0.819,
+            "hand_low": 0.6593,
+            "hand_center_from_hips_x": 0.2486,
+            "reach_short": 0.6651,
+            "reach_long": 0.9935,
+            "knee_width": 0.7388,
+            "ankle_width": 0.9962,
+            "ankle_gap_y": 0.0255,
+            "joint_hull_h2": 4.159
+          },
+          "image": {
+            "width": 1.6222,
+            "height": 4.0536,
+            "hull_h2": 6.401,
+            "empty_fraction": 0.59,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.9396,
+                4.1308
+              ],
+              "width": [
+                1.556,
+                1.6773
+              ],
+              "hull_h2": [
+                6.0921,
+                6.7744
+              ],
+              "empty_fraction": [
+                0.5569,
+                0.6205
+              ]
+            },
+            "usable": true
+          }
+        },
+        "open_leg": {
+          "local_s": 24.8915,
+          "source_s": 63.8915,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.6561,
+            "max_difference_h": 0.094,
+            "lean_deg": 4.0606,
+            "shoulder_deg": 1.4359,
+            "hip_deg": 0.0312,
+            "eye_deg": -7.9904,
+            "nose_from_shoulders_x": -0.0544,
+            "nose_from_hips_x": 0.021,
+            "shoulders_above_hips": 1.1375,
+            "hips_above_lower_ankle": 1.7379,
+            "elbow_width": 0.9721,
+            "hand_width": 0.6391,
+            "hand_high": 0.791,
+            "hand_low": 0.4515,
+            "hand_center_from_hips_x": -0.2079,
+            "reach_short": 0.5848,
+            "reach_long": 0.8456,
+            "knee_width": 0.8875,
+            "ankle_width": 1.4439,
+            "ankle_gap_y": 0.3821,
+            "joint_hull_h2": 4.2261
+          },
+          "image": {
+            "width": 2.3211,
+            "height": 3.9285,
+            "hull_h2": 6.6006,
+            "empty_fraction": 0.5839,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.814,
+                4.0536
+              ],
+              "width": [
+                2.3137,
+                2.3505
+              ],
+              "hull_h2": [
+                6.4407,
+                6.8404
+              ],
+              "empty_fraction": [
+                0.5728,
+                0.6049
+              ]
+            },
+            "usable": true
+          }
+        },
+        "release": {
+          "local_s": 25.5422,
+          "source_s": 64.5422,
+          "caution": null,
+          "samples": 7,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.6716,
+            "max_difference_h": 0.0611,
+            "lean_deg": -0.907,
+            "shoulder_deg": 7.8381,
+            "hip_deg": -1.1004,
+            "eye_deg": -3.5633,
+            "nose_from_shoulders_x": -0.0685,
+            "nose_from_hips_x": -0.0886,
+            "shoulders_above_hips": 1.0541,
+            "hips_above_lower_ankle": 1.7161,
+            "elbow_width": 0.5502,
+            "hand_width": 0.6932,
+            "hand_high": 0.2113,
+            "hand_low": -0.6116,
+            "hand_center_from_hips_x": 0.2252,
+            "reach_short": 0.2378,
+            "reach_long": 0.6988,
+            "knee_width": 0.774,
+            "ankle_width": 0.8964,
+            "ankle_gap_y": 0.0121,
+            "joint_hull_h2": 2.6077
+          },
+          "image": {
+            "width": 1.3279,
+            "height": 3.7556,
+            "hull_h2": 4.2715,
+            "empty_fraction": 0.4706,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.7483,
+                3.7703
+              ],
+              "width": [
+                1.1808,
+                1.4824
+              ],
+              "hull_h2": [
+                3.8449,
+                4.849
+              ],
+              "empty_fraction": [
+                0.4419,
+                0.5177
+              ]
+            },
+            "usable": true
+          }
+        }
+      }
+    },
+    "hands_up": {
+      "bend": {
+        "n": 123,
+        "valid": 34,
+        "longest_s": [
+          0.1835,
+          0.1835,
+          0.1335
+        ]
+      },
+      "rise": {
+        "n": 93,
+        "valid": 78,
+        "longest_s": [
+          0.3837,
+          0.367,
+          0.3503
+        ]
+      }
+    }
+  },
+  "A": {
+    "source": "jr1NX4Jo8GE_40.mp4",
+    "offset": 40,
+    "measurement_frames": 167,
+    "silhouette_frames": 21,
+    "h_px": 169.6052,
+    "scenes": {
+      "head": {
+        "prepare": {
+          "local_s": 10.9109,
+          "source_s": 50.9109,
+          "caution": null,
+          "samples": 3,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.6092,
+            "max_difference_h": 0.0711,
+            "lean_deg": -0.1896,
+            "shoulder_deg": -0.5693,
+            "hip_deg": 1.2311,
+            "eye_deg": 7.2819,
+            "nose_from_shoulders_x": -0.001,
+            "nose_from_hips_x": -0.013,
+            "shoulders_above_hips": 1.013,
+            "hips_above_lower_ankle": 1.633,
+            "elbow_width": 0.9053,
+            "hand_width": 1.1421,
+            "hand_high": 0.114,
+            "hand_low": -0.1207,
+            "hand_center_from_hips_x": 0.3957,
+            "reach_short": 0.1966,
+            "reach_long": 0.6641,
+            "knee_width": 0.8693,
+            "ankle_width": 1.1722,
+            "ankle_gap_y": 0.0835,
+            "joint_hull_h2": 3.4145
+          },
+          "image": {
+            "width": 1.9929,
+            "height": 3.4256,
+            "hull_h2": 5.5056,
+            "empty_fraction": 0.5701,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.4138,
+                3.4728
+              ],
+              "width": [
+                1.7275,
+                2.1874
+              ],
+              "hull_h2": [
+                4.9893,
+                5.8895
+              ],
+              "empty_fraction": [
+                0.5208,
+                0.5895
+              ]
+            },
+            "usable": true
+          }
+        },
+        "accent": {
+          "local_s": 11.3447,
+          "source_s": 51.3447,
+          "caution": null,
+          "samples": 3,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.8016,
+            "max_difference_h": 0.0598,
+            "lean_deg": -6.739,
+            "shoulder_deg": -10.5714,
+            "hip_deg": 0.5731,
+            "eye_deg": null,
+            "nose_from_shoulders_x": -0.0317,
+            "nose_from_hips_x": -0.1574,
+            "shoulders_above_hips": 0.969,
+            "hips_above_lower_ankle": 1.4493,
+            "elbow_width": 1.0712,
+            "hand_width": 0.8199,
+            "hand_high": 0.1095,
+            "hand_low": 0.0913,
+            "hand_center_from_hips_x": -0.4416,
+            "reach_short": 0.2084,
+            "reach_long": 0.4829,
+            "knee_width": 1.2902,
+            "ankle_width": 1.6562,
+            "ankle_gap_y": 0.0483,
+            "joint_hull_h2": 3.6978
+          },
+          "image": {
+            "width": 1.9634,
+            "height": 3.1662,
+            "hull_h2": 5.1259,
+            "empty_fraction": 0.5182,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.1131,
+                3.2369
+              ],
+              "width": [
+                1.9457,
+                2.0518
+              ],
+              "hull_h2": [
+                4.8008,
+                5.6055
+              ],
+              "empty_fraction": [
+                0.4946,
+                0.5635
+              ]
+            },
+            "usable": true
+          }
+        },
+        "release": {
+          "local_s": 11.8785,
+          "source_s": 51.8785,
+          "caution": null,
+          "samples": 3,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.7252,
+            "max_difference_h": 0.0644,
+            "lean_deg": -1.4271,
+            "shoulder_deg": -0.8595,
+            "hip_deg": -0.6075,
+            "eye_deg": null,
+            "nose_from_shoulders_x": -0.0623,
+            "nose_from_hips_x": -0.0779,
+            "shoulders_above_hips": 0.9954,
+            "hips_above_lower_ankle": 1.6476,
+            "elbow_width": 0.5472,
+            "hand_width": 0.6596,
+            "hand_high": -0.0164,
+            "hand_low": -0.0627,
+            "hand_center_from_hips_x": 0.0458,
+            "reach_short": 0.0734,
+            "reach_long": 0.1263,
+            "knee_width": 0.9512,
+            "ankle_width": 1.4033,
+            "ankle_gap_y": 0.0299,
+            "joint_hull_h2": 2.8414
+          },
+          "image": {
+            "width": 1.7157,
+            "height": 3.4433,
+            "hull_h2": 4.8535,
+            "empty_fraction": 0.4994,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.4079,
+                3.4846
+              ],
+              "width": [
+                1.704,
+                1.7334
+              ],
+              "hull_h2": [
+                4.6673,
+                4.9275
+              ],
+              "empty_fraction": [
+                0.4855,
+                0.5089
+              ]
+            },
+            "usable": true
+          }
+        }
+      },
+      "elbows": {
+        "cross": {
+          "local_s": 13.0797,
+          "source_s": 53.0797,
+          "caution": null,
+          "samples": 3,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.7128,
+            "max_difference_h": 0.0612,
+            "lean_deg": 7.322,
+            "shoulder_deg": -3.3744,
+            "hip_deg": 4.287,
+            "eye_deg": -12.506,
+            "nose_from_shoulders_x": -0.053,
+            "nose_from_hips_x": 0.0665,
+            "shoulders_above_hips": 0.9619,
+            "hips_above_lower_ankle": 1.58,
+            "elbow_width": 0.241,
+            "hand_width": 0.5322,
+            "hand_high": -0.7993,
+            "hand_low": -0.9997,
+            "hand_center_from_hips_x": 0.092,
+            "reach_short": 1.0454,
+            "reach_long": 1.1177,
+            "knee_width": 1.0155,
+            "ankle_width": 1.497,
+            "ankle_gap_y": 0.0199,
+            "joint_hull_h2": 2.7946
+          },
+          "image": {
+            "width": 1.757,
+            "height": 3.349,
+            "hull_h2": 4.3042,
+            "empty_fraction": 0.467,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.3372,
+                3.3725
+              ],
+              "width": [
+                1.7393,
+                1.7688
+              ],
+              "hull_h2": [
+                4.2397,
+                4.505
+              ],
+              "empty_fraction": [
+                0.4528,
+                0.4929
+              ]
+            },
+            "usable": true
+          }
+        },
+        "wide": {
+          "local_s": 13.5135,
+          "source_s": 53.5135,
+          "caution": null,
+          "samples": 3,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.8212,
+            "max_difference_h": 0.0851,
+            "lean_deg": 2.2168,
+            "shoulder_deg": -3.1555,
+            "hip_deg": 0.7842,
+            "eye_deg": -11.4273,
+            "nose_from_shoulders_x": -0.0826,
+            "nose_from_hips_x": -0.0333,
+            "shoulders_above_hips": 1.0715,
+            "hips_above_lower_ankle": 1.5641,
+            "elbow_width": 1.5883,
+            "hand_width": 1.2414,
+            "hand_high": -0.1997,
+            "hand_low": -0.2359,
+            "hand_center_from_hips_x": -0.0598,
+            "reach_short": 0.3086,
+            "reach_long": 0.4599,
+            "knee_width": 0.9487,
+            "ankle_width": 1.4136,
+            "ankle_gap_y": 0.0157,
+            "joint_hull_h2": 4.2316
+          },
+          "image": {
+            "width": 1.7806,
+            "height": 3.402,
+            "hull_h2": 6.0917,
+            "empty_fraction": 0.562,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.3902,
+                3.4079
+              ],
+              "width": [
+                1.7511,
+                1.8337
+              ],
+              "hull_h2": [
+                6.0128,
+                6.3048
+              ],
+              "empty_fraction": [
+                0.5484,
+                0.5838
+              ]
+            },
+            "usable": true
+          }
+        },
+        "high": {
+          "local_s": 13.8472,
+          "source_s": 53.8472,
+          "caution": "image_edge",
+          "samples": 3,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.8166,
+            "max_difference_h": 0.0653,
+            "lean_deg": -9.5486,
+            "shoulder_deg": -3.3869,
+            "hip_deg": 1.5017,
+            "eye_deg": -7.1312,
+            "nose_from_shoulders_x": 0.0155,
+            "nose_from_hips_x": -0.1784,
+            "shoulders_above_hips": 1.1102,
+            "hips_above_lower_ankle": 1.6441,
+            "elbow_width": 0.7743,
+            "hand_width": 1.0341,
+            "hand_high": 0.9657,
+            "hand_low": 0.8992,
+            "hand_center_from_hips_x": -0.2532,
+            "reach_short": 0.911,
+            "reach_long": 1.0421,
+            "knee_width": 0.6887,
+            "ankle_width": 0.9433,
+            "ankle_gap_y": 0.171,
+            "joint_hull_h2": 3.6761
+          },
+          "image": {
+            "width": 1.3384,
+            "height": 3.9916,
+            "hull_h2": 5.585,
+            "empty_fraction": 0.5947,
+            "border": true,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.9268,
+                4.0506
+              ],
+              "width": [
+                1.3148,
+                1.4268
+              ],
+              "hull_h2": [
+                4.8657,
+                6.03
+              ],
+              "empty_fraction": [
+                0.5565,
+                0.6105
+              ]
+            },
+            "usable": false
+          }
+        },
+        "turn": {
+          "local_s": 14.1808,
+          "source_s": 54.1808,
+          "caution": "profile",
+          "samples": 3,
+          "pose": {
+            "rejected": [
+              13,
+              15,
+              25,
+              28
+            ],
+            "min_detection": 0.4035,
+            "max_difference_h": 0.2808,
+            "lean_deg": -11.1929,
+            "shoulder_deg": -15.8669,
+            "hip_deg": null,
+            "eye_deg": null,
+            "nose_from_shoulders_x": 0.2519,
+            "nose_from_hips_x": 0.0456,
+            "shoulders_above_hips": 1.0054,
+            "hips_above_lower_ankle": null,
+            "elbow_width": null,
+            "hand_width": null,
+            "hand_high": null,
+            "hand_low": null,
+            "hand_center_from_hips_x": null,
+            "reach_short": null,
+            "reach_long": null,
+            "knee_width": null,
+            "ankle_width": null,
+            "ankle_gap_y": null,
+            "joint_hull_h2": null
+          },
+          "image": {
+            "width": 1.7688,
+            "height": 3.4905,
+            "hull_h2": 4.0929,
+            "empty_fraction": 0.4737,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.4669,
+                3.5258
+              ],
+              "width": [
+                1.757,
+                1.9742
+              ],
+              "hull_h2": [
+                3.9756,
+                4.7365
+              ],
+              "empty_fraction": [
+                0.4258,
+                0.4955
+              ]
+            },
+            "usable": true
+          }
+        }
+      }
+    },
+    "hands_up": {
+      "head": {
+        "n": 30,
+        "valid": 28,
+        "longest_s": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "elbows": {
+        "n": 34,
+        "valid": 24,
+        "longest_s": [
+          0.3003,
+          0.3003,
+          0.2669
+        ]
+      }
+    }
+  },
+  "B": {
+    "source": "aWJqUqC0s6w_48.mp4",
+    "offset": 48,
+    "measurement_frames": 138,
+    "silhouette_frames": 12,
+    "h_px": 93.0315,
+    "scenes": {
+      "point": {
+        "prepare": {
+          "local_s": 12.9463,
+          "source_s": 60.9463,
+          "caution": null,
+          "samples": 3,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.6959,
+            "max_difference_h": 0.066,
+            "lean_deg": 2.3722,
+            "shoulder_deg": 2.3983,
+            "hip_deg": -1.049,
+            "eye_deg": null,
+            "nose_from_shoulders_x": 0.1659,
+            "nose_from_hips_x": 0.2088,
+            "shoulders_above_hips": 0.9725,
+            "hips_above_lower_ankle": 1.225,
+            "elbow_width": 0.6713,
+            "hand_width": 0.1377,
+            "hand_high": -0.873,
+            "hand_low": -0.8898,
+            "hand_center_from_hips_x": -0.1341,
+            "reach_short": 0.8926,
+            "reach_long": 0.969,
+            "knee_width": 0.9162,
+            "ankle_width": 1.3133,
+            "ankle_gap_y": 0.0232,
+            "joint_hull_h2": 2.2403
+          },
+          "image": {
+            "width": 1.6446,
+            "height": 3.0742,
+            "hull_h2": 3.6522,
+            "empty_fraction": 0.482,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.0644,
+                3.0957
+              ],
+              "width": [
+                1.6016,
+                1.6661
+              ],
+              "hull_h2": [
+                3.5781,
+                3.728
+              ],
+              "empty_fraction": [
+                0.4649,
+                0.5032
+              ]
+            },
+            "usable": true
+          }
+        },
+        "open": {
+          "local_s": 13.2799,
+          "source_s": 61.2799,
+          "caution": null,
+          "samples": 3,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.7693,
+            "max_difference_h": 0.1228,
+            "lean_deg": 1.9272,
+            "shoulder_deg": 1.5057,
+            "hip_deg": -0.2555,
+            "eye_deg": null,
+            "nose_from_shoulders_x": 0.1487,
+            "nose_from_hips_x": 0.1843,
+            "shoulders_above_hips": 0.9868,
+            "hips_above_lower_ankle": 1.2559,
+            "elbow_width": 1.0187,
+            "hand_width": 1.3704,
+            "hand_high": 0.4371,
+            "hand_low": -0.7003,
+            "hand_center_from_hips_x": 0.2626,
+            "reach_short": 0.7282,
+            "reach_long": 0.7756,
+            "knee_width": 0.8329,
+            "ankle_width": 1.333,
+            "ankle_gap_y": 0.0504,
+            "joint_hull_h2": 3.2564
+          },
+          "image": {
+            "width": 1.9133,
+            "height": 3.0957,
+            "hull_h2": 5.0886,
+            "empty_fraction": 0.6095,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.0742,
+                3.1065
+              ],
+              "width": [
+                1.7651,
+                1.9133
+              ],
+              "hull_h2": [
+                4.7647,
+                5.3415
+              ],
+              "empty_fraction": [
+                0.5945,
+                0.6167
+              ]
+            },
+            "usable": true
+          }
+        },
+        "hold": {
+          "local_s": 13.6136,
+          "source_s": 61.6136,
+          "caution": "back_row",
+          "samples": 3,
+          "pose": {
+            "rejected": [
+              14,
+              16
+            ],
+            "min_detection": 0.6915,
+            "max_difference_h": 1.1779,
+            "lean_deg": 1.3656,
+            "shoulder_deg": 2.8663,
+            "hip_deg": -0.8177,
+            "eye_deg": null,
+            "nose_from_shoulders_x": 0.1336,
+            "nose_from_hips_x": 0.1568,
+            "shoulders_above_hips": 0.987,
+            "hips_above_lower_ankle": 1.2717,
+            "elbow_width": null,
+            "hand_width": null,
+            "hand_high": null,
+            "hand_low": null,
+            "hand_center_from_hips_x": null,
+            "reach_short": null,
+            "reach_long": null,
+            "knee_width": 0.8375,
+            "ankle_width": 1.3331,
+            "ankle_gap_y": 0.0607,
+            "joint_hull_h2": null
+          },
+          "image": {
+            "width": 1.8273,
+            "height": 3.1065,
+            "hull_h2": 4.9488,
+            "empty_fraction": 0.6025,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.0957,
+                3.128
+              ],
+              "width": [
+                1.7939,
+                1.8381
+              ],
+              "hull_h2": [
+                4.858,
+                5.0508
+              ],
+              "empty_fraction": [
+                0.5852,
+                0.6105
+              ]
+            },
+            "usable": false
+          }
+        },
+        "fold": {
+          "local_s": 15.015,
+          "source_s": 63.015,
+          "caution": "back_row",
+          "samples": 3,
+          "pose": {
+            "rejected": [
+              16
+            ],
+            "min_detection": 0.7605,
+            "max_difference_h": 0.4652,
+            "lean_deg": 2.1893,
+            "shoulder_deg": 4.2616,
+            "hip_deg": -1.9189,
+            "eye_deg": null,
+            "nose_from_shoulders_x": -0.0125,
+            "nose_from_hips_x": 0.0311,
+            "shoulders_above_hips": 1.0358,
+            "hips_above_lower_ankle": 1.2883,
+            "elbow_width": 0.5054,
+            "hand_width": null,
+            "hand_high": null,
+            "hand_low": null,
+            "hand_center_from_hips_x": null,
+            "reach_short": null,
+            "reach_long": null,
+            "knee_width": 0.8408,
+            "ankle_width": 1.3372,
+            "ankle_gap_y": 0.051,
+            "joint_hull_h2": null
+          },
+          "image": {
+            "width": 1.6769,
+            "height": 3.0957,
+            "hull_h2": 4.2908,
+            "empty_fraction": 0.545,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.085,
+                3.1172
+              ],
+              "width": [
+                1.6339,
+                1.6769
+              ],
+              "hull_h2": [
+                4.056,
+                4.7782
+              ],
+              "empty_fraction": [
+                0.5194,
+                0.5617
+              ]
+            },
+            "usable": false
+          }
+        }
+      }
+    },
+    "hands_up": {
+      "point": {
+        "n": 63,
+        "valid": 14,
+        "longest_s": [
+          0.0334,
+          0.0334,
+          0.0
+        ]
+      }
+    }
+  },
+  "E": {
+    "source": "jVtD6Hg844w_40.mp4",
+    "offset": 40,
+    "measurement_frames": 169,
+    "silhouette_frames": 12,
+    "h_px": 184.1905,
+    "scenes": {
+      "hold": {
+        "prepare": {
+          "local_s": 11.9333,
+          "source_s": 51.9333,
+          "caution": null,
+          "samples": 3,
+          "pose": {
+            "rejected": [
+              15
+            ],
+            "min_detection": 0.5071,
+            "max_difference_h": 0.0342,
+            "lean_deg": -12.8977,
+            "shoulder_deg": -6.3248,
+            "hip_deg": -10.1667,
+            "eye_deg": null,
+            "nose_from_shoulders_x": 0.2363,
+            "nose_from_hips_x": 0.0236,
+            "shoulders_above_hips": 0.9429,
+            "hips_above_lower_ankle": 1.3116,
+            "elbow_width": 1.5643,
+            "hand_width": null,
+            "hand_high": null,
+            "hand_low": null,
+            "hand_center_from_hips_x": null,
+            "reach_short": null,
+            "reach_long": null,
+            "knee_width": 0.7776,
+            "ankle_width": 1.0342,
+            "ankle_gap_y": 0.0226,
+            "joint_hull_h2": null
+          },
+          "image": {
+            "width": 1.6993,
+            "height": 3.1109,
+            "hull_h2": 4.7787,
+            "empty_fraction": 0.4564,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.0838,
+                3.2769
+              ],
+              "width": [
+                1.6722,
+                1.7319
+              ],
+              "hull_h2": [
+                4.6665,
+                5.019
+              ],
+              "empty_fraction": [
+                0.4354,
+                0.4716
+              ]
+            },
+            "usable": true
+          }
+        },
+        "start": {
+          "local_s": 12.8,
+          "source_s": 52.8,
+          "caution": "back_row",
+          "samples": 3,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.6461,
+            "max_difference_h": 0.1296,
+            "lean_deg": 6.591,
+            "shoulder_deg": 9.8185,
+            "hip_deg": 5.4162,
+            "eye_deg": null,
+            "nose_from_shoulders_x": -0.1605,
+            "nose_from_hips_x": -0.04,
+            "shoulders_above_hips": 1.025,
+            "hips_above_lower_ankle": 1.1816,
+            "elbow_width": 0.7151,
+            "hand_width": 1.0533,
+            "hand_high": 0.9066,
+            "hand_low": 0.7683,
+            "hand_center_from_hips_x": -0.0486,
+            "reach_short": 0.8162,
+            "reach_long": 0.9712,
+            "knee_width": 0.7486,
+            "ankle_width": 1.2159,
+            "ankle_gap_y": 0.0416,
+            "joint_hull_h2": 3.4096
+          },
+          "image": {
+            "width": 1.569,
+            "height": 3.5887,
+            "hull_h2": 5.579,
+            "empty_fraction": 0.6055,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.4095,
+                3.5995
+              ],
+              "width": [
+                1.5147,
+                1.5799
+              ],
+              "hull_h2": [
+                4.3727,
+                5.6615
+              ],
+              "empty_fraction": [
+                0.5533,
+                0.629
+              ]
+            },
+            "usable": false
+          }
+        },
+        "end": {
+          "local_s": 15.3667,
+          "source_s": 55.3667,
+          "caution": null,
+          "samples": 3,
+          "pose": {
+            "rejected": [],
+            "min_detection": 0.8104,
+            "max_difference_h": 0.0455,
+            "lean_deg": -11.1504,
+            "shoulder_deg": 2.5002,
+            "hip_deg": -0.8059,
+            "eye_deg": null,
+            "nose_from_shoulders_x": -0.2625,
+            "nose_from_hips_x": -0.4439,
+            "shoulders_above_hips": 0.9218,
+            "hips_above_lower_ankle": 1.2518,
+            "elbow_width": 0.8413,
+            "hand_width": 1.2242,
+            "hand_high": 0.8392,
+            "hand_low": 0.6622,
+            "hand_center_from_hips_x": -0.4381,
+            "reach_short": 0.6821,
+            "reach_long": 1.0344,
+            "knee_width": 0.8349,
+            "ankle_width": 1.2275,
+            "ankle_gap_y": 0.0321,
+            "joint_hull_h2": 3.5046
+          },
+          "image": {
+            "width": 1.9545,
+            "height": 3.529,
+            "hull_h2": 5.6364,
+            "empty_fraction": 0.623,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.4964,
+                3.5452
+              ],
+              "width": [
+                1.9382,
+                1.9816
+              ],
+              "hull_h2": [
+                5.5808,
+                5.808
+              ],
+              "empty_fraction": [
+                0.6086,
+                0.6348
+              ]
+            },
+            "usable": true
+          }
+        },
+        "close": {
+          "local_s": 15.9333,
+          "source_s": 55.9333,
+          "caution": "back_row",
+          "samples": 3,
+          "pose": {
+            "rejected": [
+              15
+            ],
+            "min_detection": 0.6719,
+            "max_difference_h": 0.2168,
+            "lean_deg": -0.0836,
+            "shoulder_deg": 13.2597,
+            "hip_deg": -0.2477,
+            "eye_deg": null,
+            "nose_from_shoulders_x": -0.245,
+            "nose_from_hips_x": -0.2557,
+            "shoulders_above_hips": 0.9998,
+            "hips_above_lower_ankle": 1.1411,
+            "elbow_width": 0.4314,
+            "hand_width": null,
+            "hand_high": null,
+            "hand_low": null,
+            "hand_center_from_hips_x": null,
+            "reach_short": null,
+            "reach_long": null,
+            "knee_width": 0.2855,
+            "ankle_width": 0.5118,
+            "ankle_gap_y": 0.0548,
+            "joint_hull_h2": null
+          },
+          "image": {
+            "width": 1.4984,
+            "height": 3.1706,
+            "hull_h2": 3.5207,
+            "empty_fraction": 0.3804,
+            "border": false,
+            "trials": 9,
+            "ranges": {
+              "height": [
+                3.1381,
+                3.1978
+              ],
+              "width": [
+                1.1781,
+                1.5256
+              ],
+              "hull_h2": [
+                2.8903,
+                3.5836
+              ],
+              "empty_fraction": [
+                0.3116,
+                0.4126
+              ]
+            },
+            "usable": false
+          }
+        }
+      }
+    },
+    "hands_up": {
+      "hold": {
+        "n": 121,
+        "valid": 115,
+        "longest_s": [
+          3.4,
+          3.3667,
+          3.3333
+        ]
+      }
+    }
+  }
+}

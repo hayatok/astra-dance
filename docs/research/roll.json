@@ -1,0 +1,1142 @@
+{
+  "model_order": [
+    "lite",
+    "full",
+    "heavy"
+  ],
+  "lateral_counts": {
+    "original": {
+      "heel_first": 3,
+      "unknown": 11
+    },
+    "padded": {
+      "heel_first": 1,
+      "unknown": 13
+    }
+  },
+  "side_counts": {
+    "original": {
+      "heel_first": 3,
+      "toe_first": 1,
+      "unknown": 1
+    },
+    "padded": {
+      "heel_first": 3,
+      "toe_first": 1,
+      "unknown": 1
+    }
+  },
+  "lateral": {
+    "I2L297": {
+      "scope_s": [
+        65.133333,
+        65.183333
+      ],
+      "heel_s": [
+        null,
+        64.916667
+      ],
+      "toe_s": [
+        65.133333,
+        65.183333
+      ],
+      "class": "heel_first",
+      "lead_ms": [
+        216.666667,
+        null
+      ],
+      "padded": {
+        "class": "heel_first",
+        "lead_ms": [
+          183.333333,
+          null
+        ]
+      }
+    },
+    "I3L106": {
+      "scope_s": [
+        113.866667,
+        113.95
+      ],
+      "heel_s": [
+        113.8,
+        113.85
+      ],
+      "toe_s": [
+        113.866667,
+        113.95
+      ],
+      "class": "heel_first",
+      "lead_ms": [
+        16.666667,
+        150.0
+      ],
+      "padded": {
+        "class": "unknown"
+      }
+    },
+    "I3L143": {
+      "scope_s": [
+        114.366667,
+        114.433333
+      ],
+      "heel_s": [
+        114.3,
+        114.35
+      ],
+      "toe_s": [
+        114.366667,
+        114.433333
+      ],
+      "class": "heel_first",
+      "lead_ms": [
+        16.666667,
+        133.333333
+      ],
+      "padded": {
+        "class": "unknown"
+      }
+    },
+    "I3R243": {
+      "scope_s": [
+        116.116667,
+        116.166667
+      ],
+      "heel_s": null,
+      "toe_s": null,
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "frontal"
+    },
+    "I3R367": {
+      "scope_s": [
+        118.1,
+        118.166667
+      ],
+      "heel_s": null,
+      "toe_s": null,
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "overlap"
+    },
+    "I3L427": {
+      "scope_s": [
+        119.133333,
+        119.183333
+      ],
+      "heel_s": null,
+      "toe_s": null,
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "overlap"
+    },
+    "I4R17": {
+      "scope_s": [
+        154.516667,
+        154.666667
+      ],
+      "heel_s": null,
+      "toe_s": null,
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "frontal"
+    },
+    "I4L286": {
+      "scope_s": [
+        159.016667,
+        159.15
+      ],
+      "heel_s": [
+        158.983333,
+        159.033333
+      ],
+      "toe_s": [
+        159.016667,
+        159.15
+      ],
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "timing"
+    },
+    "N1R20": {
+      "scope_s": [
+        45.884875,
+        45.968292
+      ],
+      "heel_s": null,
+      "toe_s": null,
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "trouser"
+    },
+    "N1R65": {
+      "scope_s": [
+        47.803458,
+        47.970292
+      ],
+      "heel_s": null,
+      "toe_s": null,
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "no_gap"
+    },
+    "M1L20": {
+      "scope_s": [
+        39.35035,
+        39.433767
+      ],
+      "heel_s": null,
+      "toe_s": null,
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "overlap"
+    },
+    "M1L379": {
+      "scope_s": [
+        45.322983,
+        45.389717
+      ],
+      "heel_s": null,
+      "toe_s": null,
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "frontal"
+    },
+    "M1L1190": {
+      "scope_s": [
+        58.886533,
+        58.96995
+      ],
+      "heel_s": null,
+      "toe_s": null,
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "edge"
+    },
+    "M1L1330": {
+      "scope_s": [
+        61.205517,
+        61.288933
+      ],
+      "heel_s": null,
+      "toe_s": null,
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "frontal"
+    }
+  },
+  "side": {
+    "I2fore": {
+      "scope_s": [
+        60.383333,
+        60.783333
+      ],
+      "heel_s": [
+        null,
+        60.466667
+      ],
+      "toe_s": [
+        60.7,
+        60.75
+      ],
+      "class": "heel_first",
+      "lead_ms": [
+        233.333333,
+        null
+      ],
+      "padded": {
+        "class": "heel_first",
+        "lead_ms": [
+          200.0,
+          null
+        ]
+      }
+    },
+    "I2jump": {
+      "scope_s": [
+        61.233333,
+        61.816667
+      ],
+      "heel_s": [
+        null,
+        61.466667
+      ],
+      "toe_s": [
+        61.633333,
+        61.683333
+      ],
+      "class": "heel_first",
+      "lead_ms": [
+        166.666667,
+        null
+      ],
+      "padded": {
+        "class": "heel_first",
+        "lead_ms": [
+          133.333333,
+          null
+        ]
+      }
+    },
+    "M1in": {
+      "scope_s": [
+        51.295617,
+        51.896217
+      ],
+      "heel_s": [
+        51.679333,
+        51.76275
+      ],
+      "toe_s": [
+        51.529183,
+        51.579233
+      ],
+      "class": "toe_first",
+      "lead_ms": [
+        100.1,
+        233.566667
+      ],
+      "padded": {
+        "class": "toe_first",
+        "lead_ms": [
+          66.733333,
+          266.933333
+        ]
+      }
+    },
+    "M1cross": {
+      "scope_s": [
+        52.079733,
+        52.396717
+      ],
+      "heel_s": [
+        52.1131,
+        52.179833
+      ],
+      "toe_s": [
+        52.179833,
+        52.246567
+      ],
+      "class": "unknown",
+      "padded": {
+        "class": "unknown"
+      },
+      "reason": "overlap"
+    },
+    "M1lift": {
+      "scope_s": [
+        52.279933,
+        52.947267
+      ],
+      "heel_s": [
+        52.446767,
+        52.480133
+      ],
+      "toe_s": [
+        52.56355,
+        52.630283
+      ],
+      "class": "heel_first",
+      "lead_ms": [
+        83.416667,
+        183.516667
+      ],
+      "padded": {
+        "class": "heel_first",
+        "lead_ms": [
+          50.05,
+          216.883333
+        ]
+      },
+      "landing": {
+        "heel_s": [
+          52.780433,
+          52.830483
+        ],
+        "toe_s": [
+          52.66365,
+          52.697017
+        ],
+        "class": "toe_first",
+        "lead_ms": [
+          83.416667,
+          166.833333
+        ],
+        "padded": {
+          "class": "toe_first",
+          "lead_ms": [
+            50.05,
+            200.2
+          ]
+        }
+      }
+    }
+  },
+  "toe_stays_visible": {
+    "source_s": [
+      62.333333,
+      63.0
+    ],
+    "heel_s": [
+      62.566667,
+      62.633333
+    ],
+    "toe_s": null
+  },
+  "angles": {
+    "I2jump": {
+      "base": {
+        "source_s": [
+          61.383333,
+          61.416667
+        ],
+        "tilt_deg": [
+          -2.663001,
+          -2.56377,
+          -2.489553
+        ],
+        "tilt_span_deg": 0.173448,
+        "change_deg": 0.0,
+        "change_sensitivity_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fit_mad_px": 0.488372,
+        "columns_min": 71,
+        "pose": {
+          "n": 9,
+          "outside": 0,
+          "min_confidence": 0.896785,
+          "width_px_p50": [
+            44.648208,
+            63.940652,
+            66.11599
+          ],
+          "tilt_deg_p50": [
+            -25.440034,
+            -3.610963,
+            -6.024339
+          ],
+          "tilt_deg_span": [
+            17.722045,
+            2.057543,
+            0.739391
+          ]
+        }
+      },
+      "rise": {
+        "source_s": [
+          61.583333,
+          61.616667
+        ],
+        "tilt_deg": [
+          -22.442753,
+          -17.417971,
+          -13.392498
+        ],
+        "tilt_span_deg": 9.050256,
+        "change_deg": -14.854201,
+        "change_sensitivity_deg": [
+          -14.957636,
+          -14.489763,
+          -13.302851
+        ],
+        "fit_mad_px": 1.380952,
+        "columns_min": 71,
+        "pose": {
+          "n": 9,
+          "outside": 0,
+          "min_confidence": 0.942145,
+          "width_px_p50": [
+            55.969435,
+            56.622028,
+            62.134492
+          ],
+          "tilt_deg_p50": [
+            -14.937413,
+            -13.259577,
+            -12.232191
+          ],
+          "tilt_deg_span": [
+            5.070778,
+            4.122781,
+            6.620404
+          ]
+        }
+      }
+    },
+    "I2bend": {
+      "base": {
+        "source_s": [
+          62.383333,
+          62.55
+        ],
+        "tilt_deg": [
+          -6.519802,
+          -5.710593,
+          -4.881804
+        ],
+        "tilt_span_deg": 1.637998,
+        "change_deg": 0.0,
+        "change_sensitivity_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fit_mad_px": 1.391382,
+        "columns_min": 76,
+        "pose": {
+          "n": 33,
+          "outside": 0,
+          "min_confidence": 0.829719,
+          "width_px_p50": [
+            43.959565,
+            63.25976,
+            65.324606
+          ],
+          "tilt_deg_p50": [
+            -32.729203,
+            -9.212989,
+            -8.080208
+          ],
+          "tilt_deg_span": [
+            29.859699,
+            8.139567,
+            3.603921
+          ]
+        }
+      },
+      "rise": {
+        "source_s": [
+          62.75,
+          62.816667
+        ],
+        "tilt_deg": [
+          -35.935308,
+          -33.690068,
+          -32.827635
+        ],
+        "tilt_span_deg": 3.107672,
+        "change_deg": -27.979474,
+        "change_sensitivity_deg": [
+          -28.442484,
+          -27.898631,
+          -27.426931
+        ],
+        "fit_mad_px": 2.487805,
+        "columns_min": 76,
+        "pose": {
+          "n": 15,
+          "outside": 0,
+          "min_confidence": 0.893108,
+          "width_px_p50": [
+            46.986238,
+            49.108545,
+            52.667878
+          ],
+          "tilt_deg_p50": [
+            -30.648283,
+            -28.955798,
+            -31.592152
+          ],
+          "tilt_deg_span": [
+            5.984614,
+            4.849481,
+            6.586668
+          ]
+        }
+      }
+    },
+    "I3L106": {
+      "base": {
+        "source_s": [
+          113.616667,
+          113.783333
+        ],
+        "tilt_deg": [
+          -12.528808,
+          -10.784298,
+          -10.00798
+        ],
+        "tilt_span_deg": 2.520828,
+        "change_deg": 0.0,
+        "change_sensitivity_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fit_mad_px": 1.952381,
+        "columns_min": 60,
+        "pose": {
+          "n": 33,
+          "outside": 0,
+          "min_confidence": 0.865311,
+          "width_px_p50": [
+            32.994953,
+            40.353812,
+            41.927733
+          ],
+          "tilt_deg_p50": [
+            -36.73937,
+            -27.751599,
+            -20.232535
+          ],
+          "tilt_deg_span": [
+            12.914388,
+            5.791298,
+            4.039901
+          ]
+        }
+      },
+      "lift": {
+        "source_s": [
+          113.883333,
+          113.916667
+        ],
+        "tilt_deg": [
+          -34.508523,
+          -33.023868,
+          -31.846716
+        ],
+        "tilt_span_deg": 2.661807,
+        "change_deg": -22.23957,
+        "change_sensitivity_deg": [
+          -22.23957,
+          -22.190771,
+          -21.430252
+        ],
+        "fit_mad_px": 0.9375,
+        "columns_min": 49,
+        "pose": {
+          "n": 9,
+          "outside": 0,
+          "min_confidence": 0.871051,
+          "width_px_p50": [
+            34.548777,
+            37.543601,
+            41.77458
+          ],
+          "tilt_deg_p50": [
+            -41.742432,
+            -39.234101,
+            -36.051033
+          ],
+          "tilt_deg_span": [
+            2.582044,
+            9.30303,
+            4.71573
+          ]
+        }
+      }
+    },
+    "I3L143": {
+      "base": {
+        "source_s": [
+          114.15,
+          114.283333
+        ],
+        "tilt_deg": [
+          -11.592175,
+          -10.175511,
+          -9.462322
+        ],
+        "tilt_span_deg": 2.129853,
+        "change_deg": 0.0,
+        "change_sensitivity_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fit_mad_px": 1.205128,
+        "columns_min": 63,
+        "pose": {
+          "n": 27,
+          "outside": 0,
+          "min_confidence": 0.81978,
+          "width_px_p50": [
+            45.908955,
+            52.761561,
+            55.248644
+          ],
+          "tilt_deg_p50": [
+            -23.732464,
+            -18.671997,
+            -12.003294
+          ],
+          "tilt_deg_span": [
+            8.188152,
+            4.995953,
+            4.048409
+          ]
+        }
+      },
+      "lift": {
+        "source_s": [
+          114.383333,
+          114.416667
+        ],
+        "tilt_deg": [
+          -35.217593,
+          -25.843679,
+          -20.556045
+        ],
+        "tilt_span_deg": 14.661548,
+        "change_deg": -15.668168,
+        "change_sensitivity_deg": [
+          -19.41424,
+          -15.668168,
+          -14.250033
+        ],
+        "fit_mad_px": 3.029412,
+        "columns_min": 54,
+        "pose": {
+          "n": 9,
+          "outside": 0,
+          "min_confidence": 0.819778,
+          "width_px_p50": [
+            47.753184,
+            54.223023,
+            51.911584
+          ],
+          "tilt_deg_p50": [
+            -31.277421,
+            -25.894416,
+            -27.5764
+          ],
+          "tilt_deg_span": [
+            12.932176,
+            7.337954,
+            10.264452
+          ]
+        }
+      }
+    },
+    "M1in": {
+      "base": {
+        "source_s": [
+          51.36235,
+          51.5125
+        ],
+        "tilt_deg": [
+          -3.691386,
+          -2.168009,
+          1.735705
+        ],
+        "tilt_span_deg": 5.427091,
+        "change_deg": 0.0,
+        "change_sensitivity_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fit_mad_px": 4.546702,
+        "columns_min": 105,
+        "pose": {
+          "n": 30,
+          "outside": 4,
+          "min_confidence": 0.674264,
+          "width_px_p50": [
+            103.71547,
+            93.765864,
+            84.588944
+          ],
+          "tilt_deg_p50": [
+            -11.758564,
+            -14.420807,
+            -15.533747
+          ],
+          "tilt_deg_span": [
+            7.578901,
+            3.012294,
+            12.761961
+          ]
+        }
+      },
+      "rise": {
+        "source_s": [
+          51.629283,
+          51.679333
+        ],
+        "tilt_deg": [
+          20.65891,
+          26.249025,
+          30.529706
+        ],
+        "tilt_span_deg": 9.870796,
+        "change_deg": 28.417034,
+        "change_sensitivity_deg": [
+          22.004093,
+          27.296969,
+          30.489493
+        ],
+        "fit_mad_px": 1.792609,
+        "columns_min": 104,
+        "pose": {
+          "n": 12,
+          "outside": 2,
+          "min_confidence": 0.63562,
+          "width_px_p50": [
+            119.233246,
+            129.581128,
+            100.820664
+          ],
+          "tilt_deg_p50": [
+            -1.309185,
+            9.834436,
+            9.210495
+          ],
+          "tilt_deg_span": [
+            11.385202,
+            10.307928,
+            13.666994
+          ]
+        }
+      }
+    },
+    "M1lift": {
+      "base": {
+        "source_s": [
+          52.346667,
+          52.430083
+        ],
+        "tilt_deg": [
+          -0.962864,
+          0.0,
+          0.0
+        ],
+        "tilt_span_deg": 0.962864,
+        "change_deg": 0.0,
+        "change_sensitivity_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fit_mad_px": 1.0,
+        "columns_min": 138,
+        "pose": {
+          "n": 18,
+          "outside": 0,
+          "min_confidence": 0.603335,
+          "width_px_p50": [
+            75.387272,
+            120.003533,
+            117.325455
+          ],
+          "tilt_deg_p50": [
+            -17.551816,
+            -8.591139,
+            -8.135664
+          ],
+          "tilt_deg_span": [
+            18.381709,
+            11.246735,
+            2.910192
+          ]
+        }
+      },
+      "cycle": {
+        "source_s": [
+          52.446767,
+          52.697017
+        ],
+        "tilt_deg": [
+          -37.218652,
+          -23.859117,
+          -1.414423
+        ],
+        "tilt_span_deg": 35.804228,
+        "change_deg": -23.859117,
+        "change_sensitivity_deg": [
+          -25.544998,
+          -23.859117,
+          -22.713233
+        ],
+        "fit_mad_px": 2.725036,
+        "columns_min": 115,
+        "pose": {
+          "n": 48,
+          "outside": 0,
+          "min_confidence": 0.667827,
+          "width_px_p50": [
+            87.597706,
+            101.011015,
+            101.059842
+          ],
+          "tilt_deg_p50": [
+            -24.600854,
+            -20.796638,
+            -26.617412
+          ],
+          "tilt_deg_span": [
+            22.16779,
+            23.994151,
+            32.752724
+          ]
+        },
+        "most_down": {
+          "source_s": 52.580233,
+          "tilt_deg": -37.218652,
+          "sensitivity_s": [
+            52.56355,
+            52.580233,
+            52.580233
+          ],
+          "pose_s": [
+            52.66365,
+            52.6136,
+            52.596917
+          ]
+        }
+      },
+      "rise": {
+        "source_s": [
+          52.530183,
+          52.56355
+        ],
+        "tilt_deg": [
+          -34.695154,
+          -31.452061,
+          -25.595351
+        ],
+        "tilt_span_deg": 9.099803,
+        "change_deg": -31.452061,
+        "change_sensitivity_deg": [
+          -31.614896,
+          -30.846587,
+          -29.320476
+        ],
+        "fit_mad_px": 3.692308,
+        "columns_min": 125,
+        "pose": {
+          "n": 9,
+          "outside": 0,
+          "min_confidence": 0.722531,
+          "width_px_p50": [
+            87.40227,
+            97.513275,
+            102.680819
+          ],
+          "tilt_deg_p50": [
+            -20.165727,
+            -13.026102,
+            -24.470582
+          ],
+          "tilt_deg_span": [
+            4.545393,
+            12.836173,
+            17.102803
+          ]
+        }
+      },
+      "lift": {
+        "source_s": [
+          52.56355,
+          52.630283
+        ],
+        "tilt_deg": [
+          -37.218652,
+          -34.695154,
+          -27.63597
+        ],
+        "tilt_span_deg": 9.582682,
+        "change_deg": -34.695154,
+        "change_sensitivity_deg": [
+          -36.158185,
+          -34.159695,
+          -30.798123
+        ],
+        "fit_mad_px": 3.573684,
+        "columns_min": 125,
+        "pose": {
+          "n": 15,
+          "outside": 0,
+          "min_confidence": 0.754696,
+          "width_px_p50": [
+            83.527014,
+            89.61432,
+            90.520756
+          ],
+          "tilt_deg_p50": [
+            -30.896523,
+            -28.893646,
+            -37.032709
+          ],
+          "tilt_deg_span": [
+            7.771808,
+            8.294973,
+            6.007949
+          ]
+        }
+      },
+      "clear": {
+        "source_s": [
+          52.646967,
+          52.646967
+        ],
+        "tilt_deg": [
+          -24.519643,
+          -24.519643,
+          -24.519643
+        ],
+        "tilt_span_deg": 0.0,
+        "change_deg": -24.519643,
+        "change_sensitivity_deg": [
+          -26.065891,
+          -24.519643,
+          -23.78203
+        ],
+        "fit_mad_px": 2.166667,
+        "columns_min": 130,
+        "pose": {
+          "n": 3,
+          "outside": 0,
+          "min_confidence": 0.80277,
+          "width_px_p50": [
+            87.254856,
+            100.221705,
+            93.779318
+          ],
+          "tilt_deg_p50": [
+            -29.973866,
+            -26.364223,
+            -33.111443
+          ],
+          "tilt_deg_span": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "lower": {
+        "source_s": [
+          52.730383,
+          52.780433
+        ],
+        "tilt_deg": [
+          -13.392498,
+          -9.101321,
+          -6.115504
+        ],
+        "tilt_span_deg": 7.276994,
+        "change_deg": -9.101321,
+        "change_sensitivity_deg": [
+          -12.526764,
+          -10.035979,
+          -7.538763
+        ],
+        "fit_mad_px": 1.760766,
+        "columns_min": 117,
+        "pose": {
+          "n": 12,
+          "outside": 0,
+          "min_confidence": 0.766212,
+          "width_px_p50": [
+            90.823309,
+            102.205151,
+            106.136202
+          ],
+          "tilt_deg_p50": [
+            -12.940907,
+            -8.530145,
+            -10.609564
+          ],
+          "tilt_deg_span": [
+            1.564545,
+            7.842207,
+            6.287876
+          ]
+        }
+      },
+      "settled": {
+        "source_s": [
+          52.830483,
+          52.9139
+        ],
+        "tilt_deg": [
+          -3.576334,
+          -2.519605,
+          -2.202598
+        ],
+        "tilt_span_deg": 1.373736,
+        "change_deg": -2.519605,
+        "change_sensitivity_deg": [
+          -14.034534,
+          -2.546058,
+          -2.086176
+        ],
+        "fit_mad_px": 0.535188,
+        "columns_min": 119,
+        "pose": {
+          "n": 18,
+          "outside": 0,
+          "min_confidence": 0.802781,
+          "width_px_p50": [
+            89.582938,
+            104.208729,
+            107.947707
+          ],
+          "tilt_deg_p50": [
+            -13.301132,
+            -4.407136,
+            -4.675345
+          ],
+          "tilt_deg_span": [
+            2.769096,
+            4.225806,
+            1.186544
+          ]
+        }
+      }
+    }
+  },
+  "frontal": {
+    "source_s": [
+      58.652967,
+      58.803117
+    ],
+    "pose": {
+      "n": 30,
+      "outside": 0,
+      "min_confidence": 0.643322,
+      "width_px_p50": [
+        18.414996,
+        12.623355,
+        18.471998
+      ],
+      "tilt_deg_p50": [
+        -63.54015,
+        -73.038817,
+        -63.387415
+      ],
+      "tilt_deg_span": [
+        7.931225,
+        8.145357,
+        3.344793
+      ]
+    }
+  }
+}

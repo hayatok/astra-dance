@@ -1,0 +1,2252 @@
+{
+  "schema": "astra.hands/1",
+  "runtime": {
+    "python": "3.13.5",
+    "mediapipe": "1.5.0",
+    "numpy": "2.6.0",
+    "av": "19.1.0"
+  },
+  "models": {
+    "pose_full": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+    "hand_full": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+  },
+  "manual_comparison": {
+    "palm_deg": {
+      "n": 14,
+      "absolute_difference_deg": [
+        5.02729,
+        12.82884,
+        14.56728
+      ],
+      "disagree_at_30": 0
+    },
+    "pose_only_deg": {
+      "n": 14,
+      "absolute_difference_deg": [
+        3.40843,
+        8.64781,
+        32.39942
+      ],
+      "disagree_at_30": 1
+    }
+  },
+  "clips": {
+    "M": {
+      "id": "VbytAZQogH0",
+      "title": "TWICE(트와이스) MOMO \"FANCY\" Dance Video",
+      "publisher": "TWICE",
+      "genre": "K-POP",
+      "view": "調査者は縦長の固定カメラに正面を向いて踊る一人を対象にしました。",
+      "url": "https://www.youtube.com/watch?v=VbytAZQogH0",
+      "size": [
+        1080,
+        1920
+      ],
+      "rate": [
+        60000,
+        1001
+      ],
+      "offset": 39,
+      "scanned": [
+        {
+          "samples": [
+            0,
+            80
+          ],
+          "source_seconds": [
+            39.0,
+            40.33467
+          ]
+        },
+        {
+          "samples": [
+            120,
+            210
+          ],
+          "source_seconds": [
+            41.002,
+            42.5035
+          ]
+        },
+        {
+          "samples": [
+            360,
+            451
+          ],
+          "source_seconds": [
+            45.006,
+            46.52418
+          ]
+        },
+        {
+          "samples": [
+            576,
+            632
+          ],
+          "source_seconds": [
+            48.6096,
+            49.54387
+          ]
+        },
+        {
+          "samples": [
+            1110,
+            1185
+          ],
+          "source_seconds": [
+            57.5185,
+            58.76975
+          ]
+        },
+        {
+          "samples": [
+            1198,
+            1246
+          ],
+          "source_seconds": [
+            58.98663,
+            59.78743
+          ]
+        },
+        {
+          "samples": [
+            1314,
+            1415
+          ],
+          "source_seconds": [
+            60.9219,
+            62.60692
+          ]
+        }
+      ],
+      "screening": {
+        "input": 541,
+        "before_visual_review": {
+          "ok": 110,
+          "foreshortened_hand": 28,
+          "missing": 292,
+          "wrist_disagreement": 59,
+          "body_confidence": 31,
+          "foreshortened_arm": 20,
+          "overlap": 1
+        },
+        "outside_windows": 420
+      },
+      "observations": {
+        "fingers": [
+          [
+            367,
+            372,
+            "調査者には、両手の指が内側へまとまった形に見えました。"
+          ],
+          [
+            373,
+            378,
+            "調査者は移動中の指の輪郭のぶれを確認しました。調査者は開いた瞬間を決めませんでした。"
+          ],
+          [
+            378,
+            389,
+            "両手の爪がカメラの側に見えました。踊り手は指を揃えて伸ばしたまま、肘を内側へ寄せました。"
+          ],
+          [
+            402,
+            426,
+            "踊り手は両手の指を分け、両方の指先を外側へ向けました。調査者は奥側の指の本数や個々の曲げを確定できませんでした。"
+          ],
+          [
+            1216,
+            1235,
+            "踊り手は右手を頭上に置き、左前腕を体の前で横切らせました。"
+          ],
+          [
+            1357,
+            1380,
+            "調査者は額の前の右の掌と、親指側の開きからのぞく目を確認しました。"
+          ]
+        ],
+        "omitted": "調査者は左手が後頭部や体の後ろに隠れる区間、腕が交差して左右を区別しにくい区間、動きのぶれが大きい区間を集計対象から外しました。"
+      },
+      "windows": {
+        "overhead_a": {
+          "samples": [
+            35,
+            56
+          ],
+          "source_seconds": [
+            39.58392,
+            39.93427
+          ],
+          "input": 21,
+          "paired": 10,
+          "excluded_or_used": {
+            "ok": 10,
+            "missing": 10,
+            "foreshortened_hand": 1
+          },
+          "body_visibility": [
+            0.95293,
+            0.97922,
+            0.98326
+          ],
+          "wrist_offset": [
+            0.05244,
+            0.06344,
+            0.0831
+          ],
+          "side_label_disagreements": 16,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                81.65157,
+                98.43507,
+                105.4665
+              ],
+              "fingers_chord_ratio": [
+                0.98843,
+                0.9926,
+                0.99793
+              ],
+              "apparent_width": [
+                0.25706,
+                0.36482,
+                0.53614
+              ],
+              "visibility_min": 0.90778
+            },
+            "r": {
+              "angle_abs_deg": [
+                47.407,
+                65.14355,
+                68.70848
+              ],
+              "fingers_chord_ratio": [
+                0.99176,
+                0.99419,
+                0.99617
+              ],
+              "apparent_width": [
+                0.57343,
+                0.65851,
+                0.72184
+              ],
+              "visibility_min": 0.97867
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 10,
+              "one": 0,
+              "neither": 0,
+              "both_fraction": 1.0,
+              "both_opposite_signs": 10
+            },
+            "30": {
+              "both": 10,
+              "one": 0,
+              "neither": 0,
+              "both_fraction": 1.0,
+              "both_opposite_signs": 10
+            },
+            "40": {
+              "both": 9,
+              "one": 1,
+              "neither": 0,
+              "both_fraction": 0.9,
+              "both_opposite_signs": 9
+            }
+          },
+          "accepted_samples": [
+            35,
+            37,
+            42,
+            46,
+            47,
+            48,
+            49,
+            51,
+            54,
+            55
+          ]
+        },
+        "chest": {
+          "samples": [
+            149,
+            164
+          ],
+          "source_seconds": [
+            41.48582,
+            41.73607
+          ],
+          "input": 15,
+          "paired": 6,
+          "excluded_or_used": {
+            "ok": 6,
+            "missing": 8,
+            "foreshortened_arm": 1
+          },
+          "body_visibility": [
+            0.96669,
+            0.97365,
+            0.98481
+          ],
+          "wrist_offset": [
+            0.03072,
+            0.05718,
+            0.06625
+          ],
+          "side_label_disagreements": 3,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                46.27986,
+                47.39965,
+                48.91421
+              ],
+              "fingers_chord_ratio": [
+                0.9955,
+                0.99586,
+                0.9974
+              ],
+              "apparent_width": [
+                0.14098,
+                0.28068,
+                0.41705
+              ],
+              "visibility_min": 0.96539
+            },
+            "r": {
+              "angle_abs_deg": [
+                36.1009,
+                38.21855,
+                43.54769
+              ],
+              "fingers_chord_ratio": [
+                0.99018,
+                0.99315,
+                0.99763
+              ],
+              "apparent_width": [
+                0.19905,
+                0.26073,
+                0.35233
+              ],
+              "visibility_min": 0.94973
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 6,
+              "one": 0,
+              "neither": 0,
+              "both_fraction": 1.0,
+              "both_opposite_signs": 6
+            },
+            "30": {
+              "both": 5,
+              "one": 1,
+              "neither": 0,
+              "both_fraction": 0.83333,
+              "both_opposite_signs": 5
+            },
+            "40": {
+              "both": 2,
+              "one": 4,
+              "neither": 0,
+              "both_fraction": 0.33333,
+              "both_opposite_signs": 2
+            }
+          },
+          "accepted_samples": [
+            149,
+            150,
+            151,
+            155,
+            162,
+            163
+          ]
+        },
+        "face": {
+          "samples": [
+            378,
+            389
+          ],
+          "source_seconds": [
+            45.3063,
+            45.48982
+          ],
+          "input": 11,
+          "paired": 9,
+          "excluded_or_used": {
+            "ok": 9,
+            "wrist_disagreement": 1,
+            "overlap": 1
+          },
+          "body_visibility": [
+            0.86346,
+            0.90529,
+            0.9401
+          ],
+          "wrist_offset": [
+            0.01232,
+            0.01843,
+            0.02604
+          ],
+          "side_label_disagreements": 0,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                1.17235,
+                4.60577,
+                7.97945
+              ],
+              "fingers_chord_ratio": [
+                0.99896,
+                0.99923,
+                0.99959
+              ],
+              "apparent_width": [
+                0.67655,
+                0.68017,
+                0.71087
+              ],
+              "visibility_min": 0.86035
+            },
+            "r": {
+              "angle_abs_deg": [
+                12.44,
+                16.27122,
+                22.71816
+              ],
+              "fingers_chord_ratio": [
+                0.99878,
+                0.99909,
+                0.99916
+              ],
+              "apparent_width": [
+                0.6483,
+                0.68177,
+                0.75817
+              ],
+              "visibility_min": 0.81912
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 2,
+              "one": 2,
+              "neither": 5,
+              "both_fraction": 0.22222,
+              "both_opposite_signs": 2
+            },
+            "30": {
+              "both": 2,
+              "one": 0,
+              "neither": 7,
+              "both_fraction": 0.22222,
+              "both_opposite_signs": 2
+            },
+            "40": {
+              "both": 2,
+              "one": 0,
+              "neither": 7,
+              "both_fraction": 0.22222,
+              "both_opposite_signs": 2
+            }
+          },
+          "accepted_samples": [
+            378,
+            379,
+            382,
+            383,
+            384,
+            385,
+            386,
+            387,
+            388
+          ]
+        },
+        "overhead_b": {
+          "samples": [
+            402,
+            426
+          ],
+          "source_seconds": [
+            45.7067,
+            46.1071
+          ],
+          "input": 24,
+          "paired": 21,
+          "excluded_or_used": {
+            "ok": 21,
+            "missing": 3
+          },
+          "body_visibility": [
+            0.96473,
+            0.97264,
+            0.97601
+          ],
+          "wrist_offset": [
+            0.04599,
+            0.05422,
+            0.07316
+          ],
+          "side_label_disagreements": 31,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                64.45197,
+                70.50654,
+                76.38724
+              ],
+              "fingers_chord_ratio": [
+                0.97596,
+                0.98158,
+                0.99747
+              ],
+              "apparent_width": [
+                0.09405,
+                0.18505,
+                0.25033
+              ],
+              "visibility_min": 0.93686
+            },
+            "r": {
+              "angle_abs_deg": [
+                60.20386,
+                65.47854,
+                73.59308
+              ],
+              "fingers_chord_ratio": [
+                0.99414,
+                0.99722,
+                0.99839
+              ],
+              "apparent_width": [
+                0.09781,
+                0.27923,
+                0.36045
+              ],
+              "visibility_min": 0.94364
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 21,
+              "one": 0,
+              "neither": 0,
+              "both_fraction": 1.0,
+              "both_opposite_signs": 21
+            },
+            "30": {
+              "both": 21,
+              "one": 0,
+              "neither": 0,
+              "both_fraction": 1.0,
+              "both_opposite_signs": 21
+            },
+            "40": {
+              "both": 21,
+              "one": 0,
+              "neither": 0,
+              "both_fraction": 1.0,
+              "both_opposite_signs": 21
+            }
+          },
+          "accepted_samples": [
+            402,
+            403,
+            404,
+            405,
+            406,
+            407,
+            408,
+            409,
+            410,
+            411,
+            412,
+            413,
+            414,
+            415,
+            416,
+            417,
+            420,
+            421,
+            422,
+            424,
+            425
+          ]
+        },
+        "lower": {
+          "samples": [
+            1130,
+            1153
+          ],
+          "source_seconds": [
+            57.85217,
+            58.23588
+          ],
+          "input": 23,
+          "paired": 10,
+          "excluded_or_used": {
+            "ok": 10,
+            "foreshortened_hand": 3,
+            "missing": 9,
+            "foreshortened_arm": 1
+          },
+          "body_visibility": [
+            0.89322,
+            0.91903,
+            0.96996
+          ],
+          "wrist_offset": [
+            0.03835,
+            0.05329,
+            0.09051
+          ],
+          "side_label_disagreements": 3,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                1.63473,
+                5.22305,
+                6.76054
+              ],
+              "fingers_chord_ratio": [
+                0.98685,
+                0.99031,
+                0.99352
+              ],
+              "apparent_width": [
+                0.14769,
+                0.2766,
+                0.52238
+              ],
+              "visibility_min": 0.87742
+            },
+            "r": {
+              "angle_abs_deg": [
+                10.63848,
+                11.81414,
+                13.34254
+              ],
+              "fingers_chord_ratio": [
+                0.85546,
+                0.93583,
+                0.96033
+              ],
+              "apparent_width": [
+                0.36477,
+                0.41166,
+                0.5331
+              ],
+              "visibility_min": 0.76941
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 0,
+              "one": 0,
+              "neither": 10,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "30": {
+              "both": 0,
+              "one": 0,
+              "neither": 10,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "40": {
+              "both": 0,
+              "one": 0,
+              "neither": 10,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            }
+          },
+          "accepted_samples": [
+            1130,
+            1131,
+            1132,
+            1133,
+            1134,
+            1136,
+            1146,
+            1147,
+            1148,
+            1152
+          ]
+        },
+        "one_high": {
+          "samples": [
+            1216,
+            1235
+          ],
+          "source_seconds": [
+            59.28693,
+            59.60392
+          ],
+          "input": 19,
+          "paired": 3,
+          "excluded_or_used": {
+            "foreshortened_hand": 10,
+            "missing": 6,
+            "ok": 3
+          },
+          "body_visibility": [
+            0.96955,
+            0.98412,
+            0.98514
+          ],
+          "wrist_offset": [
+            0.04604,
+            0.05649,
+            0.07363
+          ],
+          "side_label_disagreements": 0,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                20.51606,
+                23.67053,
+                26.34456
+              ],
+              "fingers_chord_ratio": [
+                0.99499,
+                0.99742,
+                0.99789
+              ],
+              "apparent_width": [
+                0.26925,
+                0.2721,
+                0.32855
+              ],
+              "visibility_min": 0.95313
+            },
+            "r": {
+              "angle_abs_deg": [
+                61.16758,
+                63.5614,
+                64.76659
+              ],
+              "fingers_chord_ratio": [
+                0.90344,
+                0.97742,
+                0.98671
+              ],
+              "apparent_width": [
+                0.34051,
+                0.34465,
+                0.36083
+              ],
+              "visibility_min": 0.9647
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 2,
+              "one": 1,
+              "neither": 0,
+              "both_fraction": 0.66667,
+              "both_opposite_signs": 0
+            },
+            "30": {
+              "both": 0,
+              "one": 3,
+              "neither": 0,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "40": {
+              "both": 0,
+              "one": 3,
+              "neither": 0,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            }
+          },
+          "accepted_samples": [
+            1232,
+            1233,
+            1234
+          ]
+        },
+        "one_eye": {
+          "samples": [
+            1375,
+            1383
+          ],
+          "source_seconds": [
+            61.93958,
+            62.07305
+          ],
+          "input": 8,
+          "paired": 6,
+          "excluded_or_used": {
+            "missing": 2,
+            "ok": 6
+          },
+          "body_visibility": [
+            0.92569,
+            0.95671,
+            0.97667
+          ],
+          "wrist_offset": [
+            0.02483,
+            0.05269,
+            0.07589
+          ],
+          "side_label_disagreements": 1,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                21.85888,
+                22.35666,
+                22.67403
+              ],
+              "fingers_chord_ratio": [
+                0.9983,
+                0.99939,
+                0.99969
+              ],
+              "apparent_width": [
+                0.69864,
+                0.77088,
+                0.81859
+              ],
+              "visibility_min": 0.8186
+            },
+            "r": {
+              "angle_abs_deg": [
+                21.00513,
+                23.57964,
+                24.72335
+              ],
+              "fingers_chord_ratio": [
+                0.99774,
+                0.99859,
+                0.99896
+              ],
+              "apparent_width": [
+                0.69106,
+                0.70807,
+                0.74785
+              ],
+              "visibility_min": 0.8563
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 4,
+              "one": 2,
+              "neither": 0,
+              "both_fraction": 0.66667,
+              "both_opposite_signs": 0
+            },
+            "30": {
+              "both": 0,
+              "one": 1,
+              "neither": 5,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "40": {
+              "both": 0,
+              "one": 0,
+              "neither": 6,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            }
+          },
+          "accepted_samples": [
+            1376,
+            1378,
+            1379,
+            1380,
+            1381,
+            1382
+          ]
+        }
+      },
+      "selected": {
+        "input": 121,
+        "paired": 65,
+        "excluded_or_used": {
+          "ok": 65,
+          "missing": 38,
+          "foreshortened_hand": 14,
+          "foreshortened_arm": 2,
+          "wrist_disagreement": 1,
+          "overlap": 1
+        },
+        "body_visibility": [
+          0.93953,
+          0.96548,
+          0.97916
+        ],
+        "wrist_offset": [
+          0.03113,
+          0.05333,
+          0.07538
+        ],
+        "side_label_disagreements": 54,
+        "side": {
+          "l": {
+            "angle_abs_deg": [
+              7.97945,
+              60.45432,
+              75.48723
+            ],
+            "fingers_chord_ratio": [
+              0.98727,
+              0.99567,
+              0.99896
+            ],
+            "apparent_width": [
+              0.17946,
+              0.35987,
+              0.66382
+            ],
+            "visibility_min": 0.8186
+          },
+          "r": {
+            "angle_abs_deg": [
+              20.30259,
+              47.74761,
+              65.47854
+            ],
+            "fingers_chord_ratio": [
+              0.99036,
+              0.9963,
+              0.99866
+            ],
+            "apparent_width": [
+              0.27923,
+              0.41565,
+              0.67267
+            ],
+            "visibility_min": 0.76941
+          }
+        },
+        "angle_thresholds": {
+          "20": {
+            "both": 45,
+            "one": 5,
+            "neither": 15,
+            "both_fraction": 0.69231,
+            "both_opposite_signs": 39
+          },
+          "30": {
+            "both": 38,
+            "one": 5,
+            "neither": 22,
+            "both_fraction": 0.58462,
+            "both_opposite_signs": 38
+          },
+          "40": {
+            "both": 34,
+            "one": 8,
+            "neither": 23,
+            "both_fraction": 0.52308,
+            "both_opposite_signs": 34
+          }
+        }
+      },
+      "wrist_sensitivity": {
+        "0.1": {
+          "paired": 57,
+          "both": 36,
+          "one": 5,
+          "neither": 16,
+          "both_fraction": 0.63158,
+          "both_opposite_signs": 36
+        },
+        "0.14": {
+          "paired": 65,
+          "both": 38,
+          "one": 5,
+          "neither": 22,
+          "both_fraction": 0.58462,
+          "both_opposite_signs": 38
+        },
+        "0.18": {
+          "paired": 65,
+          "both": 38,
+          "one": 5,
+          "neither": 22,
+          "both_fraction": 0.58462,
+          "both_opposite_signs": 38
+        }
+      },
+      "manual": [
+        {
+          "sample": 45,
+          "side": "r",
+          "manual_deg": -55,
+          "reason": "foreshortened_hand",
+          "palm_deg": -66.30112,
+          "pose_only_deg": -29.28682
+        },
+        {
+          "sample": 45,
+          "side": "l",
+          "manual_deg": 85,
+          "reason": "ok",
+          "palm_deg": 98.4053,
+          "pose_only_deg": 46.14443
+        },
+        {
+          "sample": 155,
+          "side": "r",
+          "manual_deg": -60,
+          "reason": "ok",
+          "palm_deg": -47.74761,
+          "pose_only_deg": -21.36301
+        },
+        {
+          "sample": 155,
+          "side": "l",
+          "manual_deg": 75,
+          "reason": "ok",
+          "palm_deg": 70.51295,
+          "pose_only_deg": 36.36966
+        },
+        {
+          "sample": 420,
+          "side": "r",
+          "manual_deg": -60,
+          "reason": "ok",
+          "palm_deg": -64.85371,
+          "pose_only_deg": -48.74347
+        },
+        {
+          "sample": 420,
+          "side": "l",
+          "manual_deg": 70,
+          "reason": "ok",
+          "palm_deg": 64.45197,
+          "pose_only_deg": 41.71064
+        },
+        {
+          "sample": 1233,
+          "side": "r",
+          "manual_deg": -75,
+          "reason": "ok",
+          "palm_deg": -63.5614,
+          "pose_only_deg": -41.51463
+        },
+        {
+          "sample": 1379,
+          "side": "r",
+          "manual_deg": 10,
+          "reason": "ok",
+          "palm_deg": 24.04655,
+          "pose_only_deg": 8.15863
+        },
+        {
+          "sample": 1379,
+          "side": "l",
+          "manual_deg": 5,
+          "reason": "ok",
+          "palm_deg": 22.48281,
+          "pose_only_deg": 8.21365
+        }
+      ],
+      "examples": [
+        {
+          "sample": 370,
+          "status": "ok",
+          "l": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.94081,
+            "finger_chord_ratios": [
+              0.93956,
+              0.92985,
+              0.95243,
+              0.99546
+            ],
+            "angle_deg": 1.84392
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Right",
+            "side_score": 0.68497,
+            "finger_chord_ratios": [
+              0.34657,
+              0.43768,
+              0.47781,
+              0.47851
+            ],
+            "angle_deg": 23.17178
+          }
+        },
+        {
+          "sample": 379,
+          "status": "ok",
+          "l": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.76065,
+            "finger_chord_ratios": [
+              0.99972,
+              0.99997,
+              0.99948,
+              0.99859
+            ],
+            "angle_deg": 63.45038
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Right",
+            "side_score": 0.84993,
+            "finger_chord_ratios": [
+              0.99867,
+              0.99963,
+              0.99999,
+              0.99779
+            ],
+            "angle_deg": -52.04166
+          }
+        },
+        {
+          "sample": 383,
+          "status": "ok",
+          "l": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.97517,
+            "finger_chord_ratios": [
+              0.99832,
+              0.99912,
+              0.99969,
+              0.99993
+            ],
+            "angle_deg": 7.97945
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Right",
+            "side_score": 0.75371,
+            "finger_chord_ratios": [
+              0.9987,
+              0.99992,
+              0.99922,
+              0.99783
+            ],
+            "angle_deg": -21.24407
+          }
+        },
+        {
+          "sample": 386,
+          "status": "ok",
+          "l": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.95975,
+            "finger_chord_ratios": [
+              0.99791,
+              0.99899,
+              0.99942,
+              0.9998
+            ],
+            "angle_deg": 1.16389
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Right",
+            "side_score": 0.90139,
+            "finger_chord_ratios": [
+              0.99865,
+              0.99989,
+              0.99967,
+              0.9982
+            ],
+            "angle_deg": -14.58726
+          }
+        },
+        {
+          "sample": 420,
+          "status": "ok",
+          "l": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.94124,
+            "finger_chord_ratios": [
+              0.99944,
+              0.9986,
+              0.23247,
+              0.09859
+            ],
+            "angle_deg": 64.45197
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Right",
+            "side_score": 0.698,
+            "finger_chord_ratios": [
+              0.9965,
+              0.99949,
+              0.99734,
+              0.99711
+            ],
+            "angle_deg": -64.85371
+          }
+        },
+        {
+          "sample": 1233,
+          "status": "ok",
+          "l": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.78859,
+            "finger_chord_ratios": [
+              0.99784,
+              0.99522,
+              0.99699,
+              0.99825
+            ],
+            "angle_deg": -29.01858
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Right",
+            "side_score": 0.88588,
+            "finger_chord_ratios": [
+              0.996,
+              0.99997,
+              0.79775,
+              0.95883
+            ],
+            "angle_deg": -63.5614
+          }
+        },
+        {
+          "sample": 1359,
+          "status": "body_confidence",
+          "l": {
+            "reason": "body_confidence",
+            "side": "Right",
+            "side_score": 0.89045,
+            "finger_chord_ratios": [
+              0.99605,
+              0.99652,
+              0.99973,
+              0.99889
+            ],
+            "angle_deg": -161.6065
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Right",
+            "side_score": 0.88569,
+            "finger_chord_ratios": [
+              0.99531,
+              0.99609,
+              0.99943,
+              0.99902
+            ],
+            "angle_deg": 17.87774
+          }
+        },
+        {
+          "sample": 1379,
+          "status": "ok",
+          "l": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.83981,
+            "finger_chord_ratios": [
+              0.99998,
+              0.99784,
+              0.99785,
+              0.99804
+            ],
+            "angle_deg": 22.48281
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Right",
+            "side_score": 0.93627,
+            "finger_chord_ratios": [
+              0.99878,
+              0.99916,
+              0.99964,
+              0.99681
+            ],
+            "angle_deg": 24.04655
+          }
+        }
+      ],
+      "face_alignment_379_386": {
+        "l": {
+          "projected_deg": [
+            63.45038,
+            1.16389
+          ],
+          "elbow_displacement": 0.43656,
+          "wrist_displacement": 0.03604
+        },
+        "r": {
+          "projected_deg": [
+            -52.04166,
+            -14.58726
+          ],
+          "elbow_displacement": 0.2539,
+          "wrist_displacement": 0.0635
+        }
+      },
+      "peak_timing": {
+        "samples": [
+          402,
+          418
+        ],
+        "status": "ok",
+        "l": {
+          "1": {
+            "top": [
+              407
+            ],
+            "direction": [
+              411
+            ],
+            "gap_ms": [
+              66.73333,
+              66.73333
+            ]
+          },
+          "3": {
+            "top": [
+              407,
+              408
+            ],
+            "direction": [
+              407,
+              408
+            ],
+            "gap_ms": [
+              -16.68333,
+              16.68333
+            ]
+          },
+          "5": {
+            "top": [
+              408,
+              409
+            ],
+            "direction": [
+              409
+            ],
+            "gap_ms": [
+              0.0,
+              16.68333
+            ]
+          }
+        },
+        "r": {
+          "1": {
+            "top": [
+              403
+            ],
+            "direction": [
+              412
+            ],
+            "gap_ms": [
+              150.15,
+              150.15
+            ]
+          },
+          "3": {
+            "top": [
+              404,
+              405,
+              406
+            ],
+            "direction": [
+              413
+            ],
+            "gap_ms": [
+              116.78333,
+              150.15
+            ]
+          },
+          "5": {
+            "top": [
+              404,
+              405
+            ],
+            "direction": [
+              412,
+              413
+            ],
+            "gap_ms": [
+              116.78333,
+              150.15
+            ]
+          }
+        }
+      },
+      "sha256": "ede7a57864ef003a7fc2bf10fa7ef444a03bde62f16ec5bedb4e9aa0cb36ed18"
+    },
+    "J": {
+      "id": "jr1NX4Jo8GE",
+      "title": "【まなこ】金曜日のおはよう 踊ってみた",
+      "publisher": "まなこ",
+      "genre": "J-POP",
+      "view": "調査者は屋外の固定カメラに正面を向いて踊る一人を対象にしました。",
+      "url": "https://www.youtube.com/watch?v=jr1NX4Jo8GE",
+      "size": [
+        1280,
+        720
+      ],
+      "rate": [
+        30000,
+        1001
+      ],
+      "offset": 40,
+      "scanned": [
+        {
+          "samples": [
+            222,
+            283
+          ],
+          "source_seconds": [
+            47.4074,
+            49.44277
+          ]
+        },
+        {
+          "samples": [
+            313,
+            378
+          ],
+          "source_seconds": [
+            50.44377,
+            52.6126
+          ]
+        },
+        {
+          "samples": [
+            393,
+            430
+          ],
+          "source_seconds": [
+            53.1131,
+            54.34767
+          ]
+        }
+      ],
+      "screening": {
+        "input": 163,
+        "before_visual_review": {
+          "ok": 53,
+          "missing": 81,
+          "wrist_disagreement": 11,
+          "body_confidence": 8,
+          "foreshortened_arm": 7,
+          "foreshortened_hand": 3
+        },
+        "outside_windows": 110
+      },
+      "observations": {
+        "fingers": [
+          [
+            225,
+            242,
+            "踊り手は腕を開き、手の先を前腕と近い向きに伸ばしました。背景が明るく、調査者は指先の輪郭を一部しか判別できませんでした。"
+          ],
+          [
+            347,
+            352,
+            "調査者には、踊り手の両手が腰の脇で指を握った形に見えました。"
+          ],
+          [
+            352,
+            356,
+            "両手が肩の近くへ移動しました。推定器はその途中の手を見失いました。"
+          ],
+          [
+            356,
+            366,
+            "調査者には、踊り手が両手を顔の横に上げても指を曲げた形を保っているように見えました。"
+          ],
+          [
+            409,
+            416,
+            "踊り手は頭の上へ向けて両腕を伸ばし、親指を開きました。"
+          ]
+        ],
+        "omitted": "調査者は踊り手がカメラへ背を向ける時間帯、腕を顔や胴の前に重ねる時間帯、背景と指先が重なって読めない時間帯を集計対象から外しました。"
+      },
+      "windows": {
+        "spread": {
+          "samples": [
+            223,
+            242
+          ],
+          "source_seconds": [
+            47.44077,
+            48.07473
+          ],
+          "input": 19,
+          "paired": 12,
+          "excluded_or_used": {
+            "ok": 12,
+            "missing": 7
+          },
+          "body_visibility": [
+            0.98703,
+            0.99341,
+            0.99778
+          ],
+          "wrist_offset": [
+            0.04087,
+            0.05296,
+            0.07157
+          ],
+          "side_label_disagreements": 17,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                4.24926,
+                12.2434,
+                13.53158
+              ],
+              "fingers_chord_ratio": [
+                0.38685,
+                0.83472,
+                0.99926
+              ],
+              "apparent_width": [
+                0.62504,
+                0.64878,
+                0.68157
+              ],
+              "visibility_min": 0.98836
+            },
+            "r": {
+              "angle_abs_deg": [
+                4.31502,
+                7.70363,
+                14.75549
+              ],
+              "fingers_chord_ratio": [
+                0.995,
+                0.99703,
+                0.9983
+              ],
+              "apparent_width": [
+                0.22138,
+                0.61202,
+                0.68375
+              ],
+              "visibility_min": 0.83665
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 0,
+              "one": 3,
+              "neither": 9,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "30": {
+              "both": 0,
+              "one": 1,
+              "neither": 11,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "40": {
+              "both": 0,
+              "one": 1,
+              "neither": 11,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            }
+          },
+          "accepted_samples": [
+            223,
+            225,
+            226,
+            227,
+            228,
+            229,
+            230,
+            233,
+            234,
+            239,
+            240,
+            241
+          ]
+        },
+        "down_closed": {
+          "samples": [
+            347,
+            352
+          ],
+          "source_seconds": [
+            51.57823,
+            51.74507
+          ],
+          "input": 5,
+          "paired": 3,
+          "excluded_or_used": {
+            "ok": 3,
+            "foreshortened_hand": 2
+          },
+          "body_visibility": [
+            0.94515,
+            0.95766,
+            0.96319
+          ],
+          "wrist_offset": [
+            0.0199,
+            0.02729,
+            0.05193
+          ],
+          "side_label_disagreements": 4,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                15.3232,
+                21.5708,
+                26.88023
+              ],
+              "fingers_chord_ratio": [
+                0.28987,
+                0.35125,
+                0.4466
+              ],
+              "apparent_width": [
+                0.25547,
+                0.38022,
+                0.49879
+              ],
+              "visibility_min": 0.94251
+            },
+            "r": {
+              "angle_abs_deg": [
+                28.65968,
+                38.38787,
+                38.42502
+              ],
+              "fingers_chord_ratio": [
+                0.48362,
+                0.76768,
+                0.80509
+              ],
+              "apparent_width": [
+                0.48957,
+                0.53739,
+                0.59707
+              ],
+              "visibility_min": 0.88829
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 1,
+              "one": 2,
+              "neither": 0,
+              "both_fraction": 0.33333,
+              "both_opposite_signs": 1
+            },
+            "30": {
+              "both": 1,
+              "one": 1,
+              "neither": 1,
+              "both_fraction": 0.33333,
+              "both_opposite_signs": 1
+            },
+            "40": {
+              "both": 0,
+              "one": 0,
+              "neither": 3,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            }
+          },
+          "accepted_samples": [
+            347,
+            349,
+            350
+          ]
+        },
+        "up_closed": {
+          "samples": [
+            356,
+            366
+          ],
+          "source_seconds": [
+            51.87853,
+            52.2122
+          ],
+          "input": 10,
+          "paired": 10,
+          "excluded_or_used": {
+            "ok": 10
+          },
+          "body_visibility": [
+            0.85696,
+            0.91329,
+            0.94525
+          ],
+          "wrist_offset": [
+            0.02763,
+            0.03444,
+            0.0696
+          ],
+          "side_label_disagreements": 7,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                28.14123,
+                29.20156,
+                30.22586
+              ],
+              "fingers_chord_ratio": [
+                0.75264,
+                0.76978,
+                0.7942
+              ],
+              "apparent_width": [
+                0.12621,
+                0.21155,
+                0.30394
+              ],
+              "visibility_min": 0.92263
+            },
+            "r": {
+              "angle_abs_deg": [
+                2.26227,
+                4.0104,
+                5.01036
+              ],
+              "fingers_chord_ratio": [
+                0.52187,
+                0.60186,
+                0.63663
+              ],
+              "apparent_width": [
+                0.47947,
+                0.55799,
+                0.61954
+              ],
+              "visibility_min": 0.80642
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 0,
+              "one": 10,
+              "neither": 0,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "30": {
+              "both": 0,
+              "one": 4,
+              "neither": 6,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "40": {
+              "both": 0,
+              "one": 0,
+              "neither": 10,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            }
+          },
+          "accepted_samples": [
+            356,
+            357,
+            358,
+            359,
+            360,
+            361,
+            362,
+            363,
+            364,
+            365
+          ]
+        },
+        "cross_low": {
+          "samples": [
+            395,
+            407
+          ],
+          "source_seconds": [
+            53.17983,
+            53.58023
+          ],
+          "input": 12,
+          "paired": 6,
+          "excluded_or_used": {
+            "ok": 6,
+            "missing": 3,
+            "foreshortened_arm": 3
+          },
+          "body_visibility": [
+            0.91824,
+            0.9734,
+            0.99526
+          ],
+          "wrist_offset": [
+            0.03521,
+            0.05089,
+            0.06471
+          ],
+          "side_label_disagreements": 6,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                9.58431,
+                10.49572,
+                16.62626
+              ],
+              "fingers_chord_ratio": [
+                0.99864,
+                0.99893,
+                0.99914
+              ],
+              "apparent_width": [
+                0.1523,
+                0.21444,
+                0.28806
+              ],
+              "visibility_min": 0.97461
+            },
+            "r": {
+              "angle_abs_deg": [
+                6.85335,
+                21.00512,
+                28.90417
+              ],
+              "fingers_chord_ratio": [
+                0.99196,
+                0.99589,
+                0.99788
+              ],
+              "apparent_width": [
+                0.64408,
+                0.815,
+                0.85509
+              ],
+              "visibility_min": 0.88305
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 0,
+              "one": 3,
+              "neither": 3,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "30": {
+              "both": 0,
+              "one": 2,
+              "neither": 4,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "40": {
+              "both": 0,
+              "one": 0,
+              "neither": 6,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            }
+          },
+          "accepted_samples": [
+            395,
+            396,
+            397,
+            398,
+            399,
+            400
+          ]
+        },
+        "high": {
+          "samples": [
+            409,
+            416
+          ],
+          "source_seconds": [
+            53.64697,
+            53.88053
+          ],
+          "input": 7,
+          "paired": 5,
+          "excluded_or_used": {
+            "ok": 5,
+            "missing": 1,
+            "body_confidence": 1
+          },
+          "body_visibility": [
+            0.98286,
+            0.9938,
+            0.99565
+          ],
+          "wrist_offset": [
+            0.026,
+            0.03184,
+            0.06152
+          ],
+          "side_label_disagreements": 7,
+          "side": {
+            "l": {
+              "angle_abs_deg": [
+                1.20359,
+                4.2559,
+                8.06016
+              ],
+              "fingers_chord_ratio": [
+                0.93692,
+                0.99512,
+                0.99525
+              ],
+              "apparent_width": [
+                0.37338,
+                0.52854,
+                0.5289
+              ],
+              "visibility_min": 0.88625
+            },
+            "r": {
+              "angle_abs_deg": [
+                5.16246,
+                13.97057,
+                16.46363
+              ],
+              "fingers_chord_ratio": [
+                0.99806,
+                0.99855,
+                0.99946
+              ],
+              "apparent_width": [
+                0.30331,
+                0.30866,
+                0.3811
+              ],
+              "visibility_min": 0.98088
+            }
+          },
+          "angle_thresholds": {
+            "20": {
+              "both": 0,
+              "one": 0,
+              "neither": 5,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "30": {
+              "both": 0,
+              "one": 0,
+              "neither": 5,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            },
+            "40": {
+              "both": 0,
+              "one": 0,
+              "neither": 5,
+              "both_fraction": 0.0,
+              "both_opposite_signs": 0
+            }
+          },
+          "accepted_samples": [
+            409,
+            410,
+            411,
+            413,
+            414
+          ]
+        }
+      },
+      "selected": {
+        "input": 53,
+        "paired": 36,
+        "excluded_or_used": {
+          "ok": 36,
+          "missing": 11,
+          "foreshortened_hand": 2,
+          "foreshortened_arm": 3,
+          "body_confidence": 1
+        },
+        "body_visibility": [
+          0.92155,
+          0.97545,
+          0.99501
+        ],
+        "wrist_offset": [
+          0.02767,
+          0.04388,
+          0.06806
+        ],
+        "side_label_disagreements": 41,
+        "side": {
+          "l": {
+            "angle_abs_deg": [
+              8.82554,
+              13.77213,
+              27.57274
+            ],
+            "fingers_chord_ratio": [
+              0.62151,
+              0.83096,
+              0.99875
+            ],
+            "apparent_width": [
+              0.21453,
+              0.37455,
+              0.62817
+            ],
+            "visibility_min": 0.88625
+          },
+          "r": {
+            "angle_abs_deg": [
+              3.90025,
+              7.70363,
+              19.01522
+            ],
+            "fingers_chord_ratio": [
+              0.61916,
+              0.99487,
+              0.9981
+            ],
+            "apparent_width": [
+              0.37761,
+              0.58427,
+              0.68375
+            ],
+            "visibility_min": 0.80642
+          }
+        },
+        "angle_thresholds": {
+          "20": {
+            "both": 1,
+            "one": 18,
+            "neither": 17,
+            "both_fraction": 0.02778,
+            "both_opposite_signs": 1
+          },
+          "30": {
+            "both": 1,
+            "one": 8,
+            "neither": 27,
+            "both_fraction": 0.02778,
+            "both_opposite_signs": 1
+          },
+          "40": {
+            "both": 0,
+            "one": 1,
+            "neither": 35,
+            "both_fraction": 0.0,
+            "both_opposite_signs": 0
+          }
+        }
+      },
+      "wrist_sensitivity": {
+        "0.1": {
+          "paired": 33,
+          "both": 1,
+          "one": 7,
+          "neither": 25,
+          "both_fraction": 0.0303,
+          "both_opposite_signs": 1
+        },
+        "0.14": {
+          "paired": 36,
+          "both": 1,
+          "one": 8,
+          "neither": 27,
+          "both_fraction": 0.02778,
+          "both_opposite_signs": 1
+        },
+        "0.18": {
+          "paired": 36,
+          "both": 1,
+          "one": 8,
+          "neither": 27,
+          "both_fraction": 0.02778,
+          "both_opposite_signs": 1
+        }
+      },
+      "manual": [
+        {
+          "sample": 240,
+          "side": "r",
+          "manual_deg": -10,
+          "reason": "ok",
+          "palm_deg": 10.35368,
+          "pose_only_deg": -10.46899
+        },
+        {
+          "sample": 240,
+          "side": "l",
+          "manual_deg": 15,
+          "reason": "ok",
+          "palm_deg": -1.11005,
+          "pose_only_deg": 11.71398
+        },
+        {
+          "sample": 360,
+          "side": "r",
+          "manual_deg": -10,
+          "reason": "ok",
+          "palm_deg": 4.01383,
+          "pose_only_deg": -13.77568
+        },
+        {
+          "sample": 360,
+          "side": "l",
+          "manual_deg": 25,
+          "reason": "ok",
+          "palm_deg": 27.96494,
+          "pose_only_deg": -4.14158
+        },
+        {
+          "sample": 410,
+          "side": "r",
+          "manual_deg": -5,
+          "reason": "ok",
+          "palm_deg": -0.55732,
+          "pose_only_deg": -11.03909
+        },
+        {
+          "sample": 410,
+          "side": "l",
+          "manual_deg": 15,
+          "reason": "ok",
+          "palm_deg": 0.25914,
+          "pose_only_deg": 9.25323
+        }
+      ],
+      "examples": [
+        {
+          "sample": 240,
+          "status": "ok",
+          "l": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.95979,
+            "finger_chord_ratios": [
+              0.99779,
+              0.99762,
+              0.99968,
+              0.99965
+            ],
+            "angle_deg": -1.11005
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Right",
+            "side_score": 0.66841,
+            "finger_chord_ratios": [
+              0.99916,
+              0.99802,
+              0.99781,
+              0.99842
+            ],
+            "angle_deg": 10.35368
+          }
+        },
+        {
+          "sample": 347,
+          "status": "ok",
+          "l": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.77657,
+            "finger_chord_ratios": [
+              0.28686,
+              0.36064,
+              0.35931,
+              0.3432
+            ],
+            "angle_deg": -21.5708
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.58927,
+            "finger_chord_ratios": [
+              0.1809,
+              0.07832,
+              0.21824,
+              0.27764
+            ],
+            "angle_deg": 18.93149
+          }
+        },
+        {
+          "sample": 352,
+          "status": "missing"
+        },
+        {
+          "sample": 360,
+          "status": "ok",
+          "l": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.98326,
+            "finger_chord_ratios": [
+              0.76408,
+              0.78333,
+              0.80685,
+              0.83187
+            ],
+            "angle_deg": 27.96494
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Left",
+            "side_score": 0.95289,
+            "finger_chord_ratios": [
+              0.47277,
+              0.55297,
+              0.5785,
+              0.70178
+            ],
+            "angle_deg": 4.01383
+          }
+        },
+        {
+          "sample": 410,
+          "status": "ok",
+          "l": {
+            "reason": "ok",
+            "side": "Right",
+            "side_score": 0.98815,
+            "finger_chord_ratios": [
+              0.9966,
+              0.99371,
+              0.99701,
+              0.9939
+            ],
+            "angle_deg": 0.25914
+          },
+          "r": {
+            "reason": "ok",
+            "side": "Right",
+            "side_score": 0.8724,
+            "finger_chord_ratios": [
+              0.99673,
+              0.99963,
+              0.99929,
+              0.9997
+            ],
+            "angle_deg": -0.55732
+          }
+        }
+      ],
+      "sha256": "c7e8819f236a0cba158f0fa8e41acba3dbc9073987adde2fd7b2d3c09321ad9b"
+    }
+  }
+}
