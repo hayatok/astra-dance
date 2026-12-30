@@ -46,7 +46,65 @@ def pivot_point(sk,s):
     return toe,front,back
 
 
+def _lifts(plan):
+    for turn in plan.get("heel_lifts", []):
+        peak = turn["beat"]
+        angle = turn.get("angle", 20.)
+        yield (turn["side"], peak, peak + turn.get("hold", .25),
+               turn.get("rise", .5), turn.get("fall", .5), angle, angle)
+
+
+def _check_planted(side, start, stop, steps):
+    for other, a, b, *_ in steps:
+        if other == side and start < b - 1.e-6 and a < stop - 1.e-6:
+            raise ValueError(f"担当者は {start:g}〜{stop:g} 拍の {side} のかかと上げを、同じ足の離地、着地、足の傾きが重ならない時間に移してください。")
+
+
+def validate_heel_lifts(plan, n):
+    """検証処理は、つま先が床に残る間のかかと上げと離着地の傾きを分離します。"""
+    from .plan import _number
+
+    lifts = plan.get("heel_lifts", [])
+    if not isinstance(lifts, list):
+        raise ValueError("担当者は heel_lifts にかかとを上げる動作の配列を指定してください。")
+    if not lifts:
+        return
+    busy = []
+    for step in plan.get("footprints", []):
+        end = step["beat"]
+        first, final = step.get("roll", [0, 0])
+        span = step.get("rock", .26)
+        busy.append((step["side"], end - step.get("air", .6) - (span if first else 0),
+                     end + (span if final else 0)))
+    for jump in plan.get("jumps", []):
+        end = jump["beat"]
+        busy.extend((s, end - jump.get("air", .34) - jump.get("prepare", .78),
+                     end + jump.get("recover", .72)) for s in "lr")
+    for spin in plan.get("spins", []):
+        start = spin["beat"]
+        busy.extend((s, start - spin.get("prepare", .8),
+                     start + spin.get("duration", 2.5) + spin.get("recover", .85)) for s in "lr")
+    previous = {"l": 0., "r": 0.}
+    for lift in lifts:
+        if not isinstance(lift, dict) or lift.get("side") not in ("l", "r"):
+            raise ValueError("担当者はかかとを上げる足の side に l または r を指定してください。")
+        unknown = lift.keys() - {"beat", "side", "rise", "hold", "fall", "angle"}
+        if unknown:
+            raise ValueError(f"担当者はかかと上げの未対応の項目 {sorted(unknown)} を確認してください。")
+        s = lift["side"]
+        beat = _number(lift.get("beat"), 0, n, "heel_lifts.beat")
+        _number(lift.get("angle", 20.), 2., 50., "heel_lifts.angle")
+        start = beat - _number(lift.get("rise", .5), .12, 2., "heel_lifts.rise")
+        end = beat + _number(lift.get("hold", .25), .04, 8., "heel_lifts.hold")
+        end += _number(lift.get("fall", .5), .12, 2., "heel_lifts.fall")
+        if start < previous[s] - 1.e-6 or end > n + 1.e-6:
+            raise ValueError(f"担当者は {beat} 拍のかかと上げを曲の範囲に収め、同じ側の前の動作と時間を分けてください。")
+        _check_planted(s, start, end, busy)
+        previous[s] = end
+
+
 def _events(plan):
+    yield from _lifts(plan)
     for turn in plan.get("spins",[]):
         roll=turn.get("roll",18.)
         a=turn["beat"]
@@ -93,6 +151,9 @@ def support(plan,beat,planted):
 
 def apply_rolls(plan,sk,beat,lo):
     previous={}
+    for s,a,b,left,right,*_ in _lifts(plan):
+        # 自動の足運びは曲と身長が決まった時点で生成処理が初めて確定します。
+        _check_planted(s,a-left,b+right,lo["events"])
     for s,a,b,left,right,first,last in sorted(_events(plan)):
         if not first and not last:
             continue

@@ -97,6 +97,7 @@
       "items": {"oneOf": [{"type": "string", "minLength": 1}, {"$ref": "#/$defs/entry"}]}
     },
     "jumps": {"type": "array", "items": {"$ref": "#/$defs/jump"}},
+    "heel_lifts": {"type": "array", "items": {"$ref": "#/$defs/heel_lift"}},
     "spins": {"type": "array", "items": {"$ref": "#/$defs/spin"}}
   },
   "$defs": {
@@ -209,7 +210,8 @@
         "gaze": {"type": "number", "minimum": -55, "maximum": 55},
         "nod": {"type": "number", "minimum": -20, "maximum": 26},
         "roll": {"type": "number", "minimum": -28, "maximum": 28},
-        "drop": {"type": "number", "minimum": -0.08, "maximum": 0.32},
+        "knee_plane": {"type": "number", "minimum": 0, "maximum": 1},
+        "drop": {"type": "number", "minimum": -0.08, "maximum": 0.55},
         "shift": {"type": "number", "minimum": -0.23, "maximum": 0.23},
         "accent": {"type": "number", "minimum": 0.0, "maximum": 1.0},
         "heading": {"type": "number", "minimum": -2880, "maximum": 2880},
@@ -645,6 +647,7 @@
         "steps": {"type": "array", "items": {"$ref": "#/$defs/stepRow"}},
         "body": {"type": "array", "items": {"$ref": "#/$defs/body"}},
         "jumps": {"type": "array", "items": {"$ref": "#/$defs/jump"}},
+        "heel_lifts": {"type": "array", "items": {"$ref": "#/$defs/heel_lift"}},
         "spins": {"type": "array", "items": {"$ref": "#/$defs/spin"}}
       },
       "additionalProperties": false
@@ -712,6 +715,17 @@
         "trail": {"enum": ["l", "r"]}
       },
       "additionalProperties": false
+    },
+    "heel_lift": {
+      "type": "object", "additionalProperties": false, "required": ["side", "beat"],
+      "properties": {
+        "side": {"enum": ["l", "r"]},
+        "beat": {"type": "number", "minimum": 0},
+        "angle": {"type": "number", "minimum": 2, "maximum": 50},
+        "rise": {"type": "number", "minimum": 0.12, "maximum": 2},
+        "hold": {"type": "number", "minimum": 0.04, "maximum": 8},
+        "fall": {"type": "number", "minimum": 0.12, "maximum": 2}
+      }
     },
     "spin": {
       "type": "object",

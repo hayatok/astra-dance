@@ -299,7 +299,7 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
         ankle[s]=np.column_stack([xy,z])
     return dict(ankle=ankle,plant=planted,foot_yaw={s:f[:,2] for s,f in feet.items()},foot_pitch=bend,
                 hip_xy=L*ctr[:,:2],hip_lower=L*depression,yaw=yaw,pitch=pitch,tilt=tilt,events=events,
-                heading=np.deg2rad(pose["heading"]))
+                heading=np.deg2rad(pose["heading"]),knee_plane=pose["knee_plane"])
 
 
 def _interpolate_hand(times,states,holds,sharp,t,mode,keys=None,side=None):

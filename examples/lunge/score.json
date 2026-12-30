@@ -1,0 +1,29 @@
+{
+  "schema": "astra.score/1",
+  "times": [
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0
+  ],
+  "meter": 4,
+  "sections": [
+    {
+      "name": "A",
+      "start": 0,
+      "end": 4,
+      "role": "build",
+      "energy": 0.84
+    }
+  ],
+  "accents": [],
+  "analysis": {
+    "mode": "manual",
+    "bpm": 120.0,
+    "offset": 0.0,
+    "confidence": null,
+    "review_required": false,
+    "warnings": []
+  }
+}

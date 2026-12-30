@@ -47,6 +47,28 @@ def _root(sk,lo,fps,reach,pace):
     return np.column_stack([lo["hip_xy"],z]),hip
 
 
+def _knee_plane(rest_a,rest_b,a,b,hip,shin,strength,fps):
+    """脚の処理は膝の位置を変えず、深く曲げたときに腿とすねの横軸をそろえます。"""
+    from .kinematics import dot,project,rotation_vector
+
+    u,v=unit(a),unit(b)
+    normal=unit(np.cross(u,v))
+    bend=np.arccos(np.clip(dot(u,v),-1.,1.))
+    weight=lowpass(smooth((bend-1.01)/.82),.037,fps)*strength
+    # 膝が伸びて面の向きが決まらない場合、処理は元の回転を維持します。
+    weight*=smooth((bend-.15)/.32)*smooth((3.05-bend)/.19)
+    def rotate(rest,axis,base):
+        lateral=project(np.array([1.,0.,0.]),unit(rest))
+        if norm(lateral)<1.e-6:
+            return base
+        direction=mv(base,unit(lateral))
+        angle=np.arctan2(dot(axis,np.cross(direction,normal)),dot(direction,normal))
+        # 処理は逆向きの軸へ急に回らないように、角度が大きいときに補正を弱めます。
+        gain=weight*smooth((np.pi-np.abs(angle))/(np.pi/3.))
+        return rotation_vector((gain*angle)[:,None]*axis)@base
+    return rotate(rest_a,u,hip),rotate(rest_b,v,shin)
+
+
 def _leg(body,lo,s,sign):
     sk=body.sk
     thigh,shin,foot=[sk.roles[s+"_"+name] for name in ("thigh","shin","foot")]
@@ -60,6 +82,8 @@ def _leg(body,lo,s,sign):
     b=sk.head[foot]-sk.head[shin]
     hip_aim=aim(mv(direction,a),knee-start)@direction
     shin_aim=aim(mv(direction,b),placed-knee)@direction
+    if np.any(lo.get("knee_plane",0.)):
+        hip_aim,shin_aim=_knee_plane(a,b,knee-start,placed-knee,hip_aim,shin_aim,lo["knee_plane"],body.fps)
     body.set(thigh,world=hip_aim)
     body.set(shin,world=shin_aim)
     body.set(foot,world=matrix(x=lo["foot_pitch"][s],z=yaw))

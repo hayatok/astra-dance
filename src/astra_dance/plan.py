@@ -99,6 +99,7 @@ def validate_plan(plan):
     from .camera import validate_shots
     from .expression import validate_expression
     from .jump import validate_jumps
+    from .rock import validate_heel_lifts
     from .spin import validate_spins
     if not isinstance(plan,dict) or plan.get("schema")!="astra.plan/1":
         raise ValueError("計画器が形式を識別できません。担当者は astra.plan/1 のデータを指定してください。")
@@ -216,6 +217,7 @@ def validate_plan(plan):
         if math.hypot(u,v)>plan.get("stage_radius",1.6):
             raise ValueError(f"担当者は {t} 拍の着点を舞台の半径内に置いてください。")
         last=t
+    validate_heel_lifts(plan,n)
     if not isinstance(plan.get("edits",[]),list) or not isinstance(plan.get("body",[]),list):
         raise ValueError("担当者は edits と body に配列を指定してください。")
     for edit in plan.get("edits",[]):
@@ -379,6 +381,8 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
         plan["jumps"]=intent["jumps"]
     if "spins" in intent:
         plan["spins"]=intent["spins"]
+    if "heel_lifts" in intent:
+        plan["heel_lifts"]=intent["heel_lifts"]
     if "expression" in intent:
         plan["expression"]=intent["expression"]
     if "shots" in intent:

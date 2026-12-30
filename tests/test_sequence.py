@@ -258,3 +258,69 @@ def test_variation_mirrors_sway_together_with_landings(block,music,rig):
         a=pair[0]["positions"][name]
         b=pair[1]["positions"][opposite]
         np.testing.assert_allclose(a*[-1.,1.,1.],b,atol=1e-5)
+
+
+def test_toe_load(block,music,rig):
+    valid(block)
+    s=block["sequences"]["A"]
+    s["heel_lifts"]=[dict(side="r",beat=2.6,hold=.4,rise=.6,fall=.65,angle=28.)]
+    s["body"][-1].update(drop=.35,knee_plane=1.)
+    p=plan_choreography(music,block)
+    validator("intent").validate(block)
+    validator("plan").validate(p)
+    assert p["heel_lifts"][1]==dict(side="l",beat=6.6,hold=.4,rise=.6,fall=.65,angle=28.)
+    m=generate_motion(p,rig,fps=40)
+    validate_motion(m)
+    for side,at in (("r",2.6),("l",6.6)):
+        active=(m["beat"]>at-.6+1e-6)&(m["beat"]<at+1.05-1e-6)
+        assert np.all(m['contact'][side][active])
+        np.testing.assert_array_equal(m['pivot'][side]==1,active)
+        ball=m['positions'][side+"_ball"][active]
+        np.testing.assert_allclose(ball-ball[0],0.,atol=2.e-6)
+        assert m['positions'][side+"_heel"][active,2].max()>.07
+    plain=deepcopy(p)
+    for cue in plain["body"]:
+        cue.pop("knee_plane",None)
+    before=generate_motion(plain,rig,fps=40)
+    for s in "lr":
+        for part in ("foot","shin","ball"):
+            name=s+"_"+part
+            np.testing.assert_allclose(before["positions"][name],m["positions"][name],atol=2.e-6)
+    assert np.max(abs(before["rotations"]["LeftShin"]-m["rotations"]["LeftShin"]))>.01
+
+
+@pytest.mark.parametrize("bad",[
+    None, [0], [{"beat":2.9}], [dict(side="l",beat=2.2)],
+    [dict(side="l",beat=2.8,angle=51)], [dict(side="l",beat=2.8,hold=0.)],
+    [dict(side="r",beat=3.,rise=True)], [dict(side="r",beat=3.,foo=1)],
+    [dict(side="r",beat=.49)], [dict(side="r",beat=7.8)],
+    [dict(side="r",beat=2.8),dict(side="r",beat=3.9)]
+])
+def test_invalid_heel_timing(music,block,bad):
+    valid(block)
+    block["heel_lifts"]=bad
+    with pytest.raises(ValueError):
+        plan_choreography(music,block)
+
+
+def test_toe_load_overlaps(block,music):
+    p=plan_choreography(music,valid(block))
+    p["heel_lifts"]=[dict(beat=2.49,side="l")]
+    validate_plan(p)
+    with pytest.raises(ValueError):
+        validate_plan(dict(p,jumps=[dict(beat=3.)]))
+    with pytest.raises(ValueError):
+        validate_plan(dict(p,spins=[dict(beat=2.7,side="r")]))
+    p["footprints"][0]["roll"]=[0.,-8.]
+    with pytest.raises(ValueError):
+        validate_plan(p)
+
+
+def test_built_in_landing_cannot_lift_heel(music,rig):
+    from astra_dance.tracks import _landings
+    p=plan_choreography(music,{"style":"kpop"})
+    _,events=_landings(p,Skeleton(rig))
+    s,a,b,*_=events[1]
+    p["heel_lifts"]=[dict(side=s,beat=(a+b)/2)]
+    with pytest.raises(ValueError,match="同じ足"):
+        generate_motion(p,rig)

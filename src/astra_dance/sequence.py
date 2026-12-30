@@ -96,13 +96,14 @@ def arrange(score,intent,style,variation):
             raise ValueError("担当者は gestures に手の動作名と 3 または 7 要素の配列を指定してください。")
         gesture(value)
     for name,seq in library.items():
-        _options(seq,SETTINGS|SOURCES|{"beats","purpose","jumps","spins"},f"sequences.{name}")
+        _options(seq,SETTINGS|SOURCES|{"beats","purpose","jumps","spins","heel_lifts"},f"sequences.{name}")
     phrases=[]
     hands=[]
     body=[]
     feet=[]
     jumps=[]
     spins=[]
+    lifts=[]
     sections=score["sections"]
     starts=[s["start"] for s in sections]
     start=0
@@ -212,6 +213,11 @@ def arrange(score,intent,style,variation):
                 spin["side"]=SIDES[spin["side"]]
                 spin["direction"]=-_number(spin.get("direction",1),-1,1,"direction")
             spins.append(spin)
+        for lift in _items(library[entry.get("steps",name)],"heel_lifts",length):
+            lift["beat"]=round(start+lift["beat"],6)
+            if mirror and lift.get("side") in ("l","r"):
+                lift["side"]=SIDES[lift["side"]]
+            lifts.append(lift)
         start=end
     if start!=len(score["times"])-1:
         raise ValueError(f"配列の長さは {start} 拍です。担当者は計画を曲の終端 {len(score['times'])-1} 拍まで指定してください。")
@@ -235,6 +241,8 @@ def arrange(score,intent,style,variation):
         result["jumps"]=intent.get("jumps",jumps)
     if spins or "spins" in intent:
         result["spins"]=intent.get("spins",spins)
+    if lifts or "heel_lifts" in intent:
+        result["heel_lifts"]=intent.get("heel_lifts",lifts)
     if "stance" in result and variation%2:
         original=result["stance"]
         if not isinstance(original,dict) or set(original)!={"l","r"}:
