@@ -1,0 +1,377 @@
+{
+  "style": "idol",
+  "concept": "踊り手は手を耳に近づけて顔を傾け、返事をするように片腕を斜めに開きます。次のサビでは、踊り手は同じ合図を反対の手で示しながら前へ進みます。",
+  "character": "踊り手は静かに登場し、最初のサビから正面に向かって笑いかけます。",
+  "motifs": {
+    "invitation": [
+      [0,"drift","rest",0.44],
+      [1.45,"offer","drift"],
+      [2.5,"heart","low",0.36],
+      [3.4,"ear","center"]
+    ],
+    "relay": [
+      [0,"frame","waist",0.25],
+      [1.15,"wave","pocket"],
+      [2,"open","heart",0.19],
+      [3.18,"angle","scoop"]
+    ],
+    "pulse_arms": [
+      [0,"elbow","low"],
+      [0.83,"scoop","angle"],
+      [1.8,"offer","offer",0.19],
+      [2.85,"snap","center",0.21]
+    ],
+    "collect": [
+      [0,"guard","pocket"],
+      [0.92,"reach","low"],
+      [1.82,"star","wing",0.27],
+      [3.15,"ear","guard",0.16]
+    ],
+    "answer_up": [
+      [0,"star","heart",0.33],
+      [1.17,"wave","center",0.12],
+      [2,"ear","ear",0.32],
+      [3.15,"low","open"]
+    ],
+    "answer_back": [
+      [0,"signal","waist",0.28],
+      [1.1,"snap","angle"],
+      [2,"open","high",0.34],
+      [3.33,"center","heart"]
+    ],
+    "interlude": [
+      [0,"waist","wing",0.38],
+      [1.48,"pocket","low",0.12],
+      [2.23,"guard","waist"],
+      [3.24,"frame","center"]
+    ],
+    "ending": [
+      [0,"offer","low",0.14],
+      [1.25,"heart","wing",0.1],
+      [2.25,"wave","heart",1.75]
+    ]
+  },
+  "sections": {
+    "glance": {
+      "motifs": [
+        "invitation"
+      ],
+      "footwork": "still",
+      "bounce": 0.4,
+      "lean": [1,-3]
+    },
+    "inquiry": {
+      "motifs": [
+        "relay",
+        "pulse_arms"
+      ],
+      "footwork": "step_touch",
+      "stride": 0.74,
+      "lead": "l",
+      "yaw": 5,
+      "bounce": 1.15
+    },
+    "gather": {
+      "motifs": [
+        "collect"
+      ],
+      "footwork": "diagonal",
+      "lead": "r",
+      "stride": 0.65,
+      "yaw": -9,
+      "sharpness": 0.65
+    },
+    "reply": {
+      "motifs": [
+        "answer_up",
+        "answer_back"
+      ],
+      "lead": "r",
+      "footwork": "step_touch",
+      "yaw": 0,
+      "bounce": 1.12,
+      "stride": 0.86
+    },
+    "aside": {
+      "motifs": [
+        "interlude"
+      ],
+      "style": "hiphop",
+      "footwork": "wide",
+      "lead": "r",
+      "yaw": -12,
+      "bounce": 0.77,
+      "stride": 0.57
+    },
+    "reply_again": {
+      "motifs": [
+        "answer_up",
+        "answer_back"
+      ],
+      "lead": "l",
+      "footwork": "travel",
+      "travel": [0.17,0.23],
+      "yaw": 6,
+      "stride": 0.78,
+      "bounce": 1.12
+    },
+    "arrival": {
+      "motifs": [
+        "ending"
+      ],
+      "lead": "r",
+      "footwork": "sway",
+      "yaw": -7,
+      "bounce": 0.45
+    }
+  },
+  "footprints": [
+    {
+      "beat": 4.85,
+      "side": "l",
+      "x": 0.31,
+      "front": 0.05,
+      "air": 0.6,
+      "lift": 0.067,
+      "yaw": 11
+    },
+    {
+      "beat": 5.57,
+      "side": "r",
+      "x": 0.041,
+      "front": 0.04,
+      "air": 0.46,
+      "lift": 0.049,
+      "yaw": 8
+    },
+    {
+      "beat": 7,
+      "side": "r",
+      "x": -0.23,
+      "front": -0.03,
+      "air": 0.69,
+      "lift": 0.074,
+      "yaw": -8
+    },
+    {
+      "beat": 7.83,
+      "side": "l",
+      "x": 0.1,
+      "front": 0.018,
+      "air": 0.51,
+      "lift": 0.052,
+      "yaw": -5
+    },
+    {
+      "beat": 9,
+      "side": "r",
+      "x": -0.285,
+      "front": 0.16,
+      "air": 0.62,
+      "lift": 0.078,
+      "yaw": -10
+    },
+    {
+      "beat": 10,
+      "side": "l",
+      "x": 0.225,
+      "front": 0.095,
+      "air": 0.59,
+      "lift": 0.059,
+      "yaw": 6
+    },
+    {
+      "beat": 11.51,
+      "side": "r",
+      "x": -0.15,
+      "front": 0,
+      "air": 0.55,
+      "lift": 0.063,
+      "yaw": -4
+    }
+  ],
+  "cues": [
+    {
+      "beat": 16,
+      "settle": 0.75,
+      "hold": 0.49,
+      "label": "踊り手は最初の返事で右腕を高く伸ばして胸の回転を緩めます。"
+    },
+    {
+      "beat": 34,
+      "l": "up",
+      "r": "star",
+      "hold": 0.49,
+      "label": "踊り手は最後の返事で両腕を上げます。",
+      "settle": 0.64
+    }
+  ],
+  "expression": {
+    "blink_beats": [
+      1.42,
+      6.96,
+      11.36,
+      15.18,
+      21.18,
+      25.45,
+      30.9,
+      35.3
+    ],
+    "curves": {
+      "smile": [
+        [0,0.16],
+        [3,0.42],
+        [5,0.22],
+        [8,0.58],
+        [12,0.28],
+        [15,0.42],
+        [16,0.86],
+        [20,0.52],
+        [23,0.73],
+        [25,0.17],
+        [27.1,0.27],
+        [28,0.91],
+        [32,0.54],
+        [34,0.87],
+        [36,0.31],
+        [38.25,0.82],
+        [40,0.74]
+      ],
+      "brow": [
+        [0,0.26],
+        [3,0.04],
+        [5,0.22],
+        [12,0.12],
+        [15,0.32],
+        [16,0.13],
+        [23,0.19],
+        [25,0.02],
+        [27.45,0.29],
+        [30,0.09],
+        [34,0.25],
+        [38.3,0.1]
+      ],
+      "mouth": [
+        [0,0.025],
+        [2,0.05],
+        [3.45,0.13],
+        [4,0.035],
+        [8,0.06],
+        [10,0.16],
+        [11,0.04],
+        [13,0.05],
+        [15.2,0.025],
+        [16,0.19],
+        [17.5,0.075],
+        [18,0.025],
+        [19.65,0.145],
+        [20.3,0.05],
+        [22,0.19],
+        [23.35,0.06],
+        [25,0.02],
+        [27.7,0.06],
+        [28,0.17],
+        [30.5,0.075],
+        [32,0.165],
+        [33,0.05],
+        [34,0.21],
+        [35.55,0.04],
+        [38,0.1],
+        [39,0.035]
+      ]
+    }
+  },
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "portrait",
+      "angle": [-22,-4],
+      "tilt": [6,1],
+      "span": [0.57,0.43],
+      "center": [0.784,0.835],
+      "offset": [-0.075,0.012]
+    },
+    {
+      "beat": 3.6,
+      "mode": "full",
+      "angle": [11,1],
+      "tilt": [1,-2],
+      "span": [1.23,1.14]
+    },
+    {
+      "beat": 8,
+      "mode": "medium",
+      "angle": [-19,-5],
+      "span": [0.84,0.71],
+      "tilt": [2,4],
+      "center": 0.706
+    },
+    {
+      "beat": 12,
+      "mode": "full",
+      "angle": [21,5],
+      "span": [1.19,1.27],
+      "tilt": [1,-4]
+    },
+    {
+      "beat": 15.79,
+      "mode": "full",
+      "angle": [-4,5],
+      "span": [1.3,1.145],
+      "tilt": -1
+    },
+    {
+      "beat": 17.72,
+      "mode": "medium",
+      "angle": [-6,6],
+      "span": [0.57,0.72],
+      "center": [0.793,0.735],
+      "tilt": [3,1]
+    },
+    {
+      "beat": 19.63,
+      "mode": "full",
+      "angle": [17,-4],
+      "span": [1.27,1.17],
+      "tilt": [-2,1]
+    },
+    {
+      "beat": 24,
+      "mode": "medium",
+      "angle": [-30,-3],
+      "span": [0.91,0.73],
+      "center": [0.652,0.722],
+      "tilt": [6,0]
+    },
+    {
+      "beat": 27.68,
+      "mode": "full",
+      "angle": [-1,13],
+      "span": [1.165,1.3],
+      "tilt": [-2,0]
+    },
+    {
+      "beat": 31.88,
+      "mode": "medium",
+      "angle": [-11,-4],
+      "span": [0.64,0.92],
+      "center": [0.755,0.693],
+      "tilt": [3,-1]
+    },
+    {
+      "beat": 33.77,
+      "mode": "full",
+      "angle": [4,-6],
+      "span": [1.31,1.21],
+      "tilt": -2
+    },
+    {
+      "beat": 36.72,
+      "mode": "portrait",
+      "angle": [10,-1],
+      "span": [0.68,0.49],
+      "center": [0.768,0.806],
+      "tilt": [2,0.75]
+    }
+  ]
+}

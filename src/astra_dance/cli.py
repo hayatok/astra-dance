@@ -1,0 +1,489 @@
+"""CLI は実行結果の概要を標準出力に書き、中間データを指定したファイルに保存します。"""
+
+from __future__ import annotations
+
+import argparse
+import math
+from pathlib import Path
+import re
+import sys
+
+from . import __version__
+from .io import read,write,encode,available
+from .validation import KINDS,schema,validate
+
+
+class Parser(argparse.ArgumentParser):
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,add_help=False,allow_abbrev=False,**kwargs)
+        self._positionals.title="入力"
+        self._optionals.title="設定"
+        self.add_argument("-h","--help",action="help",help="ツールはこの操作の説明を表示します。")
+
+    def format_help(self):
+        return super().format_help().replace("usage: ","使い方　")
+
+    def error(self,message):
+        for token,ja in [
+            ("the following arguments are required:", "必要な項目がありません。対象項目は"),
+            ("one of the arguments", "担当者は次の候補のいずれかを指定してください。"),
+            ("unrecognized arguments:", "処理が認識できない引数は"),
+            ("invalid choice:", "選択肢に含まれない値は"),
+            ("argument ", "対象の引数　"),
+            ("choose from ", "指定できる値　"),
+            ("expected one argument", "担当者は値を一つ指定してください。"),
+            ("expected 2 arguments", "担当者は値を二つ指定してください。"),
+            ("expected 3 arguments", "担当者は値を三つ指定してください。"),
+            ("invalid int value:", "整数として扱えない値は"),
+            ("invalid float value:", "数値として扱えない値は"),
+        ]:
+            message=message.replace(token,ja)
+        raise ValueError(f"ツールは引数を解釈できません。詳細は「{message}」です。担当者は {self.prog} --help を確認してください。")
+
+
+def _range(text,count,*,single=False):
+    if not text:
+        return None
+    if not isinstance(text,str) or not re.fullmatch(r"[0-9:,]+",text):
+        raise ValueError("担当者は 1 から始まるフレーム番号を指定してください。範囲には 10:40 のような表記を使います。")
+    frames=[]
+    for group in text.split(","):
+        row=group.split(":")
+        if len(row)>3 or not all(row) or (single and (len(row)>2 or "," in text)):
+            raise ValueError("担当者は開始と終了を含む 10:40 のような連続範囲を指定してください。")
+        a=int(row[0])
+        b=int(row[1]) if len(row)>1 else a
+        step=int(row[2]) if len(row)>2 else 1
+        if not 1<=a<=b<=count or step<1:
+            raise ValueError(f"担当者は 1 から {count} のフレームを昇順で指定してください。間隔の下限は 1 です。")
+        if single:
+            return [a,b]
+        if len(frames)+(b-a)//step+1>150000:
+            raise ValueError("担当者は選択したフレーム数を 150000 以内にしてください。")
+        frames.extend(range(a,b+1,step))
+    return frames
+
+
+def _parser():
+    from .motion import PACING
+    from .plan import STYLES
+    from .refine import FIXES
+    p=Parser(prog="astra-dance",description="Astra Dance は拍に沿って振り付けを設計し、人型モデルの動作を生成して評価します。")
+    p.add_argument("--version",action="version",version=f"Astra Dance {__version__}",help="処理はソフトウェアの版を表示します。")
+    cmds=p.add_subparsers(dest="command",title="操作",metavar="操作名",required=True)
+    def cmd(name,desc,output=True):
+        a=cmds.add_parser(name,description=desc,help=desc)
+        if output is not None:
+            a.add_argument("-o","--out",metavar="PATH",type=Path,required=output,help="担当者は既存のファイルと異なる保存先を指定してください。")
+        return a
+
+    def file(a,key,text):
+        a.add_argument(key,type=Path,metavar=key.upper(),help=text)
+    def model(a):
+        file(a,"model","担当者は .blend、.glb、.gltf、.fbx、.vrm のいずれかのファイルを指定します。")
+    def motion(a):
+        file(a,"motion","担当者は生成または修正した動作の JSON を指定します。")
+    def blender(a,log=True):
+        a.add_argument("--blender",help="担当者は必要に応じて Blender の実行ファイルを指定します。")
+        if log:
+            a.add_argument("--log",type=Path,help="処理は Blender の出力を新しいログに保存します。")
+    def mapping(a):
+        a.add_argument("--map",dest="mapping",type=Path,help="担当者は骨や制御先を指定する対応表の JSON を指定します。")
+        a.add_argument("--armature",help="担当者は複数の骨格から対象の名前を選択します。")
+    def music(a):
+        a.add_argument("--bpm",type=float,help="担当者は 1 分間の拍数を指定します。")
+        a.add_argument("--beats",type=int,help="担当者は手動入力の場合に全体の拍数を指定します。")
+        a.add_argument("--audio",type=Path,help="担当者は使用できるローカル音源を指定します。")
+        a.add_argument("--offset",type=float,help="担当者は最初の拍の秒数を指定します。")
+        a.add_argument("--meter",type=int,default=4,help="担当者は 1 小節の拍数を指定します。初期値は 4 です。")
+    def planning(a):
+        a.add_argument("--intent",type=Path,help="担当者は区間別の足運びや独自の身振りを含む演出の JSON を指定します。")
+        a.add_argument("--style",choices=tuple(STYLES),default=None,help="担当者は既定の様式を選択します。演出の区間指定を優先します。")
+        a.add_argument("--variation",type=int,default=0,help="計画器はこの整数に従って主な手や高さの組を変更します。")
+    def generation(a):
+        a.add_argument("--fps",type=int,default=30,help="担当者は毎秒のフレーム数を 12 から 120 で指定します。")
+        a.add_argument("--support",choices=["early","late","none"],default="early",help="処理は腰を支持脚に寄せる時刻を変えます。")
+        a.add_argument("--curve",choices=["phrase","linear","smooth"],default="phrase",help="処理は手の着点の間の軌道を変えます。")
+        a.add_argument("--pace",choices=list(PACING),default="adaptive",help="担当者は腰と手の加減速の方式を選びます。")
+        for k,title in [("face_space","腕長に対する顔と手の間隔"),("extra_hem","脚長に対する裾の余裕")]:
+            a.add_argument("--"+k.replace("_","-"),type=float,default=0.,help=f"担当者は{title}を指定します。")
+        for k,title in [("bounded","腕の制約計算"),("reach","腰の高さの補正"),("cloth","衣装の骨の動作"),("avoid","手の経路の補正")]:
+            a.add_argument("--no-"+k,dest=k,action="store_false",help=f"処理は比較のため{title}を省きます。")
+    def dimensions(a):
+        a.add_argument("--width",type=int,default=720,help="担当者は横の画素数を偶数で指定します。")
+        a.add_argument("--height",type=int,default=900,help="担当者は縦の画素数を偶数で指定します。")
+    def frames(a,one=True):
+        a.add_argument("--frames",help="担当者は開始、終了を含む範囲を 12:36 と指定します。"+("" if one else "処理は 1,4,7 や 1:25:2 も受け付けます。"))
+    def studio(a):
+        a.add_argument("--studio",action=argparse.BooleanOptionalAction,default=None,help="処理は照明と背景を追加します。初期設定では .blend の撮影環境を保ちます。")
+    def speed(a):
+        a.add_argument("--speed",type=float,default=1.,help="担当者は再生倍率を 0.125 から 2 で指定します。")
+        a.add_argument("--crf",type=int,default=17,help="処理は動画の圧縮品質を設定します。値が小さいほど容量が増えます。")
+    def rendering(a):
+        a.add_argument("--samples",type=int,default=8,help="担当者は描画時の試料数を指定します。")
+        a.add_argument("--engine",choices=["eevee","cycles","workbench","source"],default="eevee",help="担当者は Blender の描画方法を選びます。")
+        studio(a)
+        dimensions(a)
+    def camera(a):
+        a.add_argument("--camera",choices=["front","three","side","back","mv","source"],help="処理は .blend の撮影カメラを設定します。mv は拍に沿って画角を変えます。")
+    def stride(a,default):
+        a.add_argument("--stride",type=int,default=default,help=f"処理は指定フレーム間隔で変形を検算します。初期値は {default} です。")
+
+    a=cmd("run","処理はモデルと拍情報から新しい作業用ディレクトリに動作、評価、プレビューを保存します。")
+    model(a)
+    a.add_argument("--score",type=Path,help="担当者は作成済みの拍時刻表を指定できます。")
+    a.add_argument("--preview",choices=["none","sheet","video","diagram"],default="sheet",help="担当者は作成する映像の種類を選びます。")
+    a.add_argument("--export",choices=["blend","glb","fbx","none"],default="blend",help="担当者は書き出し形式を選びます。")
+    a.add_argument("--audit",type=Path,help="担当者は衣装の検査用設定の JSON を指定できます。")
+    a.add_argument("--auto-refine",action=argparse.BooleanOptionalAction,default=True,
+                   help="処理は問題を部分修正し、前後を比較して採否と両案を保存します。意図した顔の近くの手は --no-auto-refine で維持できます。")
+    blender(a,False)
+    for op in [mapping,music,planning,generation,rendering,camera]:
+        op(a)
+    a=cmd("inspect-rig","解析器は対象モデルの骨、制約、各部の対応を測定します。")
+    model(a); mapping(a); blender(a)
+    a=cmd("analyze-music","解析器はローカル音源または BPM と拍数から拍時刻表を作ります。")
+    music(a)
+    a=cmd("analyze-reference","解析器はローカルの実演映像から、指定区間の関節の速度や信頼指標を集計します。")
+    file(a,"video","担当者は利用できる動画ファイルを指定します。")
+    for k,n in [("start","開始"),("end","終了")]:
+        a.add_argument("--"+k,required=True,type=float,help=f"担当者は{n}時刻を秒で入力します。")
+    for k,name in [("detector","人物検出"),("pose","姿勢推定")]:
+        a.add_argument("--"+k,required=True,type=Path,help=f"担当者は{name}用の ONNX ファイルを指定します。")
+    a.add_argument("--target",required=True,type=float,nargs=2,metavar=("X","Y"),help="担当者は最初の胴の中心を画面左上からの比率で指定します。")
+    a.add_argument("--sample-fps",type=int,default=24,help="処理は毎秒の分析対象枚数をこの値に近づけます。")
+    a=cmd("plan-choreography","計画器は拍時刻表と演出から区間、手の着点、足運び、表情を組み立てます。")
+    file(a,"score","担当者は拍時刻表の JSON を指定します。")
+    planning(a)
+    a=cmd("generate-motion","生成器は計画と対象リグの計測値から全身の動作を生成します。")
+    file(a,"plan","担当者は振り付け計画の JSON を指定します。")
+    file(a,"rig","担当者はリグの解析結果を指定します。")
+    generation(a)
+    a=cmd("retarget","生成器は同じ計画を別のリグに合わせて計算し、部分修正を再適用します。")
+    motion(a);file(a,"rig","担当者は移し替え先のリグの解析結果を指定します。")
+    for name,description in [("apply-motion","処理は元のリグを動かし、別のファイルに編集可能なシーンを保存します。"),
+                             ("export","処理は動作をモデルに適用し、.blend、.glb または .fbx で書き出します。"),
+                             ("verify-model","処理は Blender で動作を適用し、実測値と目標値を比較します。"),
+                             ("audit-mesh","処理は指定した物体同士の面の交差と靴底の高さを測定します。")]:
+        a=cmd(name,description)
+        motion(a);model(a);blender(a)
+        if name=="audit-mesh":
+            a.add_argument("--config",type=Path,required=True,help="担当者は照合するメッシュと靴の物体名を JSON で指定します。")
+            frames(a,False)
+        else:
+            stride(a,1 if name=="verify-model" else 8)
+        if name in ("apply-motion","export"):
+            camera(a);studio(a);dimensions(a)
+            a.add_argument("--result",type=Path,help="処理は変形の検算結果も JSON に保存します。")
+    a=cmd("evaluate","評価処理は接地、姿勢、急な変化、拍、主題、手の保持と実演との違いを調べます。")
+    motion(a)
+    a.add_argument("--thresholds",type=Path,help="担当者はしきい値を変更する JSON を指定します。")
+    a.add_argument("--loop",action="store_true",help="処理は最後と最初のフレームの位置を比較します。")
+    a.add_argument("--audit",type=Path,help="担当者は同じ動作に対する audit-mesh の結果を指定します。")
+    a=cmd("diagnose","処理は評価結果から該当区間と修正案を絞り込みます。",False)
+    file(a,"report","担当者は評価結果の JSON を指定します。")
+    a.add_argument("--code",help="担当者は問題の種類を指定します。")
+    a.add_argument("--level",choices=["review","error"],help="担当者は確認の要否を指定します。")
+    a.add_argument("--limit",type=int,default=6,help="担当者は表示する件数の上限を指定します。")
+    frames(a)
+    a=cmd("refine","修正処理は選択した区間に補正を加え、新しい動作を保存します。")
+    motion(a);frames(a)
+    a.add_argument("--fix",choices=FIXES,default="auto",help="担当者は修正の種類を選びます。")
+    a.add_argument("--report",type=Path,help="担当者は自動修正の根拠とする評価の JSON を指定します。")
+    a.add_argument("--fade",type=int,help="担当者は補正を徐々に変えるフレーム数を指定します。")
+    a.add_argument("--margin",type=float,default=.058,help="担当者は衣装の追加の余裕を脚長に対する比率で設定します。")
+    a.add_argument("--joint",help="担当者は編集対象の骨の名前か役割を指定します。")
+    a.add_argument("--degrees",type=float,nargs=3,metavar=("X","Y","Z"),help="担当者は局所回転に加える角度を度で指定します。")
+    a=cmd("compare","比較処理は動作または評価結果の測定値と条件の差を調べます。",False)
+    file(a,"before","担当者は変更前の動作か評価を指定します。")
+    file(a,"after","担当者は変更後の動作か評価を指定します。")
+    a=cmd("check-camera","処理は撮影計画を使って、手足の見切れと顔への重なりを検査します。",False)
+    motion(a);dimensions(a)
+    a=cmd("render-preview","処理は動作の図またはモデルを、静止画の一覧か無音の動画で保存します。")
+    motion(a);blender(a);rendering(a);frames(a,False);speed(a)
+    a.add_argument("--model",type=Path,help="担当者がモデルを省くと、処理は関節や接地の確認図を描きます。")
+    a.add_argument("--views",default="front",help="担当者は front、side、three、back、mv、source から視点を選び、コンマで区切ります。")
+    a.add_argument("--problems",type=Path,help="処理は評価結果から確認すべき画像を抜き出します。")
+    a.add_argument("--cache",type=Path,help="担当者は同じ条件の再実行で画像を再利用するために保存場所を指定します。")
+    a.add_argument("--count",type=int,default=12,help="担当者は一覧画像に含める時刻数を指定します。")
+    a.add_argument("--cols",type=int,default=4,help="担当者は一覧画像の列数を指定します。")
+    a.add_argument("--trail",type=float,default=.35,help="確認図は直前の指定秒数の軌跡を表示します。")
+    a.add_argument("--framing",type=Path,help="担当者は固定カメラの画角と中心を JSON で指定します。")
+    a=cmd("compare-preview","処理は長さと速度をそろえた 2 本から 4 本の動画を横に並べます。")
+    a.add_argument("videos",type=Path,nargs="+",help="担当者はローカルの動画を表示順に指定します。")
+    a.add_argument("--label",action="append",help="担当者は各列にこの引数を一度ずつ指定します。")
+    speed(a)
+    a=cmd("schema","処理は指定された JSON の仕様を返します。",False)
+    a.add_argument("kind",choices=KINDS,help="担当者は出力する仕様の名前を指定します。")
+    a=cmd("validate","処理は JSON の形式と処理ごとの条件を検査します。",None)
+    file(a,"path","担当者は検査する JSON を指定します。")
+    a.add_argument("--kind",choices=KINDS,help="担当者は形式名のない入力について検査する仕様を指定します。")
+    return p
+
+def _object(path,kind=None):
+    if path is None:
+        return None
+    data=read(path)
+    if not isinstance(data,dict):
+        raise ValueError(f"担当者は {path} に JSON オブジェクトを保存してください。")
+    if kind:
+        validate(data,kind,deep=False)
+    return data
+
+
+def _score(a):
+    from .music import make_score,analyze_music
+    if getattr(a,"score",None):
+        if any(x is not None for x in (a.beats,a.audio,a.bpm,a.offset)):
+            raise ValueError("担当者は既存の拍時刻表を使うとき、音源やテンポの指定を省いてください。")
+        return _object(a.score,"score")
+    if a.audio:
+        if a.beats is not None:
+            raise ValueError("担当者は音源から拍を抽出する場合に --beats を省いてください。")
+        return analyze_music(a.audio,bpm=a.bpm,offset=a.offset,meter=a.meter)
+    if a.bpm is None or a.beats is None:
+        raise ValueError("担当者は音源がある場合に --audio を指定し、拍を手動で作る場合に --bpm と --beats を指定してください。")
+    return make_score(a.bpm,a.beats,offset=a.offset if a.offset is not None else 0.,meter=a.meter)
+
+
+def _plan(a,score):
+    from .plan import plan_choreography
+    intent=_object(a.intent,"intent") or {}
+    if a.style:
+        intent["style"]=a.style
+    return plan_choreography(score,intent,variation=a.variation)
+
+
+def _generate(a,plan,rig):
+    from .motion import generate_motion
+    return generate_motion(plan,rig,**{k:getattr(a,k) for k in
+        ("fps","support","curve","pace","bounded","reach","cloth","avoid","face_space","extra_hem")})
+
+
+def _save(a,result,brief=None):
+    if getattr(a,"out",None):
+        write(a.out,result,pretty=result.get("schema")!="astra.motion/1")
+        return dict(out=str(a.out),**(brief or {}))
+    return result
+
+
+def _inspect(a):
+    from .rig import inspect_rig
+    return inspect_rig(a.model,mapping=_object(a.mapping,"override"),armature=a.armature,blender=a.blender,log=getattr(a,'log',None))
+
+
+def _rig_info(r):
+    return dict(ready=r['ready'],bones=len(r['bones']),mapped=len(r['roles']),
+                height=r['height'],armature=r["armature"],issues=r["issues"][:6])
+
+
+def _m_info(m):
+    return dict(frames=m['frames'],fps=m['fps'],seconds=round(m['frames']/m['fps'],5),plan_id=m["plan_id"],
+                changes=len(m.get("changes",[])))
+
+
+def _scene_info(result):
+    v=result.get('verification',{})
+    return dict(out=result["output"],blender=result["blender"],frames=result["frames"],
+                max_error=v.get("max_error"),channels=result.get("channels",0))
+
+
+def _one_run(a):
+    from .production import apply_motion,audit_mesh,render_preview
+    from .camera import check_camera
+    from .quality import evaluate
+    root=a.out.absolute()
+    if root.exists() or root.is_symlink():
+        raise FileExistsError(f"作業場所 {root} は既に存在します。担当者は新規の出力先を指定するか、保存済みの中間ファイルから各コマンドを実行してください。")
+    score=_score(a)
+    plan=_plan(a,score)
+    config=_object(a.audit,"mesh_audit")
+    if a.camera=="source" and a.model.suffix.lower()!=".blend":
+        raise ValueError("担当者は撮影用のカメラを含む .blend に対して source を指定してください。")
+    rig=_inspect(a)
+    root.mkdir(parents=True)
+    result=dict(out=str(root),files={})
+    def save(kind,data):
+        dest=root/(kind+".json")
+        write(dest,data,pretty=data.get("schema")!="astra.motion/1")
+        result["files"][kind]=dest.name
+        return dest
+    save("rig",rig)
+    if not rig["ready"]:
+        return dict(**result,**_rig_info(rig))
+    save("score",score)
+    save("plan",plan)
+    m=_generate(a,plan,rig)
+    def measure(motion):
+        return audit_mesh(a.model,motion,config,blender=a.blender)
+    audit=measure(m) if config else None
+    report=evaluate(m,audit=audit)
+    if a.auto_refine:
+        from .review import candidate
+        trial=candidate(m,report,measure if config else None)
+        if trial:
+            next_m,next_report,next_audit,comparison=trial
+            result["refinement"]=dict(accepted=comparison["accepted"],before=report["summary"],reasons=comparison["reasons"])
+            save("comparison",comparison)
+            if comparison["accepted"]:
+                other,other_report,other_audit,prefix=m,report,audit,"before"
+                m,report,audit=next_m,next_report,next_audit
+            else:
+                other,other_report,other_audit,prefix=next_m,next_report,next_audit,"rejected"
+            save(prefix+".motion",other)
+            save(prefix+".report",other_report)
+            if other_audit:
+                save(prefix+".audit",other_audit)
+    path=save("motion",m)
+    result.update(_m_info(m))
+    if audit:
+        save("audit",audit)
+    save("report",report)
+    result["summary"]=report['summary']
+    view=a.camera or "front"
+    if view=="mv":
+        framing=check_camera(m,a.width,a.height)
+        save("camera",framing)
+        result["camera_reviews"]=len(framing["issues"])
+    scene=a.model.suffix.lower()!=".blend" if a.studio is None else a.studio
+    if a.export!="none":
+        opts=dict(studio=scene,camera=view,width=a.width,height=a.height) if a.export=="blend" else {}
+        dest=root/("dance."+a.export)
+        application=apply_motion(a.model,path,dest,blender=a.blender,**opts)
+        save("verification",application)
+        result["files"]["animation"]=dest.name
+    if a.preview!="none":
+        dest=root/("preview.png" if a.preview=="sheet" else "preview.mp4")
+        opts={} if a.preview=="diagram" else dict(model=a.model,views=[view],engine=a.engine,studio=scene,
+                                                  samples=a.samples,cache=root/"images")
+        render_preview(path,dest,width=a.width,height=a.height,blender=a.blender,**opts)
+        result["files"]["preview"]=dest.name
+    return result
+
+
+def dispatch(a):
+    from . import production,quality
+    c=a.command
+    if c=="run":
+        return _one_run(a)
+    if getattr(a,"out",None):
+        available(a.out)
+    if getattr(a,"log",None) and a.out and a.log.resolve()==a.out.resolve():
+        raise ValueError("担当者はログと出力に異なる保存先を指定してください。")
+    if c=="schema":
+        return _save(a,schema(a.kind))
+    if c=="validate":
+        return dict(valid=True,kind=validate(read(a.path),a.kind))
+    if c=="inspect-rig":
+        r=_inspect(a)
+        return _save(a,r,_rig_info(r))
+    if c=="analyze-music":
+        s=_score(a)
+        return _save(a,s,dict(beats=len(s["times"])-1,sections=len(s['sections']),analysis=s.get('analysis')))
+    if c=="analyze-reference":
+        from .reference import load_estimator,analyze
+        path=a.video.resolve(strict=True)
+        if path.suffix.lower() not in (".mp4",".mkv",".mov",".webm",".avi",".m4v"):
+            raise ValueError("担当者はローカル動画の形式を mp4、mkv、mov、webm、avi、m4v から選択してください。")
+        est=load_estimator(a.detector,a.pose)
+        result=analyze(path,a.start,a.end,a.target,est,sample_fps=a.sample_fps)
+        return _save(a,result,dict(samples=result["samples"],fps=result["fps"],camera=result["camera"],limits=result["limits"]))
+    if c=="plan-choreography":
+        p=_plan(a,_object(a.score,"score"))
+        return _save(a,p,dict(phrases=len(p['phrases']),hands=len(p['hands']),shots=len(p.get("shots",[]))))
+    if c=="generate-motion":
+        m=_generate(a,_object(a.plan,"plan"),_object(a.rig,"rig"))
+        return _save(a,m,_m_info(m))
+    if c=="compare-preview":
+        from .video import combine_videos
+        return combine_videos(a.videos,a.out,labels=a.label,speed=a.speed,crf=a.crf)
+    if c=="diagnose":
+        r=_object(a.report,"report")
+        out=quality.diagnose(r,code=a.code,level=a.level,frames=_range(a.frames,r["frames"],single=True),limit=a.limit)
+        return _save(a,out,dict(total=out['total'],remaining=out['remaining']))
+    if c=="compare":
+        result=quality.compare(_object(a.before),_object(a.after))
+        return _save(a,result,{k:v for k,v in result.items() if k not in ("schema","change")})
+    m=_object(a.motion,"motion")
+    if c=="check-camera":
+        from .camera import check_camera
+        result=check_camera(m,a.width,a.height)
+        return _save(a,result,dict(shots=len(result["shots"]),issues=len(result["issues"])))
+    if c=="evaluate":
+        r=quality.evaluate(m,thresholds=_object(a.thresholds),loop=a.loop,audit=_object(a.audit))
+        return _save(a,r,dict(**r['summary'],motion_id=r['motion_id']))
+    if c=="retarget":
+        from .motion import retarget
+        out=retarget(m,_object(a.rig,"rig"))
+        return _save(a,out,_m_info(out))
+    if c=="refine":
+        from .refine import refine
+        if a.report and a.fix!="auto":
+            raise ValueError("担当者は --report を --fix auto と一緒に指定してください。")
+        out=refine(m,fix=a.fix,report=_object(a.report,"report"),frames=_range(a.frames,m["frames"],single=True),
+                   fade=a.fade,joint=a.joint,degrees=a.degrees,margin=a.margin)
+        ops=out.get("changes",[])[len(m.get("changes",[])):]
+        return _save(a,out,dict(**_m_info(out),applied=ops[:4],new_changes=len(ops)))
+    opts=dict(blender=a.blender,log=a.log)
+    if c in ("apply-motion","export"):
+        if a.result:
+            available(a.result)
+            if a.result.resolve() in [p.resolve() for p in (a.log,a.out) if p is not None]:
+                raise ValueError("担当者は動作ファイルとログから独立した検算結果の保存先を指定してください。")
+        stage=a.studio if a.studio is not None else (a.out.suffix.lower()=='.blend' and a.model.suffix.lower()!='.blend')
+        camera=a.camera or ("front" if stage else None)
+        result=production.apply_motion(a.model,a.motion,a.out,stride=a.stride,studio=stage,camera=camera,
+                                        width=a.width,height=a.height,**opts)
+        if a.result:
+            write(a.result,result)
+        return _scene_info(result)
+    if c=="verify-model":
+        result=production.verify_model(a.model,a.motion,stride=a.stride,**opts)
+        return _save(a,result,dict(max_error=result["verification"]["max_error"]))
+    frames=_range(a.frames,m["frames"])
+    if c=="audit-mesh":
+        result=production.audit_mesh(a.model,a.motion,_object(a.config,"mesh_audit"),frames=frames,**opts)
+        mesh=result["mesh"]
+        return _save(a,result,dict(samples=mesh["samples"],intersections=[dict(pair=x["pair"],count=len(x["frames"])) for x in mesh["intersections"]],soles=mesh["soles"]))
+    if c=="render-preview":
+        if a.problems:
+            if frames or a.out.suffix.lower()!=".png":
+                raise ValueError("担当者は --problems を使うときに --frames を省き、出力に PNG を指定してください。")
+            frames=production.focus_frames(m,_object(a.problems,"report"),limit=a.count)
+        result=production.render_preview(a.motion,a.out,model=a.model,frames=frames,views=a.views,
+                width=a.width,height=a.height,engine=a.engine,samples=a.samples,studio=a.studio,
+                speed=a.speed,trail=a.trail,cache=a.cache,crf=a.crf,framing=_object(a.framing),
+                sheet_cols=a.cols,selection=a.count,**opts)
+        return result
+    raise ValueError("担当者は --help を参照して実行する処理を選択してください。")
+
+
+def main(argv=None):
+    for output in (sys.stdout,sys.stderr):
+        if hasattr(output,"reconfigure"):
+            output.reconfigure(encoding="utf-8",errors="replace")
+    args=None
+    try:
+        args=_parser().parse_args(argv)
+        for val in vars(args).values():
+            if isinstance(val,float) and not math.isfinite(val):
+                raise ValueError("担当者は数値の指定に有限の値を使ってください。")
+        result=dispatch(args)
+        ok=result.get("ready",True)
+        print(encode(dict(ok=ok,command=args.command,**result)))
+        return 0 if ok else 3
+    except (ValueError,RuntimeError,TypeError,LookupError,OverflowError,ImportError,OSError,ArithmeticError) as exc:
+        if isinstance(exc,FileExistsError):
+            code="exists"
+            message=f"処理は既存の出力先を使えません。担当者は新しい保存先を指定してください。詳細は {exc} です。"
+        elif isinstance(exc,OSError):
+            code="io"
+            message=f"処理がファイルを利用できません。担当者は場所、空き容量、アクセス権を確認してください。詳細は {exc} です。"
+        elif isinstance(exc,(ValueError,RuntimeError)):
+            code="request" if isinstance(exc,ValueError) else "execution"
+            message=str(exc)
+        else:
+            code="format"
+            message=f"ツールは入力を処理できません。担当者は JSON の項目、数値や依存関係を確認してください。詳細は {exc} です。"
+        print(encode(dict(ok=False,command=getattr(args,"command",None),error=code,message=message)),file=sys.stderr)
+        return 2

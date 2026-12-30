@@ -1,0 +1,4 @@
+interface:
+  display_name: "Astra Dance"
+  short_description: "エージェントは人型モデルの振り付けを設計し、Blender で検査と修正を行います。"
+  default_prompt: "$astra-dance を使って、指定したリグ付きモデルに合わせた独自の振り付けと、確認用動画と編集可能なシーンを作成してください。"

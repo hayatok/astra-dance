@@ -1,0 +1,1514 @@
+{
+  "interval_seconds": [
+    48,
+    64
+  ],
+  "sample_fps": 8,
+  "manual_fps": 2,
+  "crop_ratios": [
+    0.58,
+    0.68,
+    0.78
+  ],
+  "lower_edge_margins": [
+    0.02,
+    0.04,
+    0.06
+  ],
+  "versions": {
+    "av": "19.1.0",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "rtmlib": "0.0.16",
+    "onnxruntime": "1.32.0"
+  },
+  "opencv": "5.1.0",
+  "weights_sha256": {
+    "det.onnx": "ceb11c07298f95c50d7c5abeb906d03340c85f23aa79e3e66966e7fb6c307250",
+    "pose.onnx": "26f3a19e61304a600dfb82d1001d41d24343b89fc70a33ffc84657e0b0bf2ecf"
+  },
+  "synthetic_control": {
+    "truth": {
+      "samples": 12,
+      "eligible": 12,
+      "coverage": 1.0,
+      "center_p50_width_s": 0.00494,
+      "center_p90_width_s": 0.00494,
+      "abs_log_scale_p90_s": 0.01489,
+      "abs_roll_p90_deg_s": 1.5
+    },
+    "260x170": {
+      "background": {
+        "samples": 12,
+        "eligible": 12,
+        "coverage": 1.0,
+        "center_p50_width_s": 0.00489,
+        "center_p90_width_s": 0.0049,
+        "abs_log_scale_p90_s": 0.01494,
+        "abs_roll_p90_deg_s": 1.5005
+      },
+      "after": {
+        "samples": 12,
+        "eligible": 12,
+        "coverage": 1.0,
+        "center_p50_width_s": 0.0049,
+        "center_p90_width_s": 0.00491,
+        "abs_log_scale_p90_s": 0.01496,
+        "abs_roll_p90_deg_s": 1.50003
+      },
+      "including_people": {
+        "samples": 12,
+        "eligible": 12,
+        "coverage": 1.0,
+        "center_p50_width_s": 0.01245,
+        "center_p90_width_s": 0.01247,
+        "abs_log_scale_p90_s": 0.00041,
+        "abs_roll_p90_deg_s": 0.01641
+      }
+    },
+    "448x280": {
+      "background": {
+        "samples": 12,
+        "eligible": 12,
+        "coverage": 1.0,
+        "center_p50_width_s": 0.00489,
+        "center_p90_width_s": 0.0049,
+        "abs_log_scale_p90_s": 0.01497,
+        "abs_roll_p90_deg_s": 1.50069
+      },
+      "after": {
+        "samples": 0,
+        "eligible": 12,
+        "coverage": 0.0,
+        "center_p50_width_s": null,
+        "center_p90_width_s": null,
+        "abs_log_scale_p90_s": null,
+        "abs_roll_p90_deg_s": null
+      },
+      "including_people": {
+        "samples": 12,
+        "eligible": 12,
+        "coverage": 1.0,
+        "center_p50_width_s": 0.0125,
+        "center_p90_width_s": 0.0125,
+        "abs_log_scale_p90_s": 1e-05,
+        "abs_roll_p90_deg_s": 0.00094
+      }
+    }
+  },
+  "videos": [
+    {
+      "artist": "BLACKPINK",
+      "kind": "dance",
+      "id": "32si5cfrCNc",
+      "offset": 48,
+      "input_sha256": "03985f211443631b8b16181687f6b092672f34ab1bea5ac49826da662644d8d9",
+      "fps": 23.97602,
+      "source_frames": 384,
+      "samples": 128,
+      "manual": {
+        "F": 21,
+        "M": 11,
+        "U": 0,
+        "X": 0
+      },
+      "nose_core_at_manual_ticks": {
+        "F": 20,
+        "M": 3,
+        "U": 0,
+        "X": 0
+      },
+      "edge_test": {
+        "active_height_fraction": 1.0,
+        "both_ankles_above_margin": {
+          "F": [
+            20,
+            20,
+            18
+          ],
+          "M": [
+            0,
+            0,
+            0
+          ],
+          "U": [
+            0,
+            0,
+            0
+          ],
+          "X": [
+            0,
+            0,
+            0
+          ]
+        },
+        "primary_differs_from_central_when_valid": {
+          "F": 5,
+          "M": 2,
+          "U": 0,
+          "X": 0
+        }
+      },
+      "detected": 128,
+      "people_p50": 4.0,
+      "primary_is_center": 97,
+      "pose": {
+        "nose": 128,
+        "both_wrists": 122,
+        "both_ankles": 98,
+        "nose_shoulders_wrists": 122,
+        "nose_core": 94,
+        "face_samples": 128,
+        "eye_distance_p50_width": 0.01506
+      },
+      "strict": {
+        "nose": 127,
+        "both_wrists": 97,
+        "both_ankles": 96,
+        "nose_shoulders_wrists": 97,
+        "nose_core": 73,
+        "face_samples": 127,
+        "eye_distance_p50_width": 0.01506
+      },
+      "central": {
+        "nose": 128,
+        "both_wrists": 122,
+        "both_ankles": 96,
+        "nose_shoulders_wrists": 122,
+        "nose_core": 91,
+        "face_samples": 128,
+        "eye_distance_p50_width": 0.01498
+      },
+      "change_candidates": 0,
+      "background": {
+        "samples": 0,
+        "eligible": 127,
+        "coverage": 0.0,
+        "center_p50_width_s": null,
+        "center_p90_width_s": null,
+        "abs_log_scale_p90_s": null,
+        "abs_roll_p90_deg_s": null
+      },
+      "after": {
+        "samples": 0,
+        "eligible": 127,
+        "coverage": 0.0,
+        "center_p50_width_s": null,
+        "center_p90_width_s": null,
+        "abs_log_scale_p90_s": null,
+        "abs_roll_p90_deg_s": null
+      },
+      "including_people": {
+        "samples": 8,
+        "eligible": 127,
+        "coverage": 0.063,
+        "center_p50_width_s": 0.03063,
+        "center_p90_width_s": 0.06527,
+        "abs_log_scale_p90_s": 0.12944,
+        "abs_roll_p90_deg_s": 1.63984
+      },
+      "crop_samples": 94,
+      "crop": {
+        "16:9": {
+          "raised": 20,
+          "center_shift_p90_width_068": 0.03656,
+          "hip": {
+            "joints_out": [
+              0,
+              2,
+              6
+            ],
+            "wrists_out": [
+              0,
+              2,
+              6
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 2,
+            "fit_ratio_p10": 0.84513
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              2,
+              6
+            ],
+            "wrists_out": [
+              0,
+              2,
+              6
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 2,
+            "fit_ratio_p10": 0.84513
+          }
+        },
+        "4:5": {
+          "raised": 20,
+          "center_shift_p90_width_068": 0.08125,
+          "hip": {
+            "joints_out": [
+              0,
+              2,
+              6
+            ],
+            "wrists_out": [
+              0,
+              2,
+              6
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 2,
+            "fit_ratio_p10": 0.8146
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              2,
+              6
+            ],
+            "wrists_out": [
+              0,
+              2,
+              6
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 2,
+            "fit_ratio_p10": 0.84513
+          }
+        },
+        "9:16": {
+          "raised": 20,
+          "center_shift_p90_width_068": 0.11555,
+          "hip": {
+            "joints_out": [
+              3,
+              13,
+              23
+            ],
+            "wrists_out": [
+              2,
+              8,
+              16
+            ],
+            "wrists_x_out_068": 6,
+            "raised_wrists_out_068": 2,
+            "fit_ratio_p10": 0.6696
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              3,
+              12
+            ],
+            "wrists_out": [
+              0,
+              3,
+              7
+            ],
+            "wrists_x_out_068": 1,
+            "raised_wrists_out_068": 2,
+            "fit_ratio_p10": 0.76145
+          }
+        }
+      }
+    },
+    {
+      "artist": "BLACKPINK",
+      "kind": "mv",
+      "id": "ioNng23DkIM",
+      "offset": 48,
+      "input_sha256": "f4728bc96b70334c5a5d812344ea51fd0075826e6bbd4cc608689369543021b3",
+      "fps": 23.97602,
+      "source_frames": 384,
+      "samples": 128,
+      "manual": {
+        "F": 3,
+        "M": 11,
+        "U": 17,
+        "X": 1
+      },
+      "nose_core_at_manual_ticks": {
+        "F": 2,
+        "M": 2,
+        "U": 0,
+        "X": 0
+      },
+      "edge_test": {
+        "active_height_fraction": 0.82963,
+        "both_ankles_above_margin": {
+          "F": [
+            2,
+            2,
+            2
+          ],
+          "M": [
+            2,
+            0,
+            0
+          ],
+          "U": [
+            0,
+            0,
+            0
+          ],
+          "X": [
+            0,
+            0,
+            0
+          ]
+        },
+        "primary_differs_from_central_when_valid": {
+          "F": 1,
+          "M": 0,
+          "U": 0,
+          "X": 0
+        }
+      },
+      "detected": 123,
+      "people_p50": 2.0,
+      "primary_is_center": 94,
+      "pose": {
+        "nose": 119,
+        "both_wrists": 39,
+        "both_ankles": 33,
+        "nose_shoulders_wrists": 39,
+        "nose_core": 15,
+        "face_samples": 119,
+        "eye_distance_p50_width": 0.03798
+      },
+      "strict": {
+        "nose": 109,
+        "both_wrists": 27,
+        "both_ankles": 23,
+        "nose_shoulders_wrists": 26,
+        "nose_core": 10,
+        "face_samples": 108,
+        "eye_distance_p50_width": 0.03723
+      },
+      "central": {
+        "nose": 120,
+        "both_wrists": 48,
+        "both_ankles": 40,
+        "nose_shoulders_wrists": 48,
+        "nose_core": 21,
+        "face_samples": 120,
+        "eye_distance_p50_width": 0.03695
+      },
+      "change_candidates": 22,
+      "background": {
+        "samples": 70,
+        "eligible": 105,
+        "coverage": 0.6667,
+        "center_p50_width_s": 0.03657,
+        "center_p90_width_s": 0.14016,
+        "abs_log_scale_p90_s": 0.25702,
+        "abs_roll_p90_deg_s": 4.92093
+      },
+      "after": {
+        "samples": 68,
+        "eligible": 105,
+        "coverage": 0.6476,
+        "center_p50_width_s": 0.0434,
+        "center_p90_width_s": 0.15055,
+        "abs_log_scale_p90_s": 0.27227,
+        "abs_roll_p90_deg_s": 4.12726
+      },
+      "including_people": {
+        "samples": 62,
+        "eligible": 105,
+        "coverage": 0.5905,
+        "center_p50_width_s": 0.04314,
+        "center_p90_width_s": 0.12703,
+        "abs_log_scale_p90_s": 0.2753,
+        "abs_roll_p90_deg_s": 2.19108
+      }
+    },
+    {
+      "artist": "ITZY",
+      "kind": "dance",
+      "id": "G_Lhkhxl8BU",
+      "offset": 0,
+      "input_sha256": "25e7fba51daad09275edc66697d173b168f7cf6a67e3ff9a46ff3455968a2150",
+      "fps": 60.0,
+      "source_frames": 960,
+      "samples": 128,
+      "manual": {
+        "F": 32,
+        "M": 0,
+        "U": 0,
+        "X": 0
+      },
+      "nose_core_at_manual_ticks": {
+        "F": 32,
+        "M": 0,
+        "U": 0,
+        "X": 0
+      },
+      "edge_test": {
+        "active_height_fraction": 1.0,
+        "both_ankles_above_margin": {
+          "F": [
+            32,
+            32,
+            32
+          ],
+          "M": [
+            0,
+            0,
+            0
+          ],
+          "U": [
+            0,
+            0,
+            0
+          ],
+          "X": [
+            0,
+            0,
+            0
+          ]
+        },
+        "primary_differs_from_central_when_valid": {
+          "F": 2,
+          "M": 0,
+          "U": 0,
+          "X": 0
+        }
+      },
+      "detected": 128,
+      "people_p50": 5.0,
+      "primary_is_center": 115,
+      "pose": {
+        "nose": 128,
+        "both_wrists": 127,
+        "both_ankles": 128,
+        "nose_shoulders_wrists": 127,
+        "nose_core": 127,
+        "face_samples": 128,
+        "eye_distance_p50_width": 0.00822
+      },
+      "strict": {
+        "nose": 128,
+        "both_wrists": 112,
+        "both_ankles": 128,
+        "nose_shoulders_wrists": 112,
+        "nose_core": 112,
+        "face_samples": 128,
+        "eye_distance_p50_width": 0.00822
+      },
+      "central": {
+        "nose": 128,
+        "both_wrists": 126,
+        "both_ankles": 127,
+        "nose_shoulders_wrists": 126,
+        "nose_core": 126,
+        "face_samples": 128,
+        "eye_distance_p50_width": 0.00806
+      },
+      "change_candidates": 0,
+      "background": {
+        "samples": 127,
+        "eligible": 127,
+        "coverage": 1.0,
+        "center_p50_width_s": 1e-05,
+        "center_p90_width_s": 6e-05,
+        "abs_log_scale_p90_s": 8e-05,
+        "abs_roll_p90_deg_s": 0.00466
+      },
+      "after": {
+        "samples": 127,
+        "eligible": 127,
+        "coverage": 1.0,
+        "center_p50_width_s": 1e-05,
+        "center_p90_width_s": 6e-05,
+        "abs_log_scale_p90_s": 8e-05,
+        "abs_roll_p90_deg_s": 0.00474
+      },
+      "including_people": {
+        "samples": 127,
+        "eligible": 127,
+        "coverage": 1.0,
+        "center_p50_width_s": 0.00131,
+        "center_p90_width_s": 0.00331,
+        "abs_log_scale_p90_s": 0.00425,
+        "abs_roll_p90_deg_s": 0.27741
+      },
+      "crop_samples": 126,
+      "crop": {
+        "16:9": {
+          "raised": 28,
+          "center_shift_p90_width_068": 0.03266,
+          "hip": {
+            "joints_out": [
+              0,
+              4,
+              21
+            ],
+            "wrists_out": [
+              0,
+              4,
+              21
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 4,
+            "fit_ratio_p10": 0.71335
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              4,
+              21
+            ],
+            "wrists_out": [
+              0,
+              4,
+              21
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 4,
+            "fit_ratio_p10": 0.71335
+          }
+        },
+        "4:5": {
+          "raised": 28,
+          "center_shift_p90_width_068": 0.07258,
+          "hip": {
+            "joints_out": [
+              0,
+              4,
+              21
+            ],
+            "wrists_out": [
+              0,
+              4,
+              21
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 4,
+            "fit_ratio_p10": 0.71335
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              4,
+              21
+            ],
+            "wrists_out": [
+              0,
+              4,
+              21
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 4,
+            "fit_ratio_p10": 0.71335
+          }
+        },
+        "9:16": {
+          "raised": 28,
+          "center_shift_p90_width_068": 0.10323,
+          "hip": {
+            "joints_out": [
+              1,
+              6,
+              35
+            ],
+            "wrists_out": [
+              1,
+              5,
+              27
+            ],
+            "wrists_x_out_068": 1,
+            "raised_wrists_out_068": 4,
+            "fit_ratio_p10": 0.70138
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              4,
+              21
+            ],
+            "wrists_out": [
+              0,
+              4,
+              21
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 4,
+            "fit_ratio_p10": 0.71335
+          }
+        }
+      }
+    },
+    {
+      "artist": "ITZY",
+      "kind": "mv",
+      "id": "fE2h3lGlOsk",
+      "offset": 48,
+      "input_sha256": "f7809a97d693277cea0917f082f9e39f6966e2322a3de8aee680d4a6cdad1ac0",
+      "fps": 23.97602,
+      "source_frames": 384,
+      "samples": 128,
+      "manual": {
+        "F": 12,
+        "M": 14,
+        "U": 3,
+        "X": 3
+      },
+      "nose_core_at_manual_ticks": {
+        "F": 12,
+        "M": 7,
+        "U": 0,
+        "X": 0
+      },
+      "edge_test": {
+        "active_height_fraction": 0.76111,
+        "both_ankles_above_margin": {
+          "F": [
+            12,
+            12,
+            12
+          ],
+          "M": [
+            3,
+            1,
+            1
+          ],
+          "U": [
+            0,
+            0,
+            0
+          ],
+          "X": [
+            0,
+            0,
+            0
+          ]
+        },
+        "primary_differs_from_central_when_valid": {
+          "F": 1,
+          "M": 1,
+          "U": 0,
+          "X": 0
+        }
+      },
+      "detected": 128,
+      "people_p50": 5.0,
+      "primary_is_center": 109,
+      "pose": {
+        "nose": 128,
+        "both_wrists": 117,
+        "both_ankles": 82,
+        "nose_shoulders_wrists": 117,
+        "nose_core": 74,
+        "face_samples": 128,
+        "eye_distance_p50_width": 0.01218
+      },
+      "strict": {
+        "nose": 126,
+        "both_wrists": 75,
+        "both_ankles": 66,
+        "nose_shoulders_wrists": 74,
+        "nose_core": 41,
+        "face_samples": 126,
+        "eye_distance_p50_width": 0.01218
+      },
+      "central": {
+        "nose": 127,
+        "both_wrists": 115,
+        "both_ankles": 73,
+        "nose_shoulders_wrists": 115,
+        "nose_core": 68,
+        "face_samples": 127,
+        "eye_distance_p50_width": 0.01225
+      },
+      "change_candidates": 21,
+      "background": {
+        "samples": 51,
+        "eligible": 106,
+        "coverage": 0.4811,
+        "center_p50_width_s": 0.07424,
+        "center_p90_width_s": 0.15895,
+        "abs_log_scale_p90_s": 0.60839,
+        "abs_roll_p90_deg_s": 3.93755
+      },
+      "after": {
+        "samples": 48,
+        "eligible": 106,
+        "coverage": 0.4528,
+        "center_p50_width_s": 0.07582,
+        "center_p90_width_s": 0.14171,
+        "abs_log_scale_p90_s": 0.75136,
+        "abs_roll_p90_deg_s": 2.96972
+      },
+      "including_people": {
+        "samples": 52,
+        "eligible": 106,
+        "coverage": 0.4906,
+        "center_p50_width_s": 0.06556,
+        "center_p90_width_s": 0.1082,
+        "abs_log_scale_p90_s": 0.52309,
+        "abs_roll_p90_deg_s": 2.83107
+      }
+    },
+    {
+      "artist": "BE:FIRST",
+      "kind": "dance",
+      "id": "MIGCjK-9TDA",
+      "offset": 40,
+      "input_sha256": "37225f23ae140f8d760ae62015aac9c45b7acd1b4f0bdb81dcc58c12919f3aba",
+      "fps": 29.97003,
+      "source_frames": 480,
+      "samples": 128,
+      "manual": {
+        "F": 32,
+        "M": 0,
+        "U": 0,
+        "X": 0
+      },
+      "nose_core_at_manual_ticks": {
+        "F": 30,
+        "M": 0,
+        "U": 0,
+        "X": 0
+      },
+      "edge_test": {
+        "active_height_fraction": 1.0,
+        "both_ankles_above_margin": {
+          "F": [
+            30,
+            30,
+            30
+          ],
+          "M": [
+            0,
+            0,
+            0
+          ],
+          "U": [
+            0,
+            0,
+            0
+          ],
+          "X": [
+            0,
+            0,
+            0
+          ]
+        },
+        "primary_differs_from_central_when_valid": {
+          "F": 12,
+          "M": 0,
+          "U": 0,
+          "X": 0
+        }
+      },
+      "detected": 128,
+      "people_p50": 5.0,
+      "primary_is_center": 82,
+      "pose": {
+        "nose": 127,
+        "both_wrists": 120,
+        "both_ankles": 127,
+        "nose_shoulders_wrists": 120,
+        "nose_core": 117,
+        "face_samples": 127,
+        "eye_distance_p50_width": 0.00816
+      },
+      "strict": {
+        "nose": 121,
+        "both_wrists": 68,
+        "both_ankles": 121,
+        "nose_shoulders_wrists": 68,
+        "nose_core": 62,
+        "face_samples": 121,
+        "eye_distance_p50_width": 0.00816
+      },
+      "central": {
+        "nose": 124,
+        "both_wrists": 120,
+        "both_ankles": 126,
+        "nose_shoulders_wrists": 118,
+        "nose_core": 114,
+        "face_samples": 124,
+        "eye_distance_p50_width": 0.00762
+      },
+      "change_candidates": 0,
+      "background": {
+        "samples": 127,
+        "eligible": 127,
+        "coverage": 1.0,
+        "center_p50_width_s": 0.0001,
+        "center_p90_width_s": 0.00029,
+        "abs_log_scale_p90_s": 0.00039,
+        "abs_roll_p90_deg_s": 0.0172
+      },
+      "after": {
+        "samples": 127,
+        "eligible": 127,
+        "coverage": 1.0,
+        "center_p50_width_s": 9e-05,
+        "center_p90_width_s": 0.0003,
+        "abs_log_scale_p90_s": 0.0004,
+        "abs_roll_p90_deg_s": 0.01889
+      },
+      "including_people": {
+        "samples": 127,
+        "eligible": 127,
+        "coverage": 1.0,
+        "center_p50_width_s": 0.00106,
+        "center_p90_width_s": 0.0025,
+        "abs_log_scale_p90_s": 0.0031,
+        "abs_roll_p90_deg_s": 0.15072
+      },
+      "crop_samples": 117,
+      "crop": {
+        "16:9": {
+          "raised": 14,
+          "center_shift_p90_width_068": 0.03179,
+          "hip": {
+            "joints_out": [
+              0,
+              0,
+              6
+            ],
+            "wrists_out": [
+              0,
+              0,
+              6
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 0,
+            "fit_ratio_p10": 0.95473
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              0,
+              6
+            ],
+            "wrists_out": [
+              0,
+              0,
+              6
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 0,
+            "fit_ratio_p10": 0.95473
+          }
+        },
+        "4:5": {
+          "raised": 14,
+          "center_shift_p90_width_068": 0.07064,
+          "hip": {
+            "joints_out": [
+              0,
+              0,
+              6
+            ],
+            "wrists_out": [
+              0,
+              0,
+              6
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 0,
+            "fit_ratio_p10": 0.90957
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              0,
+              6
+            ],
+            "wrists_out": [
+              0,
+              0,
+              6
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 0,
+            "fit_ratio_p10": 0.95473
+          }
+        },
+        "9:16": {
+          "raised": 14,
+          "center_shift_p90_width_068": 0.10047,
+          "hip": {
+            "joints_out": [
+              1,
+              8,
+              21
+            ],
+            "wrists_out": [
+              1,
+              8,
+              20
+            ],
+            "wrists_x_out_068": 8,
+            "raised_wrists_out_068": 4,
+            "fit_ratio_p10": 0.70337
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              0,
+              12
+            ],
+            "wrists_out": [
+              0,
+              0,
+              12
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 0,
+            "fit_ratio_p10": 0.78233
+          }
+        }
+      }
+    },
+    {
+      "artist": "BE:FIRST",
+      "kind": "mv",
+      "id": "mL7g54hXfhI",
+      "offset": 48,
+      "input_sha256": "af4414411eef94358587d2b4c39b9a0be940a89289931e4c641c9c94be50a761",
+      "fps": 23.97602,
+      "source_frames": 384,
+      "samples": 128,
+      "manual": {
+        "F": 3,
+        "M": 18,
+        "U": 1,
+        "X": 10
+      },
+      "nose_core_at_manual_ticks": {
+        "F": 3,
+        "M": 12,
+        "U": 0,
+        "X": 3
+      },
+      "edge_test": {
+        "active_height_fraction": 1.0,
+        "both_ankles_above_margin": {
+          "F": [
+            3,
+            3,
+            3
+          ],
+          "M": [
+            6,
+            5,
+            1
+          ],
+          "U": [
+            0,
+            0,
+            0
+          ],
+          "X": [
+            3,
+            3,
+            3
+          ]
+        },
+        "primary_differs_from_central_when_valid": {
+          "F": 2,
+          "M": 2,
+          "U": 0,
+          "X": 2
+        }
+      },
+      "detected": 126,
+      "people_p50": 3.0,
+      "primary_is_center": 81,
+      "pose": {
+        "nose": 126,
+        "both_wrists": 112,
+        "both_ankles": 87,
+        "nose_shoulders_wrists": 112,
+        "nose_core": 76,
+        "face_samples": 126,
+        "eye_distance_p50_width": 0.01877
+      },
+      "strict": {
+        "nose": 125,
+        "both_wrists": 85,
+        "both_ankles": 60,
+        "nose_shoulders_wrists": 85,
+        "nose_core": 51,
+        "face_samples": 125,
+        "eye_distance_p50_width": 0.01886
+      },
+      "central": {
+        "nose": 126,
+        "both_wrists": 110,
+        "both_ankles": 83,
+        "nose_shoulders_wrists": 110,
+        "nose_core": 73,
+        "face_samples": 126,
+        "eye_distance_p50_width": 0.01711
+      },
+      "change_candidates": 6,
+      "background": {
+        "samples": 82,
+        "eligible": 121,
+        "coverage": 0.6777,
+        "center_p50_width_s": 0.00801,
+        "center_p90_width_s": 0.04574,
+        "abs_log_scale_p90_s": 0.10332,
+        "abs_roll_p90_deg_s": 1.48232
+      },
+      "after": {
+        "samples": 83,
+        "eligible": 121,
+        "coverage": 0.686,
+        "center_p50_width_s": 0.00868,
+        "center_p90_width_s": 0.04512,
+        "abs_log_scale_p90_s": 0.0987,
+        "abs_roll_p90_deg_s": 1.76324
+      },
+      "including_people": {
+        "samples": 57,
+        "eligible": 121,
+        "coverage": 0.4711,
+        "center_p50_width_s": 0.00766,
+        "center_p90_width_s": 0.0184,
+        "abs_log_scale_p90_s": 0.09107,
+        "abs_roll_p90_deg_s": 0.90322
+      }
+    },
+    {
+      "artist": "FRUITS ZIPPER",
+      "kind": "dance",
+      "id": "jVtD6Hg844w",
+      "offset": 40,
+      "input_sha256": "778906a67187b07c87bd28ca60fd7f1046e845ceb75727f9dd54163e7a34bba3",
+      "fps": 30.0,
+      "source_frames": 480,
+      "samples": 128,
+      "manual": {
+        "F": 32,
+        "M": 0,
+        "U": 0,
+        "X": 0
+      },
+      "nose_core_at_manual_ticks": {
+        "F": 30,
+        "M": 0,
+        "U": 0,
+        "X": 0
+      },
+      "edge_test": {
+        "active_height_fraction": 1.0,
+        "both_ankles_above_margin": {
+          "F": [
+            30,
+            28,
+            23
+          ],
+          "M": [
+            0,
+            0,
+            0
+          ],
+          "U": [
+            0,
+            0,
+            0
+          ],
+          "X": [
+            0,
+            0,
+            0
+          ]
+        },
+        "primary_differs_from_central_when_valid": {
+          "F": 16,
+          "M": 0,
+          "U": 0,
+          "X": 0
+        }
+      },
+      "detected": 128,
+      "people_p50": 6.0,
+      "primary_is_center": 58,
+      "pose": {
+        "nose": 128,
+        "both_wrists": 125,
+        "both_ankles": 128,
+        "nose_shoulders_wrists": 125,
+        "nose_core": 124,
+        "face_samples": 128,
+        "eye_distance_p50_width": 0.00769
+      },
+      "strict": {
+        "nose": 128,
+        "both_wrists": 118,
+        "both_ankles": 124,
+        "nose_shoulders_wrists": 118,
+        "nose_core": 117,
+        "face_samples": 128,
+        "eye_distance_p50_width": 0.00769
+      },
+      "central": {
+        "nose": 128,
+        "both_wrists": 126,
+        "both_ankles": 128,
+        "nose_shoulders_wrists": 126,
+        "nose_core": 126,
+        "face_samples": 128,
+        "eye_distance_p50_width": 0.00727
+      },
+      "change_candidates": 0,
+      "background": {
+        "samples": 127,
+        "eligible": 127,
+        "coverage": 1.0,
+        "center_p50_width_s": 6e-05,
+        "center_p90_width_s": 0.00018,
+        "abs_log_scale_p90_s": 0.00047,
+        "abs_roll_p90_deg_s": 0.01967
+      },
+      "after": {
+        "samples": 127,
+        "eligible": 127,
+        "coverage": 1.0,
+        "center_p50_width_s": 5e-05,
+        "center_p90_width_s": 0.00019,
+        "abs_log_scale_p90_s": 0.00041,
+        "abs_roll_p90_deg_s": 0.02239
+      },
+      "including_people": {
+        "samples": 127,
+        "eligible": 127,
+        "coverage": 1.0,
+        "center_p50_width_s": 0.0009,
+        "center_p90_width_s": 0.002,
+        "abs_log_scale_p90_s": 0.00392,
+        "abs_roll_p90_deg_s": 0.15845
+      },
+      "crop_samples": 124,
+      "crop": {
+        "16:9": {
+          "raised": 50,
+          "center_shift_p90_width_068": 0.03293,
+          "hip": {
+            "joints_out": [
+              0,
+              25,
+              26
+            ],
+            "wrists_out": [
+              0,
+              25,
+              26
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 25,
+            "fit_ratio_p10": 0.62664
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              25,
+              26
+            ],
+            "wrists_out": [
+              0,
+              25,
+              26
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 25,
+            "fit_ratio_p10": 0.62664
+          }
+        },
+        "4:5": {
+          "raised": 50,
+          "center_shift_p90_width_068": 0.07318,
+          "hip": {
+            "joints_out": [
+              0,
+              25,
+              26
+            ],
+            "wrists_out": [
+              0,
+              25,
+              26
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 25,
+            "fit_ratio_p10": 0.62664
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              25,
+              26
+            ],
+            "wrists_out": [
+              0,
+              25,
+              26
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 25,
+            "fit_ratio_p10": 0.62664
+          }
+        },
+        "9:16": {
+          "raised": 50,
+          "center_shift_p90_width_068": 0.10408,
+          "hip": {
+            "joints_out": [
+              2,
+              31,
+              40
+            ],
+            "wrists_out": [
+              2,
+              27,
+              35
+            ],
+            "wrists_x_out_068": 10,
+            "raised_wrists_out_068": 26,
+            "fit_ratio_p10": 0.61345
+          },
+          "extent": {
+            "joints_out": [
+              0,
+              25,
+              26
+            ],
+            "wrists_out": [
+              0,
+              25,
+              26
+            ],
+            "wrists_x_out_068": 0,
+            "raised_wrists_out_068": 25,
+            "fit_ratio_p10": 0.62664
+          }
+        }
+      }
+    },
+    {
+      "artist": "FRUITS ZIPPER",
+      "kind": "mv",
+      "id": "NQUo3vITjgY",
+      "offset": 48,
+      "input_sha256": "c4b89c0352c23e2385d417fc58aee2685791e0735f2e0193cb98c206d8374a5f",
+      "fps": 23.97602,
+      "source_frames": 384,
+      "samples": 128,
+      "manual": {
+        "F": 4,
+        "M": 7,
+        "U": 9,
+        "X": 12
+      },
+      "nose_core_at_manual_ticks": {
+        "F": 4,
+        "M": 3,
+        "U": 0,
+        "X": 0
+      },
+      "edge_test": {
+        "active_height_fraction": 1.0,
+        "both_ankles_above_margin": {
+          "F": [
+            4,
+            4,
+            4
+          ],
+          "M": [
+            3,
+            3,
+            2
+          ],
+          "U": [
+            0,
+            0,
+            0
+          ],
+          "X": [
+            0,
+            0,
+            0
+          ]
+        },
+        "primary_differs_from_central_when_valid": {
+          "F": 3,
+          "M": 1,
+          "U": 0,
+          "X": 0
+        }
+      },
+      "detected": 128,
+      "people_p50": 5.0,
+      "primary_is_center": 73,
+      "pose": {
+        "nose": 127,
+        "both_wrists": 82,
+        "both_ankles": 38,
+        "nose_shoulders_wrists": 81,
+        "nose_core": 33,
+        "face_samples": 127,
+        "eye_distance_p50_width": 0.02882
+      },
+      "strict": {
+        "nose": 113,
+        "both_wrists": 50,
+        "both_ankles": 32,
+        "nose_shoulders_wrists": 49,
+        "nose_core": 16,
+        "face_samples": 112,
+        "eye_distance_p50_width": 0.03016
+      },
+      "central": {
+        "nose": 127,
+        "both_wrists": 79,
+        "both_ankles": 42,
+        "nose_shoulders_wrists": 78,
+        "nose_core": 31,
+        "face_samples": 127,
+        "eye_distance_p50_width": 0.02493
+      },
+      "change_candidates": 11,
+      "background": {
+        "samples": 59,
+        "eligible": 116,
+        "coverage": 0.5086,
+        "center_p50_width_s": 0.00394,
+        "center_p90_width_s": 0.09447,
+        "abs_log_scale_p90_s": 0.13217,
+        "abs_roll_p90_deg_s": 12.74569
+      },
+      "after": {
+        "samples": 53,
+        "eligible": 116,
+        "coverage": 0.4569,
+        "center_p50_width_s": 0.00268,
+        "center_p90_width_s": 0.09704,
+        "abs_log_scale_p90_s": 0.1138,
+        "abs_roll_p90_deg_s": 12.70113
+      },
+      "including_people": {
+        "samples": 55,
+        "eligible": 116,
+        "coverage": 0.4741,
+        "center_p50_width_s": 0.00832,
+        "center_p90_width_s": 0.09153,
+        "abs_log_scale_p90_s": 0.07494,
+        "abs_roll_p90_deg_s": 12.25626
+      }
+    }
+  ],
+  "crop_samples": 461,
+  "crop": {
+    "16:9": {
+      "raised": 112,
+      "center_shift_p90_width_068": 0.03335,
+      "hip": {
+        "joints_out": [
+          0,
+          31,
+          59
+        ],
+        "wrists_out": [
+          0,
+          31,
+          59
+        ],
+        "wrists_x_out_068": 0,
+        "raised_wrists_out_068": 31,
+        "fit_ratio_p10": 0.72667
+      },
+      "extent": {
+        "joints_out": [
+          0,
+          31,
+          59
+        ],
+        "wrists_out": [
+          0,
+          31,
+          59
+        ],
+        "wrists_x_out_068": 0,
+        "raised_wrists_out_068": 31,
+        "fit_ratio_p10": 0.72667
+      }
+    },
+    "4:5": {
+      "raised": 112,
+      "center_shift_p90_width_068": 0.07411,
+      "hip": {
+        "joints_out": [
+          0,
+          31,
+          59
+        ],
+        "wrists_out": [
+          0,
+          31,
+          59
+        ],
+        "wrists_x_out_068": 0,
+        "raised_wrists_out_068": 31,
+        "fit_ratio_p10": 0.72667
+      },
+      "extent": {
+        "joints_out": [
+          0,
+          31,
+          59
+        ],
+        "wrists_out": [
+          0,
+          31,
+          59
+        ],
+        "wrists_x_out_068": 0,
+        "raised_wrists_out_068": 31,
+        "fit_ratio_p10": 0.72667
+      }
+    },
+    "9:16": {
+      "raised": 112,
+      "center_shift_p90_width_068": 0.1054,
+      "hip": {
+        "joints_out": [
+          7,
+          58,
+          119
+        ],
+        "wrists_out": [
+          6,
+          48,
+          98
+        ],
+        "wrists_x_out_068": 25,
+        "raised_wrists_out_068": 36,
+        "fit_ratio_p10": 0.66471
+      },
+      "extent": {
+        "joints_out": [
+          0,
+          32,
+          71
+        ],
+        "wrists_out": [
+          0,
+          32,
+          66
+        ],
+        "wrists_x_out_068": 1,
+        "raised_wrists_out_068": 31,
+        "fit_ratio_p10": 0.71601
+      }
+    }
+  }
+}

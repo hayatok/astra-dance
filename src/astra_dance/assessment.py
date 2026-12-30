@@ -122,6 +122,7 @@ def timing(m,p,L):
     departures=[]
     landings=[]
     for s in 'lr':
+        manual=np.asarray([step["beat"] for step in m["plan"].get("footprints",[]) if step["side"]==s])
         mask=np.asarray(m["contact"][s],bool)
         z=(p[s+"_foot"][:,2]-p[s+"_foot"][0,2])/L
         opposite="r" if s=="l" else "l"
@@ -139,6 +140,10 @@ def timing(m,p,L):
             anchor=round(beat[b])
             if anchor==sections[-1]["end"]:
                 anchor-=.18
+            # 離地後に接地へ戻った最初の標本に対応する手動の着地点を優先します。
+            idx=np.searchsorted(manual,beat[b-1]+1.e-7,side="right")
+            if idx<len(manual) and manual[idx]<=beat[b]+1.e-7:
+                anchor=manual[idx]
             landings.append(beat[j]-anchor)
             l=max(0,a-round(.13*fps))
             q=p[opposite+"_foot"][a,:2]

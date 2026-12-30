@@ -1,0 +1,154 @@
+{
+  "schema": "astra.score/1",
+  "meter": 4,
+  "times": [
+    0,
+    0.5555556,
+    1.1111112,
+    1.6666668,
+    2.2222224,
+    2.7485382,
+    3.274854,
+    3.8011698,
+    4.3274856,
+    4.8538014,
+    5.3801172,
+    5.906433,
+    6.4327488,
+    6.9412234,
+    7.449698,
+    7.9581726,
+    8.4666472,
+    8.9505182,
+    9.4343892,
+    9.9182602,
+    10.4021312,
+    10.8860022,
+    11.3698732,
+    11.8537442,
+    12.3376152,
+    12.8214862,
+    13.3053572,
+    13.7892282,
+    14.2730992,
+    14.7569702,
+    15.2408412,
+    15.7247122,
+    16.2085832,
+    16.6924542,
+    17.1763252,
+    17.6601962,
+    18.1440672,
+    18.6797815,
+    19.2154958,
+    19.7512101,
+    20.2869244
+  ],
+  "sections": [
+    {
+      "start": 0,
+      "end": 4,
+      "name": "glance",
+      "role": "intro",
+      "energy": 0.28
+    },
+    {
+      "start": 4,
+      "end": 12,
+      "name": "inquiry",
+      "role": "verse",
+      "energy": 0.52
+    },
+    {
+      "start": 12,
+      "end": 16,
+      "name": "gather",
+      "role": "build",
+      "energy": 0.7
+    },
+    {
+      "start": 16,
+      "end": 24,
+      "name": "reply",
+      "role": "chorus",
+      "energy": 0.85
+    },
+    {
+      "start": 24,
+      "end": 28,
+      "name": "aside",
+      "role": "break",
+      "energy": 0.47
+    },
+    {
+      "start": 28,
+      "end": 36,
+      "name": "reply_again",
+      "role": "chorus",
+      "energy": 0.93
+    },
+    {
+      "start": 36,
+      "end": 40,
+      "name": "arrival",
+      "role": "outro",
+      "energy": 0.36
+    }
+  ],
+  "accents": [
+    {
+      "beat": 12.5,
+      "kind": "vocal",
+      "strength": 0.84
+    },
+    {
+      "beat": 16,
+      "kind": "beat",
+      "strength": 0.65
+    },
+    {
+      "beat": 18,
+      "kind": "beat",
+      "strength": 0.65
+    },
+    {
+      "beat": 22,
+      "kind": "vocal",
+      "strength": 0.84
+    },
+    {
+      "beat": 24,
+      "kind": "beat",
+      "strength": 0.65
+    },
+    {
+      "beat": 27.5,
+      "kind": "beat",
+      "strength": 0.65
+    },
+    {
+      "beat": 28,
+      "kind": "vocal",
+      "strength": 0.84
+    },
+    {
+      "beat": 30,
+      "kind": "beat",
+      "strength": 0.65
+    },
+    {
+      "beat": 34,
+      "kind": "beat",
+      "strength": 0.65
+    },
+    {
+      "beat": 38,
+      "kind": "vocal",
+      "strength": 0.84
+    }
+  ],
+  "analysis": {
+    "mode": "manual",
+    "review_required": false
+  }
+}

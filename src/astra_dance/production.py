@@ -10,6 +10,7 @@ from PIL import Image
 import numpy as np
 
 from .bridge import run_blender
+from .camera import camera_track
 from .diagram import iter_diagrams
 from .expression import expression_tracks
 from .io import read,write,fresh,fingerprint,available
@@ -31,6 +32,9 @@ def _motion(m):
 
 def _apply(model,motion,*,blender=None,log=None,**job):
     m=_motion(motion)
+    view=job.get("preview") or job.get("scene") or {}
+    if view.get("camera")=="mv" or "mv" in view.get("views",[]):
+        job["camera_track"]=camera_track(m,view["width"],view["height"])
     if log:
         available(log)
     with tempfile.TemporaryDirectory(prefix="astra-motion-") as temp:
@@ -116,6 +120,7 @@ def _from_scene(model,motion,m,folder,options,blender,log):
     with Path(model).open("rb") as f:
         signature=hashlib.file_digest(f,"sha256").hexdigest()
     stamp=dict(source=signature,motion=motion_id(m),appearance=fingerprint(expression_tracks(m)),
+        camera=fingerprint(camera_track(m,options["width"],options["height"])) if "mv" in options["views"] else None,
         options={k:v for k,v in options.items() if k not in ("folder","frames","views")})
     manifest=folder/"manifest.json"
     if manifest.is_file():
@@ -193,6 +198,8 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
         studio=Path(model).suffix.lower()!=".blend"
     if model is None and (cache or studio or framing):
         raise ValueError("担当者は画像保存、撮影用の照明、画角を設定する場合に対象モデルを指定してください。")
+    if framing and ("mv" in panorama or "source" in panorama):
+        raise ValueError("担当者は mv では shots で、source では入力シーンで画角を設定してください。")
     opts=dict(frames=chosen,views=panorama,width=width,height=height,engine=engine,studio=bool(studio),samples=samples,framing=framing)
     with _image_folder(cache) as folder:
         source=(_diagrams(m,chosen,panorama,width,height,trail) if model is None else

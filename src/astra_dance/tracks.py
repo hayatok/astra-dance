@@ -297,6 +297,26 @@ def _interpolate_hand(times,states,holds,sharp,t,mode):
     return out
 
 
+# 生成器は手を見せる時間帯だけ胸と肩の回転を弱め、骨盤の移動と呼吸を残します。
+def steady(keys, beat, values, fps):
+    for key in keys:
+        strength=key.get("settle",0)
+        span=key.get('hold',0)
+        if not strength or span<=0:
+            continue
+        start=key['beat']
+        a,b=np.searchsorted(beat,[start-.65,start+span+.9])
+        if a>=b:
+            continue
+        scale=smooth((beat[a:b]-start+ .59)/.65)*smooth((start+span+.85-beat[a:b])/1.02)
+        for k in ("yaw","tilt","pitch","gaze","accent"):
+            x=values[k]
+            target=np.interp(start+.15*span,beat,x)
+            weight=strength*(.64 if k=="gaze" else .92 if k=="accent" else 1.)
+            x[a:b]+=lowpass(weight*scale*(target-x[a:b]),.047,fps)
+    return values
+
+
 def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
     keys=plan['hands']
     times=np.array([k["beat"] for k in keys],float)
@@ -343,4 +363,5 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
     pitch+=np.deg2rad(pose["pitch"])
     gaze+=np.deg2rad(pose["gaze"])
     accent+=pose["accent"]
-    return dict(hands=wrists,pitch=pitch,tilt=tilt,yaw=yaw,gaze=gaze,breath=breath,accent=accent)
+    up=dict(hands=wrists,pitch=pitch,tilt=tilt,yaw=yaw,gaze=gaze,breath=breath,accent=accent)
+    return steady(keys,beat,up,fps)

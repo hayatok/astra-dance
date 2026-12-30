@@ -1,0 +1,551 @@
+{
+  "hold": [
+    {
+      "hold": 0.33,
+      "next_beat": 17.17,
+      "settle": 0.0,
+      "held_s": 0.0,
+      "speed": 0.5306,
+      "hip_speed": 0.6641,
+      "travel": 20.3585,
+      "max_jerk": 281.871,
+      "counts": {
+        "hold": 1
+      }
+    },
+    {
+      "hold": 0.33,
+      "next_beat": 17.17,
+      "settle": 0.5,
+      "held_s": 0.0667,
+      "speed": 0.2783,
+      "hip_speed": 0.6641,
+      "travel": 20.33758,
+      "max_jerk": 227.405,
+      "counts": {
+        "hold": 1
+      }
+    },
+    {
+      "hold": 0.33,
+      "next_beat": 17.17,
+      "settle": 0.75,
+      "held_s": 0.1,
+      "speed": 0.1531,
+      "hip_speed": 0.6641,
+      "travel": 20.34009,
+      "max_jerk": 225.455,
+      "counts": {}
+    },
+    {
+      "hold": 0.33,
+      "next_beat": 17.17,
+      "settle": 0.9,
+      "held_s": 0.1333,
+      "speed": 0.1041,
+      "hip_speed": 0.6641,
+      "travel": 20.34617,
+      "max_jerk": 240.948,
+      "counts": {}
+    },
+    {
+      "hold": 0.33,
+      "next_beat": 17.17,
+      "settle": 1.0,
+      "held_s": 0.1333,
+      "speed": 0.1028,
+      "hip_speed": 0.6641,
+      "travel": 20.35209,
+      "max_jerk": 254.127,
+      "counts": {}
+    },
+    {
+      "hold": 0.49,
+      "next_beat": 17.17,
+      "settle": 0.0,
+      "held_s": 0.0,
+      "speed": 0.4398,
+      "hip_speed": 0.6293,
+      "travel": 20.35543,
+      "max_jerk": 281.618,
+      "counts": {
+        "hold": 1
+      }
+    },
+    {
+      "hold": 0.49,
+      "next_beat": 17.17,
+      "settle": 0.5,
+      "held_s": 0.1667,
+      "speed": 0.2421,
+      "hip_speed": 0.6293,
+      "travel": 20.33728,
+      "max_jerk": 229.975,
+      "counts": {}
+    },
+    {
+      "hold": 0.49,
+      "next_beat": 17.17,
+      "settle": 0.75,
+      "held_s": 0.2333,
+      "speed": 0.1516,
+      "hip_speed": 0.6293,
+      "travel": 20.34331,
+      "max_jerk": 229.822,
+      "counts": {}
+    },
+    {
+      "hold": 0.49,
+      "next_beat": 17.17,
+      "settle": 0.9,
+      "held_s": 0.2333,
+      "speed": 0.1062,
+      "hip_speed": 0.6293,
+      "travel": 20.3519,
+      "max_jerk": 246.428,
+      "counts": {}
+    },
+    {
+      "hold": 0.49,
+      "next_beat": 17.17,
+      "settle": 1.0,
+      "held_s": 0.2333,
+      "speed": 0.1026,
+      "hip_speed": 0.6293,
+      "travel": 20.35959,
+      "max_jerk": 260.608,
+      "counts": {}
+    },
+    {
+      "hold": 0.56,
+      "next_beat": 17.28,
+      "settle": 0.0,
+      "held_s": 0.0333,
+      "speed": 0.4191,
+      "hip_speed": 0.6186,
+      "travel": 20.37118,
+      "max_jerk": 281.604,
+      "counts": {
+        "hold": 1
+      }
+    },
+    {
+      "hold": 0.56,
+      "next_beat": 17.28,
+      "settle": 0.5,
+      "held_s": 0.1667,
+      "speed": 0.2171,
+      "hip_speed": 0.6186,
+      "travel": 20.35397,
+      "max_jerk": 230.732,
+      "counts": {}
+    },
+    {
+      "hold": 0.56,
+      "next_beat": 17.28,
+      "settle": 0.75,
+      "held_s": 0.2333,
+      "speed": 0.1483,
+      "hip_speed": 0.6186,
+      "travel": 20.36138,
+      "max_jerk": 231.014,
+      "counts": {}
+    },
+    {
+      "hold": 0.56,
+      "next_beat": 17.28,
+      "settle": 0.9,
+      "held_s": 0.2667,
+      "speed": 0.0815,
+      "hip_speed": 0.6186,
+      "travel": 20.37111,
+      "max_jerk": 248.184,
+      "counts": {}
+    },
+    {
+      "hold": 0.56,
+      "next_beat": 17.28,
+      "settle": 1.0,
+      "held_s": 0.2667,
+      "speed": 0.0686,
+      "hip_speed": 0.6186,
+      "travel": 20.37967,
+      "max_jerk": 262.709,
+      "counts": {}
+    },
+    {
+      "hold": 0.6,
+      "next_beat": 17.35,
+      "settle": 0.0,
+      "held_s": 0.0333,
+      "speed": 0.4216,
+      "hip_speed": 0.6186,
+      "travel": 20.38184,
+      "max_jerk": 281.61,
+      "counts": {
+        "hold": 1
+      }
+    },
+    {
+      "hold": 0.6,
+      "next_beat": 17.35,
+      "settle": 0.5,
+      "held_s": 0.2,
+      "speed": 0.2173,
+      "hip_speed": 0.6186,
+      "travel": 20.36598,
+      "max_jerk": 231.166,
+      "counts": {}
+    },
+    {
+      "hold": 0.6,
+      "next_beat": 17.35,
+      "settle": 0.75,
+      "held_s": 0.2333,
+      "speed": 0.1141,
+      "hip_speed": 0.6186,
+      "travel": 20.37446,
+      "max_jerk": 231.711,
+      "counts": {}
+    },
+    {
+      "hold": 0.6,
+      "next_beat": 17.35,
+      "settle": 0.9,
+      "held_s": 0.2667,
+      "speed": 0.0821,
+      "hip_speed": 0.6186,
+      "travel": 20.38495,
+      "max_jerk": 249.212,
+      "counts": {}
+    },
+    {
+      "hold": 0.6,
+      "next_beat": 17.35,
+      "settle": 1.0,
+      "held_s": 0.2667,
+      "speed": 0.0595,
+      "hip_speed": 0.6186,
+      "travel": 20.39408,
+      "max_jerk": 263.948,
+      "counts": {}
+    }
+  ],
+  "refine": [
+    {
+      "model": 0,
+      "case": 0,
+      "before": {
+        "face": 1
+      },
+      "attempted": true,
+      "after": {},
+      "accepted": true,
+      "travel": 1.03173,
+      "max_rate": 1.0
+    },
+    {
+      "model": 0,
+      "case": 1,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 0,
+      "case": 2,
+      "before": {
+        "face": 1
+      },
+      "attempted": true,
+      "after": {},
+      "accepted": true,
+      "travel": 0.99445,
+      "max_rate": 1.0
+    },
+    {
+      "model": 0,
+      "case": 3,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 0,
+      "case": 4,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 0,
+      "case": 5,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 0,
+      "case": 6,
+      "before": {
+        "face": 8
+      },
+      "attempted": true,
+      "after": {},
+      "accepted": true,
+      "travel": 0.9961,
+      "max_rate": 1.0
+    },
+    {
+      "model": 0,
+      "case": 7,
+      "before": {
+        "angular": 2,
+        "jerk": 1,
+        "hold": 3,
+        "face": 3
+      },
+      "attempted": true,
+      "after": {
+        "angular": 2,
+        "jerk": 1,
+        "hold": 2
+      },
+      "accepted": true,
+      "travel": 1.00324,
+      "max_rate": 1.0
+    },
+    {
+      "model": 1,
+      "case": 0,
+      "before": {
+        "face": 1
+      },
+      "attempted": true,
+      "after": {},
+      "accepted": true,
+      "travel": 1.03416,
+      "max_rate": 1.0
+    },
+    {
+      "model": 1,
+      "case": 1,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 1,
+      "case": 2,
+      "before": {
+        "face": 1
+      },
+      "attempted": true,
+      "after": {},
+      "accepted": true,
+      "travel": 0.99739,
+      "max_rate": 1.0
+    },
+    {
+      "model": 1,
+      "case": 3,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 1,
+      "case": 4,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 1,
+      "case": 5,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 1,
+      "case": 6,
+      "before": {
+        "face": 9
+      },
+      "attempted": true,
+      "after": {},
+      "accepted": true,
+      "travel": 1.00176,
+      "max_rate": 0.99929
+    },
+    {
+      "model": 1,
+      "case": 7,
+      "before": {
+        "jerk": 1,
+        "hold": 3,
+        "face": 6,
+        "angular": 1
+      },
+      "attempted": true,
+      "after": {
+        "jerk": 1,
+        "hold": 3,
+        "angular": 1
+      },
+      "accepted": true,
+      "travel": 1.00188,
+      "max_rate": 1.0
+    },
+    {
+      "model": 2,
+      "case": 0,
+      "before": {
+        "face": 1
+      },
+      "attempted": true,
+      "after": {},
+      "accepted": true,
+      "travel": 1.02933,
+      "max_rate": 1.0
+    },
+    {
+      "model": 2,
+      "case": 1,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 2,
+      "case": 2,
+      "before": {
+        "face": 1
+      },
+      "attempted": true,
+      "after": {},
+      "accepted": true,
+      "travel": 0.9867,
+      "max_rate": 1.0
+    },
+    {
+      "model": 2,
+      "case": 3,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 2,
+      "case": 4,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 2,
+      "case": 5,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 2,
+      "case": 6,
+      "before": {
+        "face": 4
+      },
+      "attempted": true,
+      "after": {
+        "face": 1
+      },
+      "accepted": true,
+      "travel": 0.99728,
+      "max_rate": 1.0
+    },
+    {
+      "model": 2,
+      "case": 7,
+      "before": {
+        "angular": 2,
+        "jerk": 1,
+        "hold": 3,
+        "face": 3
+      },
+      "attempted": true,
+      "after": {
+        "angular": 2,
+        "jerk": 1,
+        "hold": 3,
+        "face": 1
+      },
+      "accepted": true,
+      "travel": 0.99687,
+      "max_rate": 1.0
+    },
+    {
+      "model": 3,
+      "case": 0,
+      "before": {
+        "face": 1
+      },
+      "attempted": true,
+      "after": {},
+      "accepted": true,
+      "travel": 1.04419,
+      "max_rate": 1.0
+    },
+    {
+      "model": 3,
+      "case": 1,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 3,
+      "case": 2,
+      "before": {
+        "face": 1
+      },
+      "attempted": true,
+      "after": {},
+      "accepted": true,
+      "travel": 1.00032,
+      "max_rate": 1.0
+    },
+    {
+      "model": 3,
+      "case": 3,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 3,
+      "case": 4,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 3,
+      "case": 5,
+      "before": {},
+      "attempted": false
+    },
+    {
+      "model": 3,
+      "case": 6,
+      "before": {
+        "face": 3
+      },
+      "attempted": true,
+      "after": {},
+      "accepted": true,
+      "travel": 1.00034,
+      "max_rate": 1.0
+    },
+    {
+      "model": 3,
+      "case": 7,
+      "before": {
+        "hold": 3,
+        "face": 1
+      },
+      "attempted": true,
+      "after": {
+        "hold": 3
+      },
+      "accepted": true,
+      "travel": 0.99896,
+      "max_rate": 1.0
+    }
+  ]
+}

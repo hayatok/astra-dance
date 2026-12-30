@@ -8,7 +8,7 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Matrix, Vector
 
 
 def open_model(path):
@@ -452,7 +452,7 @@ def fitted(profile,view,motion,aspect):
     return center*H,along*distance*H
 
 
-def studio_camera(profile,view,motion,framing=None):
+def studio_camera(profile,view,motion,framing=None,track=None):
     s=bpy.context.scene
     basis,origin=layout(profile)
     H=profile["height"]
@@ -476,6 +476,26 @@ def studio_camera(profile,view,motion,framing=None):
     camera.location=eye
     camera.rotation_euler=Vector(center-eye).to_track_quat("-Z","Y").to_euler()
     s.camera=camera
+    if view=="mv" and track:
+        camera.data.lens=track["lens"]
+        camera.data.sensor_height=track["sensor"]
+        eyes=np.asarray(track["eye"])@basis.T+origin
+        centers=np.asarray(track["center"])@basis.T+origin
+        angles=np.array([list(Vector(d).to_track_quat("-Z","Y")) for d in centers-eyes])
+        signs=np.where(np.sum(angles[1:]*angles[:-1],axis=1)<0,-1.,1.)
+        angles[1:]*=np.cumprod(signs)[:,None]
+        camera.rotation_mode="QUATERNION"
+        action,add=channel_writer(camera,"Astra Shots")
+        add(camera,"location",eyes)
+        add(camera,"rotation_quaternion",angles)
+        bag=action.layers[0].strips[0].channelbag(action.slots[0])
+        for shot in track["shots"]:
+            first=shot["frames"][0]
+            s.timeline_markers.new("Astra   "+shot["mode"],frame=first)
+            if first>1:
+                for curve in bag.fcurves:
+                    curve.keyframe_points[first-2].interpolation="CONSTANT"
+        s.frame_set(1)
     return camera
 
 
@@ -526,7 +546,7 @@ def preview(job,motion):
     if opts.get("studio"):
         stage(profile)
     original=s.camera
-    cameras={key:studio_camera(profile,key,motion,opts.get("framing")) for key in opts["views"] if key!="source"}
+    cameras={key:studio_camera(profile,key,motion,opts.get("framing"),job.get("camera_track")) for key in opts["views"] if key!="source"}
     if "source" in opts["views"]:
         if not original:
             raise ValueError("入力モデルにカメラがありません。担当者は別の視点を選択してください。")
@@ -597,7 +617,14 @@ def production(job,rig):
                 scene.render.resolution_x=settings["width"]
                 scene.render.resolution_y=settings["height"]
                 scene.render.resolution_percentage=100
-                studio_camera(m["rig"],settings["camera"],m)
+                scene.render.pixel_aspect_x=scene.render.pixel_aspect_y=1.
+                if settings["camera"]!="source":
+                    for marker in scene.timeline_markers:
+                        marker.camera=None
+                    scene.render.use_border=False
+                    scene.render.use_sequencer=False
+                    scene.render.use_compositing=False
+                studio_camera(m["rig"],settings["camera"],m,track=job.get("camera_track"))
             bpy.ops.file.make_paths_absolute()
             bpy.context.scene.render.filepath="//preview/"
             bpy.ops.wm.save_as_mainfile(filepath=str(dest),copy=True,relative_remap=False,compress=True)

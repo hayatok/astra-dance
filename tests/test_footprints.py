@@ -6,6 +6,7 @@ import pytest
 from astra_dance.motion import generate_motion
 from astra_dance.music import make_score
 from astra_dance.plan import plan_choreography
+from astra_dance.quality import evaluate
 from astra_dance.rig import Skeleton
 from test_schema import validator
 
@@ -27,6 +28,15 @@ def test_syncopation_and_landing(rig):
     assert not np.all(m["contact"]["r"][160:])
     foot = m["targets"]["l_foot"]
     assert np.allclose(foot[30:160,:2], Skeleton(rig).leg*np.array([.27,-.16]),atol=1e-6)
+
+
+def test_syncopated_targets_are_not_rounded(rig):
+    score=make_score(120,4)
+    plan=plan_choreography(score,dict(footprints=[entry(1.5,air=.5)]))
+    m=generate_motion(plan,rig,fps=40)
+    landing=evaluate(m)["timing"]["landing"]
+    assert landing["n"]==1
+    assert landing["absolute_p90_beats"]<.1
 
 
 @pytest.mark.parametrize("steps", [

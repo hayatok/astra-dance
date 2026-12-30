@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import io
-import math
+from importlib.util import find_spec
 import time
 from pathlib import Path
 
@@ -47,9 +47,9 @@ def load_estimator(det, pose):
     if not all(Path(p).is_file() for p in (det, pose)):
         raise ValueError("解析器は人物検出と関節推定のファイルを必要とします。担当者はローカルの ONNX ファイルを指定してください。")
     try:
+        if not find_spec("cv2") or not find_spec("av"):
+            raise ImportError
         import rtmlib
-        import cv2
-        import av
     except ImportError as e:
         raise ValueError("映像解析には追加のパッケージが必要です。担当者は astra-dance[reference] をインストールしてください。") from e
     with contextlib.redirect_stdout(io.StringIO()):
@@ -69,7 +69,10 @@ def analyze(video, start, end, target, estimator, *, sample_fps=24, collect=None
     prev = center = box = None
     velocity = np.zeros(2)
     samples, stamps, scores, camera_stats, invalid, numbers, central = [], [], [], [], [], [], []
-    with av.open(str(video)) as v:
+    path=Path(video).resolve(strict=True)
+    if not path.is_file():
+        raise ValueError("担当者は通常の動画ファイルを指定してください。")
+    with av.open(str(path),options={"protocol_whitelist":"file"}) as v:
         if not v.streams.video:
             raise ValueError("解析器は入力に映像を見つけられません。担当者は映像が入ったファイルを指定してください。")
         stream = v.streams.video[0]

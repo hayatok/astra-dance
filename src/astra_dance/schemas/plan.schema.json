@@ -23,11 +23,27 @@
     "concept": {"type": "string"},
     "body": {"type": "array", "items": {"$ref": "#/$defs/body"}},
     "footprints": {"type": "array", "items": {"$ref": "#/$defs/footprint"}},
+    "shots": {"type": "array", "items": {"$ref": "#/$defs/shot"}},
     "expression": {"$ref": "#/$defs/expression"},
     "edits": {"type": "array", "items": {"$ref": "#/$defs/edit"}},
     "variation": {"type": "integer"}
   },
   "$defs": {
+    "shot": {
+      "type": "object",
+      "required": ["beat", "mode"],
+      "properties": {
+        "beat": {"type": "number", "minimum": 0},
+        "mode": {"enum": ["full", "medium", "portrait"]},
+        "follow": {"type": "number", "minimum": 0, "maximum": 1},
+        "protect": {"type": "boolean"},
+        "angle": {"oneOf":[{"type":"number","minimum":-180,"maximum":180},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-180,"maximum":180}}]},
+        "tilt": {"oneOf":[{"type":"number","minimum":-25,"maximum":25},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-25,"maximum":25}}]},
+        "span": {"oneOf":[{"type":"number","minimum":0.26,"maximum":5},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0.26,"maximum":5}}]},
+        "center": {"oneOf":[{"type":"number","minimum":0.15,"maximum":1.2},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0.15,"maximum":1.2}}]},
+        "offset": {"oneOf":[{"type":"number","minimum":-0.6,"maximum":0.6},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-0.6,"maximum":0.6}}]}
+      }
+    },
     "footprint": {
       "type": "object",
       "required": ["beat", "side", "x", "front"],
@@ -132,6 +148,7 @@
         "l": {"$ref": "#/$defs/gesture"},
         "r": {"$ref": "#/$defs/gesture"},
         "hold": {"type": "number", "minimum": 0},
+        "settle": {"type": "number", "minimum": 0, "maximum": 1},
         "intensity": {"type": "number", "minimum": 0, "maximum": 1.35},
         "label": {"type": "string"},
         "accent": {"type": "boolean"},

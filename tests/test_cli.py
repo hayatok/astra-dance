@@ -1,0 +1,127 @@
+"""試験はエージェントが受け取る JSON と、既存の入力や結果の保持を確認します。"""
+from __future__ import annotations
+
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from astra_dance import cli,production
+from astra_dance.io import write,read
+from astra_dance.review import decide
+from astra_dance.validation import KINDS
+
+
+@pytest.fixture()
+def invoke(tmp_path,monkeypatch,capsys,rig):
+    monkeypatch.chdir(tmp_path)
+    write("rig.json",rig)
+    def run(*args,code=0):
+        rc=cli.main([str(x) for x in args])
+        log=capsys.readouterr()
+        assert rc==code,(args,log)
+        out=json.loads(log.err if code==2 else log.out)
+        assert out["ok"]==(rc==0)
+        return out
+    return run
+
+
+def test_music_to_report(invoke):
+    invoke("analyze-music","--bpm",122,"--beats",12,"-o","sc.json")
+    invoke("plan-choreography","sc.json","-o","p.json")
+    result=invoke("generate-motion","p.json","rig.json","-o","motion.json")
+    assert result["frames"]==178
+    invoke("evaluate","motion.json","-o","ev.json")
+    invoke("refine","motion.json","--report","ev.json","-o","b.json")
+    invoke("retarget","b.json","rig.json","-o","c.json")
+    invoke("evaluate","c.json","-o","e.json")
+    assert invoke("compare","ev.json","e.json")["same_sampling"]
+    assert invoke("diagnose","e.json","--limit","0")["items"]==[]
+    invoke("check-camera","b.json","-o","shots.json")
+    assert invoke("validate","shots.json")["kind"]=="camera"
+    assert invoke("validate","p.json")["valid"]
+    assert invoke("validate","b.json")["valid"]
+    invoke("render-preview","b.json","--problems","e.json","-o","focus.png","--width",440,"--height",540)
+    assert Path("focus.png").stat().st_size>1000
+
+
+def test_round_trip_selection(invoke,monkeypatch,rig):
+    monkeypatch.setattr(cli,"_inspect",lambda a:rig)
+    out=invoke("run","model.glb","--bpm",122,"--beats",12,"--preview","none","--export","none","-o","d")
+    assert "animation" not in out["files"]
+    assert Path("d/motion.json").is_file()
+    accepted=out.get("refinement",{}).get("accepted")
+    if accepted:
+        assert read("d/comparison.json")["accepted"]
+        assert Path("d/before.motion.json").exists()
+    invoke("run","model.glb","--bpm",122,"--beats",12,"--preview","none","--export","none","-o","d",code=2)
+    before=read("d/report.json")
+    same=decide(before,before)
+    assert not same["accepted"]
+    altered=deepcopy(before)
+    altered["choreography"]["hand_travel_legs"]=0.
+    altered["summary"]["counts"]={}
+    assert not decide(before,altered)["accepted"]
+    invoke("run","model.glb","--bpm",122,"--beats",12,"--no-auto-refine","--preview","none","--export","none","-o","d2")
+    assert "comparison.json" not in [p.name for p in Path('d2').iterdir()]
+
+
+def test_unsupported(invoke,monkeypatch,rig):
+    monkeypatch.setattr(cli,"_inspect",lambda a:dict(rig,ready=False))
+    invoke("inspect-rig","a.blend","-o","r.json",code=3)
+    assert not read("r.json")["ready"]
+    invoke("run","a.blend","--bpm",120,"--beats",4,"-o","bad",code=3)
+    assert Path("bad/rig.json").is_file()
+    assert not Path("bad/motion.json").exists()
+
+
+@pytest.mark.parametrize("name",KINDS)
+def test_schema(invoke,name):
+    d=invoke("schema",name)
+    assert d["$schema"].endswith("2020-12/schema")
+
+
+@pytest.mark.parametrize("cmd",[
+    [],["not-supported"],["inspect-rig","missing.glb","-o","try.json"],
+    ["analyze-music","--bpm","0","--beats","8","-o","try.json"],
+    ["analyze-music","--bpm","nan","--beats","4","-o","try.json"],
+    ["analyze-music","--beats","8","-o","try.json"],
+    ["analyze-music","--audio","missing.wav","--beats","8","-o","try.json"],
+    ["plan-choreography","rig.json","-o","try.json"],
+    ["generate-motion","rig.json","rig.json","-o","try.json"],
+    ["validate","missing.json"],
+    ["schema","bad"],
+])
+def test_error_json(invoke,cmd):
+    assert invoke(*cmd,code=2)["message"]
+    assert not Path("try.json").exists()
+
+
+def test_existing_data(invoke):
+    p=Path("rig.json")
+    s=hashlib.sha256(p.read_bytes()).hexdigest()
+    result=invoke("analyze-music","--bpm",120,"--beats",8,"-o",p,code=2)
+    assert result["error"]=="exists"
+    assert hashlib.sha256(p.read_bytes()).hexdigest()==s
+
+
+@pytest.mark.parametrize("key",["0","1:9","5:3","3:6:0","1.3","1,","1:3:4:5","a"])
+def test_frame_errors(key):
+    with pytest.raises(ValueError):
+        cli._range(key,8)
+    assert cli._range("2:6:2,7",8)==[2,4,6,7]
+
+
+def test_cli_blender_flags(invoke,monkeypatch,rig):
+    monkeypatch.setattr(cli,"_inspect",lambda a:rig)
+    def save(model,motion,dest,**kw):
+        assert kw["camera"]=="mv"
+        assert kw["studio"]
+        assert Path(motion).exists()
+        return dict(blender="test",output=str(dest),frames=60)
+    monkeypatch.setattr(production,"apply_motion",save)
+    out=invoke("run","demo.glb","--beats",4,"--bpm",120,"--camera","mv","--preview","none","-o","run")
+    assert out["files"]["camera"]=="camera.json"
+    assert read("run/verification.json")["frames"]==60

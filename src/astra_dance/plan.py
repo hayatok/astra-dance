@@ -96,11 +96,13 @@ def section_index(plan,beat):
 
 
 def validate_plan(plan):
+    from .camera import validate_shots
     from .expression import validate_expression
     if not isinstance(plan,dict) or plan.get("schema")!="astra.plan/1":
         raise ValueError("計画器が形式を識別できません。担当者は astra.plan/1 のデータを指定してください。")
     n=len(validate_score(plan.get("score"))["times"])-1
     validate_expression(plan.get("expression",{}),n)
+    validate_shots(plan.get("shots",[]),n)
     phrases=plan.get("phrases")
     if not isinstance(phrases,list) or not phrases:
         raise ValueError("計画器にはフレーズが必要です。担当者は phrases を指定してください。")
@@ -140,6 +142,7 @@ def validate_plan(plan):
             raise ValueError(f"手の着点が重複するか順序が逆です。担当者は {b} 拍の前後を確認してください。")
         prev=b
         _number(h.get("hold",0),0,n,"hold")
+        _number(h.get("settle",0),0,1,"settle")
         _number(h.get("intensity",1),0,1.35,"intensity")
         for key in "lr":
             gesture(h.get(key))
@@ -298,8 +301,8 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
         if not hands:
             break
         anchor=min(hands,key=lambda h:abs(h['beat']-t))
-        if "l" in cue or "r" in cue:
-            new={**anchor,**{k:cue[k] for k in ("l","r","hold","intensity","label") if k in cue},
+        if any(k in cue for k in ("l","r","hold","settle")):
+            new={**anchor,**{k:cue[k] for k in ("l","r","hold","intensity","label","settle") if k in cue},
                  "beat":t,"accent":True,"motif":"cue"}
             hands=[h for h in hands if abs(h["beat"]-t)>.35]+[new]
             hands.sort(key=lambda h:h['beat'])
@@ -317,4 +320,6 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
         plan["footprints"]=intent["footprints"]
     if "expression" in intent:
         plan["expression"]=intent["expression"]
+    if "shots" in intent:
+        plan["shots"]=intent["shots"]
     return validate_plan(plan)
