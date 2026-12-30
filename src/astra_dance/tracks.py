@@ -8,6 +8,7 @@ from scipy.ndimage import gaussian_filter1d
 
 from .plan import gesture, section_index
 from .rig import SIDES
+from .phrasing import sample
 
 
 def smooth(x):
@@ -64,6 +65,9 @@ def layers(plan,beats,fps):
     stop=plan["phrases"][-1]["end"]
     fields["live"]=smooth((stop-beats)/1.12)*smooth((beats+.08)/.8)
     fields["pitch"]=lowpass(np.sin(2*np.pi*(beats-fields["phase"])),.025,fps)
+    fields["body"]=sample(plan,beats,fps)
+    fields["still"]=lowpass(np.asarray([p["footwork"]=="still" for p in phrases],float)[
+        np.clip(np.searchsorted([p["start"] for p in phrases],beats,side="right")-1,0,len(phrases)-1)],.15,fps)
     return fields
 
 
@@ -80,6 +84,20 @@ def _landings(plan,sk):
         energy=p['energy']
         lead=1 if p["lead"]=="l" else -1
         step_size=p["stride"]*(.15+.14*energy)
+        manual=[q for q in plan.get("footprints",[]) if p["start"]<q["beat"]<=p["end"]]
+        if manual:
+            for q in manual:
+                s=q["side"]
+                other="r" if s=="l" else "l"
+                b=q["beat"]
+                d=np.array([q["x"],-q["front"],np.deg2rad(q.get("yaw",0.))])
+                gap=d[:2]-current[other][:2]
+                if np.linalg.norm(gap)>1.12 or np.linalg.norm(gap)<.125:
+                    raise ValueError(f"指定の {b} 拍で両足の間隔が想定範囲を外れます。担当者は足の間隔を脚長の 0.125 倍から 1.12 倍の範囲にしてください。")
+                events.append((s,b-q.get("air",.6),b,current[s].copy(),d.copy(),q.get('lift',.075),np.zeros(2)))
+                current[s]=d
+            center=(current["l"][:2]+current["r"][:2])*.5
+            continue
         if step in ("still","sway"):
             continue
         move=np.array(p.get("travel",[0.,0.]),float)
@@ -91,6 +109,8 @@ def _landings(plan,sk):
             goal*=max(.0,radius-base)/rad
         n=p["end"]-p["start"]
         for i in range(n):
+            if step=="wide" and i>=2:
+                break
             beat=p["start"]+i+1
             j=i%4
             side=lead*(1 if i%2==0 else -1)
@@ -102,7 +122,11 @@ def _landings(plan,sk):
             x=side*base
             y=0.
             air=.66
-            if step=="step_touch":
+            if step=="wide":
+                x=side*(base+.74*step_size)
+                turn+=side*16.
+                height*=.88
+            elif step=="step_touch":
                 side=lead*(1 if j in (0,3) else -1)
                 x=lead*([base+step_size,step_size-base,-base,base][j])
                 if j in (1,3):
@@ -173,9 +197,11 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
     current={s:start[s].copy() for s,_ in SIDES}
     last_time=0.
     for s,a,b,v,d,h,extra in events:
-        i,j=np.searchsorted(beat,[a,b],side="right")
-        if i==j:
-            continue
+        # 足は離地時刻と着地時刻に床にあります。丸め誤差を除いて、その間だけを遊脚とします。
+        i=np.searchsorted(beat,a+1e-7,side="right")
+        j=np.searchsorted(beat,b-1e-7,side="left")
+        if i>=j:
+            raise ValueError(f"生成器は {b} 拍で着地する前の足の動作を記録できません。担当者は fps か離地時間 air を増やしてください。")
         k=slice(i,j)
         t=(beat[k]-a)/(b-a)
         w=smooth(t)
@@ -217,18 +243,21 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early"):
     e=fields["energy"]
     phase=beat-fields["phase"]
     live=fields["live"]
-    wave=np.sin(np.pi*(phase+.21))*live
+    pose=fields['body']
+    flow=live*(1.-.85*fields["still"])
+    wave=np.sin(np.pi*(phase+.21))*flow
     ctr[:,0]+=(.022+.053*engage)*wave*(.27+e*.77)
-    ctr[:,1]+=.019*live*np.sin(np.pi*(phase-.16))*(.4+.55*e)
+    ctr[:,0]+=pose["shift"]*(.09+.91*engage**2)
+    ctr[:,1]+=.019*flow*np.sin(np.pi*(phase-.16))*(.4+.55*e)
     sign=fields["groove"]
     pulse=(.5+.5*sign*np.cos(2*np.pi*phase))
     compression=(.014+.060*e)*fields["bounce"]*fields["depth"]*pulse
-    depression=.025+fields["depth"]*.019*e+live*compression
+    depression=.025+fields["depth"]*.019*e+flow*compression+pose['drop']
     yaw=ctr[:,2]+np.deg2rad((4.5+6*e)*live*np.sin(np.pi*(phase-.18)))
     no_steps=lowpass(contact2.astype(float),.28,fps)
     yaw+=(np.deg2rad(fields['yaw'])-ctr[:,2])*no_steps**3
-    tilt=np.deg2rad(wave*(2.8+2.9*e))
-    pitch=np.deg2rad(1.5+2.3*e*fields['pitch']*live)
+    tilt=np.deg2rad(wave*(2.8+2.9*e)-.27*pose["lean"])
+    pitch=np.deg2rad(1.5+2.3*e*fields['pitch']*live+.21*pose['pitch'])
     ankle={}
     for s,sgn in SIDES:
         xy=feet[s][:,:2]*L
@@ -268,7 +297,7 @@ def _interpolate_hand(times,states,holds,sharp,t,mode):
     return out
 
 
-def upper_body(plan,beat,rate,fps,fields,*,curve="phrase"):
+def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
     keys=plan['hands']
     times=np.array([k["beat"] for k in keys],float)
     holds=np.array([k["hold"] if "hold" in k else .0 for k in keys])
@@ -286,7 +315,11 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase"):
             states.append(pose)
         z=_interpolate_hand(times,np.asarray(states),holds,sharp,beat,curve)
         if curve=="phrase":
-            z=lowpass(z,.027,fps)
+            if pace=="adaptive":
+                level=smooth((rate*60.-112.)/43.)
+                z=lowpass(z,.044,fps)*(1-level[:,None])+lowpass(z,.059,fps)*level[:,None]
+            else:
+                z=lowpass(z,{"raw":.027,"light":.044,"balanced":.05,"smooth":.059}[pace],fps)
         wrists[s]=z
     live=fields["live"]
     strength=fields["energy"]
@@ -304,4 +337,10 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase"):
     pitch=np.deg2rad(2.5+strength*3.3*fields["depth"]+live*3.2*np.cos(2*np.pi*(phase-.072))*strength+
                      4.3*accent+fields["lean_y"]+breath*.62)
     gaze=np.deg2rad(4.5*live*np.sin(.5*np.pi*(phase+.19))-3.5*height)
+    pose=fields["body"]
+    yaw+=np.deg2rad(pose["turn"])
+    tilt+=np.deg2rad(pose["lean"])
+    pitch+=np.deg2rad(pose["pitch"])
+    gaze+=np.deg2rad(pose["gaze"])
+    accent+=pose["accent"]
     return dict(hands=wrists,pitch=pitch,tilt=tilt,yaw=yaw,gaze=gaze,breath=breath,accent=accent)

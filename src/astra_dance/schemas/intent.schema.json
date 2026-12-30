@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astra-dance:intent:1",
+  "description": "担当者は演出指示で計画器の様式、区間別の足運び、手の着点と局所編集を指定します。",
+  "type": "object",
+  "properties": {
+    "style": {"enum": ["pop", "idol", "kpop", "hiphop", "jazz", "lyrical"]},
+    "phrasing": {"enum": ["full", "minimal"]},
+    "footwork": {
+      "enum": [
+        "still", "sway", "groove", "march", "step_touch", "open_close", "diagonal", "travel",
+        "kick", "pivot", "tap", "wide"
+      ]
+    },
+    "stage_radius": {"type": "number", "minimum": 0.35, "maximum": 8},
+    "character": {"type": "string"},
+    "concept": {"type": "string"},
+    "body": {"type": "array", "items": {"$ref": "#/$defs/body"}},
+    "footprints": {"type": "array", "items": {"$ref": "#/$defs/footprint"}},
+    "expression": {"$ref": "#/$defs/expression"},
+    "edits": {"type": "array", "items": {"$ref": "#/$defs/edit"}},
+    "sections": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"$ref": "#/$defs/section"}
+    },
+    "motifs": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}}
+    },
+    "cues": {"type": "array", "items": {"$ref": "#/$defs/cue"}}
+  },
+  "$defs": {
+    "footprint": {
+      "type": "object",
+      "required": ["beat", "side", "x", "front"],
+      "properties": {
+        "beat": {"type": "number", "exclusiveMinimum": 0},
+        "side": {"enum": ["l", "r"]},
+        "x": {"type": "number", "minimum": -8, "maximum": 8},
+        "front": {"type": "number", "minimum": -8, "maximum": 8},
+        "air": {"type": "number", "minimum": 0.24, "maximum": 2.2},
+        "lift": {"type": "number", "minimum": 0.01, "maximum": 0.32},
+        "yaw": {"type": "number", "minimum": -75, "maximum": 75}
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": ["beat"],
+      "additionalProperties": false,
+      "properties": {
+        "beat": {"type": "number", "minimum": 0},
+        "lean": {"type": "number", "minimum": -29, "maximum": 29},
+        "pitch": {"type": "number", "minimum": -25, "maximum": 36},
+        "turn": {"type": "number", "minimum": -52, "maximum": 52},
+        "gaze": {"type": "number", "minimum": -55, "maximum": 55},
+        "nod": {"type": "number", "minimum": -20, "maximum": 26},
+        "roll": {"type": "number", "minimum": -28, "maximum": 28},
+        "drop": {"type": "number", "minimum": -0.08, "maximum": 0.32},
+        "shift": {"type": "number", "minimum": -0.23, "maximum": 0.23},
+        "accent": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "expression": {
+      "type": "object",
+      "properties": {
+        "blink_beats": {"type": "array", "items": {"type": "number", "minimum": 0}},
+        "curves": {
+          "type": "object",
+          "propertyNames": {"type": "string", "minLength": 1},
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "prefixItems": [
+                {"type": "number", "minimum": 0},
+                {"type": "number", "minimum": -1, "maximum": 1}
+              ],
+              "items": false
+            }
+          }
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "properties": {
+        "style": {"enum": ["pop", "idol", "kpop", "hiphop", "jazz", "lyrical"]},
+        "energy": {"type": "number", "minimum": 0, "maximum": 1},
+        "footwork": {
+          "enum": [
+            "still", "sway", "groove", "march", "step_touch", "open_close", "diagonal", "travel",
+            "kick", "pivot", "tap", "wide"
+          ]
+        },
+        "groove": {"enum": ["down", "up"]},
+        "lead": {"enum": ["l", "r"]},
+        "phase": {"type": "number", "minimum": -0.35, "maximum": 0.35},
+        "sharpness": {"type": "number", "minimum": 0, "maximum": 1},
+        "bounce": {"type": "number", "minimum": 0, "maximum": 1.8},
+        "stride": {"type": "number", "minimum": 0, "maximum": 1.35},
+        "yaw": {"type": "number", "minimum": -75, "maximum": 75},
+        "travel": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "number", "minimum": -2, "maximum": 2}
+        },
+        "lean": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "number", "minimum": -30, "maximum": 30}
+        },
+        "theme": {"type": "string"},
+        "phrase_beats": {"type": "integer", "minimum": 1, "maximum": 32},
+        "motifs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "row": {
+      "type": "array",
+      "minItems": 3,
+      "prefixItems": [
+        {"type": "number", "minimum": 0, "maximum": 3.999},
+        {"$ref": "#/$defs/gesture"},
+        {"$ref": "#/$defs/gesture"},
+        {"type": "number", "minimum": 0}
+      ],
+      "items": false
+    },
+    "gesture": {
+      "oneOf": [
+        {
+          "enum": [
+            "rest", "drift", "back", "low", "pocket", "waist", "center", "heart", "guard", "cross",
+            "scoop", "offer", "punch", "reach", "open", "wing", "high", "star", "up", "arc",
+            "frame", "ear", "cheek", "wave", "snap", "elbow", "fold", "angle", "signal"
+          ]
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "anyOf": [{"maxItems": 3}, {"minItems": 7}],
+          "prefixItems": [
+            {"type": "number", "minimum": -1, "maximum": 1.2},
+            {"type": "number", "minimum": -0.48, "maximum": 1.15},
+            {"type": "number", "minimum": -1.1, "maximum": 1.15},
+            {"type": "number", "minimum": 0, "maximum": 1},
+            {"type": "number", "minimum": -120, "maximum": 120},
+            {"type": "number", "minimum": -70, "maximum": 70},
+            {"type": "number", "minimum": 0, "maximum": 1}
+          ],
+          "items": false
+        }
+      ]
+    },
+    "cue": {
+      "type": "object",
+      "required": ["beat"],
+      "properties": {
+        "beat": {"type": "number", "minimum": 0},
+        "l": {"$ref": "#/$defs/gesture"},
+        "r": {"$ref": "#/$defs/gesture"},
+        "hold": {"type": "number", "minimum": 0},
+        "intensity": {"type": "number", "minimum": 0, "maximum": 1.35},
+        "label": {"type": "string"},
+        "kind": {"type": "string"},
+        "strength": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "edit": {
+      "type": "object",
+      "required": ["joint", "beat", "degrees"],
+      "properties": {
+        "joint": {"type": "string", "minLength": 1},
+        "beat": {"type": "number", "minimum": 0},
+        "radius": {"type": "number", "minimum": 0.02},
+        "degrees": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"type": "number", "minimum": -150, "maximum": 150}
+        }
+      }
+    }
+  }
+}

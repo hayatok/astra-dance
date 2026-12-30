@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astra-dance:mesh_audit:1",
+  "description": "担当者は検査対象のフレームと、交差を調べる組か靴底のメッシュを指定します。",
+  "type": "object",
+  "properties": {
+    "parts": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"$ref": "#/$defs/names"}
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {"type": "string", "minLength": 1},
+        "uniqueItems": true
+      }
+    },
+    "soles": {
+      "type": "object",
+      "propertyNames": {"enum": ["l", "r"]},
+      "additionalProperties": {"$ref": "#/$defs/names"}
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "integer", "minimum": 1, "maximum": 150000}
+    }
+  },
+  "anyOf": [
+    {"required": ["pairs"], "properties": {"pairs": {"minItems": 1}}},
+    {"required": ["soles"], "properties": {"soles": {"minProperties": 1}}}
+  ],
+  "if": {"required": ["pairs"], "properties": {"pairs": {"minItems": 1}}},
+  "then": {"required": ["parts"], "properties": {"parts": {"minProperties": 2}}},
+  "$defs": {
+    "names": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    }
+  }
+}

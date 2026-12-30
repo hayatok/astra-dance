@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astra-dance:report:1",
+  "description": "評価器は動作と計画の識別子、測定値、検査基準、問題の範囲と修正案を記録します。",
+  "type": "object",
+  "required": [
+    "schema", "plan_id", "rig_id", "motion_id", "fps", "frames", "summary", "metrics",
+    "choreography", "timing", "reference", "thresholds", "issues", "units", "limits"
+  ],
+  "properties": {
+    "schema": {"const": "astra.report/1"},
+    "plan_id": {"type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64},
+    "rig_id": {"type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64},
+    "motion_id": {"type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64},
+    "fps": {"type": "integer", "minimum": 12, "maximum": 120},
+    "frames": {"type": "integer", "minimum": 2, "maximum": 150000},
+    "summary": {
+      "type": "object",
+      "required": ["errors", "reviews", "counts"],
+      "properties": {
+        "errors": {"type": "integer", "minimum": 0},
+        "reviews": {"type": "integer", "minimum": 0},
+        "counts": {
+          "type": "object",
+          "propertyNames": {"type": "string", "minLength": 1},
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"type": ["number", "null"]}
+    },
+    "choreography": {"$ref": "#/$defs/choreography"},
+    "timing": {
+      "type": "object",
+      "required": ["landing", "pelvis_extremum", "prior_shift_toward_support_legs_p50", "note"],
+      "properties": {
+        "landing": {"$ref": "#/$defs/stat"},
+        "pelvis_extremum": {"$ref": "#/$defs/stat"},
+        "prior_shift_toward_support_legs_p50": {"type": ["number", "null"]},
+        "note": {"type": "string"}
+      }
+    },
+    "reference": {"$ref": "#/$defs/reference"},
+    "thresholds": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"type": "number", "minimum": 0}
+    },
+    "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+    "units": {
+      "type": "object",
+      "required": ["mm", "leg", "height", "unit_scale"],
+      "properties": {
+        "mm": {"type": "string"},
+        "leg": {"type": "number", "exclusiveMinimum": 0},
+        "height": {"type": "number", "exclusiveMinimum": 0},
+        "unit_scale": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "limits": {"type": "string"}
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "required": [
+        "code", "level", "part", "frames", "peak_frame", "beats", "bars", "value", "threshold",
+        "unit", "cause", "suggestion", "affected", "verify"
+      ],
+      "properties": {
+        "code": {"type": "string", "minLength": 1},
+        "level": {"enum": ["error", "review"]},
+        "part": {"type": "string", "minLength": 1},
+        "frames": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 1, "maximum": 150000}
+        },
+        "peak_frame": {"type": "integer", "minimum": 1, "maximum": 150000},
+        "beats": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "number", "minimum": 0}
+        },
+        "bars": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 1}
+        },
+        "value": {"type": "number"},
+        "threshold": {"type": "number", "minimum": 0},
+        "unit": {"type": "string", "minLength": 1},
+        "cause": {"type": "string", "minLength": 1},
+        "suggestion": {"type": "string", "minLength": 1},
+        "affected": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "verify": {"type": "string", "minLength": 1}
+      }
+    },
+    "stat": {
+      "type": "object",
+      "required": ["n", "signed_p50_beats", "absolute_p90_beats"],
+      "properties": {
+        "n": {"type": "integer", "minimum": 0},
+        "signed_p50_beats": {"type": ["number", "null"]},
+        "absolute_p90_beats": {"type": ["number", "null"]}
+      }
+    },
+    "choreography": {
+      "type": "object",
+      "required": [
+        "phrases", "holds", "recurrence", "hand_travel_legs", "hand_speed_p50", "hand_speed_p90",
+        "held_s", "unique_motifs"
+      ],
+      "properties": {
+        "phrases": {"type": "array", "items": {"$ref": "#/$defs/phrase"}},
+        "holds": {"type": "array", "items": {"$ref": "#/$defs/hold"}},
+        "recurrence": {"type": "array", "items": {"$ref": "#/$defs/recurrence"}},
+        "hand_travel_legs": {"type": "number", "minimum": 0},
+        "hand_speed_p50": {"type": ["number", "null"]},
+        "hand_speed_p90": {"type": ["number", "null"]},
+        "held_s": {"type": "number", "minimum": 0},
+        "unique_motifs": {"type": "integer", "minimum": 0}
+      }
+    },
+    "phrase": {
+      "type": "object",
+      "required": [
+        "name", "start", "end", "motif", "frames", "travel_legs", "hand_speed_p25",
+        "hand_speed_p90", "hip_height_span", "face_yaw", "steps"
+      ],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 1},
+        "motif": {"type": "string", "minLength": 1},
+        "frames": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 1, "maximum": 150000}
+        },
+        "travel_legs": {"type": "number", "minimum": 0},
+        "hand_speed_p25": {"type": ["number", "null"]},
+        "hand_speed_p90": {"type": ["number", "null"]},
+        "hip_height_span": {"type": "number", "minimum": 0},
+        "face_yaw": {"type": "number"},
+        "steps": {"type": "integer", "minimum": 0}
+      }
+    },
+    "hold": {
+      "type": "object",
+      "required": [
+        "beat", "frames", "planned_s", "held_s", "pelvis_speed_p50", "relative_wrist_speed_p50",
+        "relative_speed_limit"
+      ],
+      "properties": {
+        "beat": {"type": "number", "minimum": 0},
+        "frames": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 1, "maximum": 150000}
+        },
+        "planned_s": {"type": "number", "minimum": 0},
+        "held_s": {"type": "number", "minimum": 0},
+        "pelvis_speed_p50": {"type": ["number", "null"]},
+        "relative_wrist_speed_p50": {"type": ["number", "null"]},
+        "relative_speed_limit": {"type": "number", "minimum": 0}
+      }
+    },
+    "recurrence": {
+      "type": "object",
+      "required": ["first", "later", "theme", "same_motif", "direct_gap", "mirrored_gap"],
+      "properties": {
+        "first": {"type": "integer", "minimum": 0},
+        "later": {"type": "integer", "minimum": 0},
+        "theme": {"type": "string"},
+        "same_motif": {"type": "boolean"},
+        "direct_gap": {"type": "number", "minimum": 0},
+        "mirrored_gap": {"type": "number", "minimum": 0}
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": ["projected", "panel"],
+      "properties": {
+        "projected": {"type": ["object", "null"]},
+        "panel": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "object",
+            "required": ["value", "band", "zone"],
+            "properties": {
+              "value": {"type": ["number", "null"]},
+              "band": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {"type": "number"}
+              },
+              "zone": {"enum": ["below", "inside", "above", null]}
+            }
+          }
+        },
+        "note": {"type": "string"}
+      }
+    }
+  }
+}

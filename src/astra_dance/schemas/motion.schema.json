@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astra-dance:motion:1",
+  "description": "生成器は各フレームの接地予定、位置、局所回転、動作目標を計画とリグに対応付けます。",
+  "type": "object",
+  "required": [
+    "schema", "fps", "frames", "plan_id", "rig", "plan", "settings", "beat", "root", "contact",
+    "positions", "rotations", "targets"
+  ],
+  "properties": {
+    "schema": {"const": "astra.motion/1"},
+    "fps": {"type": "integer", "minimum": 12, "maximum": 120},
+    "frames": {"type": "integer", "minimum": 2, "maximum": 150000},
+    "plan_id": {"type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64},
+    "rig": {
+      "type": "object",
+      "required": ["schema", "signature", "ready", "roles", "bones"],
+      "properties": {
+        "schema": {"const": "astra.rig/1"},
+        "signature": {"type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64},
+        "ready": {"const": true},
+        "roles": {
+          "type": "object",
+          "minProperties": 1,
+          "required": [
+            "pelvis", "head", "l_thigh", "l_shin", "l_foot", "l_upper_arm", "l_forearm", "l_hand",
+            "r_thigh", "r_shin", "r_foot", "r_upper_arm", "r_forearm", "r_hand"
+          ],
+          "propertyNames": {"type": "string", "minLength": 1},
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
+        "bones": {"type": "object", "minProperties": 1}
+      }
+    },
+    "plan": {
+      "type": "object",
+      "required": ["schema", "score", "phrases", "hands"],
+      "properties": {
+        "schema": {"const": "astra.plan/1"},
+        "score": {
+          "type": "object",
+          "required": ["schema"],
+          "properties": {"schema": {"const": "astra.score/1"}}
+        },
+        "phrases": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+        "hands": {"type": "array", "minItems": 1, "items": {"type": "object"}}
+      }
+    },
+    "settings": {"$ref": "#/$defs/settings"},
+    "beat": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 150000,
+      "items": {"type": "number", "minimum": 0}
+    },
+    "root": {"$ref": "#/$defs/xyzTrack"},
+    "contact": {
+      "type": "object",
+      "required": ["l", "r"],
+      "properties": {
+        "l": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 150000,
+          "items": {"enum": [0, 1]}
+        },
+        "r": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 150000,
+          "items": {"enum": [0, 1]}
+        }
+      }
+    },
+    "positions": {
+      "type": "object",
+      "minProperties": 1,
+      "required": [
+        "pelvis", "head", "l_thigh", "l_shin", "l_foot", "l_upper_arm", "l_forearm", "l_hand",
+        "r_thigh", "r_shin", "r_foot", "r_upper_arm", "r_forearm", "r_hand", "l_ball", "l_heel",
+        "r_ball", "r_heel"
+      ],
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"$ref": "#/$defs/xyzTrack"}
+    },
+    "rotations": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"$ref": "#/$defs/quatTrack"}
+    },
+    "targets": {
+      "type": "object",
+      "minProperties": 1,
+      "required": ["l_foot", "l_hand", "r_foot", "r_hand"],
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"$ref": "#/$defs/xyzTrack"}
+    },
+    "constraints": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["max_correction_deg", "frame"],
+        "properties": {
+          "max_correction_deg": {"type": "number", "minimum": 0},
+          "frame": {"type": "integer", "minimum": 1, "maximum": 150000}
+        }
+      }
+    },
+    "changes": {"type": "array", "items": {"$ref": "#/$defs/change"}}
+  },
+  "$defs": {
+    "xyzTrack": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 150000,
+      "items": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}
+    },
+    "quatTrack": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 150000,
+      "items": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}}
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "support": {"enum": ["early", "late", "none"]},
+        "curve": {"enum": ["phrase", "linear", "smooth"]},
+        "pace": {"enum": ["raw", "light", "balanced", "smooth", "adaptive"]},
+        "bounded": {"type": "boolean"},
+        "reach": {"type": "boolean"},
+        "cloth": {"type": "boolean"},
+        "avoid": {"type": "boolean"},
+        "face_space": {"type": "number", "minimum": 0, "maximum": 0.9},
+        "extra_hem": {"type": "number", "minimum": 0, "maximum": 0.3}
+      }
+    },
+    "change": {
+      "type": "object",
+      "required": ["fix", "windows", "fade"],
+      "properties": {
+        "fix": {
+          "enum": [
+            "feet", "support", "clothes", "face", "hands", "smooth", "angle", "refresh"
+          ]
+        },
+        "windows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {"type": "integer", "minimum": 1, "maximum": 150000}
+          }
+        },
+        "fade": {"type": "integer", "minimum": 0},
+        "margin": {"type": "number", "minimum": 0, "maximum": 0.3},
+        "joint": {"type": "string", "minLength": 1},
+        "degrees": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"type": "number", "minimum": -150, "maximum": 150}
+        }
+      },
+      "if": {"properties": {"fix": {"const": "angle"}}},
+      "then": {"required": ["joint", "degrees"]}
+    }
+  }
+}

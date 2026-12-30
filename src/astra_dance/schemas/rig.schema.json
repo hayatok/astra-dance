@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astra-dance:rig:1",
+  "description": "解析器は骨格と対応表を保存します。担当者は ready と issues を参照して未解決の問題を確認してください。",
+  "type": "object",
+  "required": [
+    "schema", "signature", "armature", "front", "floor", "roles", "controls", "options", "scale",
+    "bounds", "bones", "origin", "height", "sources", "ik", "issues", "ready"
+  ],
+  "properties": {
+    "schema": {"const": "astra.rig/1"},
+    "signature": {"type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64},
+    "armature": {"type": "string", "minLength": 1},
+    "front": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {"type": "number"},
+      "not": {"prefixItems": [{"const": 0}, {"const": 0}]}
+    },
+    "floor": {"type": "number"},
+    "roles": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "controls": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "options": {"type": "object"},
+    "properties": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "required": ["value", "lo", "hi", "driven"],
+          "properties": {
+            "value": {"type": "number"},
+            "lo": {"type": ["number", "null"]},
+            "hi": {"type": ["number", "null"]},
+            "driven": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    "scale": {"$ref": "#/$defs/xyz"},
+    "bounds": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"$ref": "#/$defs/xyz"}
+    },
+    "bones": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"$ref": "#/$defs/bone"}
+    },
+    "origin": {"$ref": "#/$defs/xyz"},
+    "height": {"type": "number"},
+    "sources": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"enum": ["manual", "name", "hierarchy"]}
+    },
+    "ik": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/constraint",
+        "required": ["owner"],
+        "properties": {"owner": {"type": "string", "minLength": 1}, "type": {"const": "IK"}}
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "level", "message"],
+        "properties": {
+          "code": {"type": "string", "minLength": 1},
+          "level": {"enum": ["error", "review"]},
+          "message": {"type": "string"}
+        }
+      }
+    },
+    "ready": {"type": "boolean"},
+    "blender": {"type": "string"},
+    "unit_scale": {"type": "number", "exclusiveMinimum": 0},
+    "matrix_world": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}}
+    },
+    "meshes": {"type": "integer", "minimum": 0},
+    "vertices": {"type": "integer", "minimum": 0},
+    "objects": {"type": "integer", "minimum": 0},
+    "has_pose": {"type": "boolean"},
+    "actions": {"type": "array", "items": {"type": "string"}},
+    "scene_rate": {"type": "number", "exclusiveMinimum": 0},
+    "attached_shapes": {"type": "integer", "minimum": 0},
+    "objects_with_drivers": {"type": "integer", "minimum": 0}
+  },
+  "if": {"properties": {"ready": {"const": true}}},
+  "then": {
+    "properties": {
+      "roles": {
+        "required": [
+          "pelvis", "head", "l_thigh", "l_shin", "l_foot", "l_upper_arm", "l_forearm", "l_hand",
+          "r_thigh", "r_shin", "r_foot", "r_upper_arm", "r_forearm", "r_hand"
+        ]
+      },
+      "controls": {
+        "type": "object",
+        "propertyNames": {"type": "string", "minLength": 1},
+        "additionalProperties": {"type": "string", "minLength": 1},
+        "anyOf": [
+          {"maxProperties": 0},
+          {
+            "required": [
+              "pelvis", "l_foot", "l_hand", "l_knee_pole", "l_elbow_pole", "r_foot", "r_hand",
+              "r_knee_pole", "r_elbow_pole"
+            ]
+          }
+        ]
+      },
+      "options": {
+        "type": "object",
+        "properties": {
+          "channels": {
+            "type": "object",
+            "propertyNames": {"type": "string", "minLength": 1},
+            "additionalProperties": {
+              "type": "object",
+              "required": ["object", "property"],
+              "properties": {
+                "object": {"type": "string", "minLength": 1},
+                "property": {"type": "string", "minLength": 1},
+                "gain": {"type": "number", "minimum": -10, "maximum": 10},
+                "bias": {"type": "number", "minimum": -10, "maximum": 10}
+              }
+            }
+          },
+          "pole_angles_deg": {
+            "type": "object",
+            "propertyNames": {
+              "enum": ["l_elbow_pole", "l_knee_pole", "r_elbow_pole", "r_knee_pole"]
+            },
+            "additionalProperties": {"type": "number", "minimum": -180, "maximum": 180}
+          },
+          "skirt_bones": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "hem": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "xyz": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+    "bone": {
+      "type": "object",
+      "required": [
+        "parent", "head", "tail", "axes", "deform", "inherit_rotation", "constraints"
+      ],
+      "properties": {
+        "parent": {"type": ["string", "null"]},
+        "head": {"$ref": "#/$defs/xyz"},
+        "tail": {"$ref": "#/$defs/xyz"},
+        "axes": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"$ref": "#/$defs/xyz"}
+        },
+        "roll": {"type": "number"},
+        "deform": {"type": "boolean"},
+        "connected": {"type": "boolean"},
+        "inherit_rotation": {"type": "boolean"},
+        "locks": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"type": "boolean"}
+        },
+        "location_locks": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"type": "boolean"}
+        },
+        "constraints": {"type": "array", "items": {"$ref": "#/$defs/constraint"}}
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "required": ["type", "mute", "influence"],
+      "properties": {
+        "type": {"type": "string", "minLength": 1},
+        "name": {"type": "string"},
+        "mute": {"type": "boolean"},
+        "influence": {"type": "number", "minimum": 0, "maximum": 1},
+        "space": {"type": "string"},
+        "order": {"type": "string"},
+        "degrees": {
+          "type": "object",
+          "propertyNames": {"enum": ["x", "y", "z"]},
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {"type": "number"}
+          }
+        },
+        "target": {"type": ["string", "null"]},
+        "self_target": {"type": "boolean"},
+        "bone": {"type": "string"},
+        "chain": {"type": "integer", "minimum": 0},
+        "pole": {"type": "string"},
+        "pole_angle": {"type": "number"},
+        "stretch": {"type": "boolean"},
+        "rotation": {"type": "boolean"}
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ import math
 from bisect import bisect_right
 
 from .music import validate_score
+from .phrasing import BOUNDS,design
 
 # 各行は肩から手首までの外向き、前向き、高さ、肘の開き、前腕のひねり、手の曲げ、指の握りを表します。
 GESTURES = {
@@ -68,7 +69,7 @@ STYLES = {
     "jazz": ("line","circle","breathe","rise","diagonal","up",-.018,.48),
     "lyrical": ("breathe","line","listen","circle","sway","up",.04,.15),
 }
-STEPS=("still","sway","groove","march","step_touch","open_close","diagonal","travel","kick","pivot","tap")
+STEPS=("still","sway","groove","march","step_touch","open_close","diagonal","travel","kick","pivot","tap","wide")
 VECTORS=("rest","drift","pocket","waist","center","heart","frame","wave","star","high","up")
 LIFT={"low":"wing","wing":"open","open":"star","star":"high","high":"up","drift":"low","offer":"reach","wave":"star","center":"heart","guard":"snap"}
 
@@ -95,9 +96,11 @@ def section_index(plan,beat):
 
 
 def validate_plan(plan):
+    from .expression import validate_expression
     if not isinstance(plan,dict) or plan.get("schema")!="astra.plan/1":
         raise ValueError("計画器が形式を識別できません。担当者は astra.plan/1 のデータを指定してください。")
     n=len(validate_score(plan.get("score"))["times"])-1
+    validate_expression(plan.get("expression",{}),n)
     phrases=plan.get("phrases")
     if not isinstance(phrases,list) or not phrases:
         raise ValueError("計画器にはフレーズが必要です。担当者は phrases を指定してください。")
@@ -116,6 +119,8 @@ def validate_plan(plan):
         for name in ("name","role","motif","style"):
             if not isinstance(p.get(name),str) or not p[name]:
                 raise ValueError(f"担当者はフレーズの {name} に文字列を指定してください。")
+        if not isinstance(p.get("theme",""),str):
+            raise ValueError("担当者は theme に共通する主題の名称を指定してください。")
         for key in ("travel","lean"):
             if key in p:
                 if not isinstance(p[key],list) or len(p[key])!=2:
@@ -139,21 +144,64 @@ def validate_plan(plan):
         for key in "lr":
             gesture(h.get(key))
     _number(plan.get("stage_radius",1.6),.35,8,"stage_radius")
+    footprints=plan.get("footprints",[])
+    if not isinstance(footprints,list):
+        raise ValueError("担当者は footprints に着地の配列を指定してください。")
+    last=0.
+    for step in footprints:
+        if not isinstance(step,dict) or step.get("side") not in ("l","r"):
+            raise ValueError("担当者は各着地の side に l または r を指定してください。")
+        t=_number(step.get("beat"),0,n,"footprint.beat")
+        duration=_number(step.get("air",.6),.24,2.2,"air")
+        index=section_index(plan,t-1e-7)
+        if t>=n or t-duration<max(last,phrases[index]["start"])-1e-7:
+            raise ValueError(f"担当者は {t} 拍の着地の離地を前の着地とフレーズ開始の後に置き、曲の終端より前に着地させてください。")
+        _number(step.get("lift",.075),.01,.32,"lift")
+        _number(step.get("yaw",0.),-75,75,"yaw")
+        u=_number(step.get("x"),-8,8,"x")
+        v=_number(step.get("front"),-8,8,"front")
+        if math.hypot(u,v)>plan.get("stage_radius",1.6):
+            raise ValueError(f"担当者は {t} 拍の着点を舞台の半径内に置いてください。")
+        last=t
+    if not isinstance(plan.get("edits",[]),list) or not isinstance(plan.get("body",[]),list):
+        raise ValueError("担当者は edits と body に配列を指定してください。")
     for edit in plan.get("edits",[]):
-        if not isinstance(edit,dict) or edit.get('joint') is None or not isinstance(edit.get("degrees"),list) or len(edit["degrees"])!=3:
+        if not isinstance(edit,dict) or not isinstance(edit.get('joint'),str) or not edit['joint'] or not isinstance(edit.get("degrees"),list) or len(edit["degrees"])!=3:
             raise ValueError("担当者は edits に関節名 joint、拍 beat、三軸の degrees を指定してください。")
         _number(edit.get("beat"),0,n,"beat")
         _number(edit.get("radius",.5),.02,n,"radius")
         for val in edit["degrees"]:
             _number(val,-150,150,"degrees")
+    previous=-1.
+    for item in plan.get("body",[]):
+        if not isinstance(item,dict):
+            raise ValueError("担当者は body に拍と姿勢の組を並べてください。")
+        at=_number(item.get("beat"),0,n,"body.beat")
+        if at<=previous:
+            raise ValueError("担当者は body の各拍を重複させずに昇順で指定してください。")
+        previous=at
+        for name,value in item.items():
+            if name=="beat":
+                continue
+            if name not in BOUNDS:
+                raise ValueError(f"担当者は body の項目 {name} を {list(BOUNDS)} から選んでください。")
+            _number(value,*BOUNDS[name],name)
     return plan
 
 
 def plan_choreography(score, intent=None, *, style="pop", variation=0):
     score=copy.deepcopy(validate_score(score))
-    intent=copy.deepcopy(intent or {})
+    intent=copy.deepcopy(intent) if intent is not None else {}
+    if (not isinstance(intent,dict) or not isinstance(intent.get("motifs",{}),dict)
+        or not isinstance(intent.get("sections",{}),dict) or not isinstance(intent.get("cues",[]),list)
+        or not all(isinstance(v,dict) for v in intent.get("sections",{}).values())
+        or not all(isinstance(v,dict) for v in intent.get("cues",[])) or type(variation)!=int):
+        raise ValueError("担当者は intent、motifs、sections に項目名と値の組を、cues に動作の配列を、variation に整数を指定してください。")
+    if intent.get("phrasing","full") not in ("full","minimal"):
+        raise ValueError("担当者は phrasing に full または minimal を指定してください。")
+    full=intent.get("phrasing","full")=="full"
     style=intent.get("style",style)
-    if style not in STYLES:
+    if not isinstance(style,str) or style not in STYLES:
         raise ValueError(f"担当者は style に {list(STYLES)} のいずれかを指定してください。")
     phrases=[]
     hands=[]
@@ -161,16 +209,23 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
     counts={}
     motifs=intent.get("motifs",{})
     patterns={**CELLS,**motifs}
+    if any(not isinstance(rows,(list,tuple)) or not rows for rows in patterns.values()):
+        raise ValueError("担当者は motifs に空でない動作の配列を指定してください。")
     overrides=intent.get('sections',{})
     for sec in score['sections']:
         name,role=sec['name'],sec["role"]
         counts[role]=counts.get(role,0)+1
         part={**sec,**overrides.get(role,{}),**overrides.get(name,{})}
         kind=part.get("style",style)
-        if kind not in STYLES:
+        if not isinstance(kind,str) or kind not in STYLES:
             raise ValueError(f"区間 {name} の様式が不明です。担当者は {list(STYLES)} から選択してください。")
+        _number(part['energy'],0,1,"energy")
+        if any(sec[k]!=part[k] for k in ("start","end","name","role")):
+            raise ValueError("担当者は楽曲の区間の開始、終了、名称、役割を score で修正してください。")
         main,answer,soft,expand,step,groove,phase,sharp=STYLES[kind]
         group=part.get('theme',role)
+        if not isinstance(group,str):
+            raise ValueError("担当者は theme に共通する主題の名称を記入してください。")
         nth=repeats.get(group,0)
         repeats[group]=nth+1
         size=part.get("phrase_beats",8)
@@ -203,6 +258,13 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
                 foot={"intro":"sway" if i else "still","verse":("groove",step,"tap","diagonal")[k],
                       "build":"march" if not i else "diagonal","chorus":(step,"diagonal",step,"pivot")[k],
                       "break":"still" if energy<.25 else "kick","bridge":"travel","outro":"sway"}[role]
+                if full and n>=6:
+                    if role=="verse" and k==0:
+                        foot="wide" if kind in ("hiphop","kpop") else "sway" if kind=="lyrical" else "groove"
+                    if role=="chorus" and k==1:
+                        foot="wide"
+                    if role=="break" and .25<=energy<=.72:
+                        foot="wide"
             yaw=part.get("yaw",(-1 if lead=="r" else 1)*([0,12,0,-10][k]+(8 if nth%2 and role=="chorus" else 0)))
             travel=part.get("travel",([.24,-.04] if i%2==0 else [-.24,.04]) if foot=="travel" else [0,0])
             p=dict(start=start,end=end,name=name,role=role,style=kind,energy=energy,footwork=foot,
@@ -250,4 +312,9 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
     plan=dict(schema="astra.plan/1",score=score,phrases=phrases,hands=hands,
               stage_radius=intent.get("stage_radius",1.6),character=intent.get('character',''),
               concept=intent.get("concept",""),variation=variation,edits=intent.get("edits",[]))
+    plan["body"]=intent.get("body",design(phrases) if full else [])
+    if "footprints" in intent:
+        plan["footprints"]=intent["footprints"]
+    if "expression" in intent:
+        plan["expression"]=intent["expression"]
     return validate_plan(plan)

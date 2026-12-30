@@ -113,7 +113,18 @@ def measure(rig):
         if not len(all_heads):
             raise ValueError("骨格にはボーンがありません。担当者は別の骨格を選んでください。")
         lo,hi=all_heads.min(axis=0).tolist(),all_heads.max(axis=0).tolist()
-    return dict(blender=bpy.app.version_string,armature=rig.name,unit_scale=s.unit_settings.scale_length,
+    numeric={}
+    for ob in s.objects:
+        if ob.type not in ("EMPTY","ARMATURE"):
+            continue
+        for key in ob.keys():
+            if type(ob[key])!=float or not math.isfinite(ob[key]):
+                continue
+            meta=ob.id_properties_ui(key).as_dict()
+            path='["'+bpy.utils.escape_identifier(key)+'"]'
+            driven=bool(ob.animation_data and ob.animation_data.drivers.find(path))
+            numeric.setdefault(ob.name,{})[key]=dict(value=ob[key],lo=meta.get("min"),hi=meta.get("max"),driven=driven)
+    return dict(blender=bpy.app.version_string,armature=rig.name,unit_scale=s.unit_settings.scale_length,properties=numeric,
                 matrix_world=[list(row) for row in world],scale=list(world.to_scale()),
                 bones=bones,meshes=count,vertices=verts,bounds=[lo,hi],
                 objects=len(s.objects),actions=[a.name for a in bpy.data.actions],
@@ -138,14 +149,15 @@ def channel_writer(rig,name):
     bag=strip.channelbag(slot,ensure=True)
     anim.action=act
     anim.action_slot=slot
-    rig.data.pose_position="POSE"
-    for pb in rig.pose.bones:
-        pb.matrix_basis=Matrix.Identity(4)
+    if rig.type=="ARMATURE":
+        rig.data.pose_position="POSE"
+        for pb in rig.pose.bones:
+            pb.matrix_basis=Matrix.Identity(4)
     linear=bpy.types.Keyframe.bl_rna.properties["interpolation"].enum_items["LINEAR"].value
     def add(bone,key,curves):
         values=np.asarray(curves,dtype=np.float32)
         count=len(values)
-        path=bone.path_from_id(key)
+        path=key if bone==rig else bone.path_from_id(key)
         for j,col in enumerate(values.T):
             fc=bag.fcurves.new(path,index=j,group_name=bone.name)
             pts=fc.keyframe_points
@@ -540,10 +552,36 @@ def preview(job,motion):
     return len(opts["frames"])*len(cameras)
 
 
+def add_channels(rows,n):
+    s=bpy.context.scene
+    writers={}
+    used=set()
+    for track in rows:
+        obj=s.objects.get(track["object"])
+        key=track["key"]
+        if obj is None or obj.type!="EMPTY" or type(obj.get(key))!=float:
+            raise ValueError(f"担当者は channels の {key} を空の制御用オブジェクトの浮動小数点プロパティに対応付けてください。")
+        path='["'+bpy.utils.escape_identifier(key)+'"]'
+        if (obj.name,key) in used or (obj.animation_data and obj.animation_data.drivers.find(path)):
+            raise ValueError(f"別のチャンネルかドライバーが {key} を制御しています。担当者は入力元を確認してください。")
+        used.add((obj.name,key))
+        if obj.name not in writers:
+            _,writers[obj.name]=channel_writer(obj,"Astra Expression")
+        meta=obj.id_properties_ui(key).as_dict()
+        values=np.clip(np.asarray(track["values"]),meta.get("min",-1e30),meta.get("max",1e30))
+        if values.shape!=(n,) or not np.isfinite(values).all():
+            raise ValueError(f"担当者は表情 {key} の時系列を確認してください。")
+        writers[obj.name](obj,path,values[:,None])
+    s.frame_set(1)
+    return len(used)
+
+
 def production(job,rig):
     m=json.loads(Path(job["motion"]).read_text(encoding="utf8"))
     action=apply_animation(rig,m)
     result=dict(action=action.name,blender=bpy.app.version_string,frames=m["frames"])
+    if job.get("channels"):
+        result["channels"]=add_channels(job["channels"],m["frames"])
     if job.get("stride"):
         result["verification"]=verify_pose(rig,m,job["stride"])
     if job.get("audit"):

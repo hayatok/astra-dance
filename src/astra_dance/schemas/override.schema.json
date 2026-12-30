@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astra-dance:override:1",
+  "description": "担当者はリグ解析器に対象の骨格、役割別の骨名、制御用の骨と床の高さを指定します。",
+  "type": "object",
+  "properties": {
+    "armature": {"type": "string", "minLength": 1},
+    "front": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {"type": "number"},
+      "not": {"prefixItems": [{"const": 0}, {"const": 0}]}
+    },
+    "floor": {"type": "number"},
+    "roles": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "controls": {
+      "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {"type": "string", "minLength": 1},
+      "anyOf": [
+        {"maxProperties": 0},
+        {
+          "required": [
+            "pelvis", "l_foot", "l_hand", "l_knee_pole", "l_elbow_pole", "r_foot", "r_hand",
+            "r_knee_pole", "r_elbow_pole"
+          ]
+        }
+      ]
+    },
+    "options": {
+      "type": "object",
+      "properties": {
+        "channels": {
+          "type": "object",
+          "propertyNames": {"type": "string", "minLength": 1},
+          "additionalProperties": {
+            "type": "object",
+            "required": ["object", "property"],
+            "properties": {
+              "object": {"type": "string", "minLength": 1},
+              "property": {"type": "string", "minLength": 1},
+              "gain": {"type": "number", "minimum": -10, "maximum": 10},
+              "bias": {"type": "number", "minimum": -10, "maximum": 10}
+            }
+          }
+        },
+        "pole_angles_deg": {
+          "type": "object",
+          "propertyNames": {"enum": ["l_elbow_pole", "l_knee_pole", "r_elbow_pole", "r_knee_pole"]},
+          "additionalProperties": {"type": "number", "minimum": -180, "maximum": 180}
+        },
+        "skirt_bones": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "hem": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    }
+  }
+}

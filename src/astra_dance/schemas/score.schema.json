@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astra-dance:score:1",
+  "description": "拍時刻表は、各拍の境界時刻と各区間の役割を振り付け計画に渡します。",
+  "type": "object",
+  "required": ["schema", "times", "meter", "sections"],
+  "properties": {
+    "schema": {"const": "astra.score/1"},
+    "times": {"type": "array", "minItems": 2, "items": {"type": "number", "minimum": 0}},
+    "meter": {"type": "integer", "minimum": 1},
+    "sections": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/section"}},
+    "energy": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "number", "minimum": 0, "maximum": 1}
+    },
+    "accents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["beat", "kind", "strength"],
+        "properties": {
+          "beat": {"type": "number", "minimum": 0},
+          "kind": {"type": "string"},
+          "strength": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "analysis": {"$ref": "#/$defs/analysis"}
+  },
+  "$defs": {
+    "section": {
+      "type": "object",
+      "required": ["name", "role", "start", "end", "energy"],
+      "properties": {
+        "name": {"type": "string", "pattern": "\\S"},
+        "role": {"enum": ["intro", "verse", "build", "chorus", "break", "bridge", "outro"]},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 1},
+        "energy": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "properties": {
+        "mode": {"type": "string"},
+        "bpm": {"type": "number", "exclusiveMinimum": 0},
+        "offset": {"type": "number", "minimum": 0},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "coverage": {"type": "number", "minimum": 0, "maximum": 1},
+        "review_required": {"type": "boolean"},
+        "warnings": {"type": "array", "items": {"type": "string"}},
+        "tempo_ambiguous": {"type": "boolean"},
+        "duration_seconds": {"type": "number", "exclusiveMinimum": 0},
+        "end_margin_seconds": {"type": "number"},
+        "bpm_source": {"type": "string"},
+        "offset_source": {"type": "string"},
+        "peak_count": {"type": "integer", "minimum": 0},
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["bpm", "correlation"],
+            "properties": {
+              "bpm": {"type": "number", "exclusiveMinimum": 0},
+              "correlation": {"type": "number"}
+            }
+          }
+        },
+        "bpm_range": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "number", "exclusiveMinimum": 0}
+        },
+        "pauses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["start", "end"],
+            "properties": {
+              "start": {"type": "integer", "minimum": 0},
+              "end": {"type": "integer", "minimum": 1}
+            }
+          }
+        }
+      }
+    }
+  }
+}

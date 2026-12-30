@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astra-dance:comparison:1",
+  "description": "比較処理は検査条件の一致、前後の件数と測定値の差を返します。",
+  "type": "object",
+  "required": [
+    "schema", "same_plan", "same_rig", "same_thresholds", "same_sampling", "before", "after",
+    "change"
+  ],
+  "properties": {
+    "schema": {"const": "astra.comparison/1"},
+    "same_plan": {"type": "boolean"},
+    "same_rig": {"type": "boolean"},
+    "same_thresholds": {"type": "boolean"},
+    "same_sampling": {"type": "boolean"},
+    "before": {"$ref": "#/$defs/summary"},
+    "after": {"$ref": "#/$defs/summary"},
+    "change": {
+      "type": "object",
+      "minProperties": 1,
+      "required": ["hand_travel_legs", "held_s", "unique_motifs"],
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["before", "after", "delta"],
+        "properties": {
+          "before": {"type": ["number", "null"]},
+          "after": {"type": ["number", "null"]},
+          "delta": {"type": ["number", "null"]}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "required": ["errors", "reviews", "counts"],
+      "properties": {
+        "errors": {"type": "integer", "minimum": 0},
+        "reviews": {"type": "integer", "minimum": 0},
+        "counts": {
+          "type": "object",
+          "propertyNames": {"type": "string", "minLength": 1},
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  }
+}

@@ -16,7 +16,11 @@ from .rig import Skeleton, SIDES, branch, normalized_name
 from .tracks import timeline, layers, lower_body, upper_body, lowpass, smooth
 
 
-def _root(sk,lo,fps,reach):
+PACING={"raw":(.046,.996),"light":(.068,.99),"balanced":(.087,.988),"smooth":(.087,.993),"adaptive":(.087,.988)}
+
+
+def _root(sk,lo,fps,reach,pace):
+    seconds,ratio=PACING[pace]
     hip=matrix(lo["pitch"],lo["tilt"],lo["yaw"])
     ceiling=[]
     for s,sgn in SIDES:
@@ -24,17 +28,19 @@ def _root(sk,lo,fps,reach):
         xy=lo["hip_xy"]+delta[:,:2]
         foot=lo["ankle"][s]
         horizontal=norm(xy-foot[:,:2])
-        max_z=np.sqrt(np.maximum((sum(sk.legs[s])*.996)**2-horizontal**2,1.e-8))
+        max_z=np.sqrt(np.maximum((sum(sk.legs[s])*ratio)**2-horizontal**2,1.e-8))
         ceiling.append(foot[:,2]+max_z-delta[:,2])
     cap=np.minimum(*ceiling)
     z=sk.pelvis[2]-lo["hip_lower"]
     if reach:
         # 処理は限界に近づく区間の前後で腰を先に下げ、膝が急に伸びる現象を抑えます。
-        band=max(1,round(.046*fps))
+        band=max(1,round(seconds*fps))
         safe=minimum_filter1d(cap,size=2*band+1,mode="nearest")
-        conservative=lowpass(safe,.057,fps)
-        soft=.009*sk.leg
+        conservative=lowpass(safe,.057 if pace=="raw" else seconds*.84,fps)
+        soft=(.009 if pace=="raw" else .014)*sk.leg
         z=np.minimum(cap,.5*(z+conservative-np.hypot(z-conservative,soft)))
+        if pace!="raw":
+            z=np.minimum(cap,lowpass(z,.032,fps))
     return np.column_stack([lo["hip_xy"],z]),hip
 
 
@@ -69,6 +75,8 @@ def _torso(body,lo,up,fields,beat,fps):
     face_yaw=up["gaze"]+.18*lo["yaw"]
     face_pitch=.048*fields["pitch"]*fields["energy"]*fields['live']+.14*up["pitch"]+.018*up["breath"]
     face_tilt=lowpass(up["tilt"]*.37+.029*fields["live"]*np.sin(np.pi*(beat-.17)),.056,fps)
+    face_tilt+=np.deg2rad(fields["body"]["roll"])
+    face_pitch+=np.deg2rad(fields["body"]["nod"])
     if "neck" in sk.roles:
         neck=sk.roles["neck"]
         body.set(neck,world=matrix(.47*(face_pitch+up["pitch"]),.55*(face_tilt+up["tilt"]),.56*(face_yaw+chest_yaw)))
@@ -186,18 +194,20 @@ def _pack(body,beats,planted,targets,plan,options):
                                 "frame":int(np.argmax(v))+1} for k,v in body.limited.items()})
 
 
-def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=True,reach=True,cloth=True,avoid=True,face_space=0.,extra_hem=0.):
+def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=True,reach=True,cloth=True,avoid=True,face_space=0.,extra_hem=0.,pace="adaptive"):
     validate_plan(plan)
     if support not in ("early","late","none") or curve not in ("phrase","linear","smooth"):
         raise ValueError("担当者は support と curve の選択肢を確認してください。")
+    if not isinstance(pace,str) or pace not in PACING:
+        raise ValueError(f"担当者は pace に {list(PACING)} から加減速の設定を指定してください。")
     if not (0<=face_space<=.9 and 0<=extra_hem<=.3):
         raise ValueError("担当者は face_space に 0 から 0.9、extra_hem に 0 から 0.3 の範囲の値を指定してください。")
     sk=Skeleton(rig)
     sec,beat,rate=timeline(plan,fps)
     fields=layers(plan,beat,fps)
     lo=lower_body(plan,sk,beat,fps,fields,support=support)
-    up=upper_body(plan,beat,rate,fps,fields,curve=curve)
-    root,hip=_root(sk,lo,fps,reach)
+    up=upper_body(plan,beat,rate,fps,fields,curve=curve,pace=pace)
+    root,hip=_root(sk,lo,fps,reach,pace)
     body=Body(sk,root,fps)
     body.set(sk.roles["pelvis"],world=hip)
     _torso(body,lo,up,fields,beat,fps)
@@ -214,7 +224,7 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
         _cloth(body,lo,beat,fields)
     body=_edit(body.complete(),plan.get("edits",[]),beat)
     settings=dict(support=support,curve=curve,bounded=bounded,reach=reach,cloth=cloth,avoid=avoid,
-                  face_space=face_space,extra_hem=extra_hem)
+                  face_space=face_space,extra_hem=extra_hem,pace=pace)
     return _pack(body,beat,lo["plant"],targets,plan,settings)
 
 

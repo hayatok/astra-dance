@@ -11,6 +11,7 @@ import numpy as np
 
 from .bridge import run_blender
 from .diagram import iter_diagrams
+from .expression import expression_tracks
 from .io import read,write,fresh,fingerprint,available
 from .motion import validate_motion
 from .refine import motion_id
@@ -34,7 +35,8 @@ def _apply(model,motion,*,blender=None,log=None,**job):
         available(log)
     with tempfile.TemporaryDirectory(prefix="astra-motion-") as temp:
         file=write(Path(temp)/"motion.json",m,False) if isinstance(motion,dict) else Path(motion).resolve(strict=True)
-        result=run_blender("apply",model,blender=blender,log=log,armature=m["rig"]["armature"],motion=file,**job)
+        result=run_blender("apply",model,blender=blender,log=log,armature=m["rig"]["armature"],motion=file,
+                           channels=expression_tracks(m),**job)
     return dict(**result,plan_id=m['plan_id'],motion_id=motion_id(m),rig_id=m["rig"]["signature"])
 
 
@@ -113,7 +115,7 @@ def _frame_path(folder,view,frame):
 def _from_scene(model,motion,m,folder,options,blender,log):
     with Path(model).open("rb") as f:
         signature=hashlib.file_digest(f,"sha256").hexdigest()
-    stamp=dict(source=signature,motion=motion_id(m),appearance=fingerprint(m.get("channels",{})),
+    stamp=dict(source=signature,motion=motion_id(m),appearance=fingerprint(expression_tracks(m)),
         options={k:v for k,v in options.items() if k not in ("folder","frames","views")})
     manifest=folder/"manifest.json"
     if manifest.is_file():
