@@ -134,9 +134,14 @@ def _from_scene(model,motion,m,folder,options,blender,log):
     stamp=dict(source=signature,motion=motion_id(m),appearance=fingerprint(expression_tracks(m)),
         camera=fingerprint(camera_track(m,options["width"],options["height"])) if "mv" in options["views"] else None,
         options={k:v for k,v in options.items() if k not in ("folder","frames","views")})
+    if options["engine"]=="quick":
+        stamp["quick_revision"]=2
     manifest=folder/"manifest.json"
     if manifest.is_file():
-        if read(manifest)!=stamp:
+        previous=read(manifest)
+        if "quick_revision" in stamp and isinstance(previous,dict) and previous.get("quick_revision")!=stamp["quick_revision"]:
+            raise ValueError("保存した画像と今回の簡易描画の方式が異なります。担当者は --cache に新しい保存場所を指定してください。")
+        if previous!=stamp:
             raise ValueError("画像の保存場所には別の設定の結果があります。担当者は新しい保存場所を指定してください。")
     elif any(folder.iterdir()):
         raise ValueError("担当者は空の作業用ディレクトリか、同じシーンで作成した画像の保存場所を指定してください。")

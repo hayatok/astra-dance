@@ -262,13 +262,25 @@ def _background(gpu):
     info.sampler(0, "FLOAT_2D", "inputbuf")
     info.push_constant("VEC4", "left")
     info.push_constant("VEC4", "right")
+    for name in ("leftHeel", "leftBall", "rightHeel", "rightBall"):
+        info.push_constant("VEC4", name)
     info.push_constant("VEC2", "resolution")
     info.fragment_out(0, "VEC4", "outColor")
     info.vertex_source("void main(){gl_Position=vec4(corner,0.,1.);}")
+    # 描画処理は画面上の位置と床からの高さを使い、画素から足裏の線分までの距離を計算します。
+    # 処理は靴の傾きと靴全体の高さを分け、跳躍時には接地点の移動より緩やかに濃さを変えます。
     info.fragment_source("""
-float footShade(vec2 uv, vec4 p) {
-    vec2 d=(uv-p.xy)*vec2(resolution.x/resolution.y,1.);
-    return exp(-dot(d*d,vec2(850.,12000.)))*.20*p.z + exp(-dot(d*d,vec2(250.,1850.)))*.09*p.z;
+float footShade(vec2 uv, vec4 p, vec4 heel, vec4 ball) {
+    vec2 aspect=vec2(resolution.x/resolution.y,1.);
+    vec2 d=(uv-p.xy)*aspect;
+    float fog=exp(-dot(d*d,vec2(250.,1850.)));
+    vec2 scale=aspect*vec2(43.,125.);
+    float h=min(heel.z,ball.z);
+    vec3 a=vec3((uv-heel.xy)*scale,(heel.z-h)/.026);
+    vec3 b=vec3((heel.xy-ball.xy)*scale,(ball.z-heel.z)/.026);
+    vec3 c=a+b*clamp(-dot(a,b)/max(dot(b,b),1e-8),0.,1.);
+    float core=exp(-dot(c,c)-h*h/(.037*.037));
+    return .20*core*p.w + .09*fog*p.z;
 }
 void main(){
     ivec2 base=2*ivec2(gl_FragCoord.xy);
@@ -279,7 +291,7 @@ void main(){
     vec4 fg=sum*.25;
     vec2 uv=gl_FragCoord.xy/resolution;
     vec3 back=mix(vec3(.91,.926,.96),vec3(.685,.72,.775),smoothstep(.18,.46,uv.y));
-    back*=1.-footShade(uv,left)-footShade(uv,right);
+    back*=1.-footShade(uv,left,leftHeel,leftBall)-footShade(uv,right,rightHeel,rightBall);
     outColor=vec4(fg.rgb+(1.-fg.a)*back,1.);
 }
 """)
@@ -288,21 +300,92 @@ void main(){
     return gpu.shader.create_from_info(info), gpu.types.GPUBatch(type="TRI_STRIP", buf=buf)
 
 
-def _foot(motion, side, frame, transform):
+def _calibration(rig, profile, side):
+    """処理は測定済みの足裏の点を、足とすねの基準姿勢から見た座標に変換します。"""
+    profiles = profile.get("sole_profile")
+    if not isinstance(profiles, dict) or profile.get("controls"):
+        return None
+    cfg = profiles.get(side)
+    if not isinstance(cfg, dict) or cfg.get("status") not in ("weighted", "rigid"):
+        return None
+    main = cfg.get("samples") if cfg["status"] == "weighted" else []
+    extra = cfg.get("pivot_samples", [])
+    if (
+        not isinstance(main, list)
+        or not isinstance(extra, list)
+        or not 3 <= len(main) + len(extra) <= 2048
+        or (cfg["status"] == "weighted" and len(main) < 3)
+        or any(not isinstance(row, (tuple, list)) or len(row) != 4 for row in main + extra)
+    ):
+        return None
+    h = profile["height"]
+    try:
+        rows = np.asarray(main + extra, dtype=float)
+        if rows.shape != (len(main) + len(extra), 4) or not np.isfinite(rows).all():
+            return None
+        v = rows[:, 3:4]
+        if np.any((v < 0) | (v > 1)) or np.max(np.abs(rows[:, :3])) > h:
+            return None
+        if not np.ptp(rows[:, :2], axis=0).any():
+            return None
+        if cfg["status"] == "rigid" and np.max(v) >= 0.005:
+            return None
+        names = [profile["roles"][side + suffix] for suffix in ("_foot", "_shin")]
+        ankle = profile["bones"][names[0]]["head"]
+        points = np.column_stack((rows[:, :3] + np.asarray(ankle), np.ones(len(rows))))
+        local = []
+        for bone, weight in zip(names, (1.0 - v, v)):
+            rest = np.asarray(rig.matrix_world @ rig.data.bones[bone].matrix_local, dtype=float)
+            local.append((bone, (points @ np.linalg.inv(rest).T) * weight))
+    except (KeyError, TypeError, ValueError, OverflowError, np.linalg.LinAlgError):
+        # 処理は計測値を読めない場合も、動作に記録された両端の位置で簡易表示を続けます。
+        return None
+    # 処理は足裏の前後に向けて仮の傾斜をつけ、床の近くにある両端を見つけます。
+    tilt = rows[:, :3] @ np.asarray(profile["front"]) * (0.125 / h)
+    return local, np.stack([tilt, -tilt])
+
+
+def _surface_points(rig, profile, calibration):
+    local, slope = calibration
+    cloud = sum(
+        offset @ np.asarray(rig.matrix_world @ rig.pose.bones[bone].matrix)[:3].T for bone, offset in local
+    )
+    z = cloud[:, 2]
+    cost = (z - z.min()) / profile["height"] + slope
+    # 処理は最低点が隣の頂点に変わっても影が飛ばないよう、近くの点の位置を連続的に平均します。
+    weights = np.exp(-(cost - cost.min(axis=1, keepdims=True)) / 0.0025)
+    centers = weights @ cloud / weights.sum(axis=1, keepdims=True)
+    # 平均で最低位置が上がる分だけ、処理は影の両端を下げます。
+    centers[:, 2] += z.min() - centers[:, 2].min()
+    return centers
+
+
+def _foot(motion, side, frame, transform, surface=None):
+    """処理は足全体の薄い影の中心と、床に近い部分の影を計算する両端を画面へ投影します。"""
     rig = motion["rig"]
     front = np.asarray(rig["front"])
     basis = np.column_stack([np.cross([0.0, 0.0, 1.0], front), -front, [0.0, 0.0, 1.0]])
     pos = motion["positions"]
     heel = np.asarray(pos[side + "_heel"][frame - 1])
     ball = np.asarray(pos[side + "_ball"][frame - 1])
-    p = (heel + ball) * 0.5
-    weight = float(np.clip(1.0 - p[2] / (0.085 * rig["height"]), 0.09, 1.0))
-    p[2] = 0.0
-    xyzw = transform @ np.r_[np.asarray(rig["origin"]) + basis @ p, 1.0]
-    if xyzw[3] <= 1e-8:
-        return (0.0, 0.0, 0.0, 0.0)
-    uv = xyzw[:2] / xyzw[3] * 0.5 + 0.5
-    return float(uv[0]), float(uv[1]), weight, 0.0
+    mean = (heel + ball) * 0.5
+    height = rig["height"]
+    strength = float(np.clip(1.0 - mean[2] / (0.085 * height), 0.09, 1.0))
+    origin = np.asarray(rig["origin"])
+    world = np.array([mean, heel, ball]) @ basis.T + origin
+    if surface is not None:
+        world[1:] = surface
+    elevation = np.maximum((world[1:, 2] - origin[2]) / height, 0)
+    world[:, 2] = origin[2]
+    clip = world @ transform[:, :3].T + transform[:, 3]
+    if (clip[:, 3] <= 1e-8).any():
+        return ((0.0, 0.0, 0.0, 0.0),) * 3
+    uv = clip[:, :2] / clip[:, 3:] * 0.5 + 0.5
+    return (
+        (float(uv[0, 0]), float(uv[0, 1]), strength, 1.0),
+        (float(uv[1, 0]), float(uv[1, 1]), float(elevation[0]), 0.0),
+        (float(uv[2, 0]), float(uv[2, 1]), float(elevation[1]), 0.0),
+    )
 
 
 def _groups(gpu, objects, graph):
@@ -319,7 +402,7 @@ def _groups(gpu, objects, graph):
     return [_Group(gpu, members, graph, texture) for (_, texture), members in buckets.items()]
 
 
-def _render(gpu, bpy, motion, scene, objects, todo, buffers):
+def _render(gpu, bpy, rig, motion, scene, objects, todo, buffers):
     width, height = scene.render.resolution_x, scene.render.resolution_y
     scene.frame_set(todo[0][0])
     groups = _groups(gpu, objects, bpy.context.evaluated_depsgraph_get())
@@ -332,12 +415,19 @@ def _render(gpu, bpy, motion, scene, objects, todo, buffers):
     buffers.callback(gpu.state.depth_mask_set, gpu.state.depth_mask_get())
     buffers.callback(gpu.state.blend_set, gpu.state.blend_get())
     post, quad = _background(gpu)
+    profile = motion["rig"]
+    samples = {s: _calibration(rig, profile, s) for s in "lr"}
+    samples = {s: pair for s, pair in samples.items() if pair is not None}
     count = 0
     for frame, jobs in todo:
         scene.frame_set(frame)
         graph = bpy.context.evaluated_depsgraph_get()
         for group in groups:
             group.update(gpu, graph)
+        surfaces = {}
+        if samples:
+            evaluated = rig.evaluated_get(graph)
+            surfaces = {s: _surface_points(evaluated, profile, pair) for s, pair in samples.items()}
         for camera, path in jobs:
             camera = camera.evaluated_get(graph)
             if camera.data.type not in {"PERSP", "ORTHO"}:
@@ -360,8 +450,11 @@ def _render(gpu, bpy, motion, scene, objects, todo, buffers):
                 gpu.state.depth_mask_set(False)
                 post.bind()
                 post.uniform_sampler("inputbuf", off.texture_color)
-                post.uniform_float("left", _foot(motion, "l", frame, transform))
-                post.uniform_float("right", _foot(motion, "r", frame, transform))
+                for prefix, side in (("left", "l"), ("right", "r")):
+                    soft, heel, ball = _foot(motion, side, frame, transform, surfaces.get(side))
+                    post.uniform_float(prefix, soft)
+                    post.uniform_float(prefix + "Heel", heel)
+                    post.uniform_float(prefix + "Ball", ball)
                 post.uniform_float("resolution", (float(width), float(height)))
                 quad.draw(post)
                 buf = gpu.state.active_framebuffer_get().read_color(0, 0, width, height, 4, 0, "UBYTE")
@@ -402,7 +495,7 @@ def preview(rig, motion, scene, cameras, opts):
                     restore.callback(setattr, modifier, "show_viewport", True)
                     modifier.show_viewport = False
         try:
-            return _render(gpu, bpy, motion, scene, objects, todo, restore)
+            return _render(gpu, bpy, rig, motion, scene, objects, todo, restore)
         except RuntimeError as exc:
             raise RuntimeError(
                 f"Blender は簡易描画を完了できませんでした。担当者は --engine eevee で再実行してください。詳細は「{exc}」です。"

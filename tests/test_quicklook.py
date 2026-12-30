@@ -63,12 +63,15 @@ def test_projection_uses_world_origin_and_ignores_feet_behind_view():
             "l_ball": [[0.0, -0.2, 0.0], [0.2, -0.2, 0.35]],
         },
     }
-    first = quicklook._foot(motion, "l", 1, np.eye(4))
-    second = quicklook._foot(motion, "l", 2, np.eye(4))
-    assert first == pytest.approx((0.6, 0.4, 1.0, 0.0))
+    first, heel, ball = quicklook._foot(motion, "l", 1, np.eye(4))
+    second, heel_up, ball_up = quicklook._foot(motion, "l", 2, np.eye(4))
+    assert first == pytest.approx((0.6, 0.4, 1.0, 1.0))
+    assert heel[:3] == pytest.approx((0.55, 0.4, 0.0))
+    assert ball[:3] == pytest.approx((0.65, 0.4, 0.0))
     assert second[:2] == pytest.approx((0.6, 0.5))
     assert 0 < second[2] < first[2]
-    assert quicklook._foot(motion, "l", 1, -np.eye(4))[2] == 0
+    assert (heel_up[2], ball_up[2]) == pytest.approx((0.175, 0.175))
+    assert not np.any(quicklook._foot(motion, "l", 1, -np.eye(4)))
 
 
 def test_material_slots_cover_all_corners():
