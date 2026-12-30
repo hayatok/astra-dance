@@ -1,0 +1,6 @@
+{
+  "schema":"astra.score/1","meter":4,
+  "times":[0,0.5,1,1.5,2,2.5,3,3.5,4],
+  "sections":[{"name":"打ち分け","role":"chorus","start":0,"end":8,"energy":0.86}],
+  "accents":[{"beat":1.5,"kind":"drum","strength":0.93},{"beat":5.5,"kind":"drum","strength":0.93}]
+}

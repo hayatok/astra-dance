@@ -1,0 +1,15 @@
+{
+  "style":"kpop",
+  "character":"踊り手は観客に合図を送り、二度目には客席の反対側に向けて同じ合図を送ります。",
+  "concept":"踊り手は正面で肘を引き、片腕を斜めに伸ばして止め、反対の手を腰の横へ収めます。最後に両腕を左右に開いて止まります。",
+  "sections":{"打ち分け":{"footwork":"open_close","lead":"r","motifs":["signal"],"phrase_beats":8,"sharpness":0.86,"stride":0.9,"bounce":0.95}},
+  "motifs":{"signal":[[0,"guard","angle",0.24],[0.8,"elbow","center"],[1.5,"star","pocket",0.52],[3.0,"wing","waist",0.19]]},
+  "cues":[
+      {"beat":0,"r":"guard","l":"angle","hold":0.24,"settle":0.55},
+      {"beat":1.5,"r":"star","l":"pocket","hold":0.52,"settle":0.78},
+      {"beat":4,"l":"guard","r":"angle","hold":0.24,"settle":0.55},
+      {"beat":5.5,"l":"star","r":"pocket","hold":0.52,"settle":0.78},
+      {"beat":7,"l":"wing","r":"wing","hold":0.48,"settle":0.8}
+  ],
+  "shots":[{"beat":0,"mode":"full","angle":0,"follow":0}]
+}
