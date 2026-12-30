@@ -1,0 +1,253 @@
+"""計画器は曲の区間から手の着点と足運びの目的を別々に組み立てます。"""
+
+from __future__ import annotations
+
+import copy
+import math
+from bisect import bisect_right
+
+from .music import validate_score
+
+# 各行は肩から手首までの外向き、前向き、高さ、肘の開き、前腕のひねり、手の曲げ、指の握りを表します。
+GESTURES = {
+    "rest": [.18,.13,-.95,.18,0,6,.21],
+    "drift": [.32,.22,-.83,.25,10,-9,.11],
+    "back": [.23,-.18,-.87,.24,-5,10,.28],
+    "low": [.64,.18,-.68,.23,-22,0,.1],
+    "pocket": [-.01,.24,-.67,.83,9,10,.28],
+    "waist": [-.09,.32,-.43,.82,22,17,.17],
+    "center": [-.26,.41,-.26,.52,12,11,.23],
+    "heart": [-.25,.36,-.075,.30,12,5,.14],
+    "guard": [-.1,.52,.025,.14,-20,8,.69],
+    "cross": [-.69,.46,-.16,.18,12,-4,.58],
+    "scoop": [-.19,.6,-.48,.4,-32,-14,.13],
+    "offer": [.04,.82,-.30,.13,-63,-8,.09],
+    "punch": [-.055,.963,.03,.1,63,0,.83],
+    "reach": [.58,.762,.03,.36,13,-4,.13],
+    "open": [.937,.209,.13,.28,-18,-12,.09],
+    "wing": [.94,.07,-.19,.24,30,4,.1],
+    "high": [.596,.228,.727,.36,10,-13,.1],
+    "star": [.774,.197,.514,.43,34,2,.11],
+    "up": [.215,.24,.9,.48,8,-7,.11],
+    "arc": [-.042,.33,.825,.7,6,-19,.13],
+    "frame": [.2,.309,.397,.56,3,-9,.15],
+    "ear": [.0,.35,.265,.74,10,8,.11],
+    "cheek": [-.092,.391,.19,.38,-19,1,.23],
+    "wave": [.43,.38,.405,.57,-5,-24,.06],
+    "snap": [.315,.37,.184,.69,46,12,.13],
+    "elbow": [.05,.404,-.22,1.,35,12,.43],
+    "fold": [-.43,.36,-.355,.28,26,7,.47],
+    "angle": [.512,.536,-.31,.83,44,25,.36],
+    "signal": [.22,.655,.49,.33,-16,-5,.09],
+}
+# 各まとまりは主役の手と応答する手の相対的な着点を持ちます。計画器は反復時に向きと高さを調整します。
+CELLS = {
+    "listen": [(0,"rest","drift"),(1.5,"waist","rest"),(2.5,"heart","pocket"),(3.5,"center","rest")],
+    "breathe": [(0,"low","drift"),(1.75,"offer","scoop"),(3,"center","drift")],
+    "answer": [(0,"guard","waist"),(.85,"center","drift"),(2,"reach","heart"),(3.2,"waist","center")],
+    "circle": [(0,"wing","center"),(1,"high","offer"),(2,"arc","low"),(3.35,"ear","pocket")],
+    "shine": [(0,"high","heart"),(1.28,"frame","cheek"),(2,"cheek","cheek"),(3.2,"wave","pocket")],
+    "echo": [(0,"heart","heart"),(.9,"wave","waist"),(2,"high","wing"),(3.2,"snap","center")],
+    "focus": [(0,"star","waist"),(.82,"elbow","elbow"),(1.5,"cross","pocket"),(2.65,"punch","guard"),(3.35,"guard","center")],
+    "slice": [(0,"open","guard"),(.9,"center","elbow"),(1.65,"waist","low"),(2.65,"cross","waist"),(3.3,"snap","elbow")],
+    "pull": [(0,"punch","waist"),(.85,"elbow","scoop"),(1.65,"center","guard"),(2.6,"low","angle"),(3.25,"pocket","center")],
+    "rock": [(0,"angle","drift"),(1.3,"scoop","back"),(2,"guard","angle"),(3.1,"center","low")],
+    "line": [(0,"high","low"),(1.65,"open","wing"),(2.65,"reach","center"),(3.55,"scoop","heart")],
+    "rise": [(0,"waist","center"),(1.35,"offer","offer"),(2.55,"signal","frame"),(3.45,"up","open")],
+    "close": [(0,"wing","heart"),(1.25,"center","center"),(2.35,"heart","pocket")],
+    "quiet": [(0,"pocket","drift"),(2.5,"waist","rest")],
+    "pulse": [(0,"elbow","elbow"),(1.35,"waist","waist"),(2.4,"guard","center"),(3.2,"pocket","pocket")],
+}
+
+# 各行の順序は主題、応答、控えめな動き、発展、足運び、強調する方向、拍からのずれ、動きの鋭さを表します。
+STYLES = {
+    "pop": ("answer","circle","listen","line","step_touch","down",.012,.48),
+    "idol": ("shine","echo","listen","circle","step_touch","up",-.035,.60),
+    "kpop": ("focus","slice","answer","pull","open_close","down",.012,.81),
+    "hiphop": ("pull","rock","rock","slice","groove","down",.062,.65),
+    "jazz": ("line","circle","breathe","rise","diagonal","up",-.018,.48),
+    "lyrical": ("breathe","line","listen","circle","sway","up",.04,.15),
+}
+STEPS=("still","sway","groove","march","step_touch","open_close","diagonal","travel","kick","pivot","tap")
+VECTORS=("rest","drift","pocket","waist","center","heart","frame","wave","star","high","up")
+LIFT={"low":"wing","wing":"open","open":"star","star":"high","high":"up","drift":"low","offer":"reach","wave":"star","center":"heart","guard":"snap"}
+
+
+def _number(val,lo,hi,field):
+    if isinstance(val,bool) or not isinstance(val,(float,int)) or not math.isfinite(val) or not lo<=val<=hi:
+        raise ValueError(f"項目 {field} が範囲外です。担当者は {lo} 以上 {hi} 以下の有限の数値を指定してください。")
+    return val
+
+
+def gesture(value):
+    if isinstance(value,str) and value in GESTURES:
+        return list(GESTURES[value])
+    if not isinstance(value,list) or len(value) not in (3,7):
+        raise ValueError(f"計画器は手の着点 {value} を解釈できません。担当者は動作名または 3、7 要素の配列を指定してください。")
+    target=value+([.42,0,0,.16] if len(value)==3 else [])
+    for v,(a,b) in zip(target,[(-1,1.2),(-.48,1.15),(-1.1,1.15),(0,1),(-120,120),(-70,70),(0,1)]):
+        _number(v,a,b,"gesture")
+    return target
+
+
+def section_index(plan,beat):
+    return max(0,bisect_right([p["start"] for p in plan["phrases"]],beat)-1)
+
+
+def validate_plan(plan):
+    if not isinstance(plan,dict) or plan.get("schema")!="astra.plan/1":
+        raise ValueError("計画器が形式を識別できません。担当者は astra.plan/1 のデータを指定してください。")
+    n=len(validate_score(plan.get("score"))["times"])-1
+    phrases=plan.get("phrases")
+    if not isinstance(phrases,list) or not phrases:
+        raise ValueError("計画器にはフレーズが必要です。担当者は phrases を指定してください。")
+    end=0
+    for p in phrases:
+        if not isinstance(p,dict) or type(p.get("start"))!=int or p["start"]!=end or type(p.get("end"))!=int or p["end"]<=end:
+            raise ValueError(f"フレーズの範囲が連続していません。担当者は開始拍 {end} と、それより後の整数の終了拍を指定してください。")
+        end=p["end"]
+        if p.get("footwork") not in STEPS or p.get("groove") not in ("down","up"):
+            raise ValueError(f"担当者は足運びを {STEPS} から選び、groove に down または up を指定してください。")
+        if p.get('lead') not in ('l','r'):
+            raise ValueError("担当者は lead に l または r を指定してください。")
+        for name,lo,hi in [('energy',0,1),('yaw',-75,75),('stride',0,1.35),('bounce',0,1.8),
+                            ('phase',-.35,.35),('sharpness',0,1)]:
+            _number(p.get(name),lo,hi,name)
+        for name in ("name","role","motif","style"):
+            if not isinstance(p.get(name),str) or not p[name]:
+                raise ValueError(f"担当者はフレーズの {name} に文字列を指定してください。")
+        for key in ("travel","lean"):
+            if key in p:
+                if not isinstance(p[key],list) or len(p[key])!=2:
+                    raise ValueError(f"担当者は {key} に 2 要素の配列を指定してください。")
+                for v in p[key]:
+                    _number(v,-2 if key=="travel" else -30,2 if key=="travel" else 30,key)
+    if end!=n:
+        raise ValueError(f"計画の終端と曲の終端が異なります。担当者は最後のフレーズを {n} 拍まで設定してください。")
+    prev=-1.
+    if not isinstance(plan.get("hands"),list) or not plan["hands"]:
+        raise ValueError("手の動作がありません。担当者は hands に着点を指定してください。")
+    for h in plan['hands']:
+        if not isinstance(h,dict):
+            raise ValueError("担当者は手の着点に拍と左右の動作を指定してください。")
+        b=_number(h.get("beat"),0,n,"beat")
+        if b<=prev:
+            raise ValueError(f"手の着点が重複するか順序が逆です。担当者は {b} 拍の前後を確認してください。")
+        prev=b
+        _number(h.get("hold",0),0,n,"hold")
+        _number(h.get("intensity",1),0,1.35,"intensity")
+        for key in "lr":
+            gesture(h.get(key))
+    _number(plan.get("stage_radius",1.6),.35,8,"stage_radius")
+    for edit in plan.get("edits",[]):
+        if not isinstance(edit,dict) or edit.get('joint') is None or not isinstance(edit.get("degrees"),list) or len(edit["degrees"])!=3:
+            raise ValueError("担当者は edits に関節名 joint、拍 beat、三軸の degrees を指定してください。")
+        _number(edit.get("beat"),0,n,"beat")
+        _number(edit.get("radius",.5),.02,n,"radius")
+        for val in edit["degrees"]:
+            _number(val,-150,150,"degrees")
+    return plan
+
+
+def plan_choreography(score, intent=None, *, style="pop", variation=0):
+    score=copy.deepcopy(validate_score(score))
+    intent=copy.deepcopy(intent or {})
+    style=intent.get("style",style)
+    if style not in STYLES:
+        raise ValueError(f"担当者は style に {list(STYLES)} のいずれかを指定してください。")
+    phrases=[]
+    hands=[]
+    repeats={}
+    counts={}
+    motifs=intent.get("motifs",{})
+    patterns={**CELLS,**motifs}
+    overrides=intent.get('sections',{})
+    for sec in score['sections']:
+        name,role=sec['name'],sec["role"]
+        counts[role]=counts.get(role,0)+1
+        part={**sec,**overrides.get(role,{}),**overrides.get(name,{})}
+        kind=part.get("style",style)
+        if kind not in STYLES:
+            raise ValueError(f"区間 {name} の様式が不明です。担当者は {list(STYLES)} から選択してください。")
+        main,answer,soft,expand,step,groove,phase,sharp=STYLES[kind]
+        group=part.get('theme',role)
+        nth=repeats.get(group,0)
+        repeats[group]=nth+1
+        size=part.get("phrase_beats",8)
+        if type(size)!=int or not 1<=size<=32:
+            raise ValueError("担当者は phrase_beats に 1 から 32 の整数を指定してください。")
+        for i,start in enumerate(range(part['start'],part['end'],size)):
+            end=min(part['end'],start+size)
+            n=end-start
+            k=i%4
+            seq={
+                'intro':('quiet',soft), 'verse':((soft,answer,soft,expand)[k],('breathe',soft,'answer','circle')[k]),
+                'build':(soft if not i else expand,'rise'), 'chorus':(main,answer if k%2==0 else expand),
+                'bridge':('breathe',expand), 'break':('pulse' if part['energy']>.25 else 'quiet','rock' if part['energy']>.25 else 'listen'),
+                'outro':('breathe','close') if n>4 else ('close',)
+            }[role]
+            if k==2 and role=='chorus':
+                seq=(answer,main)
+            seq=part.get("motifs",list(seq))
+            if not isinstance(seq,list) or not seq or any(not isinstance(a,str) or a not in patterns for a in seq):
+                raise ValueError(f"担当者は {name} の motifs に既存のまとまりか追加定義した動作名を並べてください。")
+            energy=part['energy']
+            if role=="build":
+                energy*=.79+.26*(end-part["start"])/(part["end"]-part["start"])
+            if "energy" in score and role not in ("chorus","break"):
+                energy=.75*energy+.25*sum(score['energy'][start:end])/n
+            energy=round(max(.0,min(1.,energy)),4)
+            lead=part.get("lead",("r","l")[(variation+(i%2 if role!="chorus" else int(k==2)))%2])
+            foot=part.get("footwork",intent.get("footwork"))
+            if foot is None:
+                foot={"intro":"sway" if i else "still","verse":("groove",step,"tap","diagonal")[k],
+                      "build":"march" if not i else "diagonal","chorus":(step,"diagonal",step,"pivot")[k],
+                      "break":"still" if energy<.25 else "kick","bridge":"travel","outro":"sway"}[role]
+            yaw=part.get("yaw",(-1 if lead=="r" else 1)*([0,12,0,-10][k]+(8 if nth%2 and role=="chorus" else 0)))
+            travel=part.get("travel",([.24,-.04] if i%2==0 else [-.24,.04]) if foot=="travel" else [0,0])
+            p=dict(start=start,end=end,name=name,role=role,style=kind,energy=energy,footwork=foot,
+                   groove=part.get("groove",groove),lead=lead,phase=part.get('phase',phase),sharpness=part.get("sharpness",sharp),
+                   bounce=part.get("bounce",1.),stride=part.get("stride",1.),yaw=yaw,travel=travel,
+                   lean=part.get("lean",[0.,0.]),motif="/".join(seq),repeat=nth,theme=group)
+            phrases.append(p)
+            for c,b0 in enumerate(range(start,end,4)):
+                motif=seq[c%len(seq)]
+                reverse=(lead=="l")^(c%2==1)^(variation%4>=2 and role!="chorus")
+                for row in patterns[motif]:
+                    if not isinstance(row,(list,tuple)) or len(row) not in (3,4):
+                        raise ValueError(f"担当者は {motif} の各行に拍、主な手、反対の手、任意の保持拍を指定してください。")
+                    t,a,b=row[:3]
+                    _number(t,0,3.999,"motif beat")
+                    if b0+t>=end:
+                        continue
+                    if nth and isinstance(a,str) and t==0 and (c%2==0 or i%2==1):
+                        a=LIFT.get(a,a) if nth%3 else a
+                    if variation%3==1 and role=='verse' and isinstance(b,str) and t>0:
+                        b=LIFT.get(b,b)
+                    key=(t==0 and role in ("chorus","outro","break")) or (motif=="close" and t>2)
+                    hold=row[3] if len(row)==4 else (.36 if key else .025 if sharp<.45 else .11)
+                    if role=="outro" and b0+t>end-1.8:
+                        hold=max(hold,end-b0-t)
+                    hands.append(dict(beat=round(b0+t,5),l=a if reverse else b,r=b if reverse else a,
+                                      hold=round(hold,4),accent=key,intensity=1.,motif=motif))
+    n=len(score["times"])-1
+    for cue in [*score.get("accents",[]),*intent.get("cues",[])]:
+        t=_number(cue.get("beat"),0,n,"cue beat")
+        if not hands:
+            break
+        anchor=min(hands,key=lambda h:abs(h['beat']-t))
+        if "l" in cue or "r" in cue:
+            new={**anchor,**{k:cue[k] for k in ("l","r","hold","intensity","label") if k in cue},
+                 "beat":t,"accent":True,"motif":"cue"}
+            hands=[h for h in hands if abs(h["beat"]-t)>.35]+[new]
+            hands.sort(key=lambda h:h['beat'])
+        elif abs(anchor['beat']-t)<=.28:
+            if cue.get('kind') in ("vocal","melody") and cue.get("strength",1.)>.6:
+                if all(h==anchor or abs(h["beat"]-t)>.42 for h in hands):
+                    anchor['beat']=t
+                    anchor['accent']=True
+            anchor["intensity"]=round(1+.11*cue.get("strength",1.),4)
+    plan=dict(schema="astra.plan/1",score=score,phrases=phrases,hands=hands,
+              stage_radius=intent.get("stage_radius",1.6),character=intent.get('character',''),
+              concept=intent.get("concept",""),variation=variation,edits=intent.get("edits",[]))
+    return validate_plan(plan)

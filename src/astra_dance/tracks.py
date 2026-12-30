@@ -1,0 +1,307 @@
+"""軌道生成処理は拍の指示を腰、左右の接地点、手、視線の連続した目標に変換します。"""
+
+from __future__ import annotations
+
+import numpy as np
+from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import gaussian_filter1d
+
+from .plan import gesture, section_index
+from .rig import SIDES
+
+
+def smooth(x):
+    t=np.clip(x,0.,1.)
+    return t*t*t*(10+t*(-15+6*t))
+
+
+def lowpass(x,seconds,fps):
+    if seconds*fps<.15:
+        return x
+    return gaussian_filter1d(x,seconds*fps,axis=0,mode="nearest")
+
+
+def interp(samples,t):
+    if len(samples)==1:
+        return np.broadcast_to(samples[0][1],(len(t),)+np.shape(samples[0][1])).copy()
+    x,y=zip(*samples)
+    return PchipInterpolator(x,y,axis=0)(np.clip(t,x[0],x[-1]))
+
+
+def window(t,a,b,fade):
+    return smooth((t-a)/fade)*smooth((b-t)/fade)
+
+
+def timeline(plan,fps):
+    times=np.asarray(plan["score"]["times"],float)
+    if not 12<=fps<=120 or not isinstance(fps,int):
+        raise ValueError("担当者は fps に 12 から 120 の整数を指定してください。")
+    if times[-1]*fps>150000:
+        raise ValueError("フレーム数が多すぎます。担当者は曲を区間ごとに分けてください。")
+    sec=np.arange(max(2,int(np.ceil(times[-1]*fps-1e-8))))/fps
+    beat=np.interp(sec,times,np.arange(len(times)))
+    rate=lowpass(1/np.diff(times)[np.minimum(beat.astype(int),len(times)-2)],.1,fps)
+    return sec,beat,rate
+
+
+def layers(plan,beats,fps):
+    fields={}
+    phrases=plan["phrases"]
+    for key in ("energy","phase","sharpness","bounce","yaw","groove","lean_x","lean_y","depth"):
+        knots=[]
+        for p in phrases:
+            if key=="groove":
+                v=1 if p[key]=="down" else -1
+            elif key in ("lean_x","lean_y"):
+                v=p.get("lean",[0.,0.])[int(key=="lean_y")]
+            elif key=="depth":
+                v={"hiphop":1.23,"idol":.70,"jazz":.9,"lyrical":.71}.get(p["style"],1.)
+            else:
+                v=p[key]
+            gap=min(.75 if key in ("yaw","energy") else .42,(p["end"]-p["start"])*.36)
+            knots.extend([(p["start"]+gap,v),(p["end"]-gap,v)])
+        fields[key]=interp(knots,beats)
+    stop=plan["phrases"][-1]["end"]
+    fields["live"]=smooth((stop-beats)/1.12)*smooth((beats+.08)/.8)
+    fields["pitch"]=lowpass(np.sin(2*np.pi*(beats-fields["phase"])),.025,fps)
+    return fields
+
+
+def _landings(plan,sk):
+    L=sk.leg
+    radius=plan.get('stage_radius',1.6)
+    base=np.clip((sk.point("l_thigh")[0]-sk.point("r_thigh")[0])/(2*L)+.057,.142,.24)
+    start={s:np.array([sgn*base,0.,0.]) for s,sgn in SIDES}
+    current={k:x.copy() for k,x in start.items()}
+    center=np.zeros(2)
+    events=[]
+    for p in plan["phrases"]:
+        step=p["footwork"]
+        energy=p['energy']
+        lead=1 if p["lead"]=="l" else -1
+        step_size=p["stride"]*(.15+.14*energy)
+        if step in ("still","sway"):
+            continue
+        move=np.array(p.get("travel",[0.,0.]),float)
+        if step=="travel" and not np.any(move):
+            move=[lead*.34,.10]
+        goal=center+np.array(move)*[1.,-1.]
+        rad=float(np.linalg.norm(goal))
+        if rad>radius-base:
+            goal*=max(.0,radius-base)/rad
+        n=p["end"]-p["start"]
+        for i in range(n):
+            beat=p["start"]+i+1
+            j=i%4
+            side=lead*(1 if i%2==0 else -1)
+            swing=np.zeros(2)
+            height=(.052+.043*energy)
+            turn=p["yaw"]
+            aimed=(i+1)/n
+            pos=center+(goal-center)*aimed
+            x=side*base
+            y=0.
+            air=.66
+            if step=="step_touch":
+                side=lead*(1 if j in (0,3) else -1)
+                x=lead*([base+step_size,step_size-base,-base,base][j])
+                if j in (1,3):
+                    height*=.75
+                    air=.54
+                turn+=lead*(8 if j<2 else -5)
+            elif step=="open_close":
+                x=side*(base+step_size*.64 if j<2 else base*.85)
+                y=(.06 if j==1 else -.045 if j==0 else 0.)*p["stride"]
+                turn+=side*(9. if j<2 else 1.)
+            elif step=="groove":
+                side=lead*(1 if j in (0,1) else -1)
+                x=side*(base+(.58*step_size if j%2==0 else -.025))
+                y=(-.14 if j%2==0 else .02)*step_size/.29
+                height*=.72
+                turn+=side*(12 if j%2==0 else 3)
+            elif step in ("diagonal","march"):
+                x=side*(base+(.27*step_size if step=="diagonal" and j in (0,3) else 0))
+                y=step_size*([-1.,-.22,.65,.0][j] if step=="diagonal" else [-.43,-.43,0,0][j])
+                turn+=lead*(10 if step=="diagonal" and j<2 else 0)
+                height*=1.3
+            elif step=="travel":
+                x=side*(base+(.032 if j==0 else .0))
+                y=(-.1 if j==0 else .03 if j==1 else .0)*p['stride']
+            elif step=="pivot":
+                turn+=lead*[29,29,0,0][j]
+                height*=.86
+            elif step in ("kick","tap"):
+                side=lead*(1 if j in (0,1) else -1)
+                if j%2==0:
+                    swing=np.array([side*.075,-step_size*(1.24 if step=="kick" else .56)])
+                    height*=2.15 if step=="kick" else .83
+                    air=.84
+                else:
+                    x=side*(base+.06)
+                    height*=.68
+            theta=np.deg2rad(np.clip(turn,-70,70))
+            rot=np.array([[np.cos(theta),-np.sin(theta)],[np.sin(theta),np.cos(theta)]])
+            dest=np.r_[pos+rot@np.array([x,y]),theta]
+            if np.linalg.norm(dest[:2])>radius:
+                dest[:2]*=radius/np.linalg.norm(dest[:2])
+            s="l" if side==1 else "r"
+            stance="r" if side==1 else "l"
+            gap=(dest[:2]-current[stance][:2])*side
+            if gap[0]<.14 and abs(gap[1])<.20:
+                dest[0]=current[stance][0]+side*.14
+            # 最後の着地は決め姿勢の直前に完了し、停止前に荷重を移す時間を確保します。
+            if beat==plan['phrases'][-1]['end']:
+                if p['role']=="outro":
+                    continue
+                beat-=.18
+                air=min(air,.59)
+            events.append((s,beat-air,beat,current[s].copy(),dest.copy(),height,swing))
+            current[s]=dest
+        center=goal
+    return start,events
+
+
+def lower_body(plan,sk,beat,fps,fields,*,support="early"):
+    L=sk.leg
+    start,events=_landings(plan,sk)
+    count=len(beat)
+    feet={s:np.tile(start[s],(count,1)) for s,_ in SIDES}
+    planted={s:np.ones(count,dtype=bool) for s,_ in SIDES}
+    lift={s:np.zeros(count) for s,_ in SIDES}
+    bend={s:np.zeros(count) for s,_ in SIDES}
+    knots=[(0.,np.zeros(3))]
+    current={s:start[s].copy() for s,_ in SIDES}
+    last_time=0.
+    for s,a,b,v,d,h,extra in events:
+        i,j=np.searchsorted(beat,[a,b],side="right")
+        if i==j:
+            continue
+        k=slice(i,j)
+        t=(beat[k]-a)/(b-a)
+        w=smooth(t)
+        arch=16*t*t*(1.-t)**2
+        feet[s][k]=v+(d-v)*w[:,None]
+        feet[s][k,:2]+=extra*arch[:,None]
+        # 処理器は着地後の位置を次の離地まで保存します。
+        feet[s][j:]=d
+        lift[s][k]=h*arch
+        bend[s][k]=arch*((1-t)*.21-t*.12)
+        planted[s][k]=False
+        other="r" if s=="l" else "l"
+        q=current[other]
+        lead=-1 if s=="l" else 1
+        if a-last_time>1.2:
+            middle=(current["l"]+current["r"])*.5
+            knots.extend([(last_time+.49,middle),(a-.54,middle)])
+        when=(a+.44*(b-a) if support=="early" else b-.02)
+        strongest=q.copy()
+        strongest[:2]-=lead*np.array([np.cos(q[2]),np.sin(q[2])])*.058
+        strongest[2]=(v[2]+2*q[2]+d[2])*.25
+        knots.append((when,strongest))
+        current[s]=d
+        last_time=b
+    end=plan["phrases"][-1]["end"]
+    last=(current["l"]+current["r"])*.5
+    if knots[-1][0]<end:
+        knots.append((min(end,last_time+.62),last))
+    if knots[-1][0]<end:
+        knots.append((end,last))
+    ctr=lowpass(interp(knots,beat),.085,fps)
+    mid=(feet["l"]+feet["r"])*.5
+    if support=="none":
+        ctr=lowpass(mid,.09,fps)
+    else:
+        ctr[:,:2]=.86*ctr[:,:2]+.14*lowpass(mid[:,:2],.095,fps)
+    contact2=planted["l"] & planted["r"]
+    engage=lowpass(contact2.astype(float),.13,fps)
+    e=fields["energy"]
+    phase=beat-fields["phase"]
+    live=fields["live"]
+    wave=np.sin(np.pi*(phase+.21))*live
+    ctr[:,0]+=(.022+.053*engage)*wave*(.27+e*.77)
+    ctr[:,1]+=.019*live*np.sin(np.pi*(phase-.16))*(.4+.55*e)
+    sign=fields["groove"]
+    pulse=(.5+.5*sign*np.cos(2*np.pi*phase))
+    compression=(.014+.060*e)*fields["bounce"]*fields["depth"]*pulse
+    depression=.025+fields["depth"]*.019*e+live*compression
+    yaw=ctr[:,2]+np.deg2rad((4.5+6*e)*live*np.sin(np.pi*(phase-.18)))
+    no_steps=lowpass(contact2.astype(float),.28,fps)
+    yaw+=(np.deg2rad(fields['yaw'])-ctr[:,2])*no_steps**3
+    tilt=np.deg2rad(wave*(2.8+2.9*e))
+    pitch=np.deg2rad(1.5+2.3*e*fields['pitch']*live)
+    ankle={}
+    for s,sgn in SIDES:
+        xy=feet[s][:,:2]*L
+        z=sk.point(s+'_foot')[2]+lift[s]*L
+        ankle[s]=np.column_stack([xy,z])
+    return dict(ankle=ankle,plant=planted,foot_yaw={s:f[:,2] for s,f in feet.items()},foot_pitch=bend,
+                hip_xy=L*ctr[:,:2],hip_lower=L*depression,yaw=yaw,pitch=pitch,tilt=tilt,events=events)
+
+
+def _interpolate_hand(times,states,holds,sharp,t,mode):
+    if len(times)==1:
+        return np.tile(states[0],(len(t),1))
+    i=np.clip(np.searchsorted(times,t,side="right")-1,0,len(times)-2)
+    length=times[i+1]-times[i]
+    hold=np.minimum(holds[i],.51*length)
+    u=np.clip((t-times[i]-hold)/(length-hold),0.,1.)
+    start=states[i]
+    target=states[i+1]
+    if mode=="linear":
+        return start+(target-start)*u[:,None]
+    if mode=="smooth":
+        return start+(target-start)*smooth(u)[:,None]
+    # 補間処理は腕を畳むときと広げるときで速度の山をずらし、両端で速度をゼロにします。
+    unfold=np.clip((np.linalg.norm(target[:,:3],axis=1)-np.linalg.norm(start[:,:3],axis=1))*3.,-1,1)
+    f=u+(.27*unfold+.12*(1-sharp))*u*(1-u)
+    v=(.3+.6*sharp)*smooth(f)+(1-(.3+.6*sharp))*f*f*(3-2*f)
+    out=start+(target-start)*v[:,None]
+    arc=16*u*u*(1-u)**2
+    dist=np.linalg.norm(target[:,:3]-start[:,:3],axis=1)
+    out[:,1]+=(.075+.075*(1-sharp))*dist*arc
+    out[:,2]-=.071*dist*arc*(1-sharp*.6)
+    out[:,0]+=.045*arc*dist
+    # 指と手首は、主たる着点を変えずに、姿勢が落ち着くまで動きます。
+    trailing=smooth(u-.32*u*(1-u))
+    out[:,4:]=start[:,4:]+(target[:,4:]-start[:,4:])*trailing[:,None]
+    out[:,5]+=8*arc*np.sign(target[:,2]-start[:,2])
+    return out
+
+
+def upper_body(plan,beat,rate,fps,fields,*,curve="phrase"):
+    keys=plan['hands']
+    times=np.array([k["beat"] for k in keys],float)
+    holds=np.array([k["hold"] if "hold" in k else .0 for k in keys])
+    sharp=fields["sharpness"]
+    wrists={}
+    for s,sgn in SIDES:
+        states=[]
+        for h in keys:
+            pose=np.array(gesture(h[s]),float)
+            p=plan["phrases"][section_index(plan,h["beat"])]
+            power=h.get("intensity",1.)
+            gain=np.clip(.78+.26*p['energy']+.18*(power-1),.62,1.03)
+            if isinstance(h[s],str) and h[s] not in ("rest","cheek","heart","waist","ear","guard","pocket","cross","center","back"):
+                pose[:3]=pose[:3]*gain+np.array(gesture("rest")[:3])*(1-gain)
+            states.append(pose)
+        z=_interpolate_hand(times,np.asarray(states),holds,sharp,beat,curve)
+        if curve=="phrase":
+            z=lowpass(z,.027,fps)
+        wrists[s]=z
+    live=fields["live"]
+    strength=fields["energy"]
+    phase=beat-fields["phase"]
+    breath=np.sin(2*np.pi*beat/7.5)
+    accent=np.zeros(len(beat))
+    for t in [k["beat"] for k in keys if k.get("accent")]:
+        a,b=np.searchsorted(beat,[t-.6,t+.56])
+        x=beat[a:b]-t
+        accent[a:b]+=np.exp(-((x+.16)/.19)**2)-.56*np.exp(-((x-.12)/.23)**2)
+    imbalance=lowpass(wrists["l"][:,1]-wrists["r"][:,1],.08,fps)
+    height=lowpass(wrists["l"][:,2]-wrists["r"][:,2],.105,fps)
+    yaw=np.deg2rad(-live*(5.5+7*strength)*np.sin(np.pi*(phase-.09))-imbalance*13.2)
+    tilt=np.deg2rad((2.5+4*strength)*np.sin(np.pi*.5*(phase-.27))*live-5.4*height+fields["lean_x"])
+    pitch=np.deg2rad(2.5+strength*3.3*fields["depth"]+live*3.2*np.cos(2*np.pi*(phase-.072))*strength+
+                     4.3*accent+fields["lean_y"]+breath*.62)
+    gaze=np.deg2rad(4.5*live*np.sin(.5*np.pi*(phase+.19))-3.5*height)
+    return dict(hands=wrists,pitch=pitch,tilt=tilt,yaw=yaw,gaze=gaze,breath=breath,accent=accent)
