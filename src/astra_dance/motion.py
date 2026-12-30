@@ -43,7 +43,14 @@ def _root(sk,lo,fps,reach,pace):
         soft=(.009 if pace=="raw" else .014)*sk.leg
         z=np.minimum(cap,.5*(z+conservative-np.hypot(z-conservative,soft)))
         if pace!="raw":
-            z=np.minimum(cap,lowpass(z,.032,fps))
+            z=lowpass(z,.032,fps)
+            if np.any(z>cap):
+                # 処理は脚が届かない高さの差を前後に配り、腰が限界で急に止まる現象を抑えます。
+                width=2*max(1,round(.036*fps))+1
+                for _ in range(4):
+                    gap=minimum_filter1d(np.minimum(cap-z,0.),size=width,mode="nearest")
+                    z+=lowpass(gap,max(.72/fps,.031),fps)
+                z=np.minimum(cap,z)
     return np.column_stack([lo["hip_xy"],z]),hip
 
 
