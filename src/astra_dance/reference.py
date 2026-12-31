@@ -172,6 +172,43 @@ def qt(x,p=.5):
     return round(float(np.quantile(data,p)),4) if len(data) else None
 
 
+def _limb_contrast(speed, wrist_distance, motion):
+    """処理は両手首と両足首の速度を別々に順位付けし、同じ標本での重なりを測ります。"""
+    # 処理は既存の速度表示に精度をそろえ、静止中の丸め誤差を順位の差に含めません。
+    speeds = np.round(speed[np.isfinite(speed).all(axis=1)], 4)
+    median, peak = motion["limb_speed_p50"], motion["limb_speed_p90"]
+    result = {
+        "velocity_samples": len(speeds),
+        "fast_wrist_samples": 0,
+        "fast_ankle_samples": 0,
+        "hand_led_fraction": None,
+        "foot_led_fraction": None,
+        "both_fast_fraction": None,
+        "one_sided_fraction": None,
+        "limb_speed_p90_over_p50": (
+            round(peak / median, 4) if median is not None and median > 0.01 and peak is not None else None
+        ),
+        "wrist_distance_p10": qt(wrist_distance, 0.1),
+        "wrist_distance_p90": qt(wrist_distance, 0.9),
+    }
+    if not len(speeds):
+        return result
+    wrists, ankles = speeds[:, :2].mean(axis=1), speeds[:, 2:].mean(axis=1)
+    w50, w75 = np.quantile(wrists, [0.5, 0.75])
+    a50, a75 = np.quantile(ankles, [0.5, 0.75])
+    fast_wrists, fast_ankles = wrists > w75, ankles > a75
+    result["fast_wrist_samples"] = int(fast_wrists.sum())
+    result["fast_ankle_samples"] = int(fast_ankles.sum())
+    if fast_wrists.any() or fast_ankles.any():
+        result["hand_led_fraction"] = round(float(np.mean(fast_wrists & (ankles <= a50))), 4)
+        result["foot_led_fraction"] = round(float(np.mean(fast_ankles & (wrists <= w50))), 4)
+        result["both_fast_fraction"] = round(float(np.mean(fast_wrists & fast_ankles)), 4)
+    if fast_wrists.any():
+        pair = speeds[fast_wrists, :2]
+        result["one_sided_fraction"] = round(float(np.mean(pair.max(axis=1) >= 2 * pair.min(axis=1))), 4)
+    return result
+
+
 def summarize(p, scores, times, invalid, fps):
     """計測処理は短い欠測を埋めず、連続する有効区間で微分します。"""
     good = np.array([not e for e in invalid])
@@ -217,7 +254,8 @@ def summarize(p, scores, times, invalid, fps):
         face_dist=norm(z[:,9:11]-z[:,0,None,:])
         hand_gap=abs(rel[:,9,1]-rel[:,10,1])
         posture.append(np.column_stack([radius.mean(axis=1),abs(tilt),bend.mean(axis=1),hand_gap,
-                                         face_dist.min(axis=1),hip[:,1],rel[:,9:11,1].min(axis=1)]))
+                                         face_dist.min(axis=1),hip[:,1],rel[:,9:11,1].min(axis=1),
+                                         norm(z[:,9]-z[:,10])]))
         joint_speeds.append(vel[1:-1])
     vel=np.vstack(joint_speeds)
     pose=np.vstack(posture)
@@ -229,4 +267,5 @@ def summarize(p, scores, times, invalid, fps):
             limb_speed_p10=qt(combined,.1),limb_speed_p50=qt(combined),limb_speed_p90=qt(combined,.9),
             speed_p75={k:qt(vel[:,ix],.75) for k,ix in
                       {"shoulder":[5,6],"elbow":[7,8],"wrist":[9,10],"ankle":[15,16]}.items()})
+    out["motion"]["contrast"] = _limb_contrast(vel[:, [9, 10, 15, 16]], pose[:, 7], out["motion"])
     return out
