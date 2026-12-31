@@ -134,6 +134,7 @@
         "include_children": {
           "type": "boolean"
         },
+        "include_shared_weights": {"type": "boolean"},
         "min_weight": {
           "type": "number",
           "minimum": 0,
@@ -149,6 +150,7 @@
         }
       },
       "dependentSchemas": {
+        "include_shared_weights": {"anyOf": [{"required": ["dominant_bones"]}, {"required": ["dominant_roles"]}]},
         "include_children": {
           "anyOf": [
             {

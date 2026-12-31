@@ -23,6 +23,7 @@ DEFAULTS={"slide":.004,"underground":.004,"float":.006,"target":.012,
           "knee_height":.004,"knee_slide":.004,**screening.LIMITS}
 GUIDE={
   **screening.GUIDE,
+  "other_shape_input":("別の物体にある同名の値が形状を制御しています。","担当者は shape_conflicts の候補と制御式を調べ、必要に応じて options.channels の object を直してください。","face","担当者は表情が強いフレームで、目と口が指示どおりに変形するかを確認してください。"),
   "knee_height":("膝の回転中心が目標の高さから外れました。","担当者は膝を下げる側のつま先の位置と足首の制約を確認し、歩幅と腰の向きを調整してください。","shin,thigh,pelvis","担当者は膝の回転中心と脚の表面を区別し、床に近い頂点と指定した高さを側面で比較してください。"),
   "knee_slide":("片膝を保つ間に膝の回転中心が水平方向へ動きました。","担当者はかかと上げの時間と腰の向きを調べ、膝を保つ間の脚の回転補正を減らしてください。","foot,shin,thigh,pelvis","担当者は膝の最初の位置からの最大変位と、脚の表面の動きを比べてください。"),
   "limited":("生成処理または編集処理が指定角度をリグの制限内に戻しました。","担当者は到達位置にずれがある場合、足先や掌の向きと目標への距離を調整してください。","chain","担当者は再生成後に補正量と着地点を比べ、出力に残る制約違反 limit を別に確認してください。"),
@@ -131,6 +132,7 @@ def reuse_audit(motion, original, audit, *, model_id=None):
         raise ValueError("担当者は検査に使った同じモデル、元の動作と audit-mesh の出力を指定してください。")
 
     digest=mesh_input_id(original)
+    _check_appearance(original,audit)
     if digest!=mesh_input_id(motion):
         raise ValueError("カット以外にも変更があります。担当者は新しい動作で audit-mesh を実行してください。")
     source=dict(motion_id=audit["motion_id"],plan_id=audit["plan_id"],model_id=audit["model_id"],
@@ -163,7 +165,16 @@ def _material_review(issue, groups):
     return review
 
 
-def check_sources(checked_id, camera, verification, audit):
+def _check_appearance(motion,*results):
+    ids={r["appearance_id"] for r in results if r and "appearance_id" in r}
+    if ids:
+        from .expression import expression_tracks
+        from .io import fingerprint
+        if ids!={fingerprint(expression_tracks(motion))}:
+            raise ValueError("表情や補助動作の入力先か値が検査時と異なります。担当者は同じ対応表と動作で検査をやり直してください。")
+
+
+def check_sources(checked_id, camera, verification, audit, *, motion=None):
     """処理は書き出し後の検算を加える前に、動作と対象モデルの一致を確認します。"""
     if camera is not None and (camera.get("motion_id")!=checked_id or camera.get("schema")!="astra.camera/1"):
         raise ValueError("担当者は同じ動作に対する check-camera の結果を指定してください。")
@@ -172,6 +183,8 @@ def check_sources(checked_id, camera, verification, audit):
     ids={r["model_id"] for r in (camera,verification,audit) if r and r.get("model_id")}
     if len(ids)>1:
         raise ValueError("検査に使ったモデルが一致しません。担当者は同じ入力モデルの検査結果を指定してください。")
+    if motion is not None:
+        _check_appearance(motion,verification,audit)
 
 
 def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verification=None,audit_from=None):
@@ -181,7 +194,7 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
     if audit_from is not None:
         audit=reuse_audit(motion,audit_from,audit)
     checked_id=motion_id(motion)
-    check_sources(checked_id, camera, verification, audit)
+    check_sources(checked_id, camera, verification, audit, motion=motion)
     sk=Skeleton(motion["rig"])
     fps=motion["fps"]
     n=motion["frames"]
@@ -217,6 +230,14 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
             idx=a+(np.argmin(data[a:b]) if less else np.argmax(data[a:b]))
             emit(code,part,a,b,data[idx],unit,peak=idx,level=level)
     metrics={}
+    conflicts={name: row["shape_candidates"] for name,row in sk.channel_info["expressions"].items()
+               if row["reason"]=="other_shape_input"}
+    for measured in (audit,verification):
+        if measured is not None and "shape_conflicts" in measured:
+            conflicts=measured["shape_conflicts"]
+    if conflicts:
+        emit("other_shape_input","face",0,n,len(conflicts),"channels",threshold=0)
+        issues[-1]["shape_conflicts"]=conflicts
     for row in m["plan"].get("kneels",[]):
         side=row["side"]
         beat=row["beat"]
@@ -358,6 +379,7 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
        fps=fps,frames=n,summary=dict(errors=sum(e["level"]=="error" for e in issues),
          reviews=sum(e["level"]=="review" for e in issues),counts=counts),
        metrics=metrics,choreography=structure,timing=pulse,reference=project_practice(p,fps),selection=screening.selection(issues),
+       shape_conflicts=conflicts,
          thresholds=limits,issues=issues,mesh_config=inspection,units=dict(mm="評価処理はシーンの単位倍率をメートル換算の係数として使用します。",
        leg=L,height=h,unit_scale=us),
          limits="評価処理は接地予定と靴底の二点または計測した形状を使います。sole_ の項目は実際の頂点の測定値です。処理は身体各部の質量を仮定して床から力を受ける位置を推定し、正面の固定視点で手と膝の輪郭を近似します。担当者は実際の衣装と撮影位置で映像を確認してください。")

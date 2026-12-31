@@ -22,15 +22,16 @@ def validate_parts(parts):
             spec = {"objects": spec}
         names = {"objects", "vertex_groups", "dominant_bones", "dominant_roles", "exclude_groups"}
         if (not isinstance(spec, dict) or not spec.get("objects")
-                or spec.keys() - names - {"include_children", "min_weight", "exclude_weight"}):
+                or spec.keys() - names - {"include_children", "include_shared_weights", "min_weight", "exclude_weight"}):
             raise ValueError(f"担当者は部位 {name} に物体名の配列か、objects と頂点の選択条件を指定してください。")
         for k in names & spec.keys():
             if not _names(spec[k]) or len(set(spec[k])) != len(spec[k]):
                 raise ValueError(f"担当者は {name} の {k} に重複のない名前の配列を指定してください。")
-        if type(spec.get("include_children", False)) != bool or (
-            "include_children" in spec and not ("dominant_bones" in spec or "dominant_roles" in spec)
-        ):
-            raise ValueError("担当者は include_children を主要な骨の指定と併用し、真偽値を指定してください。")
+        for key in ("include_children", "include_shared_weights"):
+            if type(spec.get(key, False)) != bool or (
+                key in spec and not ("dominant_bones" in spec or "dominant_roles" in spec)
+            ):
+                raise ValueError(f"担当者は {key} を主要な骨の指定と併用し、真偽値を指定してください。")
         for k in ("min_weight", "exclude_weight"):
             v = spec.get(k, 0)
             if type(v) not in (float, int) or not math.isfinite(v) or not 0 <= v <= 1:
@@ -63,6 +64,7 @@ def _indices(spec, groups, deform, descendants, roles):
     return dict(
         positive={ids[k] for k in positive if k in ids} if positive else None,
         allowed=allowed if "dominant_bones" in spec or "dominant_roles" in spec else None,
+        shared=spec.get("include_shared_weights", False),
         excluded={ids[k] for k in excluded if k in ids},
         minimum=spec.get("min_weight", 0.0),
         exclude=spec.get("exclude_weight", 0.0),
@@ -71,21 +73,24 @@ def _indices(spec, groups, deform, descendants, roles):
 
 
 def _masks(vertices, selectors, bone_indices):
-    """処理は変形に使う骨が同じ重みで競合した頂点を主要な骨による選択から除きます。"""
+    """処理は領域をまたいで最大の重みが競合する頂点を主要な骨による選択から除きます。"""
     selected = {label: np.zeros(len(vertices), bool) for label in selectors}
     for i, vertex in enumerate(vertices):
         values = [(v.group, v.weight) for v in vertex.groups if v.weight > 0]
         best = 0.0
-        leader = None
+        leaders = []
         for group, weight in values:
             if group in bone_indices:
                 if weight > best:
-                    best, leader = weight, group
+                    best, leaders = weight, [group]
                 elif weight == best:
-                    leader = None
+                    leaders.append(group)
         for label, s in selectors.items():
-            if s["allowed"] is not None and (leader not in s["allowed"] or best < s["minimum"]):
-                continue
+            if s["allowed"] is not None:
+                if not leaders or best < s["minimum"] or leaders[0] not in s["allowed"]:
+                    continue
+                if len(leaders) > 1 and (not s["shared"] or not s["allowed"].issuperset(leaders)):
+                    continue
             if s["positive"] is not None and not any(
                 k in s["positive"] and v >= s["minimum"] for k, v in values
             ):
@@ -155,7 +160,7 @@ def suggest(rig, profile, bound):
     # 前腕を動かす骨の子には手も入るので、処理は前腕の候補から子の骨を除きます。
     rules.update({k: dict(dominant_roles=[k], include_children=False) for k in forearms if k in roles})
     if trunk:
-        rules["torso"] = dict(dominant_bones=trunk)
+        rules["torso"] = dict(dominant_bones=trunk, include_shared_weights=True)
     selection = Selection(rig, profile, {})
     inventory, candidates = [], {name: [] for name in rules}
     skipped = 0

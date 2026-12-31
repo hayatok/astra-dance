@@ -103,6 +103,8 @@
               "property": {"type": "string", "minLength": 1},
               "unit": {"type": "string", "minLength": 1},
               "source": {"enum": ["builtin_or_curve", "curve"]},
+              "shape_targets": {"type": "integer", "minimum": 0},
+              "shape_candidates": {"type": "array", "items": {"type": "string", "minLength": 1}},
               "gain": {"type": "number", "minimum": -10, "maximum": 10},
               "bias": {"type": "number", "minimum": -10, "maximum": 10},
               "limits": {"$ref": "#/$defs/limits"}
@@ -120,6 +122,7 @@
           "required": ["value", "lo", "hi", "driven"],
           "properties": {
             "value": {"type": "number"},
+            "shape_targets": {"type": "integer", "minimum": 0},
             "object_type": {"type": "string", "minLength": 1},
             "lo": {"type": ["number", "null"]},
             "hi": {"type": ["number", "null"]},

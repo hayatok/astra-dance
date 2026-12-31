@@ -13,6 +13,7 @@ import numpy as np
 
 from .bridge import run_blender
 from .camera import camera_track
+from .channels import shape_conflicts
 from .coverage import coverage
 from .diagram import iter_diagrams
 from .expression import expression_tracks
@@ -59,6 +60,7 @@ def _model_id(model):
 
 def _apply(model,motion,*,blender=None,log=None,**job):
     m=_motion(motion)
+    tracks=expression_tracks(m)
     view=job.get("preview") or job.get("scene") or {}
     if view.get("camera")=="mv" or "mv" in view.get("views",[]):
         job["camera_track"]=camera_track(m,view["width"],view["height"])
@@ -67,7 +69,11 @@ def _apply(model,motion,*,blender=None,log=None,**job):
     with tempfile.TemporaryDirectory(prefix="astra-motion-") as temp:
         file=write(Path(temp)/"motion.json",m,False) if isinstance(motion,dict) else Path(motion).resolve(strict=True)
         result=run_blender("apply",model,blender=blender,log=log,armature=m["rig"]["armature"],motion=file,
-                           channels=expression_tracks(m),**job)
+                           channels=tracks,**job)
+    if "mesh" in result or "verification" in result:
+        result["appearance_id"]=fingerprint(tracks)
+    if "control_properties" in result:
+        result["shape_conflicts"]=shape_conflicts(m["rig"],result.pop("control_properties"))
     if "external" in m:
         result["external"]=m["external"]
     if "verification" in result or "mesh" in result or "screen_regions" in result:

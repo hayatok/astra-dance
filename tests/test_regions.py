@@ -28,6 +28,11 @@ def test_weight_threshold_and_exclusion():
     assert result["hands"].tolist() == [False, True, False, False, False]
     assert result["thumb"].tolist() == [True, True, False, False, False]
     assert result["chest"].tolist() == [False, False, True, False, False]
+    spec = dict(dominant_bones=["Thumb", "Hand"], include_shared_weights=True)
+    regions.validate_parts({"hands": dict(objects=["Skin"], **spec)})
+    hands = regions._indices(spec, list(enumerate(names)), set(children), children, {})
+    joined = SimpleNamespace(groups=[SimpleNamespace(group=i, weight=.5) for i in (0, 1)])
+    assert regions._masks([joined, vertices[-1]], {"hands": hands}, {0, 1, 2})["hands"].tolist() == [True, False]
 
 
 def sample():

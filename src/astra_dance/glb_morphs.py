@@ -101,7 +101,11 @@ def _binding(keys, key, paths):
     if driver:
         row["driver"] = driver.driver.type
         for variable in driver.driver.variables:
+            if variable.type != "SINGLE_PROP":
+                continue
             for target in variable.targets:
+                if target.id_type != "OBJECT":
+                    continue
                 ref = (target.id.name if target.id else None, target.data_path)
                 if ref in paths:
                     row["sources"].append(paths[ref])

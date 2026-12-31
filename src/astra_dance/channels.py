@@ -40,6 +40,7 @@ _REASONS = {
     "unassigned": "生成器はこの骨を操作しません。担当者は外部処理で動かす骨を options.auxiliary に登録できます。",
     "property": "適用処理は空オブジェクトの浮動小数点プロパティに値を書き込みます。",
     "armature_property": "適用処理は対象の骨格オブジェクト自身の浮動小数点プロパティに値を書き込みます。",
+    "other_shape_input": "形状の変形は別の物体にある同名の値を参照します。担当者は shape_candidates と制御式を確認し、必要な場合は options.channels の object を直してください。",
     "check_object": "解析結果に対象オブジェクトの種類がありません。担当者は空オブジェクトか対象の骨格自身であることを確認してください。",
     "no_properties": "解析結果にプロパティの一覧がありません。担当者は inspect-rig を再実行してください。",
     "missing_property": "解析器は対象の数値プロパティを検出できません。担当者は object と property を確認してください。",
@@ -232,9 +233,24 @@ def _expressions(rig, links):
             owner, reason = "astra", "property"
         else:
             owner, reason = "excluded", "wrong_object"
+        if target is not None and "shape_targets" in target:
+            row["shape_targets"] = target["shape_targets"]
+            if owner == "astra" and not row["shape_targets"]:
+                others = sorted(o for o, props in properties.items()
+                                if o != obj and props.get(prop, {}).get("shape_targets"))
+                if others:
+                    row["shape_candidates"] = others
+                    owner, reason = "review", "other_shape_input"
         entries[name] = dict(row, owner=owner, reason=reason)
         seen[obj, prop] = name
     return entries
+
+
+def shape_conflicts(rig, properties):
+    """処理は旧版の対応表を使う場合にも、今回読み込んだ物体が参照する入力を優先します。"""
+    rows = _expressions(dict(rig, properties=properties), rig.get("options", {}).get("channels", {}))
+    return {name: row["shape_candidates"] for name, row in rows.items()
+            if row["reason"] == "other_shape_input"}
 
 
 def inspect_channels(sk):

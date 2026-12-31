@@ -14,6 +14,8 @@
 
 ## 担当者は見せ場を撮影します
 
+担当者は `channel_info.expressions` の `shape_candidates` と `verify-model` の `shape_conflicts` を確認します。別の物体にある同名の値が顔の変形を制御している場合、担当者は表情の対応を調べてください。担当者は、まばたきや歌う口の変化を試写でも確認します。
+
 担当者は `$model` に手元のモデルを指定します。次の例では担当者が 16 拍の動作を付け、中央の 8 拍を調整します。担当者が制作中の動作を持つ場合、`run` を省いて `finish` にその動作とモデルを渡します。
 
 ```powershell
@@ -26,7 +28,7 @@ $model = './character.blend'
 
 担当者は 1 から数えた `--shot` または 0 から数えた `--beats 4 12` で区間を指定します。`finish` は手と指の表面を自動で選び、顔には代表点を使います。担当者は `--prepare-only` で物体の候補と編集用の設定を先に取り出せます。`--audit auto` の検査対象は候補になった左右の手と前腕、胴と靴底です。担当者は衣装の組や縫い目の除外を `mesh-settings.json` に加え、`--audit ファイル名` で指定できます。
 
-担当者は `delivery.json` の `status` と `next` を読みます。`needs_regions` または `needs_framing` は、処理が条件を満たす撮影案を保存できなかったことを示します。`review` は担当者の確認が必要です。担当者は `preview.mp4` で合図と前後の身振りを、`dance.blend` で全曲の動作を確認します。`report.json` の `coverage` が `untested` または `partial` を示す項目に対し、担当者は「問題なし」と報告しないでください。
+担当者は `delivery.json` の `status` と `next` を読みます。処理が `selection.status` に `revise` を返したら、担当者は `files.blend` と `files.glb` が指す下書き（`draft`）を修正します。`needs_regions` または `needs_framing` は、処理が条件を満たす撮影案を保存できなかったことを示します。`review` は担当者の確認が必要です。担当者は `preview.mp4` で合図と前後の身振りを、`dance.blend` で全曲の動作を確認します。`report.json` の `coverage` が `untested` または `partial` を示す項目に対し、担当者は「問題なし」と報告しないでください。
 
 ## 担当者は該当する腕と区間だけを直します
 
@@ -48,6 +50,8 @@ $model = './character.blend'
 担当者は推定量を使わない場合、`--from-surface` を省いて `--offset-cm` に身体の外、前、上への移動量を cm で指定します。担当者はモデルの体格と交差の深さを見て、各方向の移動量を決めてください。両手同士が交差したら、担当者は `--report` を外し、`--joint r_hand --frames 98:124` のように片手と範囲を選びます。担当者は守りたい着点を `--protect` に `{"rules":[{"beat":8,"side":"l"}]}` のような JSON ファイルで指定できます。担当者は採否の理由、指摘の増加、両手を止める時間も確認します。
 
 ## 担当者は最終の形式で確認します
+
+担当者は `finish --audit auto` の `missing_regions` と `regions.json` の面数を確認してください。`coverage.intersections` の `tested` は、検査した組だけに適用されます。担当者は検出できなかった部位があれば `mesh-settings.json` に検査する物体と組を指定します。
 
 担当者は `audit-mesh` の `--progress --resume-dir parts` で完了区間を残せます。カメラだけを変えた場合、担当者は `finish` に `--reuse-audit take/motion.json take/audit.json` を渡せます。担当者は `coverage.soles` で足の前後二点、平らな接地、支点切り替え、実際の回転中を分けます。
 

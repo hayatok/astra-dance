@@ -30,6 +30,8 @@ $model = './character.blend'
 | `report.json`、`verification.json`、`audit.json` | 担当者は動作の評価、関節の検算、依頼した場合の面と靴底の検査を読みます。`ok` は操作の実行結果です。担当者は `coverage` と各検査の指摘を別々に確認します。 |
 | `dance.glb`、`export.json`、`playback.json` | 処理は `--glb` または `--morphs` で GLB と書き出し記録を保存し、`--playback` を加えた場合は再生結果も保存します。 |
 
+担当者は `delivery.json` の `files.blend` と `files.glb` から実際の名前を取得してください。処理は出力前に動作と依頼された面の検査を行います。`selection.status` が `revise` なら処理は `draft.blend` と、指定があれば `draft.glb` を書き出し、`status` に `review` を返します。担当者は [試写に進める案と修正する案](movement.md) を区別してください。
+
 ## 2. 担当者はモデル固有の部位を選び直せます
 
 ```powershell
@@ -41,6 +43,8 @@ $model = './character.blend'
 `--prepare-only` で処理が返す候補は、初期姿勢の三角形と頂点の重みから得た推定です。重みは、骨が頂点の変形に与える影響の大きさです。処理は左右の手から指に至る骨、左右の前腕の骨、骨盤から首までの親子関係にある胴の骨を調べます。候補には、別の物体で作られた爪や手袋も入る場合があります。処理は布の種類を判定しません。担当者は `inventory` と Blender の物体名を確認し、袖や飾りをどこまで含めるか決めます。
 
 `finish --audit auto` は部位を検出できた場合、左右の手と胴、手同士、左右の前腕と胴、前腕同士、片手と反対の前腕の計 8 組を調べます。手を動かす骨と前腕を動かす骨は別に分類します。ひねり専用の骨が主に袖を動かす場合、担当者は `mesh-settings.json` の `parts` にその骨も追加してください。手と反対の前腕の交差が混在する場合、担当者は `diagnose` で手と胴の指摘番号を確認し、`refine --fix hand-path --from-surface` に `--problem` で一件ずつ指定します。手首の位置を保って袖を避ける方法は [肘の編集](elbow.md) にあります。
+
+処理が `--audit auto` で領域を見つけられなかった場合、`delivery.json` は `missing_regions` にその部位を記録します。書き出しまで進んだ処理は `status=review` を返します。`coverage.intersections` が `tested` でも、その判定が示す対象は今回検査できた組だけです。担当者は `regions.json` の `inventory` で各物体の面の数を確認し、未検査の組を `mesh-settings.json` に加えて再実行してください。処理は胴の候補を選ぶとき、最大の重みを持つ骨が複数あっても、すべてが胴にあればその頂点を含めます。肩や腰との境界は未検査の場合があります。
 
 担当者は詳細な条件を一つの JSON に保存して `--requirements` に渡せます。次の例の `Body` と `Gloves` は例示用の名前です。担当者は対象モデルの名前に置き換えてください。
 

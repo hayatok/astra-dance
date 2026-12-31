@@ -108,6 +108,7 @@ def finish(motion, model, output, *, shots=None, beats=None, keep=None, margin_p
         if audit == "auto":
             audit = candidate
             if guess["missing"]:
+                info["missing_regions"]=guess["missing"]
                 info["warnings"].append(f"処理は {guess['missing']} の領域を取得できません。担当者は検査対象を確認してください。")
         if hands:
             if req is None:
@@ -162,8 +163,13 @@ def finish(motion, model, output, *, shots=None, beats=None, keep=None, margin_p
     files["blend"] = stem + ".blend"
     applied = apply_motion(model, root/"motion.json", root/files["blend"], camera="mv", width=width, height=height,
                            studio=Path(model).suffix.lower() != ".blend", stride=stride, blender=blender)
-    check_sources(report["motion_id"], after, applied, surface)
+    check_sources(report["motion_id"], after, applied, surface, motion=m)
     save("verification", applied)
+    if applied.get("shape_conflicts"):
+        info["shape_conflicts"]=applied["shape_conflicts"]
+        info["warnings"].append("形状の変形が別の物体にある同名の値を参照します。担当者は shape_conflicts の候補と制御式を確認してください。")
+    if "shape_conflicts" in applied and report["shape_conflicts"] != applied["shape_conflicts"]:
+        report = evaluate(m, camera=after, audit=surface, verification=applied)
     report["coverage"] = coverage(m, audit=surface, camera=after, verification=applied, evaluated=True)
     save("report", report)
     info.update(summary=report["summary"], selection=report["selection"], coverage=brief(report["coverage"]))
@@ -182,6 +188,10 @@ def finish(motion, model, output, *, shots=None, beats=None, keep=None, margin_p
             info["warnings"] = list(dict.fromkeys([*info["warnings"], *checked.get("warnings", [])]))
     if report["selection"]["status"] == "revise":
         return end("review", report["selection"]["next"])
+    if info.get("shape_conflicts"):
+        return end("review", "担当者は verification.json の shape_conflicts と表情の対応表を確認してください。")
+    if info.get("missing_regions"):
+        return end("review", "担当者は regions.json で未検査の部位を確認し、必要な組を mesh-settings.json に追加して --audit に指定してください。")
     if after["issues"]:
         return end("review", "担当者は camera.json の指摘区間で顔と腕の重なりや画面の端を確認してください。")
     if report["summary"]["errors"] or report["summary"]["reviews"]:

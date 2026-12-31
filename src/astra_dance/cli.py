@@ -416,6 +416,8 @@ def _scene_info(result):
               max_error=v.get("max_error"),channels=result.get("channels",0))
     if "external" in result:
         info["external"]={**result["external"],"missing":len(result["external"]["missing"])}
+    if result.get("shape_conflicts"):
+        info["shape_conflicts"]=result["shape_conflicts"]
     if v:
         info["max_error_mm"]=v.get("max_error_mm")
         info["verification_samples"]=v.get("samples")
@@ -497,6 +499,8 @@ def _one_run(a):
         name="draft" if report["selection"]["status"]=="revise" else "dance"
         dest=root/(name+"."+a.export)
         application=apply_motion(a.model,path,dest,blender=a.blender,morphs=a.morphs,**opts)
+        if application.get("shape_conflicts"):
+            result["shape_conflicts"]=application["shape_conflicts"]
         if "morphs" in application:
             result["morphs"]=_scene_info(application)["morphs"]
         save("verification",application)
@@ -748,8 +752,11 @@ def dispatch(a):
         from .coverage import brief as summarize
         result=production.verify_model(a.model,a.motion,stride=a.stride,**opts)
         v=result["verification"]
-        return _save(a,result,dict(max_error=v["max_error"],max_error_mm=v.get("max_error_mm"),
-                                   samples=v["samples"],soles=v["soles"],coverage=summarize(result["coverage"])))
+        info=dict(max_error=v["max_error"],max_error_mm=v.get("max_error_mm"),
+                  samples=v["samples"],soles=v["soles"],coverage=summarize(result["coverage"]))
+        if result.get("shape_conflicts"):
+            info["shape_conflicts"]=result["shape_conflicts"]
+        return _save(a,result,info)
     frames=_range(a.frames,m["frames"])
     if c=="audit-mesh":
         config=_object(a.config,"mesh_audit") or {}

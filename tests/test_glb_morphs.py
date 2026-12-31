@@ -17,6 +17,7 @@ def _build():
     _make()
     scene = bpy.context.scene
     rig = scene.objects["Test"]
+    rig["Blink"] = 0.
     mesh = bpy.data.meshes.new("Mask")
     mesh.from_pydata([[-.1, 0., 1.52], [.1, 0., 1.52], [0., 0., 1.75]], [], [[0, 1, 2]])
     mesh.update()
@@ -77,7 +78,7 @@ def test_export_and_reopen_weights(tmp_path):
     from astra_dance.music import make_score
     from astra_dance.plan import plan_choreography
     from astra_dance.production import apply_motion, verify_glb
-    from astra_dance.rig import inspect_rig
+    from astra_dance.rig import inspect_rig, map_rig
     try:
         binary = blender_path()
     except ValueError as exc:
@@ -90,6 +91,11 @@ def test_export_and_reopen_weights(tmp_path):
         "vowel": {"object": "Test", "property": "Open"},
     }})
     rig = inspect_rig(src, mapping=mapping)
+    assert rig["properties"]["Face"]["Blink"]["shape_targets"] == 1
+    assert rig["properties"]["Test"]["Blink"]["shape_targets"] == 0
+    wrong = map_rig(rig, dict(floor=0., options={"channels": {"blink_l": {"object": "Test", "property": "Blink"}}}))
+    assert wrong["channel_info"]["expressions"]["blink_l"]["shape_candidates"] == ["Face"]
+    assert wrong["channel_info"]["summary"]["expression_review"] == 1
     intent = {"expression": {"curves": {"vowel": [[0, 0], [1, .8], [2, 0]]}, "blink_beats": [1]}}
     m = generate_motion(plan_choreography(make_score(120, 2), intent), rig, fps=24)
     curves = np.array([v["values"] for v in expression_tracks(m)]).T
@@ -100,6 +106,16 @@ def test_export_and_reopen_weights(tmp_path):
     assert not read_weights(tmp_path / "old.glb")
     assert old["morphs"]["status"] == "disabled" and old["morphs"]["omitted_or_unverified"] == 2
     new = apply_motion(src, m, tmp_path / "with.glb", morphs=True)
+    from astra_dance.quality import evaluate
+    from astra_dance.production import verify_model
+    from copy import deepcopy
+    misplaced = deepcopy(m)
+    misplaced["rig"]["options"]["channels"]["blink_l"]["object"] = "Test"
+    stale = verify_model(src, misplaced, stride=6)
+    assert stale["shape_conflicts"] == {"blink_l": ["Face"]}
+    assert evaluate(misplaced, verification=stale)["summary"]["counts"]["other_shape_input"] == 1
+    with pytest.raises(ValueError, match="入力先"):
+        evaluate(m, verification=stale)
     report = new["morphs"]
     assert report["status"] == "verified" and report["matched"] == 2, report
     assert report["negative_targets"] == 0 and not report["warnings"]

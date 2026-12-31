@@ -293,6 +293,9 @@ def map_rig(raw, override=None):
     result.pop("channel_info",None)
     if result["ready"]:
         result["channel_info"]=Skeleton(result).channel_info
+        info=result["channel_info"]
+        if "other_shape_input" in info["reasons"]:
+            issue("other_shape_input",info["reasons"]["other_shape_input"],False)
     return result
 
 

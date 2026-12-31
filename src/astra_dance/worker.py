@@ -116,18 +116,7 @@ def measure(rig):
         if not len(all_heads):
             raise ValueError("骨格にはボーンがありません。担当者は別の骨格を選んでください。")
         lo,hi=all_heads.min(axis=0).tolist(),all_heads.max(axis=0).tolist()
-    numeric={}
-    for ob in s.objects:
-        if ob.type not in ("EMPTY","ARMATURE"):
-            continue
-        for key in ob.keys():
-            if type(ob[key])!=float or not math.isfinite(ob[key]):
-                continue
-            meta=ob.id_properties_ui(key).as_dict()
-            path='["'+bpy.utils.escape_identifier(key)+'"]'
-            driven=bool(ob.animation_data and ob.animation_data.drivers.find(path))
-            numeric.setdefault(ob.name,{})[key]=dict(value=ob[key],lo=meta.get("min"),hi=meta.get("max"),driven=driven,
-                                                     object_type=ob.type)
+    numeric=numeric_controls(rig)
     return dict(blender=bpy.app.version_string,armature=rig.name,unit_scale=s.unit_settings.scale_length,properties=numeric,
                 matrix_world=[list(row) for row in world],scale=list(world.to_scale()),
                 bones=bones,meshes=count,vertices=verts,bounds=[lo,hi],
@@ -135,6 +124,40 @@ def measure(rig):
                 has_pose=old=="POSE",scene_rate=s.render.fps/s.render.fps_base,
                 attached_shapes=sum(1 for o in s.objects if o.type=="MESH" and bound(o,rig) and o.data.shape_keys),
                 objects_with_drivers=sum(1 for o in s.objects if o.animation_data and o.animation_data.drivers))
+
+
+def numeric_controls(rig, names=None):
+    s=bpy.context.scene
+    numeric={}
+    paths={}
+    for ob in s.objects:
+        if ob.type not in ("EMPTY","ARMATURE"):
+            continue
+        for key in ob.keys():
+            if names is not None and key not in names:
+                continue
+            if type(ob[key])!=float or not math.isfinite(ob[key]):
+                continue
+            meta=ob.id_properties_ui(key).as_dict()
+            path='["'+bpy.utils.escape_identifier(key)+'"]'
+            paths[ob.name,path]=(ob.name,key)
+            driven=bool(ob.animation_data and ob.animation_data.drivers.find(path))
+            numeric.setdefault(ob.name,{})[key]=dict(value=ob[key],lo=meta.get("min"),hi=meta.get("max"),driven=driven,
+                                                     object_type=ob.type,shape_targets=0)
+    if paths:
+        reader=sibling("glb_morphs")
+        for obj in s.objects:
+            if obj.type!="MESH" or not obj.data.shape_keys or not bound(obj,rig):
+                continue
+            keys=obj.data.shape_keys
+            if not keys.animation_data or not keys.animation_data.drivers:
+                continue
+            for key in list(keys.key_blocks)[1:]:
+                link=reader._binding(keys,key,paths)
+                if not link.get("reason"):
+                    for name,prop in link["sources"]:
+                        numeric[name][prop]["shape_targets"]+=1
+    return numeric
 
 
 def channel_writer(rig,name):
@@ -615,6 +638,7 @@ def production(job,rig):
     result=dict(action=action.name,blender=bpy.app.version_string,frames=m["frames"])
     if job.get("channels"):
         result["channels"]=len(job["channels"])
+        result["control_properties"]=numeric_controls(rig,{track["key"] for track in job["channels"]})
     if job.get("stride"):
         result["verification"]=verify_pose(rig,m,job["stride"])
     if job.get("audit"):
