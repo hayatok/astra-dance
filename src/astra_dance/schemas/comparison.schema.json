@@ -14,6 +14,26 @@
     "same_thresholds": {"type": "boolean"},
     "same_sampling": {"type": "boolean"},
     "same_mesh_config": {"type": "boolean"},
+    "intersections": {
+      "type": "object",
+      "required": ["status", "pairs"],
+      "properties": {
+        "status": {"enum": ["compared", "incomplete", "unknown_inputs", "different_inputs"]},
+        "unit": {"const": "frames"},
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["pair", "before", "after", "delta"],
+            "properties": {
+              "pair": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}},
+              "before": {"type": "integer", "minimum": 0},
+              "after": {"type": "integer", "minimum": 0},
+              "delta": {"type": "integer"}
+            }
+          }
+        }
+      }
+    },
     "before": {"$ref": "#/$defs/summary"},
     "after": {"$ref": "#/$defs/summary"},
     "change": {

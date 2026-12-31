@@ -182,4 +182,3 @@ def finish(motion, model, output, *, shots=None, beats=None, keep=None, margin_p
     if (morphs and info["morphs"] != "verified") or (playback and info["playback"] != "tested"):
         return end("review", "担当者は export.json の表情と、再読込で確認できた範囲を調べてください。")
     return end("created", report["coverage"]["next"][0])
-

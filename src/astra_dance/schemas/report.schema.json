@@ -100,6 +100,18 @@
         "threshold": {"type": "number", "minimum": 0},
         "unit": {"type": "string", "minLength": 1},
         "cause": {"type": "string", "minLength": 1},
+        "hand_path": {
+          "type": "object",
+          "required": ["axis", "method", "offset_cm", "distances_cm", "buffer_cm", "joint"],
+          "properties": {
+            "method": {"const": "projected_surfaces"},
+            "axis": {"type":"integer","minimum":0,"maximum":8},
+            "joint": {"enum":["l_hand","r_hand"]},
+            "distances_cm": {"type":"array","minItems":9,"maxItems":9,"items":{"type":"number","minimum":0}},
+            "offset_cm": {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}},
+            "buffer_cm": {"type":"number","minimum":0}
+          }
+        },
         "suggestion": {"type": "string", "minLength": 1},
         "affected": {
           "type": "array",

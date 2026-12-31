@@ -267,3 +267,63 @@ def overlap(geo, groups, first, second):
                 right.regions[second] = Surface(right, None)
             count += left.regions[first].count(right.regions[second])
     return count
+
+
+def hand_clearance(geo, groups, pair, rig, profile):
+    """処理は手と同じ高さにある胴の面を選び、手を離すための移動量を肩に対する各方向で見積もります。"""
+    if "torso" not in pair:
+        return None
+    hand = next((name for name in pair if name in ("l_hand", "r_hand")), None)
+    if hand is None:
+        return None
+    arm = profile.get("roles", {}).get(hand[0] + "_upper_arm")
+    parent = profile.get("bones", {}).get(arm, {}).get("parent")
+    if not parent or parent not in rig.pose.bones:
+        return None
+    posed = (rig.matrix_world @ rig.pose.bones[parent].matrix).to_quaternion()
+    delta = np.array(posed.to_matrix()) @ np.asarray(profile["bones"][parent]["axes"]).T
+    front = np.asarray(profile["front"])
+    up = np.array([0., 0., 1.])
+    lateral = np.cross(up, front) * (1. if hand == "l_hand" else -1.)
+    axes = delta @ np.column_stack([lateral, front, up])
+
+    def vertices(label, z_range=None):
+        chunks = []
+        for name in objects(groups[label]):
+            part = geo[name]
+            region = part.regions.get(label)
+            tri = region.tri if region is not None else part.triangles()
+            points = part.xyz @ axes
+            if z_range is not None:
+                heights = points[tri, 2]
+                tri = tri[(heights.max(axis=1) >= z_range[0]) & (heights.min(axis=1) <= z_range[1])]
+            if len(tri):
+                chunks.append(points[np.unique(tri)])
+        return np.concatenate(chunks) if chunks else None
+
+    palm = vertices(hand)
+    if palm is None:
+        return None
+    torso = vertices("torso", (palm[:, 2].min(), palm[:, 2].max()))
+    if torso is None:
+        return None
+    # 処理は前から外を通って後ろに向かう半円を調べます。手が胴を横切る内向きの補正は提案しません。
+    radians = np.linspace(0., np.pi, 9)
+    rays = np.stack([np.sin(radians), np.cos(radians)])
+    distance = (torso[:, :2] @ rays).max(axis=0) - (palm[:, :2] @ rays).min(axis=0)
+    return np.round(np.maximum(0., distance) * profile.get("unit_scale", 1.) * 100., 5).tolist()
+
+
+def path_estimate(clearances):
+    """処理は同じ腕の区間全体で使える九方向のうち、必要な距離が最も短い方向を選びます。"""
+    data = np.asarray(clearances, dtype=float)
+    if data.ndim != 2 or data.shape[1] != 9 or not len(data) or not np.isfinite(data).all() or np.any(data < 0):
+        raise ValueError("検査記録に方向別の距離がありません。担当者は手と胴を再検査してください。")
+    distances = data.max(axis=0)
+    axis = int(np.argmin(distances))
+    # 処理は腕の変形で手と胴の境界が動くことを考慮し、推定した距離に 2 mm を加えます。
+    distance = distances[axis] + .2
+    angle = np.pi * axis / 8
+    offset = np.round(np.asarray([math.sin(angle), math.cos(angle), 0.]) * distance, 4)
+    return dict(offset_cm=offset.tolist(), distances_cm=distances.tolist(), method="projected_surfaces",
+                buffer_cm=.2, axis=axis)

@@ -383,6 +383,10 @@ def audit(rig, motion, options, bound, regions, progress=None):
                 if count:
                     record["frames"].append(f)
                     record["max_intersecting_triangles"] = max(count, record["max_intersecting_triangles"])
+                    if "torso" in record["pair"] and {"l_hand", "r_hand"}.intersection(record["pair"]):
+                        gaps = regions.hand_clearance(geo, used, record["pair"], rig.evaluated_get(graph), motion["rig"])
+                        if gaps is not None:
+                            record.setdefault("directions_cm", []).append([f, *gaps])
             for side, objects in soles.items():
                 z = min(float(geo[name].lo[2]) for name in objects)
                 traces[side].append(z - motion["rig"]["floor"])

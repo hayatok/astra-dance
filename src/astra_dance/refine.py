@@ -86,8 +86,22 @@ def _offset_hand(out,sk,op,u):
     """処理は元の肘が曲がる面を使い、手の向きと指の回転を保ちながら肩と肘を解き直します。"""
     from .kinematics import Body, aim, mv, norm, project, reconstruct, two_link
     key=op.get("joint")
-    offset=np.asarray(op.get("offset_cm"),float)
-    if key not in ("l_hand","r_hand") or offset.shape!=(3,) or not np.isfinite(offset).all():
+    if "offsets_cm" in op:
+        shifts=np.asarray(op["offsets_cm"],float)
+        if shifts.shape!=(len(op["windows"]),3) or "offset_cm" in op:
+            raise ValueError("担当者は各補正区間に対応する移動量を offsets_cm に一つずつ指定してください。")
+        offset=np.zeros((len(u),3))
+        previous=0
+        for (a,b),distance in zip(op["windows"],shifts):
+            if a<=previous:
+                raise ValueError("担当者は別々の移動量を指定する区間を重複のない昇順で並べてください。")
+            offset[a-1:b]=distance
+            previous=b
+    else:
+        offset=np.asarray(op.get("offset_cm"),float)
+        if offset.shape!=(3,):
+            raise ValueError("担当者は手を外、前、上へ動かす距離を --offset-cm に指定してください。")
+    if key not in ("l_hand","r_hand") or not np.isfinite(offset).all():
         raise ValueError("担当者は --joint に l_hand か r_hand を選び、--offset-cm に外、前、上への移動量を cm で指定してください。")
     side=key[0]
     arm,fore,hand=(sk.roles[side+"_"+s] for s in ("upper_arm","forearm","hand"))
@@ -225,6 +239,15 @@ def patch(motion,op,*,guard=None):
         for k,values in motion["rotations"].items():
             if k not in modified:
                 fixed["rotations"][k]=np.array(values,float)
+        # 処理は動かした腕の子孫だけを再計算し、反対の手や足の位置には回転の丸めによる差を残しません。
+        moved={k for k,name in sk.roles.items() if modified.intersection(branch(sk.bones,name)[:-1])}
+        moved.add(side+"_tip")
+        for k,values in motion["positions"].items():
+            if k not in moved:
+                fixed["positions"][k]=np.array(values,float)
+        for k,values in motion["targets"].items():
+            if k!=op["joint"]:
+                fixed["targets"][k]=np.array(values,float)
         fixed["root"]=np.array(motion["root"],float)
     if guard:
         changed=guard.active
@@ -240,19 +263,56 @@ def patch(motion,op,*,guard=None):
     return fixed
 
 
-def _apply(motion,*,fix,frames,report,fade,joint,degrees,margin,protection=None,offset_cm=None):
+def _surface_edits(groups,report):
+    """処理は同じ手の移行区間が重なる場合に、補正を重ねずに共通の移動量を求めます。"""
+    from .regions import path_estimate
+    for side,ranges in groups.items():
+        merged=[]
+        for a,b in sorted(ranges):
+            if not merged or a>merged[-1][1]+1:
+                merged.append([a,b])
+            else:
+                merged[-1][1]=max(merged[-1][1],b)
+        offsets=[]
+        for a,b in merged:
+            projections=[]
+            for warning in report["issues"]:
+                pair=set(warning["part"].split("/")) & {"l_hand","r_hand"}
+                first,last=warning["frames"]
+                if warning["code"]!="collision" or pair!={side} or first>b or last<a:
+                    continue
+                path=warning.get("hand_path")
+                if not path or path["joint"]!=side:
+                    raise ValueError("処理は選択した交差の方向別の距離を取得できません。担当者は手と torso を全フレームで再検査するか、--problem で対象を選ぶか、--offset-cm で距離を指定してください。")
+                projections.append(path["distances_cm"])
+            offsets.append(path_estimate(projections)["offset_cm"])
+        # 処理は同じ側の補正量を全時刻に割り当て、区間数にかかわらず腕の姿勢を一度だけ解き直します。
+        yield side,merged,offsets
+
+
+def _apply(motion,*,fix,frames,report,fade,joint,degrees,margin,protection=None,offset_cm=None,
+           problem=None,from_surface=False):
     validate_motion(motion)
     if fix not in FIXES:
         raise ValueError(f"担当者は修正方法を {FIXES} から選択してください。")
     if fix=="angle" and (not joint or degrees is None):
         raise ValueError("角度を編集する担当者は joint に骨名、degrees に三軸の角度を指定してください。")
-    if (fix=="hand-path")!=(offset_cm is not None):
-        raise ValueError("担当者は --fix hand-path と --offset-cm を一緒に指定してください。")
+    if from_surface and (report is None or offset_cm is not None or fix!="hand-path"):
+        raise ValueError("担当者は --from-surface と --fix hand-path と --report を組み合わせ、--offset-cm を省いてください。")
+    if not from_surface and (fix=="hand-path")!=(offset_cm is not None):
+        raise ValueError("担当者は --fix hand-path と一緒に --offset-cm または --from-surface を指定してください。")
+    if problem is not None:
+        if (type(problem)!=int or report is None or fix not in ("auto","hand-path")
+                or not 1<=problem<=len(report["issues"])):
+            raise ValueError("担当者は --report と --fix auto または hand-path を指定し、--problem に diagnose の指摘番号を 1 から選んでください。")
+        report=dict(report,issues=[report["issues"][problem-1]])
     if fade is None:
         fade=round(motion["fps"]*.28)
     if type(fade)!=int or fade<0 or not 0<=margin<=.30:
         raise ValueError("担当者は移行時間を非負のフレーム数で、裾の余裕を脚長の 0 から 0.3 で指定してください。")
     groups=_windows(motion,fix,frames,report,fade)
+    if problem is not None and not groups:
+        raise ValueError("処理は指定した指摘をこの方法と区間で修正できません。担当者は指摘の部位と修正方法を確認してください。")
     if fix=="hand-path" and report is not None:
         if joint:
             groups={k:v for k,v in groups.items() if k==joint}
@@ -260,14 +320,19 @@ def _apply(motion,*,fix,frames,report,fade,joint,degrees,margin,protection=None,
             raise ValueError("処理は指定した片手の交差を検出できません。担当者は l_hand または r_hand と別の部位の組を検査するか、--report を外して --joint と --frames を指定してください。")
     guard=Protection(motion,protection,fade) if protection is not None else None
     out=motion if groups else deepcopy(motion)
-    for kind,ranges in groups.items():
+    edits=_surface_edits(groups,report) if from_surface else ((k,v,offset_cm) for k,v in groups.items())
+    for kind,ranges,distance in edits:
         if kind in ("l_hand","r_hand"):
             joint,kind=kind,"hand-path"
         op={"fix":kind,"windows":ranges,"fade":fade}
         if kind=="clothes":
             op["margin"]=margin
         if kind=="hand-path":
-            op.update(joint=joint,offset_cm=list(offset_cm))
+            op["joint"]=joint
+            if from_surface and len(ranges)>1:
+                op["offsets_cm"]=distance
+            else:
+                op["offset_cm"]=list(distance[0] if from_surface else distance)
         if joint and kind in ("angle","smooth"):
             op["joint"]=joint
         if kind=="angle":
@@ -278,17 +343,21 @@ def _apply(motion,*,fix,frames,report,fade,joint,degrees,margin,protection=None,
     return out,guard
 
 
-def refine(motion,*,fix="auto",frames=None,report=None,fade=None,joint=None,degrees=None,margin=.058,offset_cm=None):
-    out,_=_apply(motion,fix=fix,frames=frames,report=report,fade=fade,joint=joint,degrees=degrees,margin=margin,offset_cm=offset_cm)
+def refine(motion,*,fix="auto",frames=None,report=None,fade=None,joint=None,degrees=None,margin=.058,offset_cm=None,
+           problem=None,from_surface=False):
+    out,_=_apply(motion,fix=fix,frames=frames,report=report,fade=fade,joint=joint,degrees=degrees,margin=margin,
+                 offset_cm=offset_cm,problem=problem,from_surface=from_surface)
     return out
 
 
 def refine_protected(motion,*,protection,fix="auto",frames=None,report=None,fade=None,joint=None,
-                     degrees=None,margin=.058,measure=None,offset_cm=None):
+                     degrees=None,margin=.058,measure=None,offset_cm=None,problem=None,from_surface=False):
     """処理は保護する手を指定した補正案を検査し、採用した動作または原案と、判断の記録を返します。"""
     from .review import decide
     if protection is None:
         raise ValueError("担当者は protection に保護する手と拍を指定してください。")
+    if problem is not None and report is None:
+        raise ValueError("担当者は --problem と一緒に、指摘番号を取得した --report を指定してください。")
     if report is not None and fix not in ("auto","hand-path"):
         raise ValueError("担当者は report を修正方法 auto または hand-path と一緒に指定してください。")
     selection=report
@@ -297,7 +366,8 @@ def refine_protected(motion,*,protection,fix="auto",frames=None,report=None,fade
     if not isinstance(report,dict) or not report.get("motion_id"):
         raise ValueError("検査結果と対象の動作が異なります。担当者は評価をやり直してください。")
     candidate,guard=_apply(motion,fix=fix,frames=frames,report=selection if fix=="hand-path" else report,fade=fade,joint=joint,
-                           degrees=degrees,margin=margin,protection=protection,offset_cm=offset_cm)
+                           degrees=degrees,margin=margin,protection=protection,offset_cm=offset_cm,
+                           problem=problem,from_surface=from_surface)
     if fix=="hand-path" and measure is None and report.get("mesh_config"):
         report=evaluate(motion,thresholds=report["thresholds"],loop="loop_max_legs" in report["metrics"])
     after=evaluate(candidate,thresholds=report["thresholds"],loop="loop_max_legs" in report["metrics"],

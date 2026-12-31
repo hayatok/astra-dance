@@ -62,6 +62,29 @@ def test_wrong_report(take):
         refine(b,report=a)
 
 
+def test_correct_selected_hand_intersection(take):
+    hit=dict(pair=["r_hand","torso"],frames=[20,21,61],samples=take["frames"],status="tested",
+             directions_cm=[[f,x,*([8]*8)] for f,x in ((20,1.),(21,1.8),(61,2.8))])
+    mesh=dict(samples=take["frames"],config_id="hands",intersections=[hit])
+    report=evaluate(take,audit=dict(mesh=mesh,model_id="body"))
+    issues=diagnose(report,code="collision")["items"]
+    assert [r["hand_path"]["offset_cm"] for r in issues]==[[0.,2.,0.],[0.,3.,0.]]
+    params=dict(report=report,fix="hand-path",from_surface=True,fade=3)
+    one=refine(take,problem=issues[0]["problem"],**params)
+    assert one["changes"][-1]["windows"]==[[17,24]]
+    assert np.array_equal(one["positions"]["l_hand"],take["positions"]["l_hand"])
+    assert np.array_equal(one["positions"]["r_hand"][24:],take["positions"]["r_hand"][24:])
+    both=refine(take,**params)
+    assert both["changes"][-1]["offsets_cm"]==[[0.,2.,0.],[0.,3.,0.]]
+    assert np.array_equal(one["positions"]["r_hand"][:24],both["positions"]["r_hand"][:24])
+    clean=dict(mesh=dict(mesh,intersections=[dict(hit,frames=[],directions_cm=[])]),model_id="body")
+    after=evaluate(both,audit=clean)
+    assert compare(report,after)["intersections"]["pairs"][0]["delta"]==-3
+    assert compare(report,evaluate(both))["intersections"]["status"]=="incomplete"
+    with pytest.raises(ValueError):
+        refine(one,problem=issues[0]["problem"],**params)
+
+
 @pytest.mark.parametrize("mode",["angle","support","smooth","hands","face","clothes","refresh","feet"])
 def test_ops(take,mode):
     out=refine(take,fix=mode,frames=(6,42),degrees=[0,5.,0],joint='head')

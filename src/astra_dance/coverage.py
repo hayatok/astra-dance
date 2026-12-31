@@ -81,6 +81,8 @@ def coverage(motion, *, audit=None, camera=None, verification=None, evaluated=Fa
     mesh = (audit or {}).get("mesh", audit or {})
     actual = (verification or {}).get("verification", verification or {})
     pairs = _pairs(mesh, n)
+    if audit and audit.get("model_id"):
+        pairs["model_id"] = audit["model_id"]
     if audit and "reused_from" in audit:
         pairs["reused_from"] = audit["reused_from"]
     checked = {"motion": "tested" if evaluated else "untested", "frames": n, "meters_per_unit": scale,
@@ -142,3 +144,19 @@ def brief(checked):
                 intersections=checked["intersections"]["status"], applied=checked["applied"]["status"],
                 soles={s: {k: v["status"] for k, v in row.items()} for s, row in checked["soles"].items()},
                 next=checked["next"][0])
+
+
+def compare_intersections(a, b):
+    """処理は同じモデルと検査条件で両方とも全区間を測れた場合に、部位の組ごとの交差フレーム数を比較します。"""
+    left, right = (r.get("coverage", {}).get("intersections", {}) for r in (a, b))
+    if any(x.get("status") != "tested" for x in (left, right)):
+        return dict(status="incomplete", pairs=[])
+    if not left.get("model_id") or not right.get("model_id") or not a.get("mesh_config") or not b.get("mesh_config"):
+        return dict(status="unknown_inputs", pairs=[])
+    if (any(a.get(k) != b.get(k) for k in ("mesh_config", "rig_id", "frames", "fps"))
+            or left["model_id"] != right["model_id"]
+            or [v["pair"] for v in left["pairs"]] != [v["pair"] for v in right["pairs"]]):
+        return dict(status="different_inputs", pairs=[])
+    pairs = [dict(pair=x["pair"], before=x["hits"], after=y["hits"], delta=y["hits"]-x["hits"])
+             for x, y in zip(left["pairs"], right["pairs"])]
+    return dict(status="compared", unit="frames", pairs=pairs)

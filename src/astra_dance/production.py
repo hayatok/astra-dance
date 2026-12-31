@@ -195,7 +195,7 @@ def audit_mesh(model,motion,config,*,frames=None,blender=None,log=None,resume_di
             raise ValueError("再開を伴う検査の範囲が重複しています。担当者は各フレームを一度だけ指定してください。")
         digest=_model_id(model)
         session=dict(folder=Path(resume_dir).resolve(),size=batch_size or 240,identity=dict(
-            schema="astra.mesh-session/1",revision=1,model=digest,motion=fingerprint(m),
+              schema="astra.mesh-session/1",revision=2,model=digest,motion=fingerprint(m),
             config=fingerprint(opts),channels=fingerprint(expression_tracks(m))))
     result=_apply(model,motion,blender=blender,log=log,audit=opts,session=session,progress=progress)
     result["mesh"]["config_id"]=fingerprint(opts)

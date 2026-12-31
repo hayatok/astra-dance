@@ -641,6 +641,13 @@ def production(job,rig):
                 studio_camera(m["rig"],settings["camera"],m,track=job.get("camera_track"))
             bpy.ops.file.make_paths_absolute()
             bpy.context.scene.render.filepath="//preview/"
+            # Blender は編集画面のファイル一覧にも作業者のフォルダーを記録します。処理は保存する複製でその欄を初期化します。
+            for screen in bpy.data.screens:
+                for area in screen.areas:
+                    for space in area.spaces:
+                        if space.type=="FILE_BROWSER" and space.params:
+                            space.params.directory=b"/"*len(space.params.directory)
+                            space.params.directory=b"//"
             bpy.ops.wm.save_as_mainfile(filepath=str(dest),copy=True,relative_remap=False,compress=True)
         else:
             report=export_selected(rig,dest,action,motion=m,morphs=job.get("morphs",False))

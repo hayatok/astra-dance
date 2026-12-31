@@ -64,6 +64,10 @@ def _validate(record, frames):
                 raise ValueError("検査記録の頂点の時系列と検査区間が一致しません。担当者は再検査してください。")
     for hit in record["intersections"]:
         a, b = hit["frames"], hit.get("untested_frames", [])
+        suggestions=hit.get("directions_cm",[])
+        if suggestions and (any(not isinstance(item,list) or len(item)!=10 or type(item[0])!=int for item in suggestions)
+                            or [item[0] for item in suggestions]!=a):
+            raise ValueError("処理は手の移動量と交差の時刻を照合できません。担当者は別の保存先で再検査してください。")
         if (a != sorted(set(a)) or b != sorted(set(b)) or set(a) & set(b)
                 or (set(a) | set(b)) - selected or hit["samples"] != len(frames) - len(b)):
             raise ValueError("検査記録に区間外または重複した交差があります。担当者は再検査してください。")
@@ -116,6 +120,9 @@ def merge(chunks, frames, motion, helper, sole):
         if any(v["pair"] != hit["pair"] for v in rows):
             raise ValueError("検査対象の組が変更されています。担当者は新しい保存先を指定してください。")
         hit["frames"] = [f for x in rows for f in x["frames"]]
+        estimates = [r for x in rows for r in x.get("directions_cm", [])]
+        if estimates:
+            hit["directions_cm"] = estimates
         hit["max_intersecting_triangles"] = max(x["max_intersecting_triangles"] for x in rows)
         hit["samples"] = sum(x["samples"] for x in rows)
         hit["status"] = _status(hit["samples"], rows)

@@ -291,6 +291,10 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
         _surface(data,planted,L,us,limits,metrics,emit)
         inspection=data.get("config_id")
         for hit in data["intersections"]:
+            distances={}
+            if (hit.get("status")=="tested" and data["samples"]==n and "isolated_meshes" not in data
+                    and "torso" in hit["pair"] and {"l_hand","r_hand"}.intersection(hit["pair"])):
+                distances={entry[0]:entry[1:] for entry in hit.get("directions_cm",[])}
             flag=np.zeros(n,dtype=bool)
             for f in hit["frames"]:
                 if type(f)!=int or not 1<=f<=n:
@@ -299,6 +303,13 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
             for a,b in events(flag):
                 if b-a>limits["collision"]:
                     emit("collision","/".join(hit["pair"]),a,b,b-a,"frames")
+                    if distances and all(f in distances for f in range(a+1,b+1)):
+                        from .regions import path_estimate
+                        samples=np.asarray([distances[f] for f in range(a+1,b+1)])
+                        estimate=path_estimate(samples)
+                        estimate["joint"]=next(x for x in hit["pair"] if x!="torso")
+                        issues[-1].update(hand_path=estimate, peak_frame=a+1+int(samples[:,estimate["axis"]].argmax()),
+                            suggestion="担当者は手を胴から離す候補を hand_path.offset_cm で確認できます。担当者は refine --fix hand-path --from-surface で試し、同じ面を再検査してください。")
         metrics["mesh_tested_frames"]=int(data["samples"])
     issues.sort(key=lambda d:(d["level"]!="error",d["frames"][0],d["code"],d["part"]))
     counts=dict(Counter(i["code"] for i in issues))
@@ -325,6 +336,8 @@ def diagnose(report,*,code=None,level=None,frames=None,limit=6):
                 x["frames"][1]<a or x["frames"][0]>b):
             continue
         row=dict(x,problem=index)
+        if "hand_path" in row:
+            row["hand_path"]={k:v for k,v in row["hand_path"].items() if k!="distances_cm"}
         if camera:
             row.update(level=importance)
             row.setdefault("peak_frame",sum(x["frames"])//2)
@@ -334,6 +347,7 @@ def diagnose(report,*,code=None,level=None,frames=None,limit=6):
 
 def compare(before,after):
     from .protection import increased_counts
+    from .coverage import compare_intersections
     a=evaluate(before) if before.get("schema")=="astra.motion/1" else before
     b=evaluate(after) if after.get("schema")=="astra.motion/1" else after
     if a.get("schema")!="astra.report/1" or b.get("schema")!="astra.report/1":
@@ -350,4 +364,5 @@ def compare(before,after):
                 same_rig=a["rig_id"]==b["rig_id"],same_thresholds=a["thresholds"]==b["thresholds"],
                 same_sampling=(a["fps"],a["frames"])==(b["fps"],b["frames"]),
                 same_mesh_config=a.get("mesh_config")==b.get("mesh_config"),
+                intersections=compare_intersections(a,b),
                 before=a["summary"],after=b["summary"],change=dict(sorted(change.items())),increased=increased_counts(a,b))

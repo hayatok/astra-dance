@@ -266,6 +266,8 @@ def _parser():
     motion(a);frames(a)
     a.add_argument("--fix",choices=FIXES,default="auto",help="担当者は修正の種類を選びます。")
     a.add_argument("--report",type=Path,help="担当者は自動修正の根拠とする評価の JSON を指定します。")
+    a.add_argument("--problem",type=int,help="担当者は diagnose の problem 番号で --report の修正対象を一件に限定できます。")
+    a.add_argument("--from-surface",action="store_true",help="処理は --fix hand-path と --report で、手と胴の面から方向と移動量を見積もります。")
     a.add_argument("--protect",type=Path,help="担当者は保護する手と拍またはモチーフを指定します。処理は補正案を採用できない場合に原案を保存します。")
     a.add_argument("--fade",type=int,help="担当者は補正を徐々に変えるフレーム数を指定します。")
     a.add_argument("--margin",type=float,default=.058,help="担当者は衣装の追加の余裕を脚長に対する比率で設定します。")
@@ -654,7 +656,8 @@ def dispatch(a):
         if a.report and a.fix not in ("auto","hand-path"):
             raise ValueError("担当者は --report を --fix auto または --fix hand-path と一緒に指定してください。")
         params=dict(fix=a.fix,report=_object(a.report,"report"),frames=_range(a.frames,m["frames"],single=True),
-                    fade=a.fade,joint=a.joint,degrees=a.degrees,margin=a.margin,offset_cm=a.offset_cm)
+                    fade=a.fade,joint=a.joint,degrees=a.degrees,margin=a.margin,offset_cm=a.offset_cm,
+                    problem=a.problem,from_surface=a.from_surface)
         if a.protect:
             out,decision=refine_protected(m,protection=_object(a.protect,"protection"),**params)
             detail=dict(decision=decision)
@@ -667,12 +670,16 @@ def dispatch(a):
             detail=dict(increased=increased_counts(before,after),scope="motion")
         if a.fix=="hand-path":
             detail.update(scope="motion",next="担当者は同じ検査設定で audit-mesh と check-camera を再実行し、手と胴の交差と手の余白を確認してください。")
+        if a.problem is not None:
+            detail["problem"]=a.problem
         ops=out.get("changes",[])[len(m.get("changes",[])):]
         display=[]
         for op in ops[:4]:
             entry=dict(op)
             if len(op["windows"])>6:
                 entry.update(windows=op["windows"][:6],window_count=len(op["windows"]))
+                if "offsets_cm" in entry:
+                    entry["offsets_cm"]=entry["offsets_cm"][:6]
             if "protection" in op:
                 entry["protected_rules"]=len(entry.pop("protection")["rules"])
             display.append(entry)
