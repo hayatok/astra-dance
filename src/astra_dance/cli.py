@@ -144,8 +144,8 @@ def _parser():
 
     a=cmd("run","処理はモデルと拍情報から新しい作業用ディレクトリに動作、評価、プレビューを保存します。")
     model(a)
-    a.add_argument("--score",type=Path,help="担当者は作成済みの拍時刻表を指定できます。")
-    a.add_argument("--preview",choices=["none","sheet","video","diagram"],default="sheet",help="担当者は作成する映像の種類を選びます。")
+    a.add_argument("--score",type=Path,help="担当者は作成済みの拍時刻表を指定できます。動画と併せて指定した --audio は試写だけに使います。")
+    a.add_argument("--preview",choices=["none","sheet","video","diagram"],default="sheet",help="担当者は試写の種類を選びます。処理は video と diagram の動画に --audio の音声も入れます。")
     a.add_argument("--export",choices=["blend","glb","fbx","none"],default="blend",help="担当者は書き出し形式を選びます。")
     morphs(a)
     a.add_argument("--audit",type=Path,help="担当者は衣装の検査用設定の JSON を指定できます。")
@@ -346,8 +346,10 @@ def _object(path,kind=None):
 def _score(a):
     from .music import make_score,analyze_music
     if getattr(a,"score",None):
-        if any(x is not None for x in (a.beats,a.audio,a.bpm,a.offset)):
-            raise ValueError("担当者は既存の拍時刻表を使うとき、音源やテンポの指定を省いてください。")
+        if any(x is not None for x in (a.beats,a.bpm,a.offset)):
+            raise ValueError("担当者は既存の拍時刻表を使うとき、拍数やテンポと開始時刻の指定を省いてください。")
+        if a.audio and getattr(a,"preview",None) not in ("video","diagram"):
+            raise ValueError("担当者は拍時刻表と音源の両方を使う場合、--preview video または diagram で音声付き動画を作成してください。")
         return _object(a.score,"score")
     if a.audio:
         if a.beats is not None:
@@ -450,6 +452,8 @@ def _one_run(a):
         return dict(**result,**_rig_info(rig))
     save("score",score)
     save("plan",plan)
+    if (score.get("analysis") or {}).get("phrase_returns"):
+        result["phrase_returns"]=score["analysis"]["phrase_returns"][:1]
     m=_generate(a,plan,rig)
     def measure(motion):
         return audit_mesh(a.model,motion,config,blender=a.blender)
@@ -498,6 +502,8 @@ def _one_run(a):
         dest=root/("preview.png" if a.preview=="sheet" else "preview.mp4")
         opts={} if a.preview=="diagram" else dict(model=a.model,views=[view],engine=a.engine,studio=scene,
                                                   samples=a.samples,cache=root/"images")
+        if a.audio and dest.suffix==".mp4":
+            opts["audio"]=a.audio
         render_preview(path,dest,width=a.width,height=a.height,blender=a.blender,**opts)
         result["files"]["preview"]=dest.name
     return result
