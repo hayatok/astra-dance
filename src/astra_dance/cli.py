@@ -9,6 +9,7 @@ import re
 import sys
 
 from . import __version__
+from .cli_help import SCENE_COMMANDS, operation_guide
 from .io import read,write,encode,available
 from .validation import KINDS,schema,validate
 
@@ -68,11 +69,15 @@ def _parser():
     from .motion import PACING
     from .plan import STYLES
     from .refine import FIXES
-    p=Parser(prog="astra-dance",description="Astra Dance は拍に沿って振り付けを設計し、人型モデルの動作を生成して評価します。")
+    p=Parser(prog="astra-dance",formatter_class=argparse.RawDescriptionHelpFormatter,
+             usage="%(prog)s [-h] [--version] 操作名 ...",
+             description="担当者は見せたい姿勢と拍を決め、初稿を run で作成します。\n"
+                         "既に動作がある場合、担当者は render-preview で試写できます。\n"
+                         "担当者は astra-dance 操作名 --help で各操作の引数を確認できます。")
     p.add_argument("--version",action="version",version=f"Astra Dance {__version__}",help="処理はソフトウェアの版を表示します。")
-    cmds=p.add_subparsers(dest="command",title="操作",metavar="操作名",required=True)
-    def cmd(name,desc,output=True):
-        a=cmds.add_parser(name,description=desc,help=desc)
+    cmds=p.add_subparsers(prog=p.prog,dest="command",metavar="操作名",required=True,help=argparse.SUPPRESS)
+    def cmd(name,desc,output=True,*,aliases=()):
+        a=cmds.add_parser(name,description=desc,aliases=aliases)
         if output is not None:
             a.add_argument("-o","--out",metavar="PATH",type=Path,required=output,help="担当者は既存のファイルと異なる保存先を指定してください。")
         return a
@@ -197,24 +202,20 @@ def _parser():
     a.add_argument("--preserve-from",type=Path,help="処理は対応表で外部担当に指定した指や補助骨の回転を、同じ骨格と時刻の動作から引き継ぎます。")
     a=cmd("retarget","生成器は同じ計画を別のリグに合わせて計算し、部分修正を再適用します。")
     motion(a);file(a,"rig","担当者は移し替え先のリグの解析結果を指定します。")
-    for name,description in [("apply-motion","処理は元のリグを動かし、別のファイルに編集可能なシーンを保存します。"),
-                             ("export","処理は動作をモデルに適用し、.blend、.glb または .fbx で書き出します。"),
-                             ("verify-model","処理は Blender で動作を適用し、実測値と目標値を比較します。"),
-                             ("audit-mesh","処理は指定した物体同士の面の交差と靴底の高さを測定します。")]:
-        a=cmd(name,description)
-        motion(a);model(a);blender(a)
-        if name=="audit-mesh":
-            a.add_argument("--resume-dir",type=Path,help="処理は専用の保存先に検査済みの区間を記録します。担当者は同じ設定と保存先で再開できます。")
-            a.add_argument("--batch-size",type=int,help="担当者は再開時に再利用する区間の標本数を指定します。既定値は 240 です。")
-            a.add_argument("--progress",action="store_true",help="処理は検査の進捗を標準エラー出力に 1 行ずつ JSON で書きます。")
-            a.add_argument("--config",type=Path,help="担当者は照合するメッシュと靴の物体名を JSON で指定します。予備検査では isolate_parts を true にすると対象外の形状を一時的に隠します。担当者は最終確認でこの項目を外してください。")
-            a.add_argument("--track-soles",action="store_true",help="検査処理は左右の靴底を自動で選び、変形を追跡します。")
-            frames(a,False)
-        else:
-            stride(a,1 if name=="verify-model" else 8)
-        if name in ("apply-motion","export"):
-            camera(a);studio(a);dimensions(a);morphs(a)
-            a.add_argument("--result",type=Path,help="処理は変形の検算結果も JSON に保存します。")
+    a=cmd(SCENE_COMMANDS[0],"処理は動作をモデルに適用し、.blend、.glb または .fbx で書き出します。"
+          "担当者は apply-motion と export のどちらの名前でも同じ引数を指定できます。",aliases=SCENE_COMMANDS[1:])
+    motion(a);model(a);blender(a);stride(a,8);camera(a);studio(a);dimensions(a);morphs(a)
+    a.add_argument("--result",type=Path,help="処理は変形の検算結果も JSON に保存します。")
+    a=cmd("verify-model","処理は Blender で動作を適用し、実測値と目標値を比較します。")
+    motion(a);model(a);blender(a);stride(a,1)
+    a=cmd("audit-mesh","処理は指定した物体同士の面の交差と靴底の高さを測定します。")
+    motion(a);model(a);blender(a)
+    a.add_argument("--resume-dir",type=Path,help="処理は専用の保存先に検査済みの区間を記録します。担当者は同じ設定と保存先で再開できます。")
+    a.add_argument("--batch-size",type=int,help="担当者は再開時に再利用する区間の標本数を指定します。既定値は 240 です。")
+    a.add_argument("--progress",action="store_true",help="処理は検査の進捗を標準エラー出力に 1 行ずつ JSON で書きます。")
+    a.add_argument("--config",type=Path,help="担当者は照合するメッシュと靴の物体名を JSON で指定します。予備検査では isolate_parts を true にすると対象外の形状を一時的に隠します。担当者は最終確認でこの項目を外してください。")
+    a.add_argument("--track-soles",action="store_true",help="検査処理は左右の靴底を自動で選び、変形を追跡します。")
+    frames(a,False)
     a=cmd("evaluate","評価処理は接地、姿勢、急な変化、拍、主題、手の保持と実演との違いを調べます。")
     motion(a)
     a.add_argument("--thresholds",type=Path,help="担当者はしきい値を変更する JSON を指定します。")
@@ -322,6 +323,7 @@ def _parser():
     a=cmd("validate","処理は JSON の形式と処理ごとの条件を検査します。",None)
     file(a,"path","担当者は検査する JSON を指定します。")
     a.add_argument("--kind",choices=KINDS,help="担当者は形式名のない入力について検査する仕様を指定します。")
+    p.epilog=operation_guide(cmds.choices)
     return p
 
 def _object(path,kind=None):
@@ -685,7 +687,7 @@ def dispatch(a):
             display.append(entry)
         return _save(a,out,dict(**_m_info(out),applied=display,new_changes=len(ops),**detail))
     opts=dict(blender=a.blender,log=a.log)
-    if c in ("apply-motion","export"):
+    if c in SCENE_COMMANDS:
         if a.result:
             available(a.result)
             if a.result.resolve() in [p.resolve() for p in (a.log,a.out) if p is not None]:
