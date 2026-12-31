@@ -15,7 +15,7 @@ def _between(keys, beat, side, fps):
     marked = np.zeros(len(beat), dtype=bool)
     for key in keys:
         start = key["beat"] + key.get(side + "_delay", 0.0)
-        stop = start + key.get("hold", 0.0)
+        stop = start + key.get(side + "_hold", key.get("hold", 0.0))
         first = np.searchsorted(beat, start)
         nearest = min((max(0, first - 1), min(len(beat) - 1, first)), key=lambda i: abs(beat[i] - start))
         marked[nearest] = True

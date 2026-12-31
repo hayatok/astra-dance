@@ -238,6 +238,7 @@ def _landings(plan,sk,calibration=None,landed=None):
 
 def lower_body(plan,sk,beat,fps,fields,*,support="early",calibration=None):
     from .jump import distribute_feet
+    from .swing_timing import shape as shape_swing
     L=sk.leg
     landed={}
     start,events=_landings(plan,sk,calibration,landed)
@@ -278,6 +279,10 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early",calibration=None):
         peak=mark.get("apex",.5)
         # 遊脚は apex で最高点を通ります。時刻の変換は頂点の前後で速度を連続に保ちます。
         u=t*(1-peak)/(peak+t*(1.-2.*peak))
+        # 担当者が中点か頂点の時刻を指定した歩では、処理は手付けの曲線を保ちます。
+        yaw_offset = None
+        if plan.get("swing") == "phrased" and "midpoint" not in mark and "apex" not in mark and j - i >= 6:
+            w, u, yaw_offset = shape_swing(plan, events[index], mark, t, w)
         if any(mark.get("roll",())):
             # 二つの三次式が、床での速度と加速度をゼロに保ったまま、頂点で速度をゼロにします。
             x=2.*np.minimum(u,1.-u)
@@ -287,6 +292,8 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early",calibration=None):
             arch=16*u*u*(1.-u)**2
         feet[s][k]=v+(d-v)*w[:,None]
         feet[s][k,:2]+=extra*arch[:,None]
+        if yaw_offset is not None:
+            feet[s][k, 2] += yaw_offset
         # 処理器は着地後の位置を次の離地まで保存します。
         feet[s][j:]=d
         lift[s][k]=h*arch
@@ -371,6 +378,10 @@ def _interpolate_hand(times,states,holds,sharp,t,mode,keys=None,side=None):
         return start+(target-start)*u[:,None]
     if mode=="smooth":
         return start+(target-start)*smooth(u)[:,None]
+    if keys is not None and any("attack" in k for k in keys):
+        # 演者は同じ拍に届く動作でも、力を入れる時刻を変えます。時間の補正とその傾きは両端でゼロになります。
+        amount=np.array([k.get("attack",0.) for k in keys])[i+1]
+        u=u+amount*2.0*(u*(1.-u))**2
     # 補間処理は腕を畳むときと広げるときで速度の山をずらし、両端で速度をゼロにします。
     unfold=np.clip((np.linalg.norm(target[:,:3],axis=1)-np.linalg.norm(start[:,:3],axis=1))*3.,-1,1)
     f=u+(.27*unfold+.12*(1-sharp))*u*(1-u)
@@ -445,7 +456,11 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
             states.append(pose)
         arrivals=times+np.asarray([k.get(s+"_delay",0.) for k in keys])
         lines[s]=lowpass(interp([(t,k.get(s+"_line",0.)) for t,k in zip(arrivals,keys)],beat),.05,fps)
-        z=_interpolate_hand(arrivals,np.asarray(states),holds,sharp,beat,curve,keys,s)
+        release=s+"_hold"
+        duration=holds
+        if any(release in k for k in keys):
+            duration=np.array([k.get(release,k.get("hold",0.)) for k in keys])
+        z=_interpolate_hand(arrivals,np.asarray(states),duration,sharp,beat,curve,keys,s)
         if curve=="phrase":
             if pace=="adaptive":
                 level=smooth((rate*60.-112.)/43.)

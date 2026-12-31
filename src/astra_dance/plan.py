@@ -120,6 +120,8 @@ def validate_plan(plan):
     if not isinstance(plan,dict) or plan.get("schema")!="astra.plan/1":
         raise ValueError("計画器が形式を識別できません。担当者は astra.plan/1 のデータを指定してください。")
     n=len(validate_score(plan.get("score"))["times"])-1
+    if plan.get("swing","fixed") not in ("fixed","phrased"):
+        raise ValueError("担当者は足の運び swing に fixed または phrased を指定してください。")
     validate_expression(plan.get("expression",{}),n)
     validate_shots(plan.get("shots",[]),n)
     validate_jumps(plan,n)
@@ -168,10 +170,13 @@ def validate_plan(plan):
         _number(h.get("gaze_settle",0),0,1,"gaze_settle")
         _number(h.get("intensity",1),0,1.35,"intensity")
         _number(h.get("flow",0.),0.,1.,"flow")
+        _number(h.get("attack",0.),-1.,1.,"attack")
         if h.get("hold_space","stage") not in ("stage","spin"):
             raise ValueError("担当者は手の保持を測る向きに stage または spin を指定してください。")
         for key in "lr":
             gesture(h.get(key))
+            if key+"_hold" in h:
+                _number(h[key+"_hold"],h.get("hold",0.),n,key+"_hold")
             if key+"_fingers" in h:
                 finger_curl(h[key+"_fingers"])
             _number(h.get(key+"_line",0.),0.,1.,key+"_line")
