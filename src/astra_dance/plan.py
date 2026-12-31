@@ -389,6 +389,7 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
         plan["body"]=intent.get("body",design(phrases) if full else [])
     n=len(score["times"])-1
     given={c["beat"] for c in intent.get("cues",[]) if "action" in c} if staged else set()
+    given.update(c["beat"] for c in plan.get("auto_cues",[]))
     for cue in [*score.get("accents",[]),*intent.get("cues",[])]:
         t=_number(cue.get("beat"),0,n,"cue beat")
         if not hands:

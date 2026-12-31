@@ -41,7 +41,7 @@ def enabled(score, intent):
         mode == "staged"
         or "direction" in intent
         or any("action" in c for c in intent.get("cues", []))
-        or any({"blocks", "direction"}.intersection(s) for s in intent.get("sections", {}).values())
+        or any({"blocks", "direction", "actions"}.intersection(s) for s in intent.get("sections", {}).values())
     )
     manual = _MANUAL.intersection(intent)
     if any("motifs" in section for section in intent.get("sections", {}).values()):

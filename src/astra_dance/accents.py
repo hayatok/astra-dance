@@ -158,7 +158,13 @@ def _feet(plan, start, stop, beat, action, side, previous):
 
 
 def place(plan, intent, blocks, designs):
+    from .arrivals import schedule
+
     requested = [cue for cue in intent.get("cues", []) if "action" in cue]
+    automatic = schedule(plan, intent, requested)
+    if automatic:
+        plan["auto_cues"] = automatic
+        requested.extend(automatic)
     if not requested:
         return blocks
     total = len(plan["score"]["times"]) - 1
@@ -196,6 +202,16 @@ def place(plan, intent, blocks, designs):
         if placed and first - placed[-1][0] < 0.36:
             raise ValueError(f"担当者は {beat} 拍の見せ場の前に、手を戻すための時間を確保してください。")
         blocks = [q for q in blocks if q[0] < first - 0.41 or q[0] > last + 0.52]
+        # 軽い止めを残すと次の動作を準備する時間が足りない場合、処理は手を引く動作へ直接つなぎます。
+        # 担当者が別途指定した合図は、この自動計画の整理後に適用します。
+        previous_key = next((q for q in reversed(blocks) if q[0] < first), None)
+        if previous_key and 0 < previous_key[5] < 0.68:
+            at, _, _, _, _, strength, design, _ = previous_key
+            times = plan["score"]["times"]
+            span = (0.21 + 0.49 * design.contrast) * strength * design.hold
+            held_until = at + min(span, 0.48 * (first - at))
+            if _seconds(times, first) - _seconds(times, held_until) < 0.28:
+                blocks.remove(previous_key)
         for at, state, pair, hold in rows:
             placed.append(
                 (round(at, 5) if at != beat else beat, phrase, state, pair or d.hook, side, hold, d, action)

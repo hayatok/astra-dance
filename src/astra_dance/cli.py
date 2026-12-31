@@ -564,6 +564,8 @@ def dispatch(a):
         if p.get("phrasing")=="staged":
             brief.update(phrasing="staged",direction=p["direction"],footprints=len(p.get("footprints",[])),
                          highlights=[h["beat"] for h in p["hands"] if h.get("accent")][:12])
+            if "auto_cues" in p:
+                brief.update(auto_cues=p["auto_cues"][:12],auto_cue_count=len(p["auto_cues"]))
         return _save(a,p,brief)
     if c=="generate-motion":
         m=_generate(a,_object(a.plan,"plan"),_object(a.rig,"rig"))

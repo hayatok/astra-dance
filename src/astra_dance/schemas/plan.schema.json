@@ -7,6 +7,14 @@
   "properties": {
     "schema": {"const": "astra.plan/1"},
     "phrasing": {"enum": ["staged", "full", "minimal"]},
+    "auto_cues": {"type": "array", "items": {
+      "type": "object", "required": ["beat", "action", "side"], "additionalProperties": false,
+      "properties": {
+        "beat": {"type": "number", "minimum": 0},
+        "action": {"enum": ["hit", "jump", "spin", "lunge"]},
+        "side": {"enum": ["l", "r"]}
+      }
+    }},
     "direction": {
       "type": "object",
       "additionalProperties": false,

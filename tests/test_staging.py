@@ -193,3 +193,24 @@ def test_section_blocks_and_short_ending():
     assert p["phrases"][0]["motif"] == "signal/drive"
     assert p["hands"][-1]["beat"] + p["hands"][-1]["hold"] == pytest.approx(14)
     assert all(np.hypot(f["x"], f["front"]) <= 0.35 for f in p["footprints"])
+
+
+def test_actions_follow_marks_across_named_sections_and_replay_as_explicit_cues():
+    s = make_score(100, 20)
+    s["sections"] = [
+        {"name": "rise", "role": "build", "start": 0, "end": 4, "energy": 0.68},
+        {"name": "a", "role": "chorus", "start": 4, "end": 12, "energy": 0.95},
+        {"name": "b", "role": "chorus", "start": 12, "end": 20, "energy": 0.85},
+    ]
+    s["accents"] = [
+        {"beat": t, "kind": part, "strength": 1.0}
+        for t, part in [(6.8, "bass"), (11.25, "vocal"), (17, "melody")]
+    ]
+    intent = {"sections": {"chorus": {"actions": ["lunge", "jump", "spin"]}}}
+    p = plan_choreography(s, intent)
+    assert validate(intent, "intent") and validate(p)
+    cues = p.pop("auto_cues")
+    assert [c["beat"] for c in cues] == [6.8, 11.25, 17]
+    assert p == plan_choreography(s, {"cues": cues})
+    with pytest.raises(ValueError, match="準備と回復"):
+        plan_choreography(s, {"sections": {"rise": {"actions": ["spin", "spin"]}}})
