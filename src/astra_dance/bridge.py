@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
-import os
 import json
-from pathlib import Path
+import os
 import shutil
 import subprocess
-import tempfile
 import sys
+import tempfile
+import time
+from contextlib import contextmanager
+from pathlib import Path
 
-from .io import encode, read, fresh
+from .io import encode, fresh, read
 
 
 def blender_path(executable=None):
@@ -53,11 +55,28 @@ def _run(args, cwd, env, progress):
             raise
 
 
+@contextmanager
+def _job_folder():
+    folder = tempfile.TemporaryDirectory(prefix="astra-job-")
+    try:
+        yield folder.name
+    finally:
+        # Windows が Blender 終了後もしばらく作業場所を保持した場合だけ、同じ場所の後片付けを再試行します。
+        for delay in (.05, .15, .35, .75, None):
+            try:
+                folder.cleanup()
+                break
+            except PermissionError as exc:
+                if getattr(exc, "winerror", None) not in (5, 32) or delay is None:
+                    raise
+                time.sleep(delay)
+
+
 def run_blender(mode,model,*,blender=None,log=None,progress=None,**options):
     src=Path(model).resolve(strict=True)
     if src.suffix.lower() not in (".glb",".gltf",".fbx",".vrm",".blend"):
         raise ValueError("ツールが読み込める入力は .blend、.glb、.gltf、.fbx、.vrm です。担当者は入力形式を確認してください。")
-    with tempfile.TemporaryDirectory(prefix="astra-job-") as temp:
+    with _job_folder() as temp:
         job=Path(temp)/"job.json"
         result=Path(temp)/"result.json"
         if progress is not None:
