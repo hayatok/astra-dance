@@ -36,6 +36,55 @@ def skirt_radii(sk):
     return np.abs(tips[:,:2]).max(axis=0)
 
 
+def performance_targets(plan, sk, avoid):
+    """処理は全身の自動計画で名前を指定した手の着点だけを、補間の前に体格と裾に合わせます。"""
+    if not avoid or plan.get("phrasing") != "staged":
+        return plan
+    # 肩幅が腕長に比べて大きい場合は、胸を横切る側を前に出し、反対の手と高さをずらします。
+    # 行の両端は肩幅の異なる二体で試写した位置です。実際の胸の厚みや指の長さは面の検査で確認します。
+    width = abs(sk.point("l_upper_arm")[0] - sk.point("r_upper_arm")[0])
+    length = np.mean([sum(v) for v in sk.arms.values()])
+    weight = float(smooth((width / length - .60) / .08))
+    targets = {
+        "cross": [-.571, .649, -.083, .36, 12, -4, .58],
+        "waist": [.036, .421, -.390, .82, 22, 13, .17],
+    }
+    for name, small, large in (
+        ("pocket", [.107, .429, -.505, .78, 9, 5, .25], [.15, .472, -.544, .78, 9, 5, .25]),
+        ("heart", [-.236, .431, -.060, .31, 12, 5, .14], [-.136, .538, .031, .45, 12, 4, .14]),
+    ):
+        targets[name] = [a + (b - a) * weight for a, b in zip(small, large)]
+    def adapt(name, wide, factor):
+        from .plan import gesture
+        targets[name] = [a + (b - a) * factor for a, b in zip(gesture(name), wide)]
+
+    if weight:
+        for name, wide in (
+            ("center", [-.111, .573, -.311, .68, 17, 10, .23]),
+            ("fold", [-.204, .559, -.210, .58, 22, 6, .42]),
+        ):
+            adapt(name, wide, weight)
+    # 演者が腰を沈めると、手首より上で前腕と裾が交差することがあります。
+    # 処理は低い手を外へ開き、引く手を腰から離し、前で受ける手を少し高くします。
+    spread = float(smooth((max(skirt_radii(sk)) / sk.leg - .12) / .11))
+    if spread:
+        for name, wide in (
+            ("low", [.891, .33, -.137, .53, -26, -9, .09]),
+            ("back", [.525, -.082, -.695, .432, -12, 7, .20]),
+            ("scoop", [-.096, .756, -.37, .42, -32, -9, .13]),
+        ):
+            adapt(name, wide, spread)
+    keys = []
+    for hand in plan["hands"]:
+        row = hand.copy()
+        for side, _ in SIDES:
+            key = hand[side]
+            if isinstance(key, str) and key in targets:
+                row[side] = targets[key]
+        keys.append(row)
+    return dict(plan, hands=keys)
+
+
 def targets(body,upper,avoid=True,face_space=0.,extra_hem=0.):
     sk=body.sk
     original={}

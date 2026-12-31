@@ -100,6 +100,11 @@ def _leg(body,lo,s,sign):
 def _torso(body,lo,up,fields,beat,fps):
     sk=body.sk
     torso=[n for n in sk.spine if n!=sk.roles.get('neck')]
+    share=sk.rig.get("options",{}).get("waist_share",1.)
+    if type(share) not in (float,int) or not 0.<=share<=1.:
+        raise ValueError("担当者は腰に近い背骨が受け持つ回転の割合 waist_share を 0 から 1 で指定してください。")
+    if share!=1. and len(torso)<2:
+        raise ValueError("処理が腰と胸で回転を分けるには首を除く背骨が 2 本以上必要です。担当者は waist_share を外すか、背骨の対応を確認してください。")
     chest_yaw=.30*lo["yaw"]+up["yaw"]+.70*lo["heading"]
     offsets=fields["body"]
     for j,bone in enumerate(torso):
@@ -112,7 +117,14 @@ def _torso(body,lo,up,fields,beat,fps):
             amount=np.deg2rad(np.sin(np.pi*w))
             xyz[:,0]+=amount*offsets["rib_front"]
             xyz[:,1]+=amount*offsets["rib_side"]
-        body.set(bone,world=Rotation.from_euler("xyz",xyz).as_matrix())
+        world=Rotation.from_euler("xyz",xyz).as_matrix()
+        if j+1<len(torso) and share!=1.:
+            # 処理は骨盤から見た回転を上の骨ほど多く配分し、胸の最終的な向きの指定を保ちます。
+            from .kinematics import rotation_vector
+            base=body.delta[sk.roles["pelvis"]]
+            amount=1.-(1.-share)*(len(torso)-j-1)/(len(torso)-1)
+            world=base@rotation_vector(Rotation.from_matrix(T(base)@world).as_rotvec()*amount)
+        body.set(bone,world=world)
     face_yaw=up["gaze"]+.18*lo["yaw"]+.82*lo["heading"]
     face_pitch=.048*fields["pitch"]*fields["energy"]*fields['live']+.14*up["pitch"]+.018*up["breath"]
     face_tilt=lowpass(up["tilt"]*.37+.029*fields["live"]*fields["lateral"]*np.sin(np.pi*(beat-.17)),.056,fps)
@@ -336,7 +348,8 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
     sk=Skeleton(rig)
     sec,beat,rate=timeline(plan,fps)
     fields=layers(plan,beat,fps)
-    up=upper_body(plan,beat,rate,fps,fields,curve=curve,pace=pace)
+    routed=clearance.performance_targets(plan,sk,avoid)
+    up=upper_body(routed,beat,rate,fps,fields,curve=curve,pace=pace)
     gaze=up["gaze"].copy()
     calibration={}
     # 足裏の補正が一周後の移動量を変えるときだけ、処理は補正した支点で直前の二歩と次の着地を解き直します。

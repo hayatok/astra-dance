@@ -811,6 +811,10 @@ def compose(plan, intent):
         power = phrase["energy"] * (0.56 if kind == "suspend" else 1.0)
         advance = min(0.30 * (at - prev), 0.115 / seconds)
         _body(body, at, state, side, design, power, strength >= 0.68, advance)
+        if kind == "echo" and state == "sink" and 0 < strength < 0.68:
+            # 開いた腕を引き始める前に、腰と胸が同じ側に残る時間を確保します。
+            stop = at + min(hand["hold"] * 0.54, 0.106 / seconds, gap * 0.21)
+            _body(body, stop, state, side, design, power, False, 0.0)
         if strength >= 0.68:
             stop = at + min(hand["hold"] * 0.84, 0.45 * gap)
             _body(body, stop, state, side, design, power, True, 0.0)
