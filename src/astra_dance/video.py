@@ -1,4 +1,4 @@
-"""プレビュー処理はローカルの連続画像または診断図を無音の動画に変換します。"""
+"""試写処理は連続画像または診断図を動画にし、指定があれば手元の音源と合わせます。"""
 
 from __future__ import annotations
 
@@ -76,6 +76,43 @@ def encode_video(path,images,*,fps=30,crf=17):
                 f.write(frame.convert('RGB').tobytes())
                 count+=1
     return dict(path=str(path),frames=count,width=first.width,height=first.height,fps=fps,duration=count/fps)
+
+
+def with_audio(path, images, audio, ranges, *, rate, step, speed, crf):
+    """処理は元のフレーム番号から音の範囲を決め、短い試写をつないだときの時間差を抑えます。"""
+    src = Path(audio)
+    if str(src).startswith(("//", "\\\\")) or not src.is_file() or str(src.resolve()).startswith(("//", "\\\\")):
+        raise ValueError("担当者は試写に使用できるローカル音源を --audio で指定してください。")
+    pace = speed
+    filters = []
+    while pace < .5:
+        filters.append("atempo=0.5")
+        pace *= 2.
+    if pace != 1.:
+        filters.append(f"atempo={pace:.10f}")
+    # 処理は各カットを指定の長さにそろえ、速度を変えたときの末尾のずれを次のカットに持ち越しません。
+    chains = []
+    for i, (first, last) in enumerate(ranges):
+        start = (first - 1) / rate
+        end = last / rate
+        length = (end - start) / speed
+        chain = [f"[1:a:0]atrim=start={start:.10f}:end={end:.10f}", "asetpts=PTS-STARTPTS",
+                 *filters, f"apad=whole_dur={length:.10f}", f"atrim=duration={length:.10f}[part{i}]"]
+        chains.append(",".join(chain))
+    chains.append("".join(f"[part{i}]" for i in range(len(ranges))) + f"concat=n={len(ranges)}:v=0:a=1[track]")
+    with fresh(path) as dest:
+        silent = dest.with_name("video-only.tmp.mp4" if dest.name != "video-only.tmp.mp4" else "frames.mp4")
+        result = encode_video(silent, images, fps=rate*speed/step, crf=crf)
+        task = subprocess.run(
+            [ffmpeg(), "-nostdin", "-v", "error", "-n", "-i", str(silent), "-protocol_whitelist", "file",
+             "-i", str(src.resolve()), "-filter_complex", ";".join(chains), "-map", "0:v:0", "-map", "[track]",
+             "-map_metadata", "-1", "-map_chapters", "-1", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+             "-movflags", "+faststart", str(dest)], capture_output=True, check=False,
+        )
+        if task.returncode != 0:
+            detail = task.stderr.decode("utf8", errors="replace")[-600:]
+            raise ValueError("試写処理は音声を合わせられません。担当者は音源の形式と区間を確認してください。" + detail)
+    return {**result, "path": str(path), "audio": True, "source_frames": ranges}
 
 
 def open_frame(path):

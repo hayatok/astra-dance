@@ -296,14 +296,16 @@ def _parser():
     a.add_argument("--view",choices=["front","three","side","back"],default="front",help="担当者は全員を撮影する方向を一つ指定してください。")
     a.add_argument("--margin",type=float,default=.04,help="担当者は身長比で画面端の余白を指定できます。")
     dimensions(a)
-    a=cmd("render-preview","処理は動作の図またはモデルを、静止画の一覧か無音の動画で保存します。")
+    a=cmd("render-preview","処理は動作の図またはモデルを、静止画の一覧か動画で保存します。")
     motion(a);blender(a);rendering(a);frames(a,False);speed(a)
     a.set_defaults(width=None,height=None)
     a.add_argument("--model",type=Path,help="担当者がモデルを省くと、処理は関節や接地の確認図を描きます。")
     a.add_argument("--views",help="担当者は front、side、three、back、mv、source から視点を選び、コンマで区切ります。画角の報告とモデルを渡すと処理は mv を使います。")
     a.add_argument("--problems",type=Path,help="処理は evaluate または check-camera の結果から、確認すべき画像か動画を抜き出します。")
     a.add_argument("--problem",type=int,help="担当者は動画で見る指摘を、元の issues の先頭を 1 とする番号で指定します。")
-    a.add_argument("--padding",type=float,help="担当者は指摘の前後に追加する秒数を指定します。初期値は 0.5 秒です。")
+    a.add_argument("--highlights",nargs="?",const="all",metavar="KINDS",help="処理は見せ場を選びます。担当者は jump,spin,hold,expression の一部に絞れます。")
+    a.add_argument("--audio",type=Path,help="処理は手元の音源から試写と同じ区間だけを切り出し、再生速度を合わせます。")
+    a.add_argument("--padding",type=float,help="担当者は指摘または見せ場の前後に追加する秒数を指定します。初期値は 0.5 秒です。")
     a.add_argument("--cache",type=Path,help="担当者は同じ条件の再実行で画像を再利用するために保存場所を指定します。")
     a.add_argument("--count",type=int,default=12,help="担当者は一覧画像に含める時刻数を指定します。")
     a.add_argument("--cols",type=int,default=4,help="担当者は一覧画像の列数を指定します。")
@@ -743,8 +745,17 @@ def dispatch(a):
         return _save(a,result,brief)
     if c=="render-preview":
         clip=a.out.suffix.lower()==".mp4"
-        if (a.problem is not None or a.padding is not None) and not (a.problems and clip):
-            raise ValueError("担当者は --problem と --padding を --problems と MP4 出力に組み合わせてください。")
+        if a.highlights is not None and a.problems:
+            raise ValueError("担当者は --highlights と --problems のどちらかを選んでください。")
+        if a.problem is not None and not (a.problems and clip):
+            raise ValueError("担当者は --problem を --problems と MP4 出力に組み合わせてください。")
+        if a.padding is not None and not (clip and (a.problems or a.highlights)):
+            raise ValueError("担当者は --padding を --problems か --highlights と MP4 出力に組み合わせてください。")
+        if a.highlights is not None:
+            opts.update(highlights=[] if a.highlights=="all" else [v.strip() for v in a.highlights.split(",")],
+                        padding=.5 if a.padding is None else a.padding)
+        if a.audio:
+            opts.update(audio=a.audio)
         if a.problems:
             if frames or a.out.suffix.lower() not in (".png",".mp4"):
                 raise ValueError("担当者は --problems を使うときに --frames を省き、出力に PNG または MP4 を指定してください。")

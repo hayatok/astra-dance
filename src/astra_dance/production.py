@@ -316,9 +316,33 @@ def problem_clip(motion,report,*,problem=1,padding=.5):
     return list(range(max(1,start-extra),min(m["frames"],end+extra)+1))
 
 
+def _highlight_selection(m, frames, kinds, limit, padding, video):
+    from .highlights import select_highlights
+    if type(padding) not in (float, int) or not 0 <= padding <= 60:
+        raise ValueError("担当者は見せ場の前後に加える長さを 0 秒から 60 秒で指定してください。")
+    a, b = 1, m["frames"]
+    if frames is not None:
+        chosen = _frames(m, frames)
+        if not np.all(np.diff(chosen) == 1):
+            raise ValueError("担当者は見せ場を探す範囲に、連続するフレームを一つの区間で指定してください。")
+        a, b = chosen[0], chosen[-1]
+    marks = select_highlights(m, limit=limit, kinds=None if kinds == [] else kinds, frames=[a,b])
+    if not marks:
+        raise ValueError("試写処理は指定区間で対象の動作を見つけられません。担当者は区間か見せ場の種類を変更してください。")
+    extra = round(padding * m["fps"]) if video else 0
+    clips = []
+    for mark in marks:
+        start, end = max(a, mark["frame"] - extra), min(b, mark["frame"] + extra)
+        if clips and start <= clips[-1][1] + 1:
+            clips[-1][1] = max(clips[-1][1], end)
+        else:
+            clips.append([start, end])
+    return marks, clips, [i for first,last in clips for i in range(first, last+1)]
+
+
 def render_preview(motion,output,*,model=None,frames=None,views=("front",),width=720,height=900,
                    engine="eevee",samples=8,studio=None,speed=1.,trail=.35,cache=None,blender=None,
-                   crf=17,log=None,framing=None,sheet_cols=4,selection=12):
+                   crf=17,log=None,framing=None,sheet_cols=4,selection=12,highlights=None,padding=.5,audio=None):
     m=_motion(motion)
     panorama=_views(views,model is None)
     dest=available(output)
@@ -336,12 +360,17 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
         if (not isinstance(center,(tuple,list)) or len(center)!=3
                 or not all(type(v) in (float,int) and np.isfinite(v) for v in center)):
             raise ValueError("担当者は固定カメラの center に有限の座標を三つ指定してください。")
+    marks, clips = [], []
+    if audio is not None and ext != ".mp4":
+        raise ValueError("担当者は音源を動画と合わせるときに .mp4 の出力先を指定してください。")
+    if highlights is not None:
+        marks, clips, frames = _highlight_selection(m,frames,highlights,selection,padding,ext==".mp4")
     if frames is None and ext==".png":
         frames=np.rint(np.linspace(1,m["frames"],min(selection,m["frames"]))).astype(int).tolist()
     chosen=_frames(m,frames)
     if ext==".mp4":
-        step=chosen[1]-chosen[0] if len(chosen)>1 else 1
-        if step<=0 or not np.all(np.diff(chosen)==step):
+        step=chosen[1]-chosen[0] if len(chosen)>1 and not clips else 1
+        if step<=0 or (not clips and not np.all(np.diff(chosen)==step)):
             raise ValueError("動画には一定の間隔で昇順のフレームが必要です。担当者は不連続な時点の比較に .png の一覧を指定してください。")
     elif ext!=".png" or len(chosen)>96:
         raise ValueError("担当者は動画に .mp4、96 枚以内の一覧に .png を指定してください。")
@@ -362,10 +391,15 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
     with _image_folder(cache) as folder:
         source=(_diagrams(m,chosen,panorama,width,height,trail) if model is None else
                 _from_scene(model,motion,m,folder,opts,blender,log))
-        if ext==".mp4":
+        if audio is not None:
+            from .video import with_audio
+            ranges = clips or [[chosen[0],chosen[-1]+step-1]]
+            result=with_audio(dest,source,audio,ranges,rate=m["fps"],step=step,speed=speed,crf=crf)
+        elif ext==".mp4":
             result=encode_video(dest,source,fps=m["fps"]*speed/step,crf=crf)
         else:
-            data=[(f"F {i:04d}    B {float(m['beat'][i-1]):.2f}",frame) for i,frame in zip(chosen,source,strict=True)]
+            types={row["frame"]:row["kind"] for row in marks}
+            data=[(f"F {i:04d}   B {float(m['beat'][i-1]):.2f}   {types.get(i,'')}",frame) for i,frame in zip(chosen,source,strict=True)]
             if len(data)==1:
                 with fresh(dest) as temp:
                     data[0][1].save(temp,'PNG')
@@ -373,6 +407,8 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
                 sheet(dest,data,cols=sheet_cols,thumb=min(1200,300*len(panorama)))
             result=dict(path=str(dest),frames=chosen)
     result.update(views=panorama,kind="model" if model is not None else "diagram")
+    if marks:
+        result.update(highlights=marks,clips=clips)
     if model is not None and engine=="quick":
         result["warnings"]=opts.get("warnings",[]) or [
             "簡易描画は色、陰影、形状を省略します。担当者は最終画像を EEVEE でも確認してください。"

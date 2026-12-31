@@ -58,14 +58,37 @@ def shape_distance(a,b):
     return float(norm(a-b).mean())
 
 
+def hand_speeds(m, hands):
+    """処理は肩から手へのベクトルの変化を、舞台の向きと指定した旋回に対して別々に測ります。"""
+    from .spin import phase
+    fps=m["fps"]
+    def speed(points):
+        filtered=gaussian_filter1d(points,.043*fps,axis=0)
+        return norm(np.gradient(filtered,axis=0)).mean(axis=1)*fps
+    stage=speed(hands)
+    if not m["plan"].get("spins"):
+        return stage,stage
+    rotating=hands.copy()
+    beat=np.asarray(m["beat"])
+    for turn in m["plan"]["spins"]:
+        a=turn["beat"]
+        duration=turn.get("duration",2.5)
+        take=(beat>a)&(beat<a+duration)
+        angle=phase((beat[take]-a)/duration)*(2*np.pi*turn.get("direction",1))
+        c,s=np.cos(angle)[:,None],np.sin(angle)[:,None]
+        x,y=hands[take,:,0],hands[take,:,1]
+        rotating[take,:,0]=c*x+s*y
+        rotating[take,:,1]=-s*x+c*y
+    return stage,speed(rotating)
+
+
 def speeds_and_recurrence(m,p,L):
     fps=m["fps"]
     n=m['frames']
     hands=np.stack([p[s+"_hand"]-p[s+"_upper_arm"] for s in 'lr'],axis=1)/L
     travel=np.mean([norm(np.diff(p[s+"_hand"],axis=0)) for s in "lr"],axis=0)/L
     speed=np.r_[travel[0],travel]*fps
-    relative=gaussian_filter1d(hands,.043*fps,axis=0)
-    hand_speed=norm(np.gradient(relative,axis=0)).mean(axis=1)*fps
+    stage_speed,turn_speed=hand_speeds(m,hands)
     torso_speed=derivative(p["pelvis"]/L,fps,1)
     keys=m["plan"]["hands"]
     # 拍の列は前奏前の余白でも 0 を保ちます。処理は曲の初拍の実時刻を基準に区間の境界を求めます。
@@ -84,6 +107,8 @@ def speeds_and_recurrence(m,p,L):
         start,end=frame_at([pos,stop])
         if start>=end:
             continue
+        rotating=k.get("hold_space")=="spin"
+        hand_speed=turn_speed if rotating else stage_speed
         h=hand_speed[start:end]
         # 評価処理はその場面の通常速度と比較し、腕の相対速度が遅い最長の連続時間を記録します。
         l,r=frame_at([pos-1.,pos+1.])
@@ -92,6 +117,8 @@ def speeds_and_recurrence(m,p,L):
         marks.append(dict(beat=pos,frames=[int(start+1),int(end)],planned_s=round((end-start)/fps,4),
                           held_s=round(longest/fps,4),pelvis_speed_p50=qt(torso_speed[start:end]),
                           relative_wrist_speed_p50=qt(h),relative_speed_limit=round(limit,4)))
+        if rotating:
+            marks[-1].update(hold_space="spin",stage_relative_wrist_speed_p50=qt(stage_speed[start:end]))
     by_phrase=[]
     themes={}
     comparisons=[]
