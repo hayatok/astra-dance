@@ -256,7 +256,7 @@ class _Track:
         name, idx = self.ids[index]
         return {"object": name, "index": int(idx)}
 
-    def add(self, frame, xyz):
+    def add(self, frame, xyz, pivot=0, unit_scale=1.):
         planar = xyz if self.flat is None else xyz[self.flat]
         if frame in self.anchors:
             self.anchor = planar[:, :2].copy()
@@ -270,6 +270,11 @@ class _Track:
         start = self.schedule[frame]
         sample = {"frame": frame, "height": height, "anchor": start or None}
         row["trace"].append(sample)
+        if pivot:
+            # 処理は最も低い頂点との高低差が 1 mm 以内の候補を集め、支持域の中心を近似します。
+            near = xyz[:, 2] <= xyz[low, 2] + .001 / unit_scale
+            sample.update(pivot=int(pivot), support_xy=xyz[near, :2].mean(axis=0).tolist(),
+                          support_vertices=int(near.sum()))
         if not start:
             return
         offset = planar[:, :2] - self.anchor
@@ -301,24 +306,27 @@ class _Track:
             )
 
     def result(self, side):
-        row = self.data
-        if not row["contact_samples"]:
-            row.update(
-                status="no_contact",
-                message=f"対象フレームには{_LABEL[side]}の接地指示がありません。担当者は接地する区間を追加してください。",
-            )
-        elif row["max_horizontal_drift"] is None:
-            row["message"] = (
-                f"検査処理は{_LABEL[side]}の接地開始だけを観測しました。担当者は同じ接地区間の後続フレームも指定してください。"
-            )
-        else:
-            row["message"] = (
-                f"検査処理は{_LABEL[side]}の同じ頂点を追跡し、接地開始時からの水平変位を計測しました。"
-            )
-        return row
+        return describe_contact(self.data, side)
 
 
-def measure_soles(rig, motion, frames):
+def describe_contact(row, side):
+    if not row["contact_samples"]:
+        row.update(
+            status="no_contact",
+            message=f"対象フレームには{_LABEL[side]}の接地指示がありません。担当者は接地する区間を追加してください。",
+        )
+    elif row["max_horizontal_drift"] is None:
+        row["message"] = (
+            f"検査処理は{_LABEL[side]}の接地開始だけを観測しました。担当者は同じ接地区間の後続フレームも指定してください。"
+        )
+    else:
+        row["message"] = (
+            f"検査処理は{_LABEL[side]}の同じ頂点を追跡し、接地開始時からの水平変位を計測しました。"
+        )
+    return row
+
+
+def measure_soles(rig, motion, frames, progress=None):
     """処理は 1 から数えたフレームを受け取り、足裏の高さと変位を Blender の世界座標の単位で返します。"""
     import bpy
 
@@ -332,7 +340,10 @@ def measure_soles(rig, motion, frames):
     ):
         raise ValueError("担当者は動作内のフレームを 1 から数え、重複を除いて昇順に指定してください。")
     frames = [int(v) for v in frames]
+    frame_ids = {f: i for i, f in enumerate(frames, 1)}
     contact = motion["contact"]
+    pivots = {s: np.asarray(motion.get("pivot", {}).get(s, np.zeros(n)), int) for s in _SIDES}
+    unit_scale = float(profile.get("unit_scale",1.))
     if any(np.shape(contact.get(s)) != (n,) or not np.isin(contact[s], [0, 1]).all() for s in _SIDES):
         raise ValueError("担当者は左右の接地指示が全フレームにある動作を指定してください。")
     # 足を傾ける区間では靴底の全面を固定しないため、水平移動の基準を平らな接地に限ります。
@@ -413,7 +424,10 @@ def measure_soles(rig, motion, frames):
                     )
                     del tracks[s]
                     continue
-                t.add(f, np.concatenate([positions[k][ids] for k, ids in slices[s].items()]))
+                t.add(f, np.concatenate([positions[k][ids] for k, ids in slices[s].items()]),
+                      pivots[s][f - 1] if contact[s][f - 1] else 0, unit_scale)
+            if progress and f in frame_ids:
+                progress("soles",frame_ids[f],f)
         answer.update({s: t.result(s) for s, t in tracks.items()})
         return answer
     finally:

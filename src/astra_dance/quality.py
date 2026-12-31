@@ -119,9 +119,18 @@ def _surface(data,planted,L,us,limits,metrics,emit):
         metrics[s+"_sole_vertex_max_mm"]=None if diff is None else diff*us*1000
 
 
-def evaluate(motion,*,thresholds=None,loop=False,audit=None):
+def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verification=None):
     from .refine import motion_id
+    from .coverage import coverage
     validate_motion(motion)
+    checked_id=motion_id(motion)
+    if camera is not None and (camera.get("motion_id")!=checked_id or camera.get("schema")!="astra.camera/1"):
+        raise ValueError("担当者は同じ動作に対する check-camera の結果を指定してください。")
+    if verification is not None and (verification.get("motion_id")!=checked_id or not verification.get("verification")):
+        raise ValueError("担当者は同じ動作で verify-model を実行し、関節の検算結果を指定してください。")
+    ids={r["model_id"] for r in (camera,verification,audit) if r and r.get("model_id")}
+    if len(ids)>1:
+        raise ValueError("検査に使ったモデルが一致しません。担当者は同じ入力モデルの検査結果を指定してください。")
     sk=Skeleton(motion["rig"])
     fps=motion["fps"]
     n=motion["frames"]
@@ -269,7 +278,8 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None):
     issues.sort(key=lambda d:(d["level"]!="error",d["frames"][0],d["code"],d["part"]))
     counts=dict(Counter(i["code"] for i in issues))
     metrics={k:(round(float(v),7) if v is not None else None) for k,v in metrics.items()}
-    return dict(schema="astra.report/1",plan_id=m['plan_id'],rig_id=sk.rig["signature"],motion_id=motion_id(motion),
+    return dict(schema="astra.report/1",plan_id=m['plan_id'],rig_id=sk.rig["signature"],motion_id=checked_id,
+       coverage=coverage(motion,audit=audit,camera=camera,verification=verification,evaluated=True),
        fps=fps,frames=n,summary=dict(errors=sum(e["level"]=="error" for e in issues),
          reviews=sum(e["level"]=="review" for e in issues),counts=counts),
        metrics=metrics,choreography=structure,timing=pulse,reference=project_practice(p,fps),
@@ -288,6 +298,7 @@ def diagnose(report,*,code=None,level=None,frames=None,limit=6):
 
 
 def compare(before,after):
+    from .protection import increased_counts
     a=evaluate(before) if before.get("schema")=="astra.motion/1" else before
     b=evaluate(after) if after.get("schema")=="astra.motion/1" else after
     if a.get("schema")!="astra.report/1" or b.get("schema")!="astra.report/1":
@@ -304,4 +315,4 @@ def compare(before,after):
                 same_rig=a["rig_id"]==b["rig_id"],same_thresholds=a["thresholds"]==b["thresholds"],
                 same_sampling=(a["fps"],a["frames"])==(b["fps"],b["frames"]),
                 same_mesh_config=a.get("mesh_config")==b.get("mesh_config"),
-                before=a["summary"],after=b["summary"],change=dict(sorted(change.items())))
+                before=a["summary"],after=b["summary"],change=dict(sorted(change.items())),increased=increased_counts(a,b))

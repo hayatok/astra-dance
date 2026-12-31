@@ -1,0 +1,6 @@
+{
+  "schema": "astra.framing/1",
+  "rules": [
+    {"shot": 1, "required": ["hands", "face"], "margin_px": {"top": 48, "left": 32, "right": 32}}
+  ]
+}

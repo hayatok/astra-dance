@@ -132,12 +132,15 @@ def _parser():
         a.add_argument("--camera",choices=["front","three","side","back","mv","source"],help="処理は .blend の撮影カメラを設定します。mv は拍に沿って画角を変えます。")
     def stride(a,default):
         a.add_argument("--stride",type=int,default=default,help=f"処理は指定フレーム間隔で変形を検算します。初期値は {default} です。")
+    def morphs(a):
+        a.add_argument("--morphs",action="store_true",help="処理は GLB の表情の重みをフレームごとに保存し、出力ファイルの重みを照合します。")
 
     a=cmd("run","処理はモデルと拍情報から新しい作業用ディレクトリに動作、評価、プレビューを保存します。")
     model(a)
     a.add_argument("--score",type=Path,help="担当者は作成済みの拍時刻表を指定できます。")
     a.add_argument("--preview",choices=["none","sheet","video","diagram"],default="sheet",help="担当者は作成する映像の種類を選びます。")
     a.add_argument("--export",choices=["blend","glb","fbx","none"],default="blend",help="担当者は書き出し形式を選びます。")
+    morphs(a)
     a.add_argument("--audit",type=Path,help="担当者は衣装の検査用設定の JSON を指定できます。")
     a.add_argument("--track-soles",action="store_true",help="検査処理は靴底の頂点を選び、Blender 内で高さと移動量を追跡します。")
     a.add_argument("--auto-refine",action=argparse.BooleanOptionalAction,default=True,
@@ -153,6 +156,11 @@ def _parser():
     blender(a,log=False)
     a=cmd("analyze-music","解析器はローカル音源または BPM と拍数から拍時刻表を作ります。")
     music(a)
+    a=cmd("align-beats","処理は外部の拍列を音源の長さと照合し、指定した拍の時刻を保って拍時刻表を作ります。")
+    a.add_argument("--beats",type=Path,required=True,help="担当者は外部の拍時刻と固定する拍を JSON で指定します。")
+    source=a.add_mutually_exclusive_group(required=True)
+    source.add_argument("--audio",type=Path,help="担当者は手元の本番音源を指定します。")
+    source.add_argument("--duration",type=float,help="担当者は音源の長さだけで比較する場合に秒数を指定します。")
     a=cmd("analyze-reference","解析器はローカルの実演映像から、指定区間の関節の速度や信頼指標を集計します。")
     file(a,"video","担当者は利用できる動画ファイルを指定します。")
     for k,n in [("start","開始"),("end","終了")]:
@@ -168,6 +176,7 @@ def _parser():
     file(a,"plan","担当者は振り付け計画の JSON を指定します。")
     file(a,"rig","担当者はリグの解析結果を指定します。")
     generation(a)
+    a.add_argument("--preserve-from",type=Path,help="処理は対応表で外部担当に指定した指や補助骨の回転を、同じ骨格と時刻の動作から引き継ぎます。")
     a=cmd("retarget","生成器は同じ計画を別のリグに合わせて計算し、部分修正を再適用します。")
     motion(a);file(a,"rig","担当者は移し替え先のリグの解析結果を指定します。")
     for name,description in [("apply-motion","処理は元のリグを動かし、別のファイルに編集可能なシーンを保存します。"),
@@ -177,19 +186,24 @@ def _parser():
         a=cmd(name,description)
         motion(a);model(a);blender(a)
         if name=="audit-mesh":
+            a.add_argument("--resume-dir",type=Path,help="処理は専用の保存先に検査済みの区間を記録します。担当者は同じ設定と保存先で再開できます。")
+            a.add_argument("--batch-size",type=int,help="担当者は再開時に再利用する区間の標本数を指定します。既定値は 240 です。")
+            a.add_argument("--progress",action="store_true",help="処理は検査の進捗を標準エラー出力に 1 行ずつ JSON で書きます。")
             a.add_argument("--config",type=Path,help="担当者は照合するメッシュと靴の物体名を JSON で指定します。予備検査では isolate_parts を true にすると対象外の形状を一時的に隠します。担当者は最終確認でこの項目を外してください。")
             a.add_argument("--track-soles",action="store_true",help="検査処理は左右の靴底を自動で選び、変形を追跡します。")
             frames(a,False)
         else:
             stride(a,1 if name=="verify-model" else 8)
         if name in ("apply-motion","export"):
-            camera(a);studio(a);dimensions(a)
+            camera(a);studio(a);dimensions(a);morphs(a)
             a.add_argument("--result",type=Path,help="処理は変形の検算結果も JSON に保存します。")
     a=cmd("evaluate","評価処理は接地、姿勢、急な変化、拍、主題、手の保持と実演との違いを調べます。")
     motion(a)
     a.add_argument("--thresholds",type=Path,help="担当者はしきい値を変更する JSON を指定します。")
     a.add_argument("--loop",action="store_true",help="処理は最後と最初のフレームの位置を比較します。")
     a.add_argument("--audit",type=Path,help="担当者は同じ動作に対する audit-mesh の結果を指定します。")
+    a.add_argument("--camera-report",type=Path,help="担当者は同じ動作の check-camera の結果を指定します。")
+    a.add_argument("--verification",type=Path,help="担当者は同じ動作の verify-model または適用時の検算結果を指定します。")
     a=cmd("inspect-support","処理は重心の速度変化と足の接触の情報から、踏み替えの前後に見直す区間を推定します。")
     motion(a)
     a.add_argument("--height-m",type=float,help="担当者はモデルの実寸に対応する身長をメートル単位で指定できます。")
@@ -233,6 +247,7 @@ def _parser():
     motion(a);frames(a)
     a.add_argument("--fix",choices=FIXES,default="auto",help="担当者は修正の種類を選びます。")
     a.add_argument("--report",type=Path,help="担当者は自動修正の根拠とする評価の JSON を指定します。")
+    a.add_argument("--protect",type=Path,help="担当者は保護する手と拍またはモチーフを指定します。処理は補正案を採用できない場合に原案を保存します。")
     a.add_argument("--fade",type=int,help="担当者は補正を徐々に変えるフレーム数を指定します。")
     a.add_argument("--margin",type=float,default=.058,help="担当者は衣装の追加の余裕を脚長に対する比率で設定します。")
     a.add_argument("--joint",help="担当者は編集対象の骨の名前か役割を指定します。")
@@ -241,7 +256,10 @@ def _parser():
     file(a,"before","担当者は変更前の動作か評価を指定します。")
     file(a,"after","担当者は変更後の動作か評価を指定します。")
     a=cmd("check-camera","処理は撮影計画を使って、手足の見切れと顔への重なりを検査します。",False)
-    motion(a);dimensions(a)
+    motion(a);dimensions(a);blender(a)
+    a.add_argument("--requirements",type=Path,help="担当者はカットまたは拍ごとに、画面に収める部位と必要な余白を JSON で指定します。")
+    a.add_argument("--model",type=Path,help="担当者は regions に指定した頂点を測る場合に元のモデルを指定します。")
+    a.add_argument("--motion-out",type=Path,help="処理は画角の変更案を適用した動作を別に保存します。検査結果は補正前の画角を示します。")
     a=cmd("design-shots","撮影計画器は視線、腕と脚の見え方、動作の区切りを考慮して撮影方向と切り替えを提案します。")
     motion(a)
     dimensions(a)
@@ -311,7 +329,7 @@ def _plan(a,score):
 
 def _generate(a,plan,rig):
     from .motion import generate_motion
-    return generate_motion(plan,rig,**{k:getattr(a,k) for k in
+    return generate_motion(plan,rig,preserve=_object(getattr(a,"preserve_from",None),"motion"),**{k:getattr(a,k) for k in
         ("fps","support","curve","pace","arm_filter","bounded","reach","cloth","avoid","face_space","extra_hem")})
 
 
@@ -330,24 +348,39 @@ def _inspect(a):
 def _rig_info(r):
     return dict(ready=r['ready'],bones=len(r['bones']),mapped=len(r['roles']),
                   height=r['height'],armature=r["armature"],issues=r["issues"][:6],
+                  channels=r.get("channel_info",{}).get("summary",{}),
                   sole_profile={s:value["status"] for s,value in r.get("sole_profile",{}).items()})
 
 
 def _m_info(m):
-    return dict(frames=m['frames'],fps=m['fps'],seconds=round(m['frames']/m['fps'],5),plan_id=m["plan_id"],
-                changes=len(m.get("changes",[])))
+    info=dict(frames=m['frames'],fps=m['fps'],seconds=round(m['frames']/m['fps'],5),plan_id=m["plan_id"],
+              changes=len(m.get("changes",[])))
+    if "external" in m:
+        info["external"]={**m["external"],"missing":len(m["external"]["missing"])}
+    return info
 
 
 def _scene_info(result):
     v=result.get('verification',{})
-    return dict(out=result["output"],blender=result["blender"],frames=result["frames"],
-                max_error=v.get("max_error"),channels=result.get("channels",0))
+    info=dict(out=result["output"],blender=result["blender"],frames=result["frames"],
+              max_error=v.get("max_error"),channels=result.get("channels",0))
+    if "external" in result:
+        info["external"]={**result["external"],"missing":len(result["external"]["missing"])}
+    if v:
+        info["max_error_mm"]=v.get("max_error_mm")
+        info["verification_samples"]=v.get("samples")
+    if "morphs" in result:
+        info["morphs"]={k:result["morphs"][k] for k in ("status","matched","omitted_or_unverified","missing_sources","max_abs_error")}
+    return info
 
 
 def _one_run(a):
+    if a.morphs and a.export!="glb":
+        raise ValueError("担当者は --morphs と --export glb を一緒に指定してください。")
     from .production import apply_motion,audit_mesh,render_preview
     from .camera import check_camera
     from .quality import evaluate
+    from .coverage import brief,coverage
     root=a.out.absolute()
     if root.exists() or root.is_symlink():
         raise FileExistsError(f"作業場所 {root} は既に存在します。担当者は新規の出力先を指定するか、保存済みの中間ファイルから各コマンドを実行してください。")
@@ -396,8 +429,8 @@ def _one_run(a):
     result.update(_m_info(m))
     if audit:
         save("audit",audit)
-    save("report",report)
     result["summary"]=report['summary']
+    framing=application=None
     view=a.camera or "front"
     if view=="mv":
         framing=check_camera(m,a.width,a.height)
@@ -407,9 +440,14 @@ def _one_run(a):
     if a.export!="none":
         opts=dict(studio=scene,camera=view,width=a.width,height=a.height) if a.export=="blend" else {}
         dest=root/("dance."+a.export)
-        application=apply_motion(a.model,path,dest,blender=a.blender,**opts)
+        application=apply_motion(a.model,path,dest,blender=a.blender,morphs=a.morphs,**opts)
+        if "morphs" in application:
+            result["morphs"]=_scene_info(application)["morphs"]
         save("verification",application)
         result["files"]["animation"]=dest.name
+    report["coverage"]=coverage(m,audit=audit,camera=framing,verification=application,evaluated=True)
+    save("report",report)
+    result["coverage"]=brief(report["coverage"])
     if a.preview!="none":
         dest=root/("preview.png" if a.preview=="sheet" else "preview.mp4")
         opts={} if a.preview=="diagram" else dict(model=a.model,views=[view],engine=a.engine,studio=scene,
@@ -439,6 +477,10 @@ def dispatch(a):
         from .leg_space import leg_dimensions
         result=leg_dimensions(a.model,_object(a.rig,"rig"),blender=a.blender)
         return _save(a,result,dict(schema=result["schema"],rig_id=result["rig_id"]))
+    if c=="align-beats":
+        from .beat_alignment import align_beats,alignment_summary
+        s=align_beats(read(a.beats),audio=a.audio,duration=a.duration)
+        return _save(a,s,alignment_summary(s))
     if c=="analyze-music":
         s=_score(a)
         analysis=dict(s.get("analysis") or {})
@@ -501,11 +543,30 @@ def dispatch(a):
         return _save(a,result,{k:result[k] for k in ("beats","frames","still","fast")})
     if c=="check-camera":
         from .camera import check_camera
-        result=check_camera(m,a.width,a.height)
-        return _save(a,result,dict(shots=len(result["shots"]),issues=len(result["issues"])))
+        from .framing import adjust_camera
+        if a.motion_out:
+            available(a.motion_out)
+            if any(p and a.motion_out.resolve()==p.resolve() for p in (a.out,a.log)):
+                raise ValueError("担当者は修正した動作、検査報告とログに異なるファイル名を指定してください。")
+        result=check_camera(m,a.width,a.height,requirements=_object(a.requirements,"framing"),
+                            model=a.model,blender=a.blender,log=a.log)
+        info=dict(shots=len(result["shots"]),issues=len(result["issues"]),mesh=result["mesh"]["status"],
+                  adjustments=len(result["adjustments"]))
+        if a.motion_out:
+            if any(row.get("frame_adjust") is None for row in result["adjustments"]):
+                info["reason"]="処理は必要な部位の一部を測れなかったか、画角を補正できなかったため、動作を保存しませんでした。担当者は adjustments を確認してください。"
+                result["reason"]=info["reason"]
+            else:
+                write(a.motion_out,adjust_camera(m,result),pretty=False)
+                info["motion_out"]=str(a.motion_out)
+                if not a.out:
+                    result["motion_out"]=str(a.motion_out)
+        return _save(a,result,info)
     if c=="evaluate":
-        r=quality.evaluate(m,thresholds=_object(a.thresholds),loop=a.loop,audit=_object(a.audit))
-        return _save(a,r,dict(**r['summary'],motion_id=r['motion_id']))
+        from .coverage import brief
+        r=quality.evaluate(m,thresholds=_object(a.thresholds),loop=a.loop,audit=_object(a.audit),
+                           camera=_object(a.camera_report,"camera"),verification=_object(a.verification))
+        return _save(a,r,dict(**r['summary'],motion_id=r['motion_id'],coverage=brief(r["coverage"])))
     if c=="inspect-legs":
         from .leg_space import leg_space
         result=leg_space(m,limit=None if a.all else a.limit,dimensions=_object(a.dimensions))
@@ -535,13 +596,32 @@ def dispatch(a):
         out=retarget(m,_object(a.rig,"rig"))
         return _save(a,out,_m_info(out))
     if c=="refine":
-        from .refine import refine
+        from .refine import refine,refine_protected
+        from .protection import increased_counts
         if a.report and a.fix!="auto":
             raise ValueError("担当者は --report を --fix auto と一緒に指定してください。")
-        out=refine(m,fix=a.fix,report=_object(a.report,"report"),frames=_range(a.frames,m["frames"],single=True),
-                   fade=a.fade,joint=a.joint,degrees=a.degrees,margin=a.margin)
+        params=dict(fix=a.fix,report=_object(a.report,"report"),frames=_range(a.frames,m["frames"],single=True),
+                    fade=a.fade,joint=a.joint,degrees=a.degrees,margin=a.margin)
+        if a.protect:
+            out,decision=refine_protected(m,protection=_object(a.protect,"protection"),**params)
+            detail=dict(decision=decision)
+        else:
+            out=refine(m,**params)
+            report=params["report"] or {}
+            check=dict(thresholds=report.get("thresholds"),loop="loop_max_legs" in report.get("metrics",{}))
+            before=quality.evaluate(m,**check)
+            after=quality.evaluate(out,**check)
+            detail=dict(increased=increased_counts(before,after),scope="motion")
         ops=out.get("changes",[])[len(m.get("changes",[])):]
-        return _save(a,out,dict(**_m_info(out),applied=ops[:4],new_changes=len(ops)))
+        display=[]
+        for op in ops[:4]:
+            entry=dict(op)
+            if len(op["windows"])>6:
+                entry.update(windows=op["windows"][:6],window_count=len(op["windows"]))
+            if "protection" in op:
+                entry["protected_rules"]=len(entry.pop("protection")["rules"])
+            display.append(entry)
+        return _save(a,out,dict(**_m_info(out),applied=display,new_changes=len(ops),**detail))
     opts=dict(blender=a.blender,log=a.log)
     if c in ("apply-motion","export"):
         if a.result:
@@ -551,13 +631,16 @@ def dispatch(a):
         stage=a.studio if a.studio is not None else (a.out.suffix.lower()=='.blend' and a.model.suffix.lower()!='.blend')
         camera=a.camera or ("front" if stage else None)
         result=production.apply_motion(a.model,a.motion,a.out,stride=a.stride,studio=stage,camera=camera,
-                                        width=a.width,height=a.height,**opts)
+                                        width=a.width,height=a.height,morphs=a.morphs,**opts)
         if a.result:
             write(a.result,result)
         return _scene_info(result)
     if c=="verify-model":
+        from .coverage import brief as summarize
         result=production.verify_model(a.model,a.motion,stride=a.stride,**opts)
-        return _save(a,result,dict(max_error=result["verification"]["max_error"]))
+        v=result["verification"]
+        return _save(a,result,dict(max_error=v["max_error"],max_error_mm=v.get("max_error_mm"),
+                                   samples=v["samples"],soles=v["soles"],coverage=summarize(result["coverage"])))
     frames=_range(a.frames,m["frames"])
     if c=="audit-mesh":
         config=_object(a.config,"mesh_audit") or {}
@@ -565,11 +648,20 @@ def dispatch(a):
             config["track_soles"]=True
         if not config:
             raise ValueError("担当者は --track-soles または --config で検査する物体を指定してください。")
-        result=production.audit_mesh(a.model,a.motion,config,frames=frames,**opts)
+        if a.resume_dir is not None and any(x is not None and x.resolve().is_relative_to(a.resume_dir.resolve()) for x in (a.out,a.log)):
+            raise ValueError("担当者は検査結果とログを --resume-dir の外へ保存してください。")
+        def progress(row):
+            print(encode(dict(event="audit-mesh",**row)),file=sys.stderr,flush=True)
+        result=production.audit_mesh(a.model,a.motion,config,frames=frames,resume_dir=a.resume_dir,
+                     batch_size=a.batch_size,progress=progress if a.progress else None,**opts)
         mesh=result["mesh"]
-        brief=dict(samples=mesh["samples"],intersections=[dict(pair=x["pair"],count=len(x["frames"])) for x in mesh["intersections"]])
+        brief=dict(samples=mesh["samples"],intersections=[dict(pair=x["pair"],count=len(x["frames"]),
+                   status=x.get("status","tested"),samples=x.get("samples",mesh["samples"])) for x in mesh["intersections"]])
         if mesh.get("warnings"):
-            brief.update(warnings=mesh["warnings"],isolated_meshes=mesh["isolated_meshes"])
+            brief.update(warnings=mesh["warnings"],isolated_meshes=mesh.get("isolated_meshes",0))
+        if result.get("coverage"):
+            from .coverage import brief as summarize
+            brief["coverage"]=summarize(result["coverage"])
         for key in ("soles","tracked_soles"):
             if key in mesh:
                 brief[key]={side:{k:v for k,v in item.items() if k not in ("trace","reasons","objects","min_vertex","contact_vertex","drift_vertex")} for side,item in mesh[key].items()}
@@ -601,6 +693,12 @@ def main(argv=None):
         ok=result.get("ready",True)
         print(encode(dict(ok=ok,command=args.command,**result)))
         return 0 if ok else 3
+    except KeyboardInterrupt:
+        message="担当者が処理を中断しました。"
+        if getattr(args,"resume_dir",None):
+            message+="担当者は同じ入力、検査設定、再開先で audit-mesh を再実行できます。処理は完了した区間だけを再利用します。"
+        print(encode(dict(ok=False,command=getattr(args,"command",None),error="interrupted",message=message)),file=sys.stderr)
+        return 130
     except (ValueError,RuntimeError,TypeError,LookupError,OverflowError,ImportError,OSError,ArithmeticError) as exc:
         if isinstance(exc,FileExistsError):
             code="exists"

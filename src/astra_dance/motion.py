@@ -9,13 +9,13 @@ from scipy.spatial.transform import Rotation
 from scipy.ndimage import minimum_filter1d
 
 from .io import fingerprint
-from . import clearance, corrections, kneel, spin
+from . import channels, clearance, corrections, kneel, spin
 from .jump import launch, prepare_landing
 from .rock import apply_rolls, levers, support as pivot_support
 from .kinematics import Body, T, aim, arms, from_quat, matrix, mv, norm, reconstruct, to_quat, two_link, unit
 from .plan import validate_plan
 from .sole_fit import fit_leg
-from .rig import Skeleton, SIDES, branch, normalized_name
+from .rig import Skeleton, SIDES, branch
 from .tracks import timeline, layers, lower_body, upper_body, lowpass, smooth
 
 
@@ -135,23 +135,15 @@ def _torso(body,lo,up,fields,beat,fps):
             body.set(collar,world=parent@matrix(y=-sign*elevation,z=-sign*protract))
 
 
-def _fingers(body,s,sign,curl):
+def _fingers(body,s,curl):
     sk=body.sk
-    hand=sk.roles[s+"_hand"]
-    for name in sk.order:
-        if hand not in branch(sk.bones,name)[:-1]:
+    for name,row in sk.channel_info["fingers"].items():
+        if row["owner"]!="astra" or row["side"]!=s:
             continue
-        _,key=normalized_name(name)
-        match=re.search(r"(thumb|index|middle|ring|little|pinky)(?:0?)([123])$",key)
-        if not match:
-            continue
-        digit,n=match.groups()
-        weight={"thumb":.34,"index":.72,"middle":1.,"ring":1.06,"little":1.1,"pinky":1.1}[digit]
-        angle=weight*np.deg2rad((3.+[53.,68.,38.][int(n)-1]*lowpass(curl,.024*int(n),body.fps)))
-        b=sk.bones[name]
-        if not any(c["type"]=="LIMIT_ROTATION" and c["space"]=="LOCAL" for c in b["constraints"]):
-            continue
-        body.set(name,local=matrix(x=angle))
+        digit,n=row["digit"],row["segment"]
+        weight={"thumb":.34,"index":.72,"middle":1.,"ring":1.06,"little":1.1}[digit]
+        angle=weight*np.deg2rad(3.+[53.,68.,38.][n-1]*lowpass(curl,.024*n,body.fps))
+        body.set(name,local=matrix(**{row["axis"]:row["direction"]*angle}))
 
 
 def _hand_line(body,s,curl,amount):
@@ -163,8 +155,7 @@ def _hand_line(body,s,curl,amount):
     hand=sk.roles[s+"_hand"]
     elbow=sk.roles[s+"_forearm"]
     chain=[b for b in sk.order if hand in branch(sk.bones,b)[:-1]]
-    fingers=[b for b in chain if re.search(r'middle|中指',b,re.I)]
-    end=fingers[-1] if fingers else hand
+    end=channels.middle_tip(sk,s) or hand
     tail=sk.world.T@(np.asarray(sk.bones[end]["tail"])-sk.origin)
     body.ensure(end)
     tip=body.pos[end]+mv(body.delta[end],tail-sk.head[end])
@@ -266,8 +257,11 @@ def _edit(body,edits,beats):
     if not edits:
         return body
     rotations=body.rotations()
+    external=channels.auxiliary_names(body.sk.rig)
     for edit in edits:
         name=body.sk.roles.get(edit["joint"],edit["joint"])
+        if name in external:
+            raise ValueError(f"外部処理が骨 {name} の回転を担当します。担当者は元の補助回転を編集してください。")
         if name not in body.sk.bones:
             raise ValueError(f"編集対象の骨 {name} が見つかりません。担当者は関節の役割または対象リグの骨名を確認してください。")
         v=smooth(1-np.abs(beats-edit['beat'])/edit.get("radius",.5))
@@ -296,11 +290,9 @@ def _pack(body,beats,planted,targets,plan,options):
         tips[s+"_ball"]=point[s+"_foot"]+mv(delta,[toe[0],-front,-floor])
         tips[s+"_heel"]=point[s+"_foot"]+mv(delta,[0.,rear,-floor])
         hand=sk.roles[s+"_hand"]
-        fingers=[b for b in sk.order if hand in branch(sk.bones,b)[:-1]
-                 and re.search(r'middle|中指',b,re.I)]
-        end=fingers[-1] if fingers else hand
+        end=channels.middle_tip(sk,s) or hand
         tail=sk.world.T@(np.asarray(sk.bones[end]["tail"])-sk.origin)
-        if fingers:
+        if end!=hand:
             tips[s+"_tip"]=body.pos[end]+mv(body.delta[end],tail-sk.head[end])
         else:
             extension=unit(tail-sk.head[hand])*sum(sk.arms[s])*.295
@@ -317,10 +309,14 @@ def _pack(body,beats,planted,targets,plan,options):
     pivot=pivot_support(plan,np.round(beats,7),planted)
     if pivot:
         result["pivot"]=pivot
+    result["rig"]["channel_info"]=deepcopy(sk.channel_info)
+    external=channels.auxiliary_names(sk.rig)
+    if external:
+        result["external"]=channels.external_state(external,result["rotations"])
     return result
 
 
-def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=True,reach=True,cloth=True,avoid=True,face_space=0.,extra_hem=0.,pace="adaptive",arm_filter="adaptive"):
+def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=True,reach=True,cloth=True,avoid=True,face_space=0.,extra_hem=0.,pace="adaptive",arm_filter="adaptive",preserve=None):
     validate_plan(plan)
     if support not in ("early","late","none") or curve not in ("phrase","linear","smooth"):
         raise ValueError("担当者は support と curve の選択肢を確認してください。")
@@ -365,7 +361,7 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
         dest,tip,curl=arms(body,up,s,sign,goals[s],bounded=bounded,arm_filter=arm_filter)
         targets[s+"_request"]=planned[s]
         targets[s+"_hand"]=dest
-        _fingers(body,s,sign,curl)
+        _fingers(body,s,curl)
         _hand_line(body,s,curl,up["lines"][s])
     if cloth:
         _cloth(body,lo,beat,fields)
@@ -373,7 +369,8 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
     body=_edit(body.complete(),plan.get("edits",[]),beat)
     settings=dict(support=support,curve=curve,bounded=bounded,reach=reach,cloth=cloth,avoid=avoid,
                   face_space=face_space,extra_hem=extra_hem,pace=pace,arm_filter=arm_filter)
-    return _pack(body,beat,lo["plant"],targets,plan,settings)
+    result=_pack(body,beat,lo["plant"],targets,plan,settings)
+    return channels.preserve_channels(result,preserve) if preserve is not None else result
 
 
 def validate_motion(motion):
@@ -408,6 +405,7 @@ def validate_motion(motion):
     for key in "lr":
         if not check(motion["contact"][key],(n,)) or not np.isin(motion["contact"][key],[0,1]).all():
             raise ValueError("担当者は接地を表す contact に各フレームの 0 または 1 を指定してください。")
+    channels.validate_external(sk,motion)
     history=motion.get("constraints",{})
     if not isinstance(history,dict) or history.keys()-sk.bones.keys():
         raise ValueError("担当者は補正の対象となった骨の名前とリグを確認してください。")
@@ -427,6 +425,8 @@ def validate_motion(motion):
 def retarget(motion,rig):
     validate_motion(motion)
     out=generate_motion(deepcopy(motion["plan"]),rig,fps=motion["fps"],**motion["settings"])
+    if rig["signature"]==motion["rig"]["signature"] and channels.auxiliary_names(rig)&motion["rotations"].keys():
+        out=channels.preserve_channels(out,motion)
     if motion.get("changes"):
         from .refine import patch
         for op in motion["changes"]:
@@ -439,6 +439,9 @@ def refresh(motion,*,preserve_history=True):
     body=reconstruct(sk,motion["root"],motion["rotations"],motion["fps"])
     result=_pack(body,np.asarray(motion["beat"]),{s:np.asarray(a) for s,a in motion["contact"].items()},
                  motion["targets"],motion["plan"],motion["settings"])
+    # 処理は外部で指定した回転の符号と小数桁を保持します。
+    for name in channels.auxiliary_names(sk.rig)&motion["rotations"].keys():
+        result["rotations"][name]=np.array(motion["rotations"][name],dtype=float)
     if preserve_history:
         result["constraints"]=corrections.combine(motion.get("constraints",{}),result["constraints"],motion["frames"])
     return result

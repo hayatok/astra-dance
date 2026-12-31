@@ -1,0 +1,6 @@
+{
+  "style": "pop",
+  "cues": [
+    {"beat": 10, "l": "arc", "r": "arc", "hold": 0.5, "settle": 0.9}
+  ]
+}

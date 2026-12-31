@@ -6,7 +6,7 @@ import json
 from functools import lru_cache
 from importlib.resources import files
 
-KINDS=("score","intent","plan","override","rig","motion","mesh_audit","report","comparison","camera")
+KINDS=("score","intent","plan","override","rig","motion","mesh_audit","report","comparison","camera","beats","protection","framing")
 
 
 @lru_cache(maxsize=32)
@@ -50,6 +50,15 @@ def validate(data,kind=None,*,deep=True):
     elif kind=="score":
         from .music import validate_score
         validate_score(data)
+    elif kind=="beats":
+        from .beat_alignment import validate_beats
+        validate_beats(data)
+    elif kind=="mesh_audit":
+        from .regions import validate_parts
+        validate_parts(data.get("parts", {}))
+    elif kind=="framing":
+        from .framing import validate_requirements
+        validate_requirements(data)
     elif kind=="rig" and data.get("ready"):
         from .rig import Skeleton
         Skeleton(data)

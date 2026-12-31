@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -34,27 +35,48 @@ def blender_path(executable=None):
     raise ValueError("ツールは Blender を検出できません。担当者は ASTRA_BLENDER に実行ファイルの絶対パスを指定してください。")
 
 
-def run_blender(mode,model,*,blender=None,log=None,**options):
+def _run(args, cwd, env, progress):
+    with subprocess.Popen(args,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT) as proc:
+        lines=[]
+        try:
+            for raw in proc.stdout:
+                line=raw.decode("utf8",errors="replace")
+                if line.startswith("ASTRA_PROGRESS "):
+                    if progress is not None:
+                        progress(json.loads(line[len("ASTRA_PROGRESS "):]))
+                else:
+                    lines.append(line)
+            return proc.wait(),"".join(lines)
+        except BaseException:
+            if proc.poll() is None:
+                proc.terminate()
+            raise
+
+
+def run_blender(mode,model,*,blender=None,log=None,progress=None,**options):
     src=Path(model).resolve(strict=True)
     if src.suffix.lower() not in (".glb",".gltf",".fbx",".vrm",".blend"):
         raise ValueError("ツールが読み込める入力は .blend、.glb、.gltf、.fbx、.vrm です。担当者は入力形式を確認してください。")
     with tempfile.TemporaryDirectory(prefix="astra-job-") as temp:
         job=Path(temp)/"job.json"
         result=Path(temp)/"result.json"
+        if progress is not None:
+            if not callable(progress):
+                raise ValueError("担当者は進捗を受け取る関数を progress に指定してください。")
+            options["progress"]=True
         job.write_text(encode(dict(mode=mode,model=src,result=result,**options)),encoding='utf8')
         args=[blender_path(blender),"--background","--factory-startup","--disable-autoexec",
               "--python-exit-code","13","--python",str(Path(__file__).with_name("worker.py").resolve()),"--",str(job)]
         env=dict(os.environ,PYTHONUTF8="1",PYTHONNOUSERSITE="1")
         for k in ("PYTHONPATH","PYTHONHOME"):
             env.pop(k,None)
-        res=subprocess.run(args,cwd=temp,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False)
-        msg=res.stdout.decode('utf8',errors='replace')
+        returncode,msg=_run(args,temp,env,progress)
         if log is not None:
             with fresh(log) as f:
                 f.write_text(msg,encoding='utf8')
         info=read(result) if result.exists() else {}
         if "error" in info:
             raise ValueError(info["error"])
-        if res.returncode or not info:
-            raise RuntimeError(f"Blender は処理を完了できませんでした。担当者はモデルと Blender の版を確認してください。終了値は {res.returncode} です。\n{msg[-1400:]}")
+        if returncode or not info:
+            raise RuntimeError(f"Blender は処理を完了できませんでした。担当者はモデルと Blender の版を確認してください。終了値は {returncode} です。\n{msg[-1400:]}")
         return info

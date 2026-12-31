@@ -4,18 +4,22 @@ from __future__ import annotations
 from contextlib import contextmanager
 from pathlib import Path
 import hashlib
+import json
 import tempfile
+from urllib.parse import unquote,urlsplit
 
 from PIL import Image
 import numpy as np
 
 from .bridge import run_blender
 from .camera import camera_track
+from .coverage import coverage
 from .diagram import iter_diagrams
 from .expression import expression_tracks
 from .io import read,write,fresh,fingerprint,available
 from .motion import validate_motion
 from .refine import motion_id
+from .regions import objects, restricted, validate_parts
 from .video import columns,encode_video,open_frame,sheet
 
 
@@ -30,6 +34,29 @@ def _motion(m):
     return validate_motion(m if isinstance(m,dict) else read(m))
 
 
+def _model_id(model):
+    # glTF の外部バッファには形状やウェイトが入るため、処理は本体と外部ファイルの両方を照合します。
+    path=Path(model)
+    def digest(file):
+        with file.open("rb") as fp:
+            return hashlib.file_digest(fp,"sha256").hexdigest()
+    source=digest(path)
+    if path.suffix.lower()!=".gltf":
+        return source
+    doc=json.loads(path.read_text(encoding="utf-8-sig"))
+    parts={}
+    for row in doc.get("buffers",[]):
+        uri=row.get("uri","")
+        if not uri or uri.lower().startswith("data:"):
+            continue
+        parsed=urlsplit(uri)
+        name=Path(unquote(parsed.path))
+        if parsed.scheme or parsed.netloc or name.anchor or not name.parts:
+            raise ValueError("担当者は glTF の外部バッファにローカルの相対パスを指定してください。")
+        parts[uri]=digest(path.parent/name)
+    return fingerprint([source,parts]) if parts else source
+
+
 def _apply(model,motion,*,blender=None,log=None,**job):
     m=_motion(motion)
     view=job.get("preview") or job.get("scene") or {}
@@ -41,6 +68,12 @@ def _apply(model,motion,*,blender=None,log=None,**job):
         file=write(Path(temp)/"motion.json",m,False) if isinstance(motion,dict) else Path(motion).resolve(strict=True)
         result=run_blender("apply",model,blender=blender,log=log,armature=m["rig"]["armature"],motion=file,
                            channels=expression_tracks(m),**job)
+    if "external" in m:
+        result["external"]=m["external"]
+    if "verification" in result or "mesh" in result or "screen_regions" in result:
+        result["model_id"]=_model_id(model)
+    if "verification" in result or "mesh" in result:
+        result["coverage"]=coverage(m,verification=result.get("verification"),audit=result.get("mesh"))
     return dict(**result,plan_id=m['plan_id'],motion_id=motion_id(m),rig_id=m["rig"]["signature"])
 
 
@@ -52,11 +85,14 @@ def _studio(value,engine="eevee"):
     return value
 
 
-def apply_motion(model,motion,output,*,stride=8,blender=None,log=None,studio=False,camera=None,width=960,height=1080):
+def apply_motion(model,motion,output,*,stride=8,blender=None,log=None,studio=False,camera=None,width=960,height=1080,
+                 morphs=False):
     dest=Path(output)
     studio=_studio(studio)
     if dest.suffix.lower() not in (".blend",".glb",".fbx"):
         raise ValueError("担当者は保存するファイルの拡張子を .blend、.glb、.fbx から選んでください。")
+    if type(morphs)!=bool or (morphs and dest.suffix.lower()!=".glb"):
+        raise ValueError("担当者は表情の重みを保存して検算する場合に --morphs と .glb を指定してください。")
     if type(stride)!=int or stride<0:
         raise ValueError("担当者は検査の間隔に 0 以上の整数を指定してください。")
     if camera not in (None,"front","three","side","back","mv","source"):
@@ -66,7 +102,7 @@ def apply_motion(model,motion,output,*,stride=8,blender=None,log=None,studio=Fal
             raise ValueError("担当者は撮影設定を含める場合に .blend を選んでください。")
         _dimensions(width,height)
     with fresh(dest) as temp:
-        result=_apply(model,motion,output=temp,stride=stride,blender=blender,log=log,
+        result=_apply(model,motion,output=temp,stride=stride,blender=blender,log=log,morphs=morphs,
                       scene=dict(studio=studio,camera=camera,width=width,height=height))
     return dict(**result,output=str(dest))
 
@@ -77,13 +113,14 @@ def verify_model(model,motion,*,stride=1,blender=None,log=None):
     return _apply(model,motion,stride=stride,blender=blender,log=log)
 
 
-def audit_mesh(model,motion,config,*,frames=None,blender=None,log=None):
+def audit_mesh(model,motion,config,*,frames=None,blender=None,log=None,resume_dir=None,batch_size=None,progress=None):
     m=_motion(motion)
     if not isinstance(config,dict):
         raise ValueError("担当者は検査の設定を JSON オブジェクトで渡してください。")
     def names(items):
         return isinstance(items,list) and items and all(isinstance(s,str) and s for s in items)
     groups=config.get('parts',{})
+    validate_parts(groups)
     pairs=config.get('pairs',[])
     soles=config.get('soles',{})
     knees=config.get('knees',{})
@@ -96,20 +133,33 @@ def audit_mesh(model,motion,config,*,frames=None,blender=None,log=None):
         raise ValueError("担当者は isolate_parts に真偽値を指定してください。予備検査には pairs、soles、knees のいずれかが必要です。")
     if (type(track)!=bool or not (pairs or soles or knees or track) or not isinstance(groups,dict) or not isinstance(pairs,list) or
         not isinstance(soles,dict) or not set(soles)<=set("lr") or
-        not all(names(v) for v in [*groups.values(),*soles.values()])):
+        not all(names(v) for v in soles.values())):
         raise ValueError("担当者は物体の組を parts と pairs に、靴底を soles に、膝を knees に指定できます。靴底の自動追跡には track_soles を true にしてください。")
-    if any(len(items)!=len(set(items)) for items in [*groups.values(),*soles.values(),*knees.values()]):
+    if any(len(items)!=len(set(items)) for items in [*soles.values(),*knees.values()]):
         raise ValueError("担当者は parts、soles、knees の各リストで重複する物体名を一つにまとめてください。")
     for row in pairs:
-        if not names(row) or len(row)!=2 or set(row)-groups.keys() or set(groups[row[0]])&set(groups[row[1]]):
-            raise ValueError("担当者は比較する二組を parts に登録し、両組の物体名が重複しないように指定してください。")
+        if not names(row) or len(row)!=2 or len(set(row))!=2 or set(row)-groups.keys():
+            raise ValueError("担当者は比較する異なる二つの部位を parts に登録してください。")
+        left,right=(groups[k] for k in row)
+        if set(objects(left)) & set(objects(right)) and (not restricted(left) or not restricted(right) or left==right):
+            raise ValueError("担当者は物体名が重複する場合、両方の部位に異なる頂点の選択条件を指定してください。")
     schedule=_frames(m,config.get('frames') if frames is None else frames)
     opts=dict(parts=groups,pairs=pairs,soles=soles,frames=sorted(set(schedule)),track_soles=track)
     if knees:
         opts["knees"]=knees
     if isolate:
         opts["isolate_parts"]=True
-    result=_apply(model,motion,blender=blender,log=log,audit=opts)
+    if batch_size is not None and (not resume_dir or type(batch_size)!=int or not 1<=batch_size<=150000):
+        raise ValueError("担当者は --batch-size に 1 から 150000 の整数を指定し、--resume-dir も指定してください。")
+    session=None
+    if resume_dir is not None:
+        if len(schedule)!=len(set(schedule)):
+            raise ValueError("再開を伴う検査の範囲が重複しています。担当者は各フレームを一度だけ指定してください。")
+        digest=_model_id(model)
+        session=dict(folder=Path(resume_dir).resolve(),size=batch_size or 240,identity=dict(
+            schema="astra.mesh-session/1",revision=1,model=digest,motion=fingerprint(m),
+            config=fingerprint(opts),channels=fingerprint(expression_tracks(m))))
+    result=_apply(model,motion,blender=blender,log=log,audit=opts,session=session,progress=progress)
     result["mesh"]["config_id"]=fingerprint(opts)
     return result
 
@@ -144,8 +194,7 @@ def _frame_path(folder,view,frame):
 
 
 def _from_scene(model,motion,m,folder,options,blender,log):
-    with Path(model).open("rb") as f:
-        signature=hashlib.file_digest(f,"sha256").hexdigest()
+    signature=_model_id(model)
     stamp=dict(source=signature,motion=motion_id(m),appearance=fingerprint(expression_tracks(m)),
         camera=fingerprint(camera_track(m,options["width"],options["height"])) if "mv" in options["views"] else None,
         options={k:v for k,v in options.items() if k not in ("folder","frames","views")})

@@ -74,6 +74,7 @@ def measure(rig):
     s=bpy.context.scene
     world=rig.matrix_world.copy()
     bones={}
+    driven={fc.data_path for fc in rig.animation_data.drivers} if rig.animation_data else set()
     for b in rig.data.bones:
         p=rig.pose.bones[b.name]
         bones[b.name]=dict(parent=b.parent.name if b.parent else None,
@@ -82,6 +83,8 @@ def measure(rig):
             roll=math.degrees(b.AxisRollFromMatrix(b.matrix_local.to_3x3())[1]),
             deform=b.use_deform,connected=b.use_connect,inherit_rotation=b.use_inherit_rotation,
             locks=list(p.lock_rotation),location_locks=list(p.lock_location),
+            driven_rotation=any(p.path_from_id(key) in driven for key in
+                                ("rotation_euler","rotation_quaternion","rotation_axis_angle")),
             constraints=[constraint(c,rig) for c in p.constraints])
     count=verts=0
     lows=[]
@@ -123,7 +126,8 @@ def measure(rig):
             meta=ob.id_properties_ui(key).as_dict()
             path='["'+bpy.utils.escape_identifier(key)+'"]'
             driven=bool(ob.animation_data and ob.animation_data.drivers.find(path))
-            numeric.setdefault(ob.name,{})[key]=dict(value=ob[key],lo=meta.get("min"),hi=meta.get("max"),driven=driven)
+            numeric.setdefault(ob.name,{})[key]=dict(value=ob[key],lo=meta.get("min"),hi=meta.get("max"),driven=driven,
+                                                     object_type=ob.type)
     return dict(blender=bpy.app.version_string,armature=rig.name,unit_scale=s.unit_settings.scale_length,properties=numeric,
                 matrix_world=[list(row) for row in world],scale=list(world.to_scale()),
                 bones=bones,meshes=count,vertices=verts,bounds=[lo,hi],
@@ -143,7 +147,7 @@ def channel_writer(rig,name):
     anim.use_nla=False
     anim.action=None
     act=bpy.data.actions.new(name)
-    slot=act.slots.new(id_type='OBJECT',name=rig.name)
+    slot=act.slots.new(id_type=rig.id_type,name=rig.name)
     layer=act.layers.new("Dance")
     strip=layer.strips.new(type='KEYFRAME')
     bag=strip.channelbag(slot,ensure=True)
@@ -198,7 +202,7 @@ def set_controls(rig,m,add):
     sibling("controllers").set_controls(rig,m,add)
 
 
-def apply_animation(rig,m):
+def apply_animation(rig,m,channels=None):
     s=bpy.context.scene
     profile=m["rig"]
     check_rest(rig,profile)
@@ -226,6 +230,8 @@ def apply_animation(rig,m):
         frame=1+round(m["plan"]["score"]["times"][p["start"]]*m["fps"])
         s.timeline_markers.new(f"{p['name']}   {p['motif']}",frame=frame)
     rig["astra_plan"]=m["plan_id"]
+    if channels:
+        add_channels(channels, m["frames"], rig, add)
     s.frame_set(1)
     return action
 
@@ -262,6 +268,8 @@ def verify_pose(rig,m,stride):
         dz=origin[2]-bone["head"][2]
         points=xyz[:,None,:]+np.array([[0.,.04*profile["height"],dz],[0.,-.09*profile["height"],dz]])@R.transpose(0,2,1)
         slide=[]
+        origins=[]
+        measured=[]
         anchor=None
         prev=-1
         for j,fi in enumerate(frames):
@@ -270,24 +278,46 @@ def verify_pose(rig,m,stride):
             else:
                 if anchor is None or not all(m['contact'][side][prev:fi+1]):
                     anchor=points[j]
+                    start=fi+1
                 slide.append(np.linalg.norm(points[j]-anchor,axis=1).max())
+                origins.append(start)
+                measured.append(fi+1)
             prev=fi
-        soles[side]=dict(max_contact_drift=float(max(slide,default=0.)),
+        peak=int(np.argmax(slide)) if slide else None
+        pivot=np.asarray(m.get("pivot",{}).get(side,np.zeros(n)),int)[frames]!=0
+        factor=1000.*profile.get("unit_scale",1.)
+        soles[side]=dict(max_contact_drift=float(max(slide,default=0.)),unit="scene",
+                         max_contact_drift_mm=float(max(slide))*factor if slide else None,
+                         peak_frame=measured[peak] if slide else None,anchor_frame=origins[peak] if slide else None,
+                         method="bone_two_points_3d",contact_samples=len(slide),
+                         flat_samples=int((mask & ~pivot).sum()),pivot_samples=int((mask & pivot).sum()),
+                         note="処理は足の骨から推定した前後二点の三次元変位に旋回中の踵の動きを含めます。担当者は平らな接地中の足滑りを実際の靴底で確認してください。",
                          max_floor_distance=float(np.max(abs(points[mask,:,2]))) if mask.any() else None)
     s.frame_set(1)
-    return dict(samples=len(frames),stride=stride,by_role=errors,soles=soles,
+    return dict(samples=len(frames),stride=stride,by_role=errors,soles=soles,unit="scene",
+                unit_scale=profile.get("unit_scale",1.),max_error_mm=max(r["max"] for r in errors.values())*factor,
                 max_error=max(r["max"] for r in errors.values()))
 
 
-def mesh_audit(rig,m,options):
+def mesh_audit(rig,m,options,session=None,emit=None):
     """処理は変形後の物体同士の交差と、指定された靴底の高さを調べます。"""
-    result=sibling("meshcheck").audit(rig,m,options,bound)
-    if options.get("track_soles"):
-        result["tracked_soles"]=sibling("sole").measure_soles(rig,m,options["frames"])
-    return result
+    if session:
+        import hashlib
+        links={}
+        for lib in bpy.data.libraries:
+            path=Path(bpy.path.abspath(lib.filepath)).resolve(strict=True)
+            with path.open("rb") as file:
+                links[lib.name]=hashlib.file_digest(file,"sha256").hexdigest()
+        session["identity"].update(blender=bpy.app.version_string,linked=links)
+    return sibling("audit_session").run(rig,m,options,session,helper=sibling("meshcheck"),
+            sole=sibling("sole"),regions=sibling("regions"),bound=bound,emit=emit)
 
 
-def export_selected(rig,dest,action):
+def _progress(event):
+    print("ASTRA_PROGRESS "+json.dumps(event,separators=(",",":")),flush=True)
+
+
+def export_selected(rig,dest,action,*,motion=None,morphs=False):
     s=bpy.context.scene
     if dest.suffix.lower() not in (".glb",".fbx"):
         raise ValueError("担当者は出力の拡張子に .blend、.glb、.fbx を指定してください。")
@@ -306,11 +336,14 @@ def export_selected(rig,dest,action):
         needs_mirror=any(mod.type=="MIRROR" and mod.show_render for o in meshes for mod in o.modifiers)
         if has_shapes and needs_mirror:
             raise ValueError("GLB の変形適用で表情の形状が消える可能性があります。担当者は .blend で保存し、作業用コピーで左右対称の処理と表情を確認してください。")
+        reader=sibling("glb_morphs")
+        if motion is not None:
+            captured=reader.capture(meshes,motion,morphs)
         response=bpy.ops.export_scene.gltf(filepath=str(dest),export_format="GLB",use_selection=True,
             export_skins=True,export_apply=not has_shapes,export_all_influences=True,export_animations=True,export_frame_range=True,
             export_animation_mode="SCENE",export_force_sampling=True,export_frame_step=1,
             export_anim_slide_to_zero=True,export_anim_scene_split_object=False,
-            export_optimize_animation_size=False,export_morph_animation=False,
+            export_optimize_animation_size=False,export_morph=True,export_morph_animation=morphs,
             export_cameras=False,export_lights=False,export_leaf_bone=False)
     else:
         response=bpy.ops.export_scene.fbx(filepath=str(dest),use_selection=True,add_leaf_bones=False,
@@ -319,6 +352,8 @@ def export_selected(rig,dest,action):
             bake_anim_simplify_factor=0.0,axis_forward='-Z',axis_up='Y')
     if "FINISHED" not in response or not dest.exists():
         raise ValueError("Blender はモデルを書き出せませんでした。担当者はログと出力形式を確認してください。")
+    if dest.suffix.lower()==".glb" and motion is not None:
+        return reader.verify(dest,captured,morphs)
 
 
 def stage(profile,view=None,style=True):
@@ -448,12 +483,20 @@ def studio_camera(profile,view,motion,framing=None,track=None):
         add(camera,"location",eyes)
         add(camera,"rotation_quaternion",angles)
         bag=action.layers[0].strips[0].channelbag(action.slots[0])
+        bags=[bag]
+        if "optics" in track:
+            settings,adjust=channel_writer(camera.data,"Astra Framing")
+            sx,sy,scale=np.asarray(track["optics"]).T
+            for key,values in (("shift_x",sx),("shift_y",sy),("lens",track["lens"]/scale)):
+                adjust(camera.data,key,values[:,None])
+            bags.append(settings.layers[0].strips[0].channelbag(settings.slots[0]))
         for shot in track["shots"]:
             first=shot["frames"][0]
             s.timeline_markers.new("Astra   "+shot["mode"],frame=first)
             if first>1:
-                for curve in bag.fcurves:
-                    curve.keyframe_points[first-2].interpolation="CONSTANT"
+                for channels in bags:
+                    for curve in channels.fcurves:
+                        curve.keyframe_points[first-2].interpolation="CONSTANT"
         s.frame_set(1)
     return camera
 
@@ -536,15 +579,15 @@ def preview(job,motion,rig):
     return len(opts["frames"])*len(cameras)
 
 
-def add_channels(rows,n):
+def add_channels(rows,n,rig=None,add=None):
     s=bpy.context.scene
-    writers={}
+    writers={rig.name:add} if rig is not None and add is not None else {}
     used=set()
     for track in rows:
         obj=s.objects.get(track["object"])
         key=track["key"]
-        if obj is None or obj.type!="EMPTY" or type(obj.get(key))!=float:
-            raise ValueError(f"担当者は channels の {key} を空の制御用オブジェクトの浮動小数点プロパティに対応付けてください。")
+        if obj is None or (obj.type!="EMPTY" and obj!=rig) or type(obj.get(key))!=float:
+            raise ValueError(f"担当者は channels の {key} を対象の骨格または空の制御用オブジェクトの浮動小数点プロパティに対応付けてください。")
         path='["'+bpy.utils.escape_identifier(key)+'"]'
         if (obj.name,key) in used or (obj.animation_data and obj.animation_data.drivers.find(path)):
             raise ValueError(f"別のチャンネルかドライバーが {key} を制御しています。担当者は入力元を確認してください。")
@@ -562,14 +605,21 @@ def add_channels(rows,n):
 
 def production(job,rig):
     m=json.loads(Path(job["motion"]).read_text(encoding="utf8"))
-    action=apply_animation(rig,m)
+    emit=_progress if job.get("progress") else None
+    if emit:
+        emit(dict(stage="apply",frames=m["frames"]))
+    action=apply_animation(rig,m,job.get("channels"))
     result=dict(action=action.name,blender=bpy.app.version_string,frames=m["frames"])
     if job.get("channels"):
-        result["channels"]=add_channels(job["channels"],m["frames"])
+        result["channels"]=len(job["channels"])
     if job.get("stride"):
         result["verification"]=verify_pose(rig,m,job["stride"])
     if job.get("audit"):
-        result["mesh"]=mesh_audit(rig,m,job["audit"])
+        result["mesh"]=mesh_audit(rig,m,job["audit"],job.get("session"),emit)
+    if job.get("screen_regions"):
+        result["screen_regions"]=sibling("projection").measure(
+            rig,m,job["screen_regions"],layout(m["rig"]),bound,sibling("meshcheck"),sibling("regions")
+        )
     if job.get("output"):
         dest=Path(job["output"])
         if dest.suffix.lower()==".blend":
@@ -593,7 +643,9 @@ def production(job,rig):
             bpy.context.scene.render.filepath="//preview/"
             bpy.ops.wm.save_as_mainfile(filepath=str(dest),copy=True,relative_remap=False,compress=True)
         else:
-            export_selected(rig,dest,action)
+            report=export_selected(rig,dest,action,motion=m,morphs=job.get("morphs",False))
+            if report is not None:
+                result["morphs"]=report
     if job.get("preview"):
         result["images"]=preview(job,m,rig)
         if job["preview"].get("warnings"):

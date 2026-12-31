@@ -16,7 +16,7 @@
     "parts": {
       "type": "object",
       "propertyNames": {"type": "string", "minLength": 1},
-      "additionalProperties": {"$ref": "#/$defs/names"}
+      "additionalProperties": {"oneOf": [{"$ref": "#/$defs/names"}, {"$ref": "#/$defs/region"}]}
     },
     "pairs": {
       "type": "array",
@@ -63,6 +63,24 @@
     ]}
   }],
   "$defs": {
+    "region": {
+      "type": "object", "additionalProperties": false, "required": ["objects"],
+      "properties": {
+        "objects": {"$ref": "#/$defs/names"},
+        "vertex_groups": {"$ref": "#/$defs/names"},
+        "dominant_bones": {"$ref": "#/$defs/names"},
+        "dominant_roles": {"$ref": "#/$defs/names"},
+        "include_children": {"type": "boolean"},
+        "min_weight": {"type": "number", "minimum": 0, "maximum": 1},
+        "exclude_groups": {"$ref": "#/$defs/names"},
+        "exclude_weight": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "dependentSchemas": {
+        "include_children": {"anyOf": [{"required": ["dominant_bones"]}, {"required": ["dominant_roles"]}]},
+        "min_weight": {"anyOf": [{"required": ["vertex_groups"]}, {"required": ["dominant_bones"]}, {"required": ["dominant_roles"]}]},
+        "exclude_weight": {"required": ["exclude_groups"]}
+      }
+    },
     "names": {
       "type": "array",
       "minItems": 1,

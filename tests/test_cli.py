@@ -120,11 +120,22 @@ def test_cli_blender_flags(invoke,monkeypatch,rig):
         assert kw["camera"]=="mv"
         assert kw["studio"]
         assert Path(motion).exists()
-        return dict(blender="test",output=str(dest),frames=60)
+        return dict(blender="test",output=str(dest),frames=60,verification={"samples":12,"max_error_mm":.001})
     monkeypatch.setattr(production,"apply_motion",save)
     out=invoke("run","demo.glb","--beats",4,"--bpm",120,"--camera","mv","--preview","none","-o","run")
     assert out["files"]["camera"]=="camera.json"
     assert read("run/verification.json")["frames"]==60
+    assert out["coverage"]["camera"]=="tested" and out["coverage"]["applied"]=="partial"
+    assert read("run/report.json")["coverage"]["applied"]["max_mm"]==.001
+
+
+def test_ctrl_c_returns_json(monkeypatch,capsys):
+    def interrupted(_):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(cli,"dispatch",interrupted)
+    assert cli.main(["audit-mesh","m.json","d.glb","--track-soles","--resume-dir","checking","-o","a.json"])==130
+    result=json.loads(capsys.readouterr().err)
+    assert result["error"]=="interrupted" and "再開" in result["message"]
 
 
 @pytest.mark.parametrize("style", ["daylight", "runway"])

@@ -110,6 +110,19 @@
         "mode": {"enum": ["full", "medium", "portrait"]},
         "follow": {"type": "number", "minimum": 0, "maximum": 1},
         "protect": {"type": "boolean"},
+        "required": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "margin_px": {
+          "oneOf": [
+            {"type": "number", "minimum": 0},
+            {"type": "object", "minProperties": 1, "propertyNames": {"enum": ["left", "right", "top", "bottom"]},
+             "additionalProperties": {"type": "number", "minimum": 0}}
+          ]
+        },
+        "frame_adjust": {
+          "type": "array", "minItems": 3, "maxItems": 3,
+          "prefixItems": [{"type": "number", "minimum": -2, "maximum": 2}, {"type": "number", "minimum": -2, "maximum": 2},
+            {"type": "number", "minimum": 1, "maximum": 5}]
+        },
         "angle": {
           "oneOf": [
             {"type": "number", "minimum": -180, "maximum": 180},

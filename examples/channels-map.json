@@ -1,0 +1,24 @@
+{
+  "options": {
+    "fingers": {
+      "D01.L": {
+        "side": "l",
+        "digit": "index",
+        "segment": 1,
+        "axis": "z",
+        "direction": -1,
+        "limits_deg": [-24, 0]
+      },
+      "Middle.02.R": {"owner": "external"},
+      "Ring.01.R": {"owner": "disabled"}
+    },
+    "auxiliary": {
+      "hair": ["Hair.A", "Hair.B"],
+      "earring": ["Drop"]
+    },
+    "channels": {
+      "blink_l": {"object": "Face", "property": "Blink", "unit": "weight"},
+      "vowel": {"object": "Face", "property": "Open", "gain": 0.8, "unit": "weight"}
+    }
+  }
+}

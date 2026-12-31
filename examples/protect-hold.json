@@ -1,0 +1,6 @@
+{
+  "schema": "astra.protection/1",
+  "rules": [
+    {"motif": "cue", "beat": 10, "side": "both"}
+  ]
+}

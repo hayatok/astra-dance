@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astra-dance:beats:1",
+  "description": "担当者は外部の拍の境界秒と、本番音源で固定する拍番号と秒数の組を指定します。",
+  "type": "object",
+  "required": ["schema", "times"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "astra.beats/1"},
+    "times": {
+      "type": "array", "minItems": 2, "maxItems": 2000001, "uniqueItems": true,
+      "items": {"type": "number", "minimum": 0}
+    },
+    "meter": {"type": "integer", "minimum": 1, "default": 4},
+    "every": {"enum": [1, 2], "default": 1},
+    "phase": {"enum": [0, 1], "default": 0},
+    "subdivide": {"enum": [1, 2], "default": 1},
+    "anchors": {
+      "type": "array", "maxItems": 2000001,
+      "items": {
+        "type": "object",
+        "required": ["beat", "time"],
+        "additionalProperties": false,
+        "properties": {
+          "beat": {"type": "integer", "minimum": 0, "maximum": 2000000},
+          "time": {"type": "number", "minimum": 0}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"every": {"const": 2}}, "required": ["every"]},
+      "then": {"properties": {"subdivide": {"const": 1}}},
+      "else": {"properties": {"phase": {"const": 0}}}
+    }
+  ]
+}

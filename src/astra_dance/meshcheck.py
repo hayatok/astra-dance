@@ -55,6 +55,8 @@ class _Mesh:
         self.bvh = bvh
         self.mesh = current.data
         self.surface = None
+        self.regions = {}
+        self.tri = None
         transform = np.asarray(current.matrix_world)
         self.xyz = _world(self.mesh, transform)
         if not len(self.xyz):
@@ -92,12 +94,16 @@ class _Mesh:
             self.native = self.bvh.FromObject(self.obj, self.graph)
         return self.native
 
+    def triangles(self):
+        if self.tri is None:
+            triangles = self.mesh.loop_triangles
+            self.tri = np.empty((len(triangles), 3), dtype=np.int32)
+            triangles.foreach_get("vertices", self.tri.ravel())
+        return self.tri
+
     def _full(self):
         if self.full is None:
-            triangles = self.mesh.loop_triangles
-            tri = np.empty((len(triangles), 3), dtype=np.int32)
-            triangles.foreach_get("vertices", tri.ravel())
-            self.full = self.bvh.FromPolygons(self.xyz.tolist(), tri.tolist(), all_triangles=True)
+            self.full = self.bvh.FromPolygons(self.xyz.tolist(), self.triangles().tolist(), all_triangles=True)
         return self.full
 
     def _selected(self, faces):
@@ -303,13 +309,14 @@ def _knee_summary(trace, radius):
     return result
 
 
-def audit(rig, motion, options, bound):
+def audit(rig, motion, options, bound, regions, progress=None):
     """処理は部品の交差と靴底や膝の最低点を調べ、元の表示とフレームを復元します。"""
     import bpy
     from mathutils.bvhtree import BVHTree
 
     scene = bpy.context.scene
-    groups = options.get("parts", {})
+    parts = options.get("parts", {})
+    groups = {label: regions.objects(spec) for label, spec in parts.items()}
     soles = options.get("soles", {})
     knees = options.get("knees", {})
     frames = options["frames"]
@@ -326,6 +333,11 @@ def audit(rig, motion, options, bound):
     traces = {side: [] for side in soles}
     knee_traces = {side: [] for side in knees}
     result = {"samples": len(frames), "tested_frames": frames, "intersections": hits, "soles": {}}
+    used = {label: parts[label] for row in hits for label in row["pair"]}
+    masks = regions.summaries(used)
+    if masks:
+        result["regions"] = masks
+        selection = regions.Selection(rig, motion["rig"], used)
     if not hits and not soles and not knees:
         return result
     stable_faces = {}
@@ -352,16 +364,22 @@ def audit(rig, motion, options, bound):
         required = {obj for h in hits for group in h["pair"] for obj in groups[group]}
         required.update(obj for objects in soles.values() for obj in objects)
         needed = required | {obj for objects in knees.values() for obj in objects}
-        for f in frames:
+        for index,f in enumerate(frames,1):
             scene.frame_set(f)
             graph = bpy.context.evaluated_depsgraph_get()
             # 膝にだけ指定した衣装が一時的に消える場合、処理はその時刻を測定の欠落として残します。
             geo = {
                 name: _Mesh(inputs[name], graph, BVHTree, allow_empty=name not in required) for name in needed
             }
+            if masks:
+                regions.partition(selection, geo, masks, f)
             for record in hits:
                 first, second = record["pair"]
-                count = sum(geo[a].count(geo[b]) for a in groups[first] for b in groups[second])
+                empty = [label for label in (first, second) if label in masks and masks[label]["empty_frames"][-1:] == [f]]
+                if empty:
+                    record.setdefault("untested_frames", []).append(f)
+                    continue
+                count = regions.overlap(geo, used, first, second)
                 if count:
                     record["frames"].append(f)
                     record["max_intersecting_triangles"] = max(count, record["max_intersecting_triangles"])
@@ -392,7 +410,19 @@ def audit(rig, motion, options, bound):
                     )
                 for name in stable_faces:
                     stable_faces[name] = geo[name].surface
+            for part in geo.values():
+                part.regions.clear()
             del geo
+            if progress:
+                progress("surface",index,f)
+    for label, item in masks.items():
+        missing = len(item["empty_frames"])
+        item["status"] = "untested" if missing == len(frames) else "partial" if missing or item["missing"] else "tested"
+    for record in hits:
+        missed = len(record.get("untested_frames", []))
+        record["samples"] = len(frames) - missed
+        partial = any(masks[k]["status"] != "tested" for k in record["pair"] if k in masks)
+        record["status"] = "untested" if not record["samples"] else "partial" if partial else "tested"
     for side, trace in traces.items():
         result["soles"][side] = _clearance(frames, trace, motion["contact"][side])
     if knees:

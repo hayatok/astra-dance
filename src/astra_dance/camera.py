@@ -33,6 +33,14 @@ def validate_shots(shots, beats):
         if not _within(s.get("follow",.5),0.,1.) or type(s.get("protect",True))!=bool:
             raise ValueError("担当者は follow に 0 から 1 までの数値、protect に真偽値を設定してください。")
         last=s["beat"]
+        if "required" in s or "margin_px" in s:
+            from .framing import validate_rule
+            validate_rule({k:s[k] for k in ("required","margin_px") if k in s},inline=True)
+        if "frame_adjust" in s:
+            q=s["frame_adjust"]
+            if (not isinstance(q,list) or len(q)!=3 or not all(_within(v,-2.,2.) for v in q[:2])
+                    or not _within(q[2],1.,5.)):
+                raise ValueError("担当者は frame_adjust に左右と上下のシフトを -2 から 2、画角の倍率を 1 から 5 で順に指定してください。")
         for field,(a,b) in AXES.items():
             if field in s:
                 values=s[field]
@@ -90,6 +98,7 @@ def camera_track(motion,width=1280,height=720):
     upper=ease(skull,.255)
     eyes=np.empty((n,3))
     centers=np.empty_like(eyes)
+    optics=np.tile([0.,0.,1.],(n,1))
     reports=[]
     for i,shot in enumerate(shots):
         a=shot["beat"]
@@ -134,11 +143,13 @@ def camera_track(motion,width=1280,height=720):
             distance*=factor
         centers[sl]=center*H
         eyes[sl]=(center+along*distance[:,None])*H
+        shift_x,shift_y,scale=shot.get("frame_adjust",[0.,0.,1.])
+        optics[sl]=[shift_x,shift_y,scale]
         def screen(key):
             d=pos[key][sl]-center
             depth=distance-_dot(d,along)
             xy=np.column_stack([_dot(d,right),_dot(d,up)])
-            return xy*ratio/np.maximum(depth[:,None],1e-6),depth
+            return xy*(ratio/scale)/np.maximum(depth[:,None],1e-6)-[shift_x,shift_y],depth
 
         def visible(key):
             xy,depth=screen(key)
@@ -161,7 +172,7 @@ def camera_track(motion,width=1280,height=720):
                 dist=np.linalg.norm(x+t[:,None]*diff-face,axis=1)
                 # 補間処理は投影後の線分で求めた比率を使うので、奥行きの逆数を補間します。
                 z=d1*d2/np.maximum((1.-t)*d2+t*d1,1.e-8)
-                overlap=(dist<.054*ratio/np.maximum(.01,depth))&(z<depth+.03)&facing
+                overlap=(dist<.054*ratio/scale/np.maximum(.01,depth))&(z<depth+.03)&facing
                 near|=overlap
                 if np.any(overlap):
                     parts[side+"_"+start]=_runs(overlap,f)
@@ -171,15 +182,18 @@ def camera_track(motion,width=1280,height=720):
             "feet":np.logical_and.reduce([visible(s+"_"+k) for s in "lr" for k in ("heel","ball")]),
         }
         reports.append(dict(mode=mode,frames=[f+1,stop],beats=[a,b],
-            scale=round(float(np.max(distance/base)),5),
+            scale=round(float(np.max(distance/base)*scale),5),
             visible={key:round(float(v.mean()),5) for key,v in masks.items()},
             clipped={k:_runs(~v,f) for k,v in masks.items() if k=="face" or mode=="full"},
             facing=round(float(facing.mean()),5) if "look" in pos else None,
             near_face_parts=parts,near_face=_runs(near,f)))
-    return dict(eye=eyes,center=centers,shots=reports,lens=LENS,sensor=SENSOR)
+    result=dict(eye=eyes,center=centers,shots=reports,lens=LENS,sensor=SENSOR)
+    if any("frame_adjust" in q for q in shots):
+        result["optics"]=optics
+    return result
 
 
-def check_camera(motion,width=1280,height=720):
+def check_camera(motion,width=1280,height=720,*,requirements=None,model=None,blender=None,log=None):
     from .motion import validate_motion
     from .refine import motion_id
     track=camera_track(validate_motion(motion),width,height)
@@ -193,9 +207,11 @@ def check_camera(motion,width=1280,height=720):
                      suggestion=("担当者は near_face_parts にある前腕か指が目元に重なるか映像を確認し、必要に応じて腕の通り道か撮影方向を変えてください。"
                                  if part=="near_face" else "担当者は span を大きくするか、protect を有効にしてください。")))
     items.sort(key=lambda q:q['frames'][0])
-    return dict(schema="astra.camera/1",motion_id=motion_id(motion),width=width,height=height,
+    result=dict(schema="astra.camera/1",motion_id=motion_id(motion),width=width,height=height,
                 shots=track["shots"],issues=items,
                 limits="処理は肘、手首、指先、足裏、顔の代表点を投影します。facing は頭部の正面が撮影側を向く割合です。担当者は視線、髪、衣装の端、実際の遮蔽を動画で確認してください。")
+    from .framing import check_required
+    return check_required(result,track,motion,requirements,model,blender,log)
 
 def fit_camera(motions, width=720, height=900, *, view="front", margin=.04):
     """処理は複数モデルのポーズを身長比にそろえ、全時刻の手足を収める共通の固定カメラを求めます。"""

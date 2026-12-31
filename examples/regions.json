@@ -1,0 +1,8 @@
+{
+  "parts": {
+    "hands": {"objects": ["Body"], "dominant_roles": ["l_hand", "r_hand"], "include_children": true},
+    "torso": {"objects": ["Body"], "vertex_groups": ["Chest"], "min_weight": 0.5},
+    "jacket": {"objects": ["Jacket"], "dominant_bones": ["Chest", "Spine"], "exclude_groups": ["Cuff"]}
+  },
+  "pairs": [["hands", "torso"], ["hands", "jacket"]]
+}

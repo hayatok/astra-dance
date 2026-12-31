@@ -340,11 +340,15 @@ class _Projection:
             d = point - center
             z = distance - _dot(d, along)
             xy = np.column_stack([_dot(d, right), _dot(d, up)]) * _RATIO / np.maximum(z[:, None], 1.0e-6)
+            if "optics" in track:
+                xy = xy / track["optics"][:, 2:] - track["optics"][:, :2]
             screen[name] = xy
             depths[name] = z
             visible[name] = (z > 0) & (np.abs(xy[:, 0]) <= aspect * 0.5) & (np.abs(xy[:, 1]) <= 0.5)
         self.right = right
         self.span = distance / _RATIO
+        if "optics" in track:
+            self.span *= track["optics"][:, 2]
         ray = _unit(track["eye"] / dance.h - dance.p["head"])
         self.direction = _dot(dance.look, ray)
         self.near = np.zeros(dance.n, bool)
@@ -697,7 +701,7 @@ def _verified(motion, proposal):
     if not shots:
         raise ValueError("担当者は撮影計画に 0 拍から始まるカットを一つ以上指定してください。")
     for shot in shots:
-        unknown = shot.keys() - {"beat", "mode", "protect", "follow", *AXES}
+        unknown = shot.keys() - {"beat", "mode", "protect", "follow", "required", "margin_px", "frame_adjust", *AXES}
         if unknown:
             raise ValueError(
                 f"撮影処理は {', '.join(sorted(map(str, unknown)))} を使用しません。担当者は shots の項目名を確認してください。"

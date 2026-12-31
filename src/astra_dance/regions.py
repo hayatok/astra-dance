@@ -1,0 +1,213 @@
+"""検査処理は変形後の頂点をグループと変形用の骨から選び、画角と面の交差を調べます。"""
+
+import math
+import numpy as np
+
+
+def objects(spec):
+    return spec["objects"] if isinstance(spec, dict) else spec
+
+
+def _names(value):
+    return isinstance(value, list) and value and all(isinstance(k, str) and k.strip() for k in value)
+
+
+def validate_parts(parts):
+    if not isinstance(parts, dict):
+        raise ValueError("担当者は parts に部位名と対象の組を指定してください。")
+    for name, spec in parts.items():
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("担当者は空でない部位名を指定してください。")
+        if isinstance(spec, list):
+            spec = {"objects": spec}
+        names = {"objects", "vertex_groups", "dominant_bones", "dominant_roles", "exclude_groups"}
+        if (not isinstance(spec, dict) or not spec.get("objects")
+                or spec.keys() - names - {"include_children", "min_weight", "exclude_weight"}):
+            raise ValueError(f"担当者は部位 {name} に物体名の配列か、objects と頂点の選択条件を指定してください。")
+        for k in names & spec.keys():
+            if not _names(spec[k]) or len(set(spec[k])) != len(spec[k]):
+                raise ValueError(f"担当者は {name} の {k} に重複のない名前の配列を指定してください。")
+        if type(spec.get("include_children", False)) != bool or (
+            "include_children" in spec and not ("dominant_bones" in spec or "dominant_roles" in spec)
+        ):
+            raise ValueError("担当者は include_children を主要な骨の指定と併用し、真偽値を指定してください。")
+        for k in ("min_weight", "exclude_weight"):
+            v = spec.get(k, 0)
+            if type(v) not in (float, int) or not math.isfinite(v) or not 0 <= v <= 1:
+                raise ValueError(f"担当者は {k} に 0 から 1 の重みを指定してください。")
+        if ("min_weight" in spec and not spec.keys() & {"vertex_groups", "dominant_bones", "dominant_roles"}
+                or "exclude_weight" in spec and "exclude_groups" not in spec):
+            raise ValueError("担当者は重みのしきい値と一緒に、対象のグループまたは骨を指定してください。")
+
+
+def restricted(spec):
+    return isinstance(spec, dict) and bool(spec.keys() - {"objects"})
+
+
+def _indices(spec, groups, deform, descendants, roles):
+    requested = set(spec.get("dominant_bones", []))
+    missing = set()
+    for role in spec.get("dominant_roles", []):
+        if role not in roles:
+            missing.add(role)
+        else:
+            requested.add(roles[role])
+    missing.update(requested - descendants.keys())
+    if spec.get("include_children"):
+        requested.update(n for k in list(requested) for n in descendants.get(k, []))
+    ids = {name: idx for idx, name in groups}
+    allowed = {ids[k] for k in requested & deform if k in ids}
+    positive = set(spec.get("vertex_groups", []))
+    excluded = set(spec.get("exclude_groups", []))
+    missing.update((positive | excluded) - ids.keys())
+    return dict(
+        positive={ids[k] for k in positive if k in ids} if positive else None,
+        allowed=allowed if "dominant_bones" in spec or "dominant_roles" in spec else None,
+        excluded={ids[k] for k in excluded if k in ids},
+        minimum=spec.get("min_weight", 0.0),
+        exclude=spec.get("exclude_weight", 0.0),
+        missing=sorted(missing),
+    )
+
+
+def _masks(vertices, selectors, bone_indices):
+    """処理は変形に使う骨が同じ重みで競合した頂点を主要な骨による選択から除きます。"""
+    selected = {label: np.zeros(len(vertices), bool) for label in selectors}
+    for i, vertex in enumerate(vertices):
+        values = [(v.group, v.weight) for v in vertex.groups if v.weight > 0]
+        best = 0.0
+        leader = None
+        for group, weight in values:
+            if group in bone_indices:
+                if weight > best:
+                    best, leader = weight, group
+                elif weight == best:
+                    leader = None
+        for label, s in selectors.items():
+            if s["allowed"] is not None and (leader not in s["allowed"] or best < s["minimum"]):
+                continue
+            if s["positive"] is not None and not any(
+                k in s["positive"] and v >= s["minimum"] for k, v in values
+            ):
+                continue
+            if s["excluded"] and any(k in s["excluded"] and v >= s["exclude"] for k, v in values):
+                continue
+            selected[label][i] = True
+    return selected
+
+
+def _stable(obj):
+    # 処理は頂点グループを作り直さない変形だけで重みを再利用します。面の分割は毎回取得します。
+    for m in obj.modifiers:
+        if m.type == "ARMATURE":
+            continue
+        if (m.type != "SOLIDIFY" or m.solidify_mode != "EXTRUDE"
+                or m.shell_vertex_group or m.rim_vertex_group):
+            return False
+    return True
+
+
+class Selection:
+    """処理は一つの物体に対する複数の選択条件を一回の走査で評価します。"""
+
+    def __init__(self, rig, profile, parts):
+        self.parts = parts
+        self.roles = profile.get("roles", {})
+        self.deform = {b.name for b in rig.data.bones if b.use_deform}
+        self.descendants = {b.name: {c.name for c in b.children_recursive} for b in rig.data.bones}
+        self.cache = {}
+
+    def masks(self, part):
+        groups = tuple((g.index, g.name) for g in part.obj.vertex_groups)
+        name = part.obj.name
+        signature = (len(part.xyz), groups)
+        if name in self.cache and self.cache[name][0] == signature and _stable(part.obj):
+            return self.cache[name][1:]
+        rules = {
+            label: _indices(spec, groups, self.deform, self.descendants, self.roles)
+            for label, spec in self.parts.items() if restricted(spec) and name in objects(spec)
+        }
+        selected = _masks(part.mesh.vertices, rules, {i for i, k in groups if k in self.deform})
+        missing = {label: v["missing"] for label, v in rules.items() if v["missing"]}
+        if _stable(part.obj):
+            self.cache[name] = signature, selected, missing
+        return selected, missing
+
+
+class Surface:
+    """処理は三頂点をすべて含む三角形を選び、同じ物体の接合部で隣り合う面を数えません。"""
+
+    def __init__(self, part, mask):
+        self.part = part
+        tri = part.triangles()
+        if mask is not None:
+            tri = tri[mask[tri].all(axis=1)]
+        self.tri = tri
+        self.tree = None
+        if len(tri):
+            points = part.xyz[tri.ravel()]
+            self.lo = points.min(axis=0)
+            self.hi = points.max(axis=0)
+
+    def bvh(self):
+        if self.tree is None:
+            ids, local = np.unique(self.tri.ravel(), return_inverse=True)
+            self.tree = self.part.bvh.FromPolygons(
+                self.part.xyz[ids].tolist(), local.reshape(-1, 3).tolist(), all_triangles=True
+            )
+        return self.tree
+
+    def count(self, other):
+        if (not len(self.tri) or not len(other.tri) or np.any(self.lo > other.hi)
+                or np.any(other.lo > self.hi)):
+            return 0
+        pairs = self.bvh().overlap(other.bvh())
+        if self.part is not other.part:
+            return len(pairs)
+        return sum(1 for i, j in pairs if not set(self.tri[i]).intersection(other.tri[j]))
+
+
+def summaries(parts):
+    return {k: {"objects": objects(v), "selection": v, "empty_frames": [], "min_triangles": None,
+                "max_triangles": 0, "missing": {}} for k, v in parts.items() if restricted(v)}
+
+
+def partition(selection, geo, summaries, frame):
+    prepared = {}
+    for label, spec in selection.parts.items():
+        if not restricted(spec):
+            continue
+        total = 0
+        record = summaries[label]
+        for name in objects(spec):
+            if name not in geo:
+                continue
+            if name not in prepared:
+                prepared[name] = selection.masks(geo[name])
+            masks, missing = prepared[name]
+            if label in missing:
+                record["missing"][name] = sorted(set(record["missing"].get(name, [])) | set(missing[label]))
+            surface = Surface(geo[name], masks[label])
+            geo[name].regions[label] = surface
+            total += len(surface.tri)
+        if not total:
+            record["empty_frames"].append(frame)
+        record["max_triangles"] = max(total, record["max_triangles"])
+        if record["min_triangles"] is None or total < record["min_triangles"]:
+            record["min_triangles"] = total
+
+
+def overlap(geo, groups, first, second):
+    count = 0
+    for a in objects(groups[first]):
+        for b in objects(groups[second]):
+            left, right = geo[a], geo[b]
+            if first not in left.regions and second not in right.regions:
+                count += left.count(right)
+                continue
+            if first not in left.regions:
+                left.regions[first] = Surface(left, None)
+            if second not in right.regions:
+                right.regions[second] = Surface(right, None)
+            count += left.regions[first].count(right.regions[second])
+    return count

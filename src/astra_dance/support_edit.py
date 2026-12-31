@@ -67,7 +67,9 @@ def _interval(m, start, end):
 
 def _rebuild(m, plan):
     # 処理はリグ変換時と同じ順で既存の部分編集を再現します。
-    result = generate_motion(plan, m["rig"], fps=m["fps"], **m["settings"])
+    from .channels import auxiliary_names
+    source = m if auxiliary_names(m["rig"]) & m["rotations"].keys() else None
+    result = generate_motion(plan, m["rig"], fps=m["fps"], preserve=source, **m["settings"])
     for op in m.get("changes", ()):
         result = patch(result, op)
     for k in m.keys() - result.keys() - {"pivot"}:

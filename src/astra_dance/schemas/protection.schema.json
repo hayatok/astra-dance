@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astra-dance:protection:1",
+  "description": "担当者は補正中に保つ手の着点と保持区間を指定します。",
+  "type": "object",
+  "required": ["rules"],
+  "properties": {
+    "schema": {"const": "astra.protection/1"},
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "motif": {"type": "string", "minLength": 1},
+          "beat": {"type": "number", "minimum": 0},
+          "beats": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {"type": "number", "minimum": 0}
+          },
+          "side": {"enum": ["l", "r", "both"], "default": "both"}
+        },
+        "anyOf": [{"required": ["motif"]}, {"required": ["beat"]}, {"required": ["beats"]}],
+        "not": {"required": ["beat", "beats"]}
+      }
+    }
+  }
+}

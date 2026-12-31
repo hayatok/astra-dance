@@ -142,6 +142,15 @@
       }
     },
     "changes": {"type": "array", "items": {"$ref": "#/$defs/change"}},
+    "external": {
+      "type": "object",
+      "required": ["status", "retained", "missing"],
+      "properties": {
+        "status": {"enum": ["pending", "complete"]},
+        "retained": {"type": "integer", "minimum": 0},
+        "missing": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
     "pivot": {
       "type": "object",
       "propertyNames": {"enum": ["l", "r"]},
@@ -194,6 +203,34 @@
         "fade": {"type": "integer", "minimum": 0},
         "margin": {"type": "number", "minimum": 0, "maximum": 0.3},
         "joint": {"type": "string", "minLength": 1},
+        "protection": {
+          "type": "object",
+          "required": ["rules"],
+          "properties": {
+            "schema": {"const": "astra.protection/1"},
+            "rules": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "motif": {"type": "string", "minLength": 1},
+                  "beat": {"type": "number", "minimum": 0},
+                  "beats": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {"type": "number", "minimum": 0}
+                  },
+                  "side": {"enum": ["l", "r", "both"], "default": "both"}
+                },
+                "anyOf": [{"required": ["motif"]}, {"required": ["beat"]}, {"required": ["beats"]}],
+                "not": {"required": ["beat", "beats"]}
+              }
+            }
+          }
+        },
         "degrees": {
           "type": "array",
           "minItems": 3,

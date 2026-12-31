@@ -289,7 +289,11 @@ def map_rig(raw, override=None):
         except (ValueError,TypeError) as exc:
             issue("ik_map",str(exc))
             info["ready"]=False
-    return {**raw,**info}
+    result={**raw,**info}
+    result.pop("channel_info",None)
+    if result["ready"]:
+        result["channel_info"]=Skeleton(result).channel_info
+    return result
 
 
 def inspect_rig(model,*,mapping=None,armature=None,blender=None,log=None,calibrate_soles=False):
@@ -332,6 +336,10 @@ class Skeleton:
         self.spine=between(self.bones,self.roles['pelvis'],self.roles['head'])
         if self.leg<=0 or self.height<=0 or min(self.point(s+'_foot')[2] for s,_ in SIDES)<-self.leg*.01:
             raise ValueError("対応表の脚長または床の高さが不正です。担当者は roles と floor を確認してください。")
+        # 処理は旧版のリグや編集後の対応表でも、同じ条件で担当を判定し直します。
+        from .channels import inspect_channels, local_limits
+        self.channel_info=inspect_channels(self)
+        self.bones=local_limits(self)
 
     def point(self,role):
         return self.head[self.roles[role]]
