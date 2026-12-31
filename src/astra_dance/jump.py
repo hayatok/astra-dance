@@ -323,7 +323,9 @@ def launch(plan,sk,sec,beat,lo,root,hip=None,ratio=None):
                     fly=h*knee
                 else:
                     knee=_bend(v,ev.get("tuck_peak",.58)) if trail else shape
-                    fly=h*(4*v*(1-v))**3
+                    # つま先で踏み切る脚は、離地直後から足首を上げて膝の急な伸びを抑えます。
+                    lift_power=2 if lo.get("dynamics") and ev.get("roll") and not trail else 3
+                    fly=h*(4*v*(1-v))**lift_power
             elif trail and lag:
                 v=np.clip((sec-start)/(trailing_stop-start),0.,1.)
                 knee=16*v**2*(1.-v)**2

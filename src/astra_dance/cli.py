@@ -109,6 +109,8 @@ def _parser():
         a.add_argument("--style",choices=tuple(STYLES),default=None,help="担当者は既定の様式を選択します。演出の区間指定を優先します。")
         a.add_argument("--variation",type=int,default=0,help="計画器はこの整数に従って主な手や高さの組を変更します。")
     def generation(a):
+        a.add_argument("--dynamics", choices=("auto", "on", "off"), default="auto",
+                       help="処理は全身の動きから踏み替えと跳躍の重心を調整します。auto は標準の支持と脚の高さの補正を使う staged の計画に適用します。")
         a.add_argument("--fps",type=int,default=30,help="担当者は毎秒のフレーム数を 12 から 120 で指定します。")
         a.add_argument("--support",choices=["early","late","none"],default="early",help="処理は腰を支持脚に寄せる時刻を変えます。")
         a.add_argument("--curve",choices=["phrase","linear","smooth"],default="phrase",help="処理は手の着点の間の軌道を変えます。")
@@ -378,7 +380,7 @@ def _plan(a,score):
 def _generate(a,plan,rig):
     from .motion import generate_motion
     return generate_motion(plan,rig,preserve=_object(getattr(a,"preserve_from",None),"motion"),**{k:getattr(a,k) for k in
-        ("fps","support","curve","pace","arm_filter","bounded","reach","cloth","avoid","face_space","extra_hem")})
+        ("fps","support","curve","pace","arm_filter","bounded","reach","cloth","avoid","face_space","extra_hem","dynamics")})
 
 
 def _save(a,result,brief=None):

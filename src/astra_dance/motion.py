@@ -84,6 +84,14 @@ def _leg(body,lo,s,sign):
     yaw=lo['foot_yaw'][s]
     direction=matrix(z=yaw+.21*(lo['yaw']-lo["heading"]))
     pole=mv(direction,[sign*.195,-1.,0.])
+    if "align" in lo:
+        # 支持側の膝は、股関節から足首までの横のずれに合わせて足先の方向へ戻します。
+        # 処理は浮いた足を振る方向と、回転中や膝を床につけるときの指定を保ちます。
+        basis=matrix(z=yaw)
+        across=basis[:,:,0]
+        offset=np.sum((start-ankle)*across,axis=1)/sk.leg
+        forward=-basis[:,:,1]+across*(.025*sign-.85*offset)[:,None]
+        pole+=(forward-pole)*lo["align"][s][:,None]
     pole=kneel.anchor_pole(lo,s,start,ankle,pole)
     knee,placed=two_link(start,ankle,pole,sk.legs[s])
     a=sk.head[shin]-sk.head[thigh]
@@ -293,7 +301,7 @@ def _edit(body,edits,beats):
     return after
 
 
-def _pack(body,beats,planted,targets,plan,options):
+def _points(body):
     sk=body.sk
     point=body.points()
     head=sk.roles["head"]
@@ -316,12 +324,17 @@ def _pack(body,beats,planted,targets,plan,options):
         else:
             extension=unit(tail-sk.head[hand])*sum(sk.arms[s])*.295
             tips[s+"_tip"]=point[s+"_hand"]+mv(body.delta[hand],extension)
+    return {**point,**tips}
+
+
+def _pack(body,beats,planted,targets,plan,options):
+    sk = body.sk
     # 呼び出し側が同じ計画や対応表を次の案に使う場合も、以前の動作が作成時の条件を保ちます。
     result=dict(schema="astra.motion/1",fps=body.fps,frames=len(beats),rig=deepcopy(sk.rig),plan=deepcopy(plan),
                 plan_id=fingerprint(plan),settings=options,
                 beat=np.round(beats,7),root=np.round(body.root,8),
                 contact={s:planted[s].astype(int) for s,_ in SIDES},
-                positions={k:np.round(x,7) for k,x in {**point,**tips}.items()},
+                positions={k:np.round(x,7) for k,x in _points(body).items()},
                 rotations={k:np.round(x,8) for k,x in body.rotations().items()},
                 targets={k:np.round(x,7) for k,x in targets.items()},
                 constraints={k:corrections.record(v) for k,v in body.limited.items()})
@@ -335,8 +348,46 @@ def _pack(body,beats,planted,targets,plan,options):
     return result
 
 
-def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=True,reach=True,cloth=True,avoid=True,face_space=0.,extra_hem=0.,pace="adaptive",arm_filter="adaptive",preserve=None):
+def _place_feet(body, lo, pivots, turns, targets):
+    for side, sign in SIDES:
+        _leg(body, lo, side, sign)
+        supported = [event[side] for event in turns if side in event]
+        adjustment = fit_leg(body, side, planted=lo["plant"][side], pivot=pivots.get(side), turns=supported)
+        ankle = lo["ankle"][side]
+        targets[side+"_foot"] = ankle if adjustment is None else ankle + adjustment
+
+
+def _balance(body, lo, pivots, turns, targets, plan, beat):
+    """生成器は全身を仮に組み立ててから、足をその場に残して腰と両脚を解き直します。"""
+    from .inertia import support_offset
+
+    shift = support_offset(body, lo, plan, beat, _points(body.complete()), pivots)
+    if not np.any(shift):
+        return body
+    sk = body.sk
+    corrected = Body(sk, body.root+shift, body.fps)
+    pelvis = sk.roles["pelvis"]
+    corrected.set(pelvis, local=body.local[pelvis])
+    _place_feet(corrected, lo, pivots, turns, targets)
+    # 処理は腰から見た腕、胸、手と顔の形を保ち、手の目標にも腰と同じ移動を反映します。
+    for name in sk.order:
+        if name not in corrected.pos:
+            corrected.set(name, local=body.local.get(name))
+            if name in body.limited:
+                corrected.limited[name] = body.limited[name]
+    for side in "lr":
+        for part in ("hand", "request"):
+            key = side+"_"+part
+            targets[key] = targets[key] + shift
+    return corrected
+
+
+def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=True,reach=True,cloth=True,avoid=True,face_space=0.,extra_hem=0.,pace="adaptive",arm_filter="adaptive",preserve=None,dynamics="auto"):
     validate_plan(plan)
+    if dynamics not in ("auto", "on", "off"):
+        raise ValueError("担当者は dynamics に auto、on または off を指定してください。")
+    if dynamics == "auto":
+        dynamics = "on" if plan.get("phrasing") == "staged" and support == "early" and reach else "off"
     if support not in ("early","late","none") or curve not in ("phrase","linear","smooth"):
         raise ValueError("担当者は support と curve の選択肢を確認してください。")
     if not isinstance(pace,str) or pace not in PACING:
@@ -355,6 +406,7 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
     # 足裏の補正が一周後の移動量を変えるときだけ、処理は補正した支点で直前の二歩と次の着地を解き直します。
     for _ in range(4):
         lo=lower_body(plan,sk,beat,fps,fields,support=support,calibration=calibration)
+        lo["dynamics"]=dynamics=="on"
         apply_rolls(plan,sk,beat,lo)
         prepare_landing(plan,sk,beat,lo)
         up["gaze"]=gaze.copy()
@@ -363,21 +415,23 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
         root,hip=_root(sk,lo,fps,reach,pace)
         launch(plan,sk,sec,beat,lo,root,hip,PACING[pace][1] if reach else None)
         kneel.lower(sk,lo,root,hip,plan,beat)
+        if lo["dynamics"]:
+            from .inertia import knee_alignment
+            lo["align"]=knee_alignment(plan, beat, lo["plant"], fps)
         body=Body(sk,root,fps)
         body.set(sk.roles["pelvis"],world=hip)
         pivots=pivot_support(plan,np.round(beat,7),lo["plant"])
         targets={}
-        for s,sign in SIDES:
-            _leg(body,lo,s,sign)
-            supported=[event[s] for event in turns if s in event]
-            adjustment=fit_leg(body,s,planted=lo["plant"][s],pivot=pivots.get(s),turns=supported)
-            targets[s+"_foot"]=lo["ankle"][s] if adjustment is None else lo["ankle"][s]+adjustment
+        _place_feet(body, lo, pivots, turns, targets)
         calibration,error=spin.measure(before,spin.travel_axes(plan,turns),calibration,sk.leg)
         if error < .00005:
             break
     _torso(body,lo,up,fields,beat,fps)
     planned,goals=clearance.targets(body,up,avoid,face_space,extra_hem)
     for s,sign in SIDES:
+        if dynamics=="on" and avoid and bounded:
+            from .arm_dynamics import adjust
+            goals[s]=adjust(body, s, goals[s], routed["hands"], beat)
         dest,tip,curl=arms(body,up,s,sign,goals[s],bounded=bounded,arm_filter=arm_filter)
         targets[s+"_request"]=planned[s]
         targets[s+"_hand"]=dest
@@ -388,12 +442,14 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
             for name in sk.order:
                 if sk.roles[s+"_hand"] in branch(sk.bones,name)[:-1]:
                     body.set(name,local=body.local.get(name))
+    if dynamics == "on":
+        body = _balance(body, lo, pivots, turns, targets, plan, beat)
     if cloth:
         _cloth(body,lo,beat,fields)
     spin.rotate(body.complete(),targets,turns)
     body=_edit(body.complete(),plan.get("edits",[]),beat)
     settings=dict(support=support,curve=curve,bounded=bounded,reach=reach,cloth=cloth,avoid=avoid,
-                  face_space=face_space,extra_hem=extra_hem,pace=pace,arm_filter=arm_filter)
+                  face_space=face_space,extra_hem=extra_hem,pace=pace,arm_filter=arm_filter,dynamics=dynamics)
     result=_pack(body,beat,lo["plant"],targets,plan,settings)
     return channels.preserve_channels(result,preserve) if preserve is not None else result
 
@@ -410,6 +466,8 @@ def validate_motion(motion):
         raise ValueError("動作内の計画が変更されています。担当者は変更した計画から generate-motion を再実行してください。")
     if any(not isinstance(motion.get(k),dict) for k in ("positions","rotations","targets","contact","settings")):
         raise ValueError("処理に必要な関節か接地の情報がありません。担当者は動作を再生成してください。")
+    if motion["settings"].get("dynamics", "off") not in ("on", "off"):
+        raise ValueError("担当者は settings.dynamics に生成時の on または off を記録してください。")
     for s in "lr":
         if not all(s+"_"+a in motion["positions"] for a in ("ball","heel")) or s not in motion["contact"] or not all(s+"_"+a in motion["targets"] for a in ("hand","foot")):
             raise ValueError("手足の動作目標か接地の記録が不足しています。担当者は動作を再生成してください。")
@@ -447,9 +505,14 @@ def validate_motion(motion):
     return motion
 
 
+def playback_settings(motion):
+    """再生成処理は、荷重の補正を導入する前の動作の設定を維持します。"""
+    return {"dynamics": "off", **motion["settings"]}
+
+
 def retarget(motion,rig):
     validate_motion(motion)
-    out=generate_motion(deepcopy(motion["plan"]),rig,fps=motion["fps"],**motion["settings"])
+    out=generate_motion(deepcopy(motion["plan"]),rig,fps=motion["fps"],**playback_settings(motion))
     if rig["signature"]==motion["rig"]["signature"] and channels.auxiliary_names(rig)&motion["rotations"].keys():
         out=channels.preserve_channels(out,motion)
     if motion.get("changes"):

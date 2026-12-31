@@ -176,7 +176,8 @@
       "properties": {
         "support": {"enum": ["early", "late", "none"]},
         "curve": {"enum": ["phrase", "linear", "smooth"]},
-      "arm_filter": {"enum":["adaptive","shoulder","paired"]},
+        "arm_filter": {"enum":["adaptive","shoulder","paired"]},
+        "dynamics": {"enum":["on","off"]},
         "pace": {"enum": ["raw", "light", "balanced", "smooth", "adaptive"]},
         "bounded": {"type": "boolean"},
         "reach": {"type": "boolean"},

@@ -218,7 +218,8 @@ def patch(motion,op,*,guard=None):
                 out["rotations"][name]=_blend(q,unit(lowpass(q,.067,fps)),w)
             out["constraints"]=corrections.replace(out.get("constraints",{}),group,w)
     elif fix!="refresh":
-        settings=dict(motion["settings"])
+        from .motion import playback_settings
+        settings=playback_settings(motion)
         lower=fix in ("feet","support")
         if lower:
             settings["reach"]=True
