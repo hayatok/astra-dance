@@ -148,7 +148,7 @@ def _parser():
     model(a)
     a.add_argument("--score",type=Path,help="担当者は作成済みの拍時刻表を指定できます。動画と併せて指定した --audio は試写だけに使います。")
     a.add_argument("--preview",choices=["none","sheet","video","diagram"],default="sheet",help="担当者は試写の種類を選びます。処理は video と diagram の動画に --audio の音声も入れます。")
-    a.add_argument("--export",choices=["blend","glb","fbx","none"],default="blend",help="担当者は書き出し形式を選びます。")
+    a.add_argument("--export",choices=["blend","glb","fbx","none"],default="blend",help="担当者は書き出し形式を選びます。処理は作り直しが必要な動作を draft という名前で保存します。")
     morphs(a)
     a.add_argument("--audit",type=Path,help="担当者は衣装の検査用設定の JSON を指定できます。")
     a.add_argument("--track-soles",action="store_true",help="検査処理は靴底の頂点を選び、Blender 内で高さと移動量を追跡します。")
@@ -483,6 +483,7 @@ def _one_run(a):
     if audit:
         save("audit",audit)
     result["summary"]=report['summary']
+    result["selection"]=report["selection"]
     framing=application=None
     view=a.camera or "front"
     if view=="mv":
@@ -492,7 +493,9 @@ def _one_run(a):
     scene=a.model.suffix.lower()!=".blend" if a.studio is None else a.studio
     if a.export!="none":
         opts=dict(studio=scene,camera=view,width=a.width,height=a.height) if a.export=="blend" else {}
-        dest=root/("dance."+a.export)
+        # 処理は自動採用を見送った候補も、担当者が Blender で直せるように保管します。
+        name="draft" if report["selection"]["status"]=="revise" else "dance"
+        dest=root/(name+"."+a.export)
         application=apply_motion(a.model,path,dest,blender=a.blender,morphs=a.morphs,**opts)
         if "morphs" in application:
             result["morphs"]=_scene_info(application)["morphs"]
@@ -656,7 +659,7 @@ def dispatch(a):
         r=quality.evaluate(m,thresholds=_object(a.thresholds),loop=a.loop,audit=_object(a.audit),
                            audit_from=_object(a.audit_from,"motion"),
                            camera=_object(a.camera_report,"camera"),verification=_object(a.verification))
-        return _save(a,r,dict(**r['summary'],motion_id=r['motion_id'],coverage=brief(r["coverage"])))
+        return _save(a,r,dict(**r['summary'],motion_id=r['motion_id'],selection=r["selection"],coverage=brief(r["coverage"])))
     if c=="inspect-legs":
         from .leg_space import leg_space
         result=leg_space(m,limit=None if a.all else a.limit,dimensions=_object(a.dimensions))

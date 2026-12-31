@@ -441,6 +441,18 @@ def _summarize(m, r, on, feet, turns, widths):
     return summary, legacy, reviews, usable, short
 
 
+def turn_mask(m):
+    """処理は軸足の準備から回り終えた後の復帰までを通常の支持検査から除きます。"""
+    beat = np.asarray(m["beat"])
+    turns = np.zeros(m["frames"], bool)
+    for spin in m["plan"].get("spins", []):
+        start = spin["beat"]
+        turns |= (beat >= start - spin.get("prepare", 0.8)) & (
+            beat <= start + spin.get("duration", 2.5) + spin.get("recover", 0.85)
+        )
+    return turns
+
+
 def inspect_support(motion, *, height_m=None, details=False):
     """補足検査は動作と任意の実寸から従来の支持候補と全身の運動を再確認する区間を返します。"""
     validate_motion(motion)
@@ -460,13 +472,7 @@ def inspect_support(motion, *, height_m=None, details=False):
     m = refresh(motion, preserve_history=False)
     scale = height_m / rig["height"]
     r, on, feet, leg = _readings(m, scale)
-    beat = np.asarray(m["beat"])
-    turns = np.zeros(m["frames"], bool)
-    for spin in m["plan"].get("spins", []):
-        start = spin["beat"]
-        turns |= (beat >= start - spin.get("prepare", 0.8)) & (
-            beat <= start + spin.get("duration", 2.5) + spin.get("recover", 0.85)
-        )
+    turns = turn_mask(m)
     profile = rig.get("sole_profile") or {}
     if not isinstance(profile, dict):
         profile = {}

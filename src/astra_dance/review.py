@@ -6,7 +6,7 @@ from .quality import compare, evaluate
 from .refine import REMEDY, refine
 
 
-def decide(before,after,*,require_improvement=True):
+def decide(before,after,*,require_improvement=True,whole=True):
     """処理は同じ条件の評価を比較し、候補を差し戻す理由を列挙します。"""
     diff=compare(before,after)
     flags=[]
@@ -15,6 +15,8 @@ def decide(before,after,*,require_improvement=True):
     if not diff["same_mesh_config"] or before["metrics"].get("mesh_tested_frames")!=after["metrics"].get("mesh_tested_frames"):
         flags.append("比較処理はメッシュの検査条件の違いを検出しました。担当者は同じ対象と時刻で再検査してください。")
     a,b=before["summary"],after["summary"]
+    if whole and after.get("selection",{}).get("status")=="revise":
+        flags.append("修正後も動作の破綻か正面の輪郭の指摘が残ります。担当者は selection の対象を直して再検査してください。")
     if b["errors"]>a["errors"] or diff["increased"]:
         flags.append("修正処理は一部の種類の指摘を増やしました。担当者は変更区間を確認してください。")
     if require_improvement and not any(b["counts"].get(k,0)<n for k,n in a["counts"].items() if k in REMEDY):

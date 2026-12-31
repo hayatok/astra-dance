@@ -76,6 +76,7 @@ def _timing(plan, beat, action, side):
                 "recover": recover,
                 "trail": "r" if side == "l" else "l",
                 "pitch": 17,
+                "roll": 15,
                 "tuck": 0.135,
                 "release": 0.11,
                 "delay": 0.10,

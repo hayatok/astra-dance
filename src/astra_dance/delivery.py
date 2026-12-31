@@ -163,7 +163,7 @@ def finish(motion, model, output, *, shots=None, beats=None, keep=None, margin_p
         save("audit", surface)
     report = evaluate(m, camera=after, audit=surface, verification=applied)
     save("report", report)
-    info.update(summary=report["summary"], coverage=brief(report["coverage"]))
+    info.update(summary=report["summary"], selection=report["selection"], coverage=brief(report["coverage"]))
     if glb or morphs or playback:
         signal("glb")
         exported = apply_motion(model, root/"motion.json", root/"dance.glb", morphs=morphs, stride=0, blender=blender)
@@ -177,6 +177,8 @@ def finish(motion, model, output, *, shots=None, beats=None, keep=None, margin_p
             save("playback", checked)
             info["playback"] = checked["status"]
             info["warnings"] = list(dict.fromkeys([*info["warnings"], *checked.get("warnings", [])]))
+    if report["selection"]["status"] == "revise":
+        return end("review", report["selection"]["next"])
     if after["issues"]:
         return end("review", "担当者は camera.json の指摘区間で顔と腕の重なりや画面の端を確認してください。")
     if report["summary"]["errors"] or report["summary"]["reviews"]:

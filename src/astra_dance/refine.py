@@ -399,7 +399,9 @@ def refine_protected(motion,*,protection,fix="auto",frames=None,report=None,fade
         report=evaluate(motion,thresholds=report["thresholds"],loop="loop_max_legs" in report["metrics"])
     after=evaluate(candidate,thresholds=report["thresholds"],loop="loop_max_legs" in report["metrics"],
                    audit=measure(candidate) if measure else None)
-    diff=decide(report,after,require_improvement=fix=="auto")
+    # 手直しの採否と、直した箇所以外も含めて全曲を採用できるかの判断を分けます。
+    diff=decide(report,after,require_improvement=fix=="auto",whole=False)
     unchanged=report["summary"]==after["summary"] and same_pose(motion,candidate)
     decision=guard.decision(report,after,diff,unchanged=unchanged)
+    decision["selection"]=(after if decision["accepted"] else report).get("selection")
     return (candidate if decision["accepted"] else deepcopy(motion)),decision

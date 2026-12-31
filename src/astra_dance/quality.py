@@ -7,7 +7,7 @@ import numpy as np
 
 from .assessment import derivative, project_practice, speeds_and_recurrence, timing
 from .diagram import support_geometry
-from . import corrections
+from . import corrections, screening
 from .kinematics import norm, dot, reconstruct
 from .sole_fit import predict_contacts
 from .motion import refresh, validate_motion
@@ -20,8 +20,9 @@ DEFAULTS={"slide":.004,"underground":.004,"float":.006,"target":.012,
           "support":.29,"hand":.105,"angular":780.,"jerk":2200.,
           "face":.051,"overlap":.032,"limit":.15,"limited":.15,"cache":.0001,
           "hold":.09,"loop":.08,"low_variation":.07,"collision":0.,
-          "knee_height":.004,"knee_slide":.004}
+          "knee_height":.004,"knee_slide":.004,**screening.LIMITS}
 GUIDE={
+  **screening.GUIDE,
   "knee_height":("膝の回転中心が目標の高さから外れました。","担当者は膝を下げる側のつま先の位置と足首の制約を確認し、歩幅と腰の向きを調整してください。","shin,thigh,pelvis","担当者は膝の回転中心と脚の表面を区別し、床に近い頂点と指定した高さを側面で比較してください。"),
   "knee_slide":("片膝を保つ間に膝の回転中心が水平方向へ動きました。","担当者はかかと上げの時間と腰の向きを調べ、膝を保つ間の脚の回転補正を減らしてください。","foot,shin,thigh,pelvis","担当者は膝の最初の位置からの最大変位と、脚の表面の動きを比べてください。"),
   "limited":("生成処理または編集処理が指定角度をリグの制限内に戻しました。","担当者は到達位置にずれがある場合、足先や掌の向きと目標への距離を調整してください。","chain","担当者は再生成後に補正量と着地点を比べ、出力に残る制約違反 limit を別に確認してください。"),
@@ -269,6 +270,7 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
     palmd=norm((p["l_hand"]+p["l_tip"]-p["r_hand"]-p["r_tip"])*.5)
     scan("overlap","hands",palmd/h,"height",minimum=max(1,round(.08*fps)),less=True)
     _,_,balance,measured_leg=support_geometry(p,planted,m.get("pivot"))
+    screening.inspect(m, sk, limits, metrics, emit)
     gap=balance/measured_leg
     scan("support","pelvis",gap,"leg",minimum=max(2,round(.083*fps)))
     metrics.update(support_gap_p50_legs=qt(gap),support_gap_p90_legs=qt(gap,.9),
@@ -350,10 +352,10 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
        coverage=coverage(motion,audit=audit,camera=camera,verification=verification,evaluated=True),
        fps=fps,frames=n,summary=dict(errors=sum(e["level"]=="error" for e in issues),
          reviews=sum(e["level"]=="review" for e in issues),counts=counts),
-       metrics=metrics,choreography=structure,timing=pulse,reference=project_practice(p,fps),
+       metrics=metrics,choreography=structure,timing=pulse,reference=project_practice(p,fps),selection=screening.selection(issues),
          thresholds=limits,issues=issues,mesh_config=inspection,units=dict(mm="評価処理はシーンの単位倍率をメートル換算の係数として使用します。",
        leg=L,height=h,unit_scale=us),
-         limits="評価処理は接地予定と靴底の二点または計測した形状を使います。sole_ の項目は実際の頂点の測定値です。膝の数値は回転中心を示します。処理は骨盤の位置と両足で身体の支えを近似し、膝からの力を計算しません。担当者はモデルの表面とカメラからの見え方を確認してください。")
+         limits="評価処理は接地予定と靴底の二点または計測した形状を使います。sole_ の項目は実際の頂点の測定値です。処理は身体各部の質量を仮定して床から力を受ける位置を推定し、正面の固定視点で手と膝の輪郭を近似します。担当者は実際の衣装と撮影位置で映像を確認してください。")
 
 
 def diagnose(report,*,code=None,level=None,frames=None,limit=6):
