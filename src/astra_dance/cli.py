@@ -273,7 +273,8 @@ def _parser():
     a.add_argument("--fade",type=int,help="担当者は補正を徐々に変えるフレーム数を指定します。")
     a.add_argument("--margin",type=float,default=.058,help="担当者は衣装の追加の余裕を脚長に対する比率で設定します。")
     a.add_argument("--joint",help="担当者は編集対象の骨の名前か役割を指定します。")
-    a.add_argument("--degrees",type=float,nargs=3,metavar=("X","Y","Z"),help="担当者は局所回転に加える角度を度で指定します。")
+    a.add_argument("--degrees",type=float,nargs="+",metavar="DEG",help="担当者は肘の修正に角度を一つ、局所回転に三軸の角度を度で指定します。")
+    a.add_argument("--forearm-share",type=float,help="担当者は肘の修正で手の向きを保つため、前腕が受け持つひねりの割合を 0 から 1 で指定します。")
     a.add_argument("--offset-cm",type=float,nargs=3,metavar=("OUT","FORWARD","UP"),help="担当者は --fix hand-path で l_hand または r_hand を外、前、上へ動かす距離を cm で指定します。")
     a=cmd("compare","比較処理は動作または評価結果の測定値と条件の差を調べます。",False)
     file(a,"before","担当者は変更前の動作か評価を指定します。")
@@ -663,6 +664,10 @@ def dispatch(a):
         params=dict(fix=a.fix,report=_object(a.report,"report"),frames=_range(a.frames,m["frames"],single=True),
                     fade=a.fade,joint=a.joint,degrees=a.degrees,margin=a.margin,offset_cm=a.offset_cm,
                     problem=a.problem,from_surface=a.from_surface)
+        if a.forearm_share is not None:
+            if a.fix!="elbow":
+                raise ValueError("担当者は --forearm-share を --fix elbow と一緒に指定してください。")
+            params["forearm_share"]=a.forearm_share
         if a.protect:
             out,decision=refine_protected(m,protection=_object(a.protect,"protection"),**params)
             detail=dict(decision=decision)

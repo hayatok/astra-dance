@@ -158,6 +158,7 @@
     }
   },
   "$defs": {
+    "offsetCm": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
     "xyzTrack": {
       "type": "array",
       "minItems": 2,
@@ -189,9 +190,9 @@
       "type": "object",
       "required": ["fix", "windows", "fade"],
       "properties": {
-        "fix": {"enum": ["feet", "support", "clothes", "face", "hands", "hand-path", "smooth", "angle", "refresh"]},
-        "offset_cm": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
-        "offsets_cm": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/change/properties/offset_cm"}},
+        "fix": {"enum": ["feet", "support", "clothes", "face", "hands", "hand-path", "elbow", "smooth", "angle", "refresh"]},
+        "offset_cm": {"$ref": "#/$defs/offsetCm"},
+        "offsets_cm": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/offsetCm"}},
         "windows": {
           "type": "array",
           "minItems": 1,
@@ -204,6 +205,7 @@
         },
         "fade": {"type": "integer", "minimum": 0},
         "margin": {"type": "number", "minimum": 0, "maximum": 0.3},
+        "forearm_share": {"type": "number", "minimum": 0, "maximum": 1},
         "joint": {"type": "string", "minLength": 1},
         "protection": {
           "type": "object",
@@ -233,16 +235,24 @@
             }
           }
         },
-        "degrees": {
-          "type": "array",
-          "minItems": 3,
-          "maxItems": 3,
-          "items": {"type": "number", "minimum": -150, "maximum": 150}
-        }
+        "degrees": {"oneOf": [
+          {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": -150, "maximum": 150}},
+          {"type": "number", "minimum": -60, "maximum": 60, "not": {"const": 0}}
+        ]}
       },
       "if": {"properties": {"fix": {"const": "angle"}}},
-      "then": {"required": ["joint", "degrees"]},
+      "then": {"required": ["joint", "degrees"], "properties": {"degrees": {"type": "array"}}},
       "allOf": [{
+        "if": {"properties":{"fix":{"const":"elbow"}}},
+        "then": {
+          "required":["joint","degrees","forearm_share"],
+          "properties":{
+            "joint":{"enum":["l_forearm","r_forearm"]},
+            "degrees":{"type":"number"}
+          }
+        },
+        "else": {"not": {"required":["forearm_share"]}}
+      }, {
         "if": {"properties":{"fix":{"const":"hand-path"}}},
         "then": {
           "required":["joint"],

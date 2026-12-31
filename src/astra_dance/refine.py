@@ -16,7 +16,7 @@ from .quality import evaluate
 from .rig import Skeleton, branch
 from .tracks import lowpass, smooth
 
-FIXES=("auto","feet","support","clothes","face","hands","hand-path","smooth","angle","refresh")
+FIXES=("auto","feet","support","clothes","face","hands","hand-path","elbow","smooth","angle","refresh")
 REMEDY={"slide":"feet","underground":"feet","float":"feet","target":"feet","support":"support",
         "collision":"clothes","face":"face","overlap":"hands","cache":"refresh","limit":"refresh"}
 
@@ -170,6 +170,15 @@ def patch(motion,op,*,guard=None):
     out=deepcopy(motion)
     out["root"]=np.asarray(motion["root"],float).copy()
     out["rotations"]={k:np.array(q,float) for k,q in motion["rotations"].items()}
+    if fix=="elbow":
+        from .elbow import adjust, parameters
+        op={**op,**parameters(op.get("joint"),op.get("degrees"),op.get("forearm_share"))}
+        if guard:
+            u=guard.weight(u,op["joint"][0])
+        if np.any(u):
+            op["result"]=adjust(out,sk,op,u)
+            out.setdefault("changes",[]).append(deepcopy(op))
+        return out
     if fix=="hand-path":
         if guard and op.get("joint") in ("l_hand","r_hand"):
             u=guard.weight(u,op["joint"][0])
@@ -291,10 +300,12 @@ def _surface_edits(groups,report):
 
 
 def _apply(motion,*,fix,frames,report,fade,joint,degrees,margin,protection=None,offset_cm=None,
-           problem=None,from_surface=False):
+           problem=None,from_surface=False,forearm_share=None):
     validate_motion(motion)
     if fix not in FIXES:
         raise ValueError(f"担当者は修正方法を {FIXES} から選択してください。")
+    if fix!="elbow" and forearm_share is not None:
+        raise ValueError("担当者は --forearm-share と --fix elbow を一緒に指定してください。")
     if fix=="angle" and (not joint or degrees is None):
         raise ValueError("角度を編集する担当者は joint に骨名、degrees に三軸の角度を指定してください。")
     if from_surface and (report is None or offset_cm is not None or fix!="hand-path"):
@@ -337,6 +348,8 @@ def _apply(motion,*,fix,frames,report,fade,joint,degrees,margin,protection=None,
             op["joint"]=joint
         if kind=="angle":
             op["degrees"]=list(degrees)
+        if kind=="elbow":
+            op.update(joint=joint,degrees=degrees,forearm_share=forearm_share)
         if guard:
             op["protection"]=guard.config
         out=patch(out,op,guard=guard)
@@ -344,14 +357,15 @@ def _apply(motion,*,fix,frames,report,fade,joint,degrees,margin,protection=None,
 
 
 def refine(motion,*,fix="auto",frames=None,report=None,fade=None,joint=None,degrees=None,margin=.058,offset_cm=None,
-           problem=None,from_surface=False):
+           problem=None,from_surface=False,forearm_share=None):
     out,_=_apply(motion,fix=fix,frames=frames,report=report,fade=fade,joint=joint,degrees=degrees,margin=margin,
-                 offset_cm=offset_cm,problem=problem,from_surface=from_surface)
+                 offset_cm=offset_cm,problem=problem,from_surface=from_surface,forearm_share=forearm_share)
     return out
 
 
 def refine_protected(motion,*,protection,fix="auto",frames=None,report=None,fade=None,joint=None,
-                     degrees=None,margin=.058,measure=None,offset_cm=None,problem=None,from_surface=False):
+                     degrees=None,margin=.058,measure=None,offset_cm=None,problem=None,from_surface=False,
+                     forearm_share=None):
     """処理は保護する手を指定した補正案を検査し、採用した動作または原案と、判断の記録を返します。"""
     from .review import decide
     if protection is None:
@@ -367,7 +381,7 @@ def refine_protected(motion,*,protection,fix="auto",frames=None,report=None,fade
         raise ValueError("検査結果と対象の動作が異なります。担当者は評価をやり直してください。")
     candidate,guard=_apply(motion,fix=fix,frames=frames,report=selection if fix=="hand-path" else report,fade=fade,joint=joint,
                            degrees=degrees,margin=margin,protection=protection,offset_cm=offset_cm,
-                           problem=problem,from_surface=from_surface)
+                           problem=problem,from_surface=from_surface,forearm_share=forearm_share)
     if fix=="hand-path" and measure is None and report.get("mesh_config"):
         report=evaluate(motion,thresholds=report["thresholds"],loop="loop_max_legs" in report["metrics"])
     after=evaluate(candidate,thresholds=report["thresholds"],loop="loop_max_legs" in report["metrics"],
