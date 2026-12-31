@@ -189,6 +189,13 @@ def audit_mesh(model,motion,config,*,frames=None,blender=None,log=None,resume_di
                 or len(set(outlines))!=len(outlines)):
             raise ValueError("担当者は pairs を指定し、outline_materials に輪郭線専用の材質名を重複のない配列で指定してください。")
         opts["outline_materials"]=sorted(outlines)
+    if "contact_camera" in config:
+        camera=config["contact_camera"]
+        if (not pairs or isolate or not isinstance(camera,dict) or camera.keys()-{"name","max_samples"}
+                or not isinstance(camera.get("name"),str) or not camera["name"].strip()
+                or type(camera.get("max_samples",3))!=int or not 1<=camera.get("max_samples",3)<=8):
+            raise ValueError("担当者は pairs を選び、isolate_parts を無効にして、contact_camera の name にシーンのカメラ名を指定してください。max_samples には 1〜8 の整数を指定できます。")
+        opts["contact_camera"]={"name":camera["name"],"max_samples":camera.get("max_samples",3)}
     if knees:
         opts["knees"]=knees
     if isolate:

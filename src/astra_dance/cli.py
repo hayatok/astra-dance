@@ -736,6 +736,11 @@ def dispatch(a):
         for entry,hit in zip(brief["intersections"],mesh["intersections"]):
             if "by_material" in hit:
                 entry["frames_by_material"]={name:len(data["frames"]) for name,data in hit["by_material"].items()}
+            if "contact_view" in hit:
+                from collections import Counter
+                entry["camera_frames"]=dict(Counter(row["status"] for row in hit["contact_view"]))
+        if mesh.get("contact_camera"):
+            brief["contact_camera"]=mesh["contact_camera"]
         if mesh.get("warnings"):
             brief.update(warnings=mesh["warnings"],isolated_meshes=mesh.get("isolated_meshes",0))
         if result.get("coverage"):

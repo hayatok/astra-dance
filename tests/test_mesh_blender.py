@@ -96,6 +96,96 @@ def _check_materials(worker, scene, rig):
             session = {"identity": {}, "folder": str(Path.cwd() / "material-parts"), "size": 1}
             assert worker.mesh_audit(rig, motion, config, session) == result
             assert worker.mesh_audit(rig, motion, config, session) == result
+            camera = bpy.data.objects.new("Detail", bpy.data.cameras.new("Test"))
+            scene.collection.objects.link(camera)
+            camera.location.z = 5.
+            extra = dict(config, contact_camera={"name": "Detail", "max_samples": 2})
+            measured = worker.mesh_audit(rig, motion, extra)["intersections"][0]
+            assert {k: v for k, v in measured.items() if k != "contact_view"} == record
+            for row in measured["contact_view"]:
+                assert row["triangle_pairs"] == 12 and len(row["samples"]) == 2
+                assert all(s["triangles"][0] >= 2 for s in row["samples"])
+
+
+def _check_contact_camera(worker):
+    import bpy
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+
+    def link(name, data):
+        obj = bpy.data.objects.new(name, data)
+        scene.collection.objects.link(obj)
+        return obj
+
+    def triangle(name, vertices):
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(vertices, [], [(0, 1, 2)])
+        mesh.update()
+        return link(name, mesh)
+
+    rig = link("Rig", bpy.data.armatures.new("Test"))
+    a = triangle("A", [(-1, -1, 0), (1, -1, 0), (0, 1, 0)])
+    b = triangle("B", [(-.6, -.4, -1), (.6, -.4, -1), (0, .4, 1)])
+    a.parent = b.parent = rig
+    # 処理は検査対象やリグの外にある遮蔽物も調べます。
+    screen = triangle("Screen", [(-1, -1, 2), (1, -1, 2), (0, 1, 2)])
+    cam = link("View", bpy.data.cameras.new("Test Camera"))
+    cam.data.ortho_scale = 4.
+    scene.camera = cam
+    for frame, box, x in ((1, 0., 0.), (2, 3., 0.), (3, 3., 6.)):
+        screen.location.x = box
+        screen.keyframe_insert(data_path="location", frame=frame)
+        cam.location = (x, 0., 4.)
+        cam.keyframe_insert(data_path="location", frame=frame)
+
+    motion = {"rig": {"floor": 0.}}
+    options = {"frames": [1, 2, 3], "parts": {"a": ["A"], "b": ["B"]}, "pairs": [["a", "b"]]}
+    raw = worker.mesh_audit(rig, motion, options)
+    assert "contact_camera" not in raw and raw["intersections"][0]["frames"] == [1, 2, 3]
+    config = dict(options, contact_camera={"name": "View"})
+    for projection in ("PERSP", "ORTHO"):
+        cam.data.type = projection
+        report = worker.mesh_audit(rig, motion, config)
+        record = report["intersections"][0]
+        assert {k: v for k, v in record.items() if k != "contact_view"} == raw["intersections"][0]
+        rows = record["contact_view"]
+        assert all(r["camera_type"] == projection and r["active"] and r["triangle_pairs"] == 1 for r in rows)
+        assert [r["status"] for r in rows] == ["nearer_face", "no_nearer_face", "outside"]
+        blocked, clear, outside = [r["samples"][0] for r in rows]
+        assert blocked["blocker"] == "Screen" and abs(blocked["gap"] - 2.) < 1.e-5
+        np.testing.assert_allclose(clear["point"], [0., 0., 0.], atol=1.e-6)
+        np.testing.assert_allclose(clear["uv"], [.5, .5], atol=1.e-6)
+        assert outside["projection"] == "outside" and outside["occlusion"] == "not_tested"
+    session = {"identity": {}, "folder": str(Path.cwd() / "camera-parts"), "size": 1}
+    assert worker.mesh_audit(rig, motion, config, session) == report
+    assert worker.mesh_audit(rig, motion, config, session) == report
+
+    def sample():
+        inspection = worker.mesh_audit(rig, motion, dict(config, frames=[1]))
+        return inspection["intersections"][0]["contact_view"][0]
+
+    scene.camera = link("Other", bpy.data.cameras.new("Other"))
+    cam.data.clip_start = 3.
+    result = sample()
+    assert not result["active"] and result["status"] == "no_nearer_face"
+    cam.data.clip_start = .1
+    scene.render.use_border = True
+    scene.render.border_min_x = .8
+    assert sample()["status"] == "outside"
+    scene.render.use_border = False
+    screen.hide_render = True
+    hidden = sample()
+    assert hidden["status"] == "unknown" and hidden["samples"][0]["reason"] == "blocker_hidden_for_render"
+    cam.data.type = "PANO"
+    assert sample()["samples"][0]["reason"] == "unsupported_camera"
+    for name in ("Screen", "Missing"):
+        try:
+            worker.mesh_audit(rig, motion, dict(options, contact_camera={"name": name}))
+        except ValueError as exc:
+            assert "contact_camera.name" in str(exc)
+        else:
+            raise AssertionError("検査処理はカメラとして使えない物体名を受け入れました。")
 
 
 def _run():
@@ -175,6 +265,7 @@ def _run():
     compare(t2)
     assert rows[-1] == [rows[0][0]] * 3
     _check_materials(w, scene, rig)
+    _check_contact_camera(w)
     print(json.dumps({"counts": rows, "blender": bpy.app.version_string}))
 
 

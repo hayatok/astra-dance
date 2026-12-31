@@ -287,6 +287,7 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
         inspection=data.get("config_id")
         for hit in data["intersections"]:
             distances={}
+            contact_view={row["frame"]:row for row in hit.get("contact_view",[])}
             if (hit.get("status")=="tested" and data["samples"]==n and "isolated_meshes" not in data
                     and "torso" in hit["pair"] and {"l_hand","r_hand"}.intersection(hit["pair"])):
                 distances={entry[0]:entry[1:] for entry in hit.get("directions_cm",[])}
@@ -305,6 +306,14 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
                         estimate["joint"]=next(x for x in hit["pair"] if x!="torso")
                         issues[-1].update(hand_path=estimate, peak_frame=a+1+int(samples[:,estimate["axis"]].argmax()),
                             suggestion="担当者は手を胴から離す候補を hand_path.offset_cm で確認できます。担当者は refine --fix hand-path --from-surface で試し、同じ面を再検査してください。")
+                    if contact_view and all(f in contact_view for f in range(a+1,b+1)):
+                        from .contact_view import preview
+                        detail=preview([contact_view[f] for f in range(a+1,b+1)],data["contact_camera"]["name"])
+                        if "reused_from" in audit:
+                            detail["from_previous"]=True
+                        issues[-1]["contact_view"]=detail
+                        if "hand_path" not in issues[-1] and "reused_from" not in audit:
+                            issues[-1]["peak_frame"]=detail["preview_frame"]
         metrics["mesh_tested_frames"]=int(data["samples"])
     issues.sort(key=lambda d:(d["level"]!="error",d["frames"][0],d["code"],d["part"]))
     counts=dict(Counter(i["code"] for i in issues))

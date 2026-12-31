@@ -4,6 +4,14 @@
   "description": "担当者は検査対象のフレームと、交差を調べる組、靴底や膝のメッシュを指定します。",
   "type": "object",
   "properties": {
+    "contact_camera": {
+      "type": "object", "additionalProperties": false, "required": ["name"],
+      "description": "処理は交差した三角形の交線から候補点を選び、指定カメラへの投影と手前の面の有無を調べます。",
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "max_samples": {"type": "integer", "minimum": 1, "maximum": 8, "default": 3}
+      }
+    },
     "outline_materials": {
       "$ref": "#/$defs/names",
       "items": {"pattern": "\\S"},
@@ -52,6 +60,10 @@
     }
   },
   "dependentSchemas": {
+    "contact_camera": {
+      "required": ["pairs"],
+      "properties": {"pairs": {"minItems": 1}, "isolate_parts": {"const": false}}
+    },
     "outline_materials": {"required": ["pairs"], "properties": {"pairs": {"minItems": 1}}}
   },
   "anyOf": [

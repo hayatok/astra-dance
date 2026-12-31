@@ -87,6 +87,12 @@ def _validate(record, frames):
         a, b = hit["frames"], hit.get("untested_frames", [])
         if "outline_materials" in record and not _material_counts(hit):
             raise ValueError("材質別の集計と交差した時刻が一致しません。担当者は別の保存先で再検査してください。")
+        if "contact_camera" in record:
+            rows = hit.get("contact_view", [])
+            limit = record["contact_camera"]["max_samples"]
+            if ([row["frame"] for row in rows] != a
+                    or any(not 1 <= len(row["samples"]) <= min(limit, row["triangle_pairs"]) for row in rows)):
+                raise ValueError("処理はカメラの候補点と交差した時刻を照合できません。担当者は再検査してください。")
         suggestions=hit.get("directions_cm",[])
         if suggestions and (any(not isinstance(item,list) or len(item)!=10 or type(item[0])!=int for item in suggestions)
                             or [item[0] for item in suggestions]!=a):
@@ -129,6 +135,8 @@ def merge(chunks, frames, motion, helper, sole):
         raise ValueError("検査区間に重複、順序の誤りまたは欠落があります。担当者は別の保存先に検査を作り直してください。")
     result = deepcopy(chunks[0])
     result.update(samples=len(frames), tested_frames=frames)
+    if any(c.get("contact_camera") != result.get("contact_camera") for c in chunks):
+        raise ValueError("検査したカメラが区間ごとに異なります。担当者は新しい保存先を指定してください。")
     if any(c.get("outline_materials") != result.get("outline_materials") for c in chunks):
         raise ValueError("輪郭線の材質の指定が区間ごとに異なります。担当者は新しい保存先を指定してください。")
     if "outline_materials" in result:
@@ -150,6 +158,8 @@ def merge(chunks, frames, motion, helper, sole):
         if any(v["pair"] != hit["pair"] for v in rows):
             raise ValueError("検査対象の組が変更されています。担当者は新しい保存先を指定してください。")
         hit["frames"] = [f for x in rows for f in x["frames"]]
+        if "contact_camera" in result:
+            hit["contact_view"] = [v for x in rows for v in x["contact_view"]]
         for category, summary in hit.get("by_material", {}).items():
             values = [x["by_material"][category] for x in rows]
             summary["frames"] = [f for v in values for f in v["frames"]]
@@ -201,7 +211,7 @@ def _prepare(root, manifest, paths):
         _store(meta, manifest)
 
 
-def run(rig, motion, options, session, *, helper, sole, regions, bound, emit=None):
+def run(rig, motion, options, session, *, helper, sole, regions, bound, emit=None, camera=None):
     frames = options["frames"]
     root = Path(session["folder"]) if session else None
     size = session["size"] if session else len(frames)
@@ -237,7 +247,9 @@ def run(rig, motion, options, session, *, helper, sole, regions, bound, emit=Non
             action = "reused"
         else:
             event("begin", 0, batch[0])
-            data = helper.audit(rig, motion, dict(options, frames=batch), bound, regions, event if emit else None)
+            extra = {"camera": camera} if camera is not None else {}
+            data = helper.audit(rig, motion, dict(options, frames=batch), bound, regions,
+                                event if emit else None, **extra)
             if options.get("track_soles"):
                 data["tracked_soles"] = sole.measure_soles(rig, motion, batch, event if emit else None)
             _validate(data, batch)

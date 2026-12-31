@@ -346,7 +346,7 @@ def _knee_summary(trace, radius):
     return result
 
 
-def audit(rig, motion, options, bound, regions, progress=None):
+def audit(rig, motion, options, bound, regions, progress=None, *, camera=None):
     """処理は部品の交差と靴底や膝の最低点を調べ、元の表示とフレームを復元します。"""
     import bpy
     from mathutils.bvhtree import BVHTree
@@ -371,6 +371,10 @@ def audit(rig, motion, options, bound, regions, progress=None):
     knee_traces = {side: [] for side in knees}
     result = {"samples": len(frames), "tested_frames": frames, "intersections": hits, "soles": {}}
     used = {label: parts[label] for row in hits for label in row["pair"]}
+    if camera is not None:
+        result["contact_camera"] = camera.info
+        for hit in hits:
+            hit["contact_view"] = []
     outlines = set(options.get("outline_materials", []))
     if outlines:
         unmatched = outlines.copy()
@@ -407,7 +411,7 @@ def audit(rig, motion, options, bound, regions, progress=None):
             result["isolated_meshes"] = _hide_others(scene, names, restore)
             result["warnings"] = [_ISOLATED]
         required = {obj for h in hits for group in h["pair"] for obj in groups[group]}
-        material_objects = required.copy() if outlines else set()
+        material_objects = required.copy() if outlines or camera is not None else set()
         required.update(obj for objects in soles.values() for obj in objects)
         needed = required | {obj for objects in knees.values() for obj in objects}
         for index,f in enumerate(frames,1):
@@ -430,10 +434,14 @@ def audit(rig, motion, options, bound, regions, progress=None):
                     record.setdefault("untested_frames", []).append(f)
                     continue
                 collect = _by_material(outlines, record["by_material"], f) if outlines else None
+                if camera is not None:
+                    collect = camera.samples(collect)
                 count = regions.overlap(geo, used, first, second, collect)
                 if count:
                     record["frames"].append(f)
                     record["max_intersecting_triangles"] = max(count, record["max_intersecting_triangles"])
+                    if camera is not None:
+                        record["contact_view"].append(collect.measure(graph, f, count))
                     if "torso" in record["pair"] and {"l_hand", "r_hand"}.intersection(record["pair"]):
                         gaps = regions.hand_clearance(geo, used, record["pair"], rig.evaluated_get(graph), motion["rig"])
                         if gaps is not None:

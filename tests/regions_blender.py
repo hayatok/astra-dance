@@ -65,3 +65,18 @@ assert contact["by_material"]["outline"] == {"frames": [1, 2], "triangle_pairs":
 assert contact["by_material"]["surface"]["frames"] == []
 assert clear["frames"] == [] and all(v["triangle_pairs"] == 0 for v in clear["by_material"].values())
 assert missing["status"] == "untested" and missing["samples"] == 0
+
+# 処理は材質の設定に関係なく、選択前の三角形番号と変形後のシーン座標を対応付けます。
+camera = bpy.data.objects.new("View", bpy.data.cameras.new("Test"))
+scene.collection.objects.link(camera)
+camera.location = (7., 5., 4.)
+for extra in ({}, {"outline_materials": ["Outline"]}):
+    config = dict(cfg, contact_camera={"name": "View", "max_samples": 1}, **extra)
+    contact, clear, missing = worker.mesh_audit(rig, motion, config)["intersections"]
+    assert not clear["contact_view"] and not missing["contact_view"]
+    assert [s["frame"] for s in contact["contact_view"]] == [1, 2]
+    point = contact["contact_view"][0]["samples"][0]
+    assert point["triangles"] == [1, 0] and point["projection"] == "inside"
+    assert abs(point["point"][0] - 7.) < 1.e-5 and abs(point["point"][2] - 1.) < 1.e-5
+    if extra:
+        assert point["materials"] == ["Outline", "Skin"]

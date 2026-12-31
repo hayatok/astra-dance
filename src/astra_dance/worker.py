@@ -309,8 +309,11 @@ def mesh_audit(rig,m,options,session=None,emit=None):
             with path.open("rb") as file:
                 links[lib.name]=hashlib.file_digest(file,"sha256").hexdigest()
         session["identity"].update(blender=bpy.app.version_string,linked=links)
+    camera=None
+    if options.get("contact_camera"):
+        camera=sibling("contact_view").Camera(bpy.context.scene,options["contact_camera"])
     return sibling("audit_session").run(rig,m,options,session,helper=sibling("meshcheck"),
-            sole=sibling("sole"),regions=sibling("regions"),bound=bound,emit=emit)
+            sole=sibling("sole"),regions=sibling("regions"),bound=bound,emit=emit,camera=camera)
 
 
 def _progress(event):

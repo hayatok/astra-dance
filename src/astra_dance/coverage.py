@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+
 import numpy as np
 
 
@@ -169,6 +171,8 @@ def _pairs(mesh, n):
         if status == "tested":
             status = _span(count, n)
         rows.append(dict(pair=row["pair"], status=status, samples=count, hits=len(row["frames"])))
+        if "contact_view" in row:
+            rows[-1]["camera_frames"] = dict(Counter(item["status"] for item in row["contact_view"]))
     status = "tested" if all(v["status"] == "tested" for v in rows) else "partial"
     if all(v["status"] == "untested" for v in rows):
         status = "untested"
@@ -186,6 +190,8 @@ def coverage(motion, *, audit=None, camera=None, verification=None, evaluated=Fa
     mesh = (audit or {}).get("mesh", audit or {})
     actual = (verification or {}).get("verification", verification or {})
     pairs = _pairs(mesh, n)
+    if mesh.get("contact_camera"):
+        pairs["contact_camera"] = mesh["contact_camera"]
     if audit and audit.get("model_id"):
         pairs["model_id"] = audit["model_id"]
     if audit and "reused_from" in audit:
