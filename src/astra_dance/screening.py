@@ -95,15 +95,12 @@ def _poses(m, sk, on, turns, limits, metrics, emit):
     neutral = support.copy()
     for side, other, direction in (("r", "l", 1.0), ("l", "r", -1.0)):
 
-        def palm(data):
-            return (data[side + "_hand"] + data[side + "_tip"]) * 0.5
-
-        def gap(data):
-            return _distance(palm(data), data[other + "_forearm"], data[other + "_hand"])
-
-        distance = gap(uv) / width
-        crossed = direction * (palm(uv)[:, 0] - uv[other + "_upper_arm"][:, 0]) > 0
-        hidden = facing & crossed & (gap(p) > 0.06 * sk.height) & (distance < limits["obscured_arm"])
+        palm = (uv[side + "_hand"] + uv[side + "_tip"]) * 0.5
+        world_palm = (p[side + "_hand"] + p[side + "_tip"]) * 0.5
+        distance = _distance(palm, uv[other + "_forearm"], uv[other + "_hand"]) / width
+        gap = _distance(world_palm, p[other + "_forearm"], p[other + "_hand"])
+        crossed = direction * (palm[:, 0] - uv[other + "_upper_arm"][:, 0]) > 0
+        hidden = facing & crossed & (gap > 0.06 * sk.height) & (distance < limits["obscured_arm"])
         for a, b in runs(hidden):
             if b - a >= max(2, round(fps / 6)):
                 peak = a + np.argmin(distance[a:b])
@@ -193,7 +190,11 @@ def inspect(m, sk, limits, metrics, emit):
 
 def selection(issues):
     """処理は明確な破綻と試写前に残る疑問を区別し、映像を見る前の自動採用を避けます。"""
-    stops = [q for q in issues if q["level"] == "error" or q["code"] in LIMITS]
+    stops = [
+        q for q in issues
+        if q["level"] == "error" or q["code"] in LIMITS
+        or (q["code"] == "collision" and q.get("frames_by_material", {}).get("surface", 0) > 0)
+    ]
     if stops:
         status = "revise"
         action = "処理は自動採用を見送りました。担当者は diagnose で該当箇所を調べ、直した案を同じ画角で試写してください。"

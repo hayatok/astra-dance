@@ -216,7 +216,7 @@ def _preserve_travel(p, on, pivot, legs, fps, blocked, offset):
         margin = DEFAULTS["support"]
         rays = {s: p[s + "_thigh"][k] - p[s + "_foot"][k] for s in "lr"}
 
-        def valid(move):
+        def valid(move, *, v=v, lower=lower, upper=upper, k=k, margin=margin, rays=rays):
             new = _motion(v + move[:, :2], fps)
             if not (np.all(new[:2] >= lower) and np.all(new[1:] <= upper)):
                 return False

@@ -73,7 +73,7 @@ def _available(plan, beat, fps):
 
 def _directions(body, names, plan, beat, keep_gaze=False):
     sk, fps = body.sk, body.fps
-    spine, chest, neck, head = names
+    _, chest, neck, head = names
     wrist = {s: body.pos[sk.roles[s + "_hand"]] for s in "lr"}
     rise = {s: (wrist[s] - body.pos[sk.roles[s + "_upper_arm"]])[:, 2] for s in "lr"}
     angles = np.stack([np.rad2deg(np.unwrap(euler(body.delta[k], "xyz"), axis=0)) for k in names], axis=1)

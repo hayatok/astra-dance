@@ -56,6 +56,9 @@ def test_unresolved_shape_stops_automatic_selection(rig, score):
     assert after["selection"]["status"] == "revise"
     assert not decide(report, after, require_improvement=False)["accepted"]
     assert decide(report, after, require_improvement=False, whole=False)["accepted"]
+    del after["selection"]
+    after["issues"].append(issue)
+    assert not decide(report, after, require_improvement=False)["accepted"]
     assert screening.selection([{**issue, "code": "hold"}])["status"] == "review"
     assert screening.selection([])["status"] == "preview"
 

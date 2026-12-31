@@ -6,11 +6,11 @@ from pathlib import Path
 
 from .bridge import run_blender
 from .camera import check_camera
-from .coverage import brief
+from .coverage import brief, coverage
 from .framing import adjust_camera, validate_requirements
 from .io import available, write
 from .production import (_dimensions, _model_id, _motion, apply_motion, audit_mesh, render_preview, verify_glb)
-from .quality import evaluate, reuse_audit
+from .quality import check_sources, evaluate, reuse_audit
 
 
 def suggest_regions(model, rig, *, blender=None):
@@ -151,29 +151,32 @@ def finish(motion, model, output, *, shots=None, beats=None, keep=None, margin_p
         render_preview(root/"motion.json", root/"preview.mp4", model=model, width=width, height=height,
                        frames=chosen, views=["mv"], engine=preview, blender=blender)
         files["preview"] = "preview.mp4"
-    signal("blend")
-    applied = apply_motion(model, root/"motion.json", root/"dance.blend", camera="mv", width=width, height=height,
-                           studio=Path(model).suffix.lower() != ".blend", stride=stride, blender=blender)
-    files["blend"] = "dance.blend"
-    save("verification", applied)
     if audit:
         signal("audit")
         save("audit-config", audit)
         surface = audit_mesh(model, root/"motion.json", audit, resume_dir=resume_dir, progress=progress, blender=blender)
         save("audit", surface)
-    report = evaluate(m, camera=after, audit=surface, verification=applied)
+    report = evaluate(m, camera=after, audit=surface)
+    stem = "draft" if report["selection"]["status"] == "revise" else "dance"
+    signal("blend")
+    files["blend"] = stem + ".blend"
+    applied = apply_motion(model, root/"motion.json", root/files["blend"], camera="mv", width=width, height=height,
+                           studio=Path(model).suffix.lower() != ".blend", stride=stride, blender=blender)
+    check_sources(report["motion_id"], after, applied, surface)
+    save("verification", applied)
+    report["coverage"] = coverage(m, audit=surface, camera=after, verification=applied, evaluated=True)
     save("report", report)
     info.update(summary=report["summary"], selection=report["selection"], coverage=brief(report["coverage"]))
     if glb or morphs or playback:
         signal("glb")
-        exported = apply_motion(model, root/"motion.json", root/"dance.glb", morphs=morphs, stride=0, blender=blender)
-        files["glb"] = "dance.glb"
+        files["glb"] = stem + ".glb"
+        exported = apply_motion(model, root/"motion.json", root/files["glb"], morphs=morphs, stride=0, blender=blender)
         save("export", exported)
         info["morphs"] = exported["morphs"]["status"]
         info["warnings"].extend(exported["morphs"].get("warnings", []))
         if playback:
             signal("playback")
-            checked = verify_glb(root/"dance.glb", exported, blender=blender)
+            checked = verify_glb(root/files["glb"], exported, blender=blender)
             save("playback", checked)
             info["playback"] = checked["status"]
             info["warnings"] = list(dict.fromkeys([*info["warnings"], *checked.get("warnings", [])]))

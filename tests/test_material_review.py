@@ -6,6 +6,7 @@ from astra_dance.motion import generate_motion
 from astra_dance.plan import plan_choreography
 from astra_dance.quality import compare, diagnose, evaluate
 from astra_dance.refine import motion_id, refine
+from astra_dance.review import decide
 
 
 def test_material_review_preserves_ids_and_excludes_outline_only(rig, score):
@@ -18,6 +19,7 @@ def test_material_review_preserves_ids_and_excludes_outline_only(rig, score):
     hit["by_material"] = dict(surface={"frames": [24]}, outline={"frames": frames}, unknown={"frames": []})
     report = evaluate(take, audit=audit)
     assert report["summary"] == raw["summary"]
+    assert report["selection"]["status"] == "revise"
     prior = diagnose(raw, code="collision")["items"]
     body, line = diagnose(report, code="collision")["items"]
     assert [x["problem"] for x in (line, body)] == [x["problem"] for x in prior]
@@ -59,6 +61,12 @@ def test_compare_windows_requires_every_selected_frame(rig, score):
 
     frames = [21, 22, 26, 27]
     before = report(frames, [22])
+    lines = report(frames, [])
+    assert lines["selection"]["status"] != "revise"
+    assert not decide(lines, before, require_improvement=False, whole=False)["accepted"]
+    shifted = report([21, 22, 28, 29], [])
+    assert not decide(before, shifted, require_improvement=False)["accepted"]
+    assert decide(before, lines)["accepted"]
     result = compare(before, report(frames, []))["intersections"]
     assert result["status"] == "compared_window"
     assert result["tested_ranges"] == [[21, 22], [26, 27]]

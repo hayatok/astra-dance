@@ -95,7 +95,7 @@ def _surface(data,planted,L,us,limits,metrics,emit):
             emit("sole_uncertain",s+"_foot",0,n,0 if auto["confidence"]=="none" else 1,"confidence",threshold=2)
         if not auto and not direct:
             continue
-        def examine(rows,field,code,measure,threshold):
+        def examine(rows,field,code,measure,threshold,*,n=n,s=s):
             values=np.full(n,np.nan)
             for entry in rows:
                 frame=entry["frame"]
@@ -163,13 +163,8 @@ def _material_review(issue, groups):
     return review
 
 
-def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verification=None,audit_from=None):
-    from .refine import motion_id
-    from .coverage import coverage, material_frames
-    validate_motion(motion)
-    if audit_from is not None:
-        audit=reuse_audit(motion,audit_from,audit)
-    checked_id=motion_id(motion)
+def check_sources(checked_id, camera, verification, audit):
+    """処理は書き出し後の検算を加える前に、動作と対象モデルの一致を確認します。"""
     if camera is not None and (camera.get("motion_id")!=checked_id or camera.get("schema")!="astra.camera/1"):
         raise ValueError("担当者は同じ動作に対する check-camera の結果を指定してください。")
     if verification is not None and (verification.get("motion_id")!=checked_id or not verification.get("verification")):
@@ -177,6 +172,16 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
     ids={r["model_id"] for r in (camera,verification,audit) if r and r.get("model_id")}
     if len(ids)>1:
         raise ValueError("検査に使ったモデルが一致しません。担当者は同じ入力モデルの検査結果を指定してください。")
+
+
+def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verification=None,audit_from=None):
+    from .refine import motion_id
+    from .coverage import coverage, material_frames
+    validate_motion(motion)
+    if audit_from is not None:
+        audit=reuse_audit(motion,audit_from,audit)
+    checked_id=motion_id(motion)
+    check_sources(checked_id, camera, verification, audit)
     sk=Skeleton(motion["rig"])
     fps=motion["fps"]
     n=motion["frames"]
