@@ -180,6 +180,25 @@ def material_frames(hit):
     return groups
 
 
+def _tested_ranges(mesh, n):
+    """処理は指定した全組で面の検査が完了した場合だけ、実際に検査した時刻を記録します。"""
+    frames = mesh.get("tested_frames")
+    if (not isinstance(frames, list) or not 0 < len(frames) == mesh["samples"] < n
+            or any(type(f) is not int or not 1 <= f <= n for f in frames)):
+        return None
+    selected = set(frames)
+    if len(selected) != len(frames):
+        return None
+    for row in mesh["intersections"]:
+        if (row.get("status") != "tested" or row.get("samples") != len(frames)
+                or row.get("untested_frames") or not selected.issuperset(row["frames"])
+                or len(set(row["frames"])) != len(row["frames"])):
+            return None
+    mask = np.zeros(n, dtype=bool)
+    mask[np.asarray(frames) - 1] = True
+    return [list(pair) for pair in _runs(mask)]
+
+
 def _pairs(mesh, n):
     hits = mesh.get("intersections", [])
     if not hits:
@@ -202,8 +221,11 @@ def _pairs(mesh, n):
     preliminary = "isolated_meshes" in mesh
     if preliminary and status != "untested":
         status = "preliminary"
-    return dict(status=status, samples=mesh["samples"], pairs=rows, method="triangle_intersection",
-                scope="処理は指定した組の面の交差だけを検査します。指定外の部位と内部に完全に入った形状は未検査です。")
+    result = dict(status=status, samples=mesh["samples"], pairs=rows, method="triangle_intersection",
+                  scope="処理は指定した組の面の交差だけを検査します。指定外の部位と内部に完全に入った形状は未検査です。")
+    if status == "partial" and (ranges := _tested_ranges(mesh, n)):
+        result["tested_ranges"] = ranges
+    return result
 
 
 def coverage(motion, *, audit=None, camera=None, verification=None, evaluated=False):
@@ -280,10 +302,37 @@ def brief(checked):
                 next=checked["next"][0])
 
 
+def _complete_window(check, total):
+    """処理は区間の両端を含めて数えた枚数を各組の実測枚数と照合します。"""
+    ranges = check.get("tested_ranges")
+    if not isinstance(ranges, list) or not ranges or not check.get("pairs"):
+        return False
+    count = end = 0
+    for span in ranges:
+        if (not isinstance(span, list) or len(span) != 2 or any(type(i) is not int for i in span)
+                or not end < span[0] <= span[1] <= total):
+            return False
+        count += span[1] - span[0] + 1
+        end = span[1]
+    return (count == check.get("samples") < total
+            and all(row.get("samples") == count and row.get("status") == "partial"
+                    and 0 <= row["hits"] <= count for row in check["pairs"]))
+
+
+def _difference(before, after):
+    return dict(before=before, after=after, delta=after-before)
+
+
 def compare_intersections(a, b):
-    """処理は同じモデルと検査条件で両方とも全区間を測れた場合に、部位の組ごとの交差フレーム数を比較します。"""
+    """処理は同じ条件の全編比較と、検査した全時刻が一致する区間だけの比較を区別します。"""
     left, right = (r.get("coverage", {}).get("intersections", {}) for r in (a, b))
-    if any(x.get("status") != "tested" for x in (left, right)):
+    window = all(x.get("status") == "partial" for x in (left, right))
+    if window:
+        if not _complete_window(left, a["frames"]) or not _complete_window(right, b["frames"]):
+            return dict(status="incomplete", pairs=[])
+        if left["tested_ranges"] != right["tested_ranges"]:
+            return dict(status="different_inputs", pairs=[])
+    elif any(x.get("status") != "tested" for x in (left, right)):
         return dict(status="incomplete", pairs=[])
     if not left.get("model_id") or not right.get("model_id") or not a.get("mesh_config") or not b.get("mesh_config"):
         return dict(status="unknown_inputs", pairs=[])
@@ -291,6 +340,14 @@ def compare_intersections(a, b):
             or left["model_id"] != right["model_id"]
             or [v["pair"] for v in left["pairs"]] != [v["pair"] for v in right["pairs"]]):
         return dict(status="different_inputs", pairs=[])
-    pairs = [dict(pair=x["pair"], before=x["hits"], after=y["hits"], delta=y["hits"]-x["hits"])
-             for x, y in zip(left["pairs"], right["pairs"])]
+    pairs = []
+    for x, y in zip(left["pairs"], right["pairs"], strict=True):
+        row = dict(pair=x["pair"], **_difference(x["hits"], y["hits"]))
+        m, n = x.get("frames_by_material"), y.get("frames_by_material")
+        if (x["hits"] or y["hits"]) and m and n and m.keys() == n.keys():
+            row["frames_by_material"] = {key: _difference(m[key], n[key]) for key in m}
+        pairs.append(row)
+    if window:
+        return dict(status="compared_window", unit="frames", pairs=pairs,
+                    tested_ranges=left["tested_ranges"], samples=left["samples"])
     return dict(status="compared", unit="frames", pairs=pairs)

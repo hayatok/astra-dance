@@ -29,7 +29,7 @@ CLI は、担当者がコマンドを入力して操作する仕組みです。�
 | `evaluate` | 評価処理は動作から接地、関節、拍と姿勢の保持などを調べます。担当者は同じ動作に対する面、画角、適用後の検査結果も渡せます。 |
 | `diagnose` | 処理は動作や画角の報告から該当区間と対処案を抽出します。担当者は元の報告の番号 `items[].problem` で試写や修正を指定します。 |
 | `refine` | 補正処理は指定した区間を直し、新しい動作を保存します。担当者は [保護する着点](protection.md) を指定し、`new_changes` で実際の変更の有無を確認します。 |
-| `compare` | 処理は二つの動作から変更したフレーム、骨と表情を調べます。二つの評価を渡すと、処理は測定条件と結果を比較します。担当者は交差フレーム数を比べるときに `intersections.status` が `compared` であることを確認します。 |
+| `compare` | 処理は二つの動作から変更したフレーム、骨と表情を調べます。二つの評価を渡すと、処理は測定条件と結果を比較します。担当者は `intersections.status` で、全編の比較 `compared` と検査区間だけの比較 `compared_window` を区別します。 |
 
 ## 担当者は撮影と納品の条件から検査を選びます
 
@@ -80,9 +80,17 @@ if ($LASTEXITCODE -ne 0) { throw '担当者は比較の入力と出力先を確�
 $check = (Get-Content -LiteralPath difference.json -Raw -Encoding utf8 | ConvertFrom-Json).recheck
 $check | ConvertTo-Json -Depth 6
 if ($check.scope -eq 'partial') {
-    & $ad audit-mesh after.json $model --config surfaces.json --frames $check.frames -o local-audit.json
+    foreach ($take in 'before','after') {
+        & $ad audit-mesh "$take.json" $model --config surfaces.json --frames $check.frames -o "$take-audit.json"
+        if ($LASTEXITCODE -ne 0) { throw '担当者は検査範囲と出力先を確認してください。' }
+        & $ad evaluate "$take.json" --audit "$take-audit.json" -o "$take-report.json"
+        if ($LASTEXITCODE -ne 0) { throw '担当者は動作と検査結果の対応を確認してください。' }
+    }
+    & $ad compare before-report.json after-report.json -o local-comparison.json
 }
 ```
+
+`local-comparison.json` で `intersections.status` が `compared_window` の場合、処理は `tested_ranges` の各区間で両端を含むすべてのフレームを比較しました。担当者は `pairs` で組ごとの交差フレーム数の差を確認します。輪郭の材質を指定した場合、処理は交差のあった組に `frames_by_material` を付けます。同じ時刻に表面同士と輪郭用の面の両方が交差する場合、各分類が同じフレームを数えるため、担当者は内訳を合計しないでください。`-o` で保存すると、標準出力は 8 組を超える場合に交差のある組を優先し、範囲と組をそれぞれ最大 8 件表示します。保存したファイルには比較した全件が入ります。
 
 `recheck` は動作を二つ渡したときにだけ出力されます。評価結果だけから処理は変更した骨や時刻を復元できません。
 

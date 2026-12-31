@@ -379,6 +379,21 @@ def diagnose(report,*,code=None,level=None,frames=None,limit=6):
     return dict(total=len(selected),remaining=max(0,len(selected)-limit),items=selected[:limit])
 
 
+def brief_intersections(result):
+    """処理は保存先を指定した場合、標準出力で交差が残る組と変化した組を先に示します。"""
+    summary = dict(result)
+    rows = result["pairs"]
+    if len(rows) > 8:
+        priority = sorted(rows, key=lambda row: (not row["after"], not row["delta"]))
+        summary["pairs"] = [row for row in priority[:8] if row["before"] or row["after"]]
+        summary["pairs_remaining"] = len(rows) - len(summary["pairs"])
+        summary["pairs_with_hits_after"] = sum(row["after"] > 0 for row in rows)
+    ranges = result.get("tested_ranges", [])
+    if len(ranges) > 8:
+        summary.update(tested_ranges=ranges[:8], ranges_remaining=len(ranges)-8)
+    return summary
+
+
 def brief_recheck(recheck):
     """処理は長い一覧を比較ファイルに残し、標準出力では変更した骨と制御元をそれぞれ六件まで示します。"""
     summary = {k: v for k, v in recheck.items() if k not in ("ranges", "tracks")}

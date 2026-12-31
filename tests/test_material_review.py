@@ -4,7 +4,7 @@ import pytest
 
 from astra_dance.motion import generate_motion
 from astra_dance.plan import plan_choreography
-from astra_dance.quality import diagnose, evaluate
+from astra_dance.quality import compare, diagnose, evaluate
 from astra_dance.refine import motion_id, refine
 
 
@@ -44,3 +44,27 @@ def test_unknown_and_missing_frames_stay_in_review(rig, score):
     assert not issue["outline_only"] and issue["review_frames"] == [[22, 22], [24, 24]]
     fixed = refine(take, report=report, problem=issue["problem"], fade=0)
     assert fixed["changes"][-1]["windows"] == [[22, 22], [24, 24]]
+
+
+def test_compare_windows_requires_every_selected_frame(rig, score):
+    take = generate_motion(plan_choreography(score), rig)
+
+    def report(frames, surface, status="tested", **settings):
+        hit = dict(pair=["arm", "shirt"], frames=[21, 22], samples=len(frames), status=status,
+                   by_material=dict(surface={"frames": surface}, outline={"frames": [21, 22]},
+                                    unknown={"frames": []}))
+        mesh = dict(samples=len(frames), tested_frames=frames, config_id="arms",
+                    intersections=[hit], **settings)
+        return evaluate(take, audit=dict(mesh=mesh, model_id="dancer"))
+
+    frames = [21, 22, 26, 27]
+    before = report(frames, [22])
+    result = compare(before, report(frames, []))["intersections"]
+    assert result["status"] == "compared_window"
+    assert result["tested_ranges"] == [[21, 22], [26, 27]]
+    assert result["pairs"][0]["delta"] == 0
+    assert result["pairs"][0]["frames_by_material"]["surface"]["delta"] == -1
+    assert compare(before, report([21, 22, 27, 28], []))["intersections"]["status"] == "different_inputs"
+    for other in (report(frames, [], "partial"), report(frames, [], isolated_meshes=["arm"]),
+                  report([21, 22, 26, 26], []), report([21, 23, 26, 27], [])):
+        assert compare(before, other)["intersections"] == {"status": "incomplete", "pairs": []}

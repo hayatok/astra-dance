@@ -599,6 +599,7 @@ def dispatch(a):
     if c=="compare":
         result=quality.compare(_object(a.before),_object(a.after))
         brief={k:v for k,v in result.items() if k not in ("schema","change")}
+        brief["intersections"]=quality.brief_intersections(result["intersections"])
         if "recheck" in brief:
             brief["recheck"]=quality.brief_recheck(brief["recheck"])
         return _save(a,result,brief)

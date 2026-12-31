@@ -56,8 +56,17 @@
       "type": "object",
       "required": ["status", "pairs"],
       "properties": {
-        "status": {"enum": ["compared", "incomplete", "unknown_inputs", "different_inputs"]},
+        "status": {"enum": ["compared", "compared_window", "incomplete", "unknown_inputs", "different_inputs"]},
         "unit": {"const": "frames"},
+        "samples": {"type": "integer", "minimum": 1, "maximum": 150000},
+        "tested_ranges": {
+          "description": "処理は全組を確認した範囲の先頭と末尾のフレーム番号を記録します。",
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "array", "minItems": 2, "maxItems": 2,
+            "items": {"type": "integer", "minimum": 1, "maximum": 150000}
+          }
+        },
         "pairs": {
           "type": "array",
           "items": {
@@ -66,11 +75,25 @@
               "pair": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}},
               "before": {"type": "integer", "minimum": 0},
               "after": {"type": "integer", "minimum": 0},
-              "delta": {"type": "integer"}
+              "delta": {"type": "integer"},
+              "frames_by_material": {
+                "type": "object",
+                "propertyNames": {"enum": ["surface", "outline", "unknown", "unclassified"]},
+                "additionalProperties": {
+                  "type": "object", "required": ["before", "after", "delta"],
+                  "properties": {
+                    "before": {"type": "integer", "minimum": 0},
+                    "after": {"type": "integer", "minimum": 0},
+                    "delta": {"type": "integer"}
+                  }
+                }
+              }
             }
           }
         }
-      }
+      },
+      "if": {"properties": {"status": {"const": "compared_window"}}},
+      "then": {"required": ["tested_ranges", "samples", "unit"]}
     },
     "before": {"$ref": "#/$defs/summary"},
     "after": {"$ref": "#/$defs/summary"},
