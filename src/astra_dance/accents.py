@@ -165,9 +165,13 @@ def place(plan, intent, blocks, designs):
     total = len(plan["score"]["times"]) - 1
     requested = [cue for cue in intent.get("cues", []) if "action" in cue]
     reserved = []
+    hand_beats = {row[0] for row in blocks}
     for cue in intent.get("cues", []):
         if "action" not in cue:
             t = _number(cue.get("beat"), 0.0, total, "cue.beat")
+            # 既にある着点の指や視線だけを指定した場合、計画器は足の運びや胸の順序を保ちます。
+            if t in hand_beats and set(cue) <= {"beat", "l_fingers", "r_fingers", "gaze_settle"}:
+                continue
             reserved.append((t, t + _number(cue.get("hold", 0.4), 0.0, total, "cue.hold")))
     automatic = schedule(plan, intent, requested)
     if automatic:

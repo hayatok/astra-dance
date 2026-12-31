@@ -391,6 +391,7 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
     n=len(score["times"])-1
     given={c["beat"] for c in intent.get("cues",[]) if "action" in c} if staged else set()
     given.update(c["beat"] for c in plan.get("auto_cues",[]))
+    details={}
     for cue in [*score.get("accents",[]),*intent.get("cues",[])]:
         t=_number(cue.get("beat"),0,n,"cue beat")
         if not hands:
@@ -403,8 +404,11 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
             if anchor["beat"]==t and changes.keys() <= {"l_fingers","r_fingers","gaze_settle"}:
                 # 指や顔の保持だけを変えた場合、処理は手首の通過時刻と前後の動作を保ちます。
                 anchor.update(changes)
+                if staged and (t not in given or t in details):
+                    details.setdefault(t,{}).update(changes)
                 given.add(t)
                 continue
+            details.pop(t,None)
             new={**anchor,**changes,"beat":t,"accent":True,"motif":"cue"}
             if staged:
                 for side in "lr":
@@ -422,6 +426,11 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
                     anchor['accent']=True
             anchor["intensity"]=round(1+.11*cue.get("strength",1.),4)
     if staged:
+        from .transitions import connect_accents
+        connect_accents(plan, hands, given.difference(details))
+        for hand in hands:
+            if hand["beat"] in details:
+                hand.update(details[hand["beat"]])
         staging.route_hands(hands)
     plan["hands"]=hands
     if "footprints" in intent:
