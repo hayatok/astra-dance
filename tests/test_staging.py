@@ -10,6 +10,7 @@ from astra_dance.highlights import select_highlights
 from astra_dance.motion import generate_motion
 from astra_dance.music import make_score
 from astra_dance.plan import plan_choreography
+from astra_dance.quality import evaluate
 from astra_dance.rig import map_rig
 from astra_dance.staging import reference_direction
 from astra_dance.validation import validate
@@ -289,3 +290,28 @@ def test_prepare_release_with_steps_before_jump(side, sign):
     assert look["gaze"] * sign > 25 and chest["turn"] * sign > 15
     assert look["beat"] < chest["beat"] < prepare["beat"]
     assert prepare[side + "_fingers"] == "soft" and prepare[side + "_arc"][0] > 0
+
+
+@pytest.mark.parametrize(("side", "direction"), [("l", 1), ("r", -1)])
+def test_automatic_spin_releases_shoulders_after_hips(rig, side, direction):
+    score = make_score(158, 8)
+    score["sections"] = [dict(start=0, end=8, name="A", role="chorus", energy=0.96)]
+    cue = {"beat": 5.5, "action": "spin", "side": side, side + "_fingers": "point"}
+    plan = plan_choreography(score, {"style": "hiphop", "cues": [cue]})
+    start = plan["spins"][0]["beat"]
+    assert start + plan["spins"][0]["duration"] == pytest.approx(5.5)
+    assert next(h for h in plan["hands"] if h["beat"] == 5.5)[side + "_fingers"] == "point"
+    motion = generate_motion(plan, rig)
+    p = motion["positions"]
+
+    def angle(v):
+        return direction * np.rad2deg(np.unwrap(np.arctan2(v[:, 1], v[:, 0])))
+
+    hips = angle(p["l_thigh"] - p["r_thigh"])
+    shoulders = angle(p["l_upper_arm"] - p["r_upper_arm"])
+    face = p["look"] - p["head"]
+    head = angle(np.column_stack((-face[:, 1], face[:, 0])))
+    before, after = np.interp([start, 5.5], motion["beat"], shoulders - hips)
+    assert before < -5 and after > 5
+    assert np.flatnonzero(head >= 360)[0] < np.flatnonzero(shoulders >= 360)[0] < np.searchsorted(motion["beat"], 5.5)
+    assert evaluate(motion)["selection"]["status"] == "preview"

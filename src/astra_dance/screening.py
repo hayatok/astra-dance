@@ -7,7 +7,7 @@ from collections import Counter
 import numpy as np
 from scipy.ndimage import minimum_filter1d
 
-from .kinematics import norm
+from .kinematics import norm, unit
 from .reference import runs
 
 LIMITS = {
@@ -15,10 +15,17 @@ LIMITS = {
     "downward_force": 0.001,
     "flight": 0.0075,
     "obscured_arm": 0.18,
+    "dropped_wrists": 0.18,
     "knee_spread": 0.75,
     "neutral_return": 0.45,
 }
 GUIDE = {
+    "dropped_wrists": (
+        "片脚で支える間、反対側の肘が横に張り、前腕と両手の指先が下がったまま、支える側の手が腰の近くに重なります。",
+        "担当者は低い手を腿の外側へ払い、逆の肘を下げながら手を胸へ引く案と比べてください。",
+        "upper_arm,forearm,hand",
+        "担当者は、両手の脱力を見せる意図があるかを確認し、手を振り上げるまでの輪郭と袖が裾を通る位置を調べてください。",
+    ),
     "downward_force": (
         "両足で立つ間、質量の配分を変えても推定重心が重力加速度を超えて下がりました。値は体重に対する下向きの力の比です。",
         "担当者は実寸と接地を確認し、腕を保ったまま腰を沈め始める時刻を早めてください。",
@@ -70,7 +77,9 @@ def _front(p, height):
     origin = [0.5 * (x.max() + x.min()), 0.54 * height]
     distance = 2.12 * height
     roles = ("upper_arm", "hand", "tip", "forearm", "shin", "foot")
-    result = {}
+    result = {"pelvis": (p["pelvis"][:, [0, 2]] - origin) * distance / np.maximum(
+        0.1 * height, distance + p["pelvis"][:, 1:2]
+    )}
     for side in "lr":
         for role in roles:
             key = side + "_" + role
@@ -78,6 +87,22 @@ def _front(p, height):
             divisor = np.maximum(0.1 * height, distance + pos[:, 1:2])
             result[key] = (pos[:, [0, 2]] - origin) * distance / divisor
     return result
+
+
+def _wrists(p, uv, width, on, facing, side, other, seconds, fps, emit):
+    # 処理は片手が腰の近くに重なる瞬間と、反対の腕まで垂れた形が続く場合を分けます。
+    upper = unit(p[side + "_forearm"] - p[side + "_upper_arm"])
+    forearm = unit(p[side + "_hand"] - p[side + "_forearm"])
+    fingers = unit(p[side + "_tip"] - p[side + "_hand"])
+    opposite = unit(p[other + "_tip"] - p[other + "_hand"])
+    palm = (uv[other + "_hand"] + uv[other + "_tip"]) * 0.5 - uv["pelvis"]
+    raised = (upper[:, 0] * (1 if side == "l" else -1) > 0.70) & (upper[:, 2] > -0.4)
+    down = (forearm[:, 2] < -0.70) & (fingers[:, 2] < -0.80) & (opposite[:, 2] < -0.25)
+    near = (abs(palm[:, 0]) < width) & (abs(palm[:, 1]) < width * 0.5)
+    for a, b in runs(facing & on[other] & ~on[side] & raised & down & near):
+        if b - a >= max(2, int(np.ceil(seconds * fps))):
+            peak = a + np.argmin(fingers[a:b, 2])
+            emit("dropped_wrists", side + "_forearm", a, b, (b - a) / fps, "s", peak=peak)
 
 
 def _poses(m, sk, on, turns, limits, metrics, emit):
@@ -94,7 +119,7 @@ def _poses(m, sk, on, turns, limits, metrics, emit):
         support &= (m["beat"] < start) | (m["beat"] > end)
     neutral = support.copy()
     for side, other, direction in (("r", "l", 1.0), ("l", "r", -1.0)):
-
+        _wrists(p, uv, width, on, facing, side, other, limits["dropped_wrists"], fps, emit)
         palm = (uv[side + "_hand"] + uv[side + "_tip"]) * 0.5
         world_palm = (p[side + "_hand"] + p[side + "_tip"]) * 0.5
         distance = _distance(palm, uv[other + "_forearm"], uv[other + "_hand"]) / width

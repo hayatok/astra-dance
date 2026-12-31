@@ -6,10 +6,32 @@ from .accents import _offset, _seconds
 from .plan import gesture
 
 
+def open_sweep(hands):
+    """演者は沈み込みから戻るときに片腕を前へ伸ばし、反対の手を胸に寄せます。"""
+    for low, rise in zip(hands, hands[1:]):
+        if low.get("motif") != "sweep" or rise.get("motif") != "sweep":
+            continue
+        for reach, fold in (("r", "l"), ("l", "r")):
+            if (low[reach], low[fold], rise[reach], rise[fold]) != ("scoop", "back", "waist", "elbow"):
+                continue
+            low[reach] = [0.058, 0.895, -0.235, 0.57, -44, -7, 0.105]
+            low[reach + "_arc"] = [0.246, 0.015, -0.092]
+            low[fold] = [0.633, 0.065, -0.67, 0.218, -7, -4, 0.16]
+            low[fold + "_arc"] = [0.09, 0.22, 0.21]
+            rise[fold] = "heart"
+            rise[reach] = [0.723, 0.37, -0.21, 0.32, -26, -5, 0.075]
+            rise[reach + "_line"], rise[fold + "_line"] = 0.84, 0.62
+            rise[reach + "_fingers"], rise[fold + "_fingers"] = "soft", "open"
+
+
 def prepare_drop(plan, reserved):
     """演者は手を高く見せたまま腰を先に動かして、次に深く沈む時間を取ります。"""
     times = plan["score"]["times"]
-    hands = [h["beat"] for h in plan["hands"] if h["motif"] == "signal" and h.get("accent")]
+    pre_turn = {
+        h["beat"] for h, following in zip(plan["hands"], plan["hands"][1:])
+        if h.get("accent") and h["motif"] == "theme" and following["motif"] == "spin"
+    }
+    hands = [h["beat"] for h in plan["hands"] if h["beat"] in pre_turn or (h["motif"] == "signal" and h.get("accent"))]
     if not hands:
         return
     rows = plan["body"]
@@ -19,9 +41,11 @@ def prepare_drop(plan, reserved):
             continue
         t, target = now["beat"], after["beat"]
         i = bisect_right(hands, t) - 1
-        if i < 0 or t - hands[i] > 0.36:
+        if i < 0 or (hands[i] not in pre_turn and t - hands[i] > 0.36):
             continue
         at = _offset(times, target, -0.31)
+        if hands[i] in pre_turn:
+            at = max(at, _offset(times, hands[i], 0.025))
         if at >= t or at <= hands[i] + 0.05 or any(hands[i] <= b and target >= a for a, b in reserved):
             continue
         if not index or rows[index - 1]["beat"] >= at:
@@ -30,6 +54,20 @@ def prepare_drop(plan, reserved):
         earlier.append({"beat": at, **{k: now.pop(k) for k in fields if k in now}})
     if earlier:
         plan["body"] = sorted(rows + earlier, key=lambda row: row["beat"])
+
+
+def receive_jump(points, times, apex, energy):
+    """計画器は自動跳躍の頂点から逆算し、踏み切りと着地の前後で腰と胸の動きに時間差をつけます。"""
+    def put(seconds, **values):
+        t = _offset(times, apex, seconds)
+        points.setdefault(t, {"beat": t}).update({key: round(v, 5) for key, v in values.items()})
+
+    # 生成器が別に計算する鉛直方向の弾道と膝の屈曲に、上体を折る動作を重ねます。
+    effort = 0.72 + 0.28 * energy
+    put(-0.311, drop=0.144 * effort, push=-0.042 * effort, pulse=0.04)
+    put(-0.272, hinge=24.0 * effort, pitch=3.0, rib_front=3.0)
+    put(0.296, drop=0.063 * effort, push=-0.035 * effort, pulse=0.13)
+    put(0.322, hinge=17.0 * effort, pitch=2.4, rib_front=1.6)
 
 
 def vary_knees(plan, raised, reserved):

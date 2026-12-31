@@ -52,7 +52,11 @@ $exe = if ($env:OS -eq 'Windows_NT') { Join-Path $dest "Scripts/python.exe" } el
 if ($LASTEXITCODE -ne 0) { throw "インストール処理が停止しました。担当者は依存先のログと接続を確認してください。" }
 & $exe -I -m pip check
 if ($LASTEXITCODE -ne 0) { throw "担当者は依存先の不整合を確認してください。" }
-& $exe -I -m astra_dance --version
+$cli = if ($env:OS -eq 'Windows_NT') { Join-Path $dest "Scripts/astra-dance.exe" } else { Join-Path $dest "bin/astra-dance" }
+if (-not (Test-Path -LiteralPath $cli -PathType Leaf)) {
+    throw "インストール処理は Astra Dance の実行ファイルを確認できません。担当者は仮想環境とインストールのログを確認してください。"
+}
+& $cli --version
 if ($LASTEXITCODE -ne 0) { throw "担当者は Python の版と仮想環境を確認してください。" }
-Write-Output "担当者は次の実行ファイルからコマンドを使用できます。"
-Write-Output $exe
+Write-Output "担当者は次のコマンドで、導入した Astra Dance の版を確認できます。"
+Write-Output ("& '" + $cli.Replace("'", "''") + "' --version")

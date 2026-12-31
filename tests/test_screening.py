@@ -80,3 +80,24 @@ def test_floor_cannot_pull_both_planted_feet_down(rig, score):
     assert (42, 43) in drops()
     m["contact"]["r"][42] = False
     assert (42, 43) not in drops()
+
+
+def test_low_hand_only_matters_during_sustained_single_support(rig, score):
+    m = generate_motion(plan_choreography(score), rig)
+    sk = Skeleton(rig)
+    p = m["positions"]
+    on = {s: np.ones(m["frames"], bool) for s in "lr"}
+    for s, sign in (("l", 1), ("r", -1)):
+        p[s + "_upper_arm"][:] = (sign * 0.16, 0, 1.42)
+    p["l_forearm"][:] = (0.41, 0, 1.38)
+    p["l_hand"][:] = (0.38, 0, 1.10)
+    p["l_tip"][:] = (0.38, 0, 1.01)
+    p["r_hand"][:] = p["pelvis"] + [-0.14, -0.12, 0.08]
+    p["r_tip"][:] = p["r_hand"] + [0, 0, -0.1]
+    on["l"][21:23] = on["l"][80:95] = on["l"][98:115] = False
+    p["r_hand"][98:115, 0] -= 0.52
+    p["r_tip"][98:115, 0] -= 0.52
+    events = []
+    screening._poses(m, sk, on, np.zeros(m["frames"], bool), screening.LIMITS, {},
+                     lambda *args, **kwargs: events.append(args))
+    assert [e[2:4] for e in events if e[0] == "dropped_wrists"] == [(80, 95)]

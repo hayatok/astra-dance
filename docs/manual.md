@@ -25,7 +25,7 @@ $LASTEXITCODE
 | `3` | 解析器が対象の骨格を確定できません。担当者は `take01/rig.json` の `issues` を読み、後述の対応表を修正します。 |
 | `2` | 担当者は標準エラーの内容を読み、入力の形式、保存先、Blender の場所などを確認します。担当者は `& $ad run --help` で指定方法を確認できます。 |
 
-担当者は `take01/preview.mp4` で全身の動きを確認し、`take01/dance.blend` を Blender で開いて動作を再生します。`verification.json` は Blender への適用時の確認結果です。担当者は次の工程で動きの速さと姿勢のつながりも確認してください。
+担当者は `take01/preview.mp4` で全身の動きを確認し、`take01/report.json` の `selection.status` が `revise` のときは `take01/draft.blend`、それ以外は `take01/dance.blend` を Blender で開きます。担当者は [姿勢と荷重の確認](movement.md) に従って該当箇所を直し、試写で採否を決めます。`verification.json` は Blender への適用時の確認結果です。担当者は次の工程で動きの速さと姿勢のつながりも確認してください。
 
 ## 2. 担当者は全身の動きと問題区間を見比べます
 

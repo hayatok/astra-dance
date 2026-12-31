@@ -2,6 +2,8 @@
 
 Astra Dance は、エージェントが人型の 3D モデルにオリジナルのダンスを付けるための Python ツールです。エージェントは、曲の構成、足運び、手の着点、視線、強弱と保持時間を拍単位で指定します。生成処理は、モデルの骨の構成と長さに合わせて関節の運動を計算します。担当者は Blender の編集用ファイルと確認映像を出力し、接地や身体の重なりに問題がある区間を修正できます。
 
+生成器は全身の重さの配分を仮定し、足を踏み替えるときの腰、跳躍中の重心、腕を振るときの上体の動きを調整します。評価器は、足裏で身体を支えにくい時刻、正面で腕が重なる姿勢、毎回同じ立ち姿に戻る区間を示します。担当者は [身体の動きと採否の判断](docs/movement.md) で調べ方を、[比較記録](docs/research/human-motion.md) で実測値と限界を確認できます。
+
 ## 担当者はどの作業から始めるかを選びます
 
 担当者は [見せ場の設計](docs/staging.md) で主題となる手の形と動作の順序を指定できます。計画器は歌や打音の強調と準備時間から到達拍を選び、踏み替え、胸の向き、視線、手の保持を組み立てます。担当者は提案された拍を取り出して変更できます。開発者は [実演から緩急を測った記録](docs/research/dance-contrasts.md) と [同じ曲で三つの案を比較した記録](docs/research/arrangement-study.md) に根拠と限界をまとめました。
@@ -19,7 +21,7 @@ $model = './character.blend'
 & $ad run $model --bpm 116 --beats 16 --style pop --no-auto-refine --preview video --engine quick --width 540 --height 640 -o take01
 ```
 
-担当者は `take01/preview.mp4` で速さと重心移動を確認し、`take01/dance.blend` で動作を編集できます。処理が問題を報告した場合、担当者は `& $ad diagnose take01/report.json --limit 3` で最初の 3 件を確認できます。処理は既存の出力先を上書きしません。担当者は再試行時に新しい名前を使ってください。骨の対応を決められない場合、処理は終了値 3 と `rig.json` の指摘を返します。
+担当者は `take01/preview.mp4` で速さと重心移動を確認し、`take01/report.json` の `selection.status` を読みます。担当者は `revise` なら `take01/draft.blend`、それ以外なら `take01/dance.blend` で動作を編集できます。処理が問題を報告した場合、担当者は `& $ad diagnose take01/report.json --limit 3` で最初の 3 件を確認できます。処理は既存の出力先を上書きしません。担当者は再試行時に新しい名前を使ってください。骨の対応を決められない場合、処理は終了値 3 と `rig.json` の指摘を返します。
 
 ## 担当者が合図を残して撮影する手順
 
@@ -30,7 +32,7 @@ $model = './character.blend'
 & $ad diagnose cut/report.json --limit 3
 ```
 
-担当者は `cut/preview.mp4` で合図を、`cut/dance.blend` で編集できる全曲の動作を、`cut/delivery.json` で検査範囲と次の操作を確認します。`cut/dance.glb` はモデルと動作をまとめたファイルです。担当者は [手とカメラの調整手順](docs/delivery.md) に従い、手が衣装を通った区間だけを修正できます。`diagnose` で `hand_path` が表示された場合、担当者は `refine --fix hand-path --from-surface` と `--report` で手を離す方向と距離を推定し、`--problem` で一件だけを選べます。
+担当者は `cut/preview.mp4` で合図を、`cut/delivery.json` で検査範囲と次の操作を確認します。`files.blend` は全曲を編集するファイル名、`files.glb` はモデルと動作をまとめたファイル名を示します。担当者は [手とカメラの調整手順](docs/delivery.md) に従い、手が衣装を通った区間だけを修正できます。`diagnose` で `hand_path` が表示された場合、担当者は `refine --fix hand-path --from-surface` と `--report` で手を離す方向と距離を推定し、`--problem` で一件だけを選べます。
 
 ## 担当者が目的に合わせて参照する資料
 

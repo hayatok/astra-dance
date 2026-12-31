@@ -116,6 +116,11 @@ def _feet(plan, start, stop, beat, action, side, previous):
     steps[:] = [s for s in steps if s["beat"] <= start or s["beat"] - s["air"] >= stop]
     # 準備のために書き換えるのは自動計画の足跡だけです。後続の足跡は元の位置に残ります。
     times = plan["score"]["times"]
+    if action == "spin":
+        # 演者が回り終えた直後に軸足を上げる場合、反対の足へ体重を移す時間を確保します。
+        first = next((q for q in steps if q["beat"] > stop), None)
+        if first and first["side"] == side and _seconds(times, first["beat"] - first["air"]) - _seconds(times, stop) < 0.10:
+            first["transfer"] = 0.70
     cursor = max((s["beat"] for s in steps if s["beat"] <= start), default=previous)
     cursor = max(cursor, previous)
     for foot, sign in () if action == "lunge" else (("l", 1), ("r", -1)):

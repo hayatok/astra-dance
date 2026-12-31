@@ -225,7 +225,7 @@ _BODY = {
     "float": (17, -12, -4, 0.002, 0.075, 23, 0.38),
     "finish": (14, -7, -3, 0.016, 0.061, 0, 0.04),
     "gather": (3, -2, 3, 0.015, 0.018, 0, 0.14),
-    "crouch": (-5, -3, 8, 0.088, 0.02, 4, 0.09),
+    "crouch": (-5, -3, 6.5, 0.019, 0.02, 4, 0.09),
     "flight": (6, -5, -3, 0.005, 0.0, 0, 0.02),
     "look": (9, 2, 3, 0.078, -0.045, 36, 0.28),
     "extend": (23, 11, 1, 0.033, 0.085, 36, 0.09),
@@ -272,9 +272,12 @@ def _body(points, t, kind, side, design, power, accent, lead_time, *, chest_at=N
         shift=shift * direction,
         pelvis=turn * direction * 0.32,
         bank=lean * direction * -0.28,
-        push=hinge * strength * 0.002,
+        push=0.004 if kind == "crouch" else hinge * strength * 0.002,
         pulse=pulse,
     )
+    # 旋回の前半で演者は肩を残し、腕を開く直前に胸を回転方向へ戻します。
+    if kind == "gather" and lead_time:
+        turn = -6.0 if accent else min(16.0, 6.0 + 30.0 * (1.0 - power))
     put(
         t - lead_time * 0.49 if chest_at is None else chest_at,
         turn=turn * direction * design.turn,
@@ -1206,6 +1209,17 @@ def compose(plan, intent):
             hands[-1] if hands else None, times, at, state, pair, side, strength, phrase, kind, gap
         )
         hand = _hand(at, state, pair, side, strength, design, gap, delay, phrase, kind, seconds)
+        if kind == "jump" and state == "flight":
+            other = "r" if side == "l" else "l"
+            # 手を低く保ってから脚と一緒に上げ、足が床に戻る頃に反対側の手を外へ開きます。
+            if hands and hands[-1]["motif"] == "jump":
+                prep = hands[-1]
+                prep[side] = [0.45, 0.314, -0.775, 0.30, -8, 2, 0.14]
+                prep[other] = [0.54, -0.105, -0.747, 0.34, -9, -4, 0.14]
+                prep["beat"] = max(prep["beat"], _offset(times, at, -0.345))
+            hand["hold"] = min(hand["hold"], round(_offset(times, at, 0.14) - at, 5))
+            hand[other + "_delay"] = 0.0
+            hand[other + "_arc"] = [0.163, 0.086, -0.208]
         if state == "finish":
             hand.update(hold=round(gap, 5), settle=0.92)
         hands.append(hand)
@@ -1252,6 +1266,8 @@ def compose(plan, intent):
             _body(body, stop, state, side, design, power, False, 0.0)
         if strength >= 0.68:
             stop = at + min(hand["hold"] * 0.84, 0.45 * gap)
+            if kind == "jump" and state == "flight":
+                stop = min(stop, _offset(times, at, 0.079))
             _body(body, stop, state, side, design, power, True, 0.0)
             if state != "extend":
                 body[round(stop, 5)].update(gaze=0.0, nod=0.0)
@@ -1275,6 +1291,8 @@ def compose(plan, intent):
             if kind == "jump" and state == "flight":
                 # 膝が着地を受けるとき、手が高い位置にあるうちに肩を下ろし始めます。
                 body[round(stop, 5)].update(l_shrug=-5.0, r_shrug=-5.0)
+                transitions.receive_jump(body, times, at, power)
+    transitions.open_sweep(hands)
     plan["hands"] = hands
     plan["body"] = [body[t] for t in sorted(body)]
     plan["phrasing"] = "staged"

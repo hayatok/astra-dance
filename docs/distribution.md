@@ -4,6 +4,8 @@ Astra Dance は、人型モデルの骨格に合わせて拍ごとの動作を�
 
 担当者は `docs/staging.md` に従い、曲のどこでどの形を見せるかを指定できます。計画器は 4 拍子の自動計画で、見せ場へ向かう踏み替えや腕の準備を組み立てます。担当者は 0.6.0 の自動計画を使う場合に `--phrasing full` を指定してください。
 
+担当者は `docs/movement.md` に従い、身体が体重を受ける時刻と正面からの見え方を調べます。`report.json` の `selection.status` が `revise` の場合、`run` と `finish` は指定した形式のファイルに `draft` という名前を付けます。`preview` の場合も、担当者は等速の試写で演技を確認してから採用します。
+
 ## 担当者は本体を導入します
 
 担当者は Windows で本体 ZIP を展開し、`install.ps1` があるフォルダーで PowerShell 7 を開きます。開発者は Windows 11、Python 3.13.5 と Blender 5.3.0 を使用しました。担当者は `$env:ASTRA_BLENDER` に Blender の実際の場所を指定します。
