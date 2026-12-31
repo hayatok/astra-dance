@@ -169,6 +169,8 @@ def _part(phrase, number, last, variation):
         return "end" if last else "suspend"
     if role == "intro":
         return "invite" if number == 0 else "rise"
+    if role == "bridge" and 0.05 < phrase["energy"] <= 0.45 and number % 2 == 0:
+        return "call"
     if role == "bridge" or (role == "break" and phrase["energy"] < 0.25):
         return ("suspend", "sweep")[index % 2]
     if role == "build":
@@ -197,6 +199,7 @@ _PURPOSE = {
     "sweep": "踊り手は腰を沈め、低い位置を横切る手を斜め上に運びます。",
     "end": "踊り手は最後の姿勢へ移り、足と手を落ち着かせてから顔を戻します。",
     "signal": "踊り手は前腕で短い合図を繰り返し、手の向きを変えて片腕を伸ばします。",
+    "call": "踊り手は相手に顔を向け、一歩出てから片手を伸ばします。続く呼びかけでは同じ手を胸に戻し、短く伸ばします。",
 }
 
 # 各行は演者の主な側から見た胸のひねり、横傾斜、股関節からの前傾、腰の沈みと移動、
@@ -218,6 +221,10 @@ _BODY = {
     "gather": (3, -2, 3, 0.015, 0.018, 0, 0.14),
     "crouch": (-5, -3, 8, 0.088, 0.02, 4, 0.09),
     "flight": (6, -5, -3, 0.005, 0.0, 0, 0.02),
+    "look": (9, 2, 3, 0.078, -0.045, 36, 0.28),
+    "extend": (23, 11, 1, 0.033, 0.085, 36, 0.09),
+    "withdraw": (-18, -11, 8, 0.094, -0.079, 3, 0.13),
+    "recall": (14, 5, 4, 0.038, -0.018, 32, 0.24),
 }
 
 
@@ -226,6 +233,10 @@ def _body(points, t, kind, side, design, power, accent, lead_time):
     sign = 1 if side == "l" else -1
     other = "r" if sign == 1 else "l"
     width = 0.52 + 0.67 * design.space
+    if kind in ("look", "extend", "withdraw", "recall"):
+        # 安静な区間でも、顔の向きと前後の重心移動から呼びかけた側を読めるようにします。
+        width = 1.02 + 0.38 * design.space
+        power = max(0.62, power)
     strength = (0.47 + 0.61 * power) * width
     strength *= (0.8 + 0.28 * design.contrast) if kind not in ("wait", "groove") else 0.91
     direction = sign * strength
@@ -272,6 +283,24 @@ def _rhythm(kind, d, alternate, repeat):
     # 設計者は主題の着点だけを固定し、間を移動する手とアクセントの置き場所を変えます。
     # 行は 4 拍内の時刻、全身の動作、主な手と反対の手、担当する側、保持の強さです。
     second = ("wave", "low") if alternate else ("offer", "drift")
+    if kind == "call":
+        # 同じ側へ二度呼びかけるとき、演者は二度目の肘を体に近付け、短い間で手を戻します。
+        ready = [.28, .22, -.87, .20, 6, 1, .21]
+        if repeat:
+            short = [.51 + .133 * d.space, .45, .105, .42, -24, -11, .15]
+            return [
+                (0, "extend", ([.66, .55, .035, .32, -18, -11, .105], ready), 1, 0),
+                (1.25, "withdraw", ("heart", ready), 1, .32),
+                (2.25, "recall", (short, "drift"), 1, .28),
+                (3.25, "wait", ("low", "offer"), -1, 0),
+            ]
+        far = [.69 + .13 * d.space, .524, .12 + .06 * d.contrast, .30, -24, -17, .09]
+        return [
+            (0, "wait", ("drift", "heart"), 1, 0),
+            (1, "load", ("center", "pocket"), 1, 0),
+            (1.65, "look", ([.025, .43, -.14, .44, -6, 10, .36], "waist"), 1, 0),
+            (2.56, "extend", (far, ready), 1, .98),
+        ]
     if kind == "theme":
         return [
             (0, "line", d.hook, 1, 1),
@@ -352,6 +381,10 @@ def _landing_path(kind, side, second, energy, design, repeat):
     a, b = side, second
     width = 0.16
     far = width + reach
+    if kind == "call":
+        return [(3.06, a, width, 0.0, 0.061, 0.03)] if repeat else [
+            (2.20, a, width + 0.06 + 0.08 * design.space, 0.27, 0.079, 0.016)
+        ]
     if kind == "signal":
         return [(1.56, b, width + 0.07, -0.04, 0.065, 0.0), (2.92, a, far, front * 0.68, 0.094, 0.06)]
     if kind in ("invite", "suspend"):
@@ -402,7 +435,7 @@ def _landing_path(kind, side, second, energy, design, repeat):
     ]
 
 
-def _steps(plan, p, t, kind, side, other, design, repeat, scale):
+def _steps(plan, p, t, kind, side, other, design, repeat, scale, reach=None):
     from .accents import _offset, _seconds
 
     end = p["end"]
@@ -413,6 +446,10 @@ def _steps(plan, p, t, kind, side, other, design, repeat, scale):
     radius = plan["stage_radius"]
     for at, foot, width, front, lift, swing in _landing_path(kind, side, other, p["energy"], design, repeat):
         beat = round(t + at * scale, 5)
+        if kind == "call" and reach is not None and not repeat:
+            # 歌に合わせて手の到達が動いた場合も、顔を向けた後で足が着き、最後に手が来る順序を保ちます。
+            beat = max(t + 1.86 * scale, _offset(times, reach, -0.26), reach - 0.53 * scale)
+            beat = round(min(beat, reach - 0.23 * scale), 5)
         if beat >= min(end, total) or beat - previous < 0.37:
             continue
         # 踊り手は細かい拍を膝や肩で取り、速い曲では腰を移す時間を残して次の一歩を選びます。
@@ -439,9 +476,11 @@ def _steps(plan, p, t, kind, side, other, design, repeat, scale):
                 "lift": round(lift * (0.78 + 0.27 * design.space), 5),
                 "swing": [0.0, swing],
                 "pitch": 14.0 if lift > 0.15 else 5.0,
-                "transfer": 0.5,
+                "transfer": 0.6 if kind == "call" else 0.5,
             }
         )
+        if kind == "call":
+            steps[-1]["inset"] = 0.0
         previous = beat
 
 
@@ -475,7 +514,7 @@ def _opening(plan, previous, t, lead):
     previous["footwork"] = "diagonal"
 
 
-def _travel(plan, waypoints):
+def _travel(plan, waypoints, return_to=None):
     """計画器は舞台上の通過点を各足の着地点へ加え、支持側の足を置いたまま踏める幅に収めます。"""
     from bisect import bisect_right
 
@@ -496,6 +535,11 @@ def _travel(plan, waypoints):
     for j, step in enumerate(path):
         side = step["side"]
         sign = 1 if side == "l" else -1
+        if return_to and step["beat"] in return_to:
+            start = return_to[step["beat"]]
+            step.update({name: start[name] for name in ("x", "front", "yaw")})
+            current[side] = step["x"], step["front"]
+            continue
         # 大きく開いた脚を踏み替えるとき、両足で支える時間を長くします。
         # 速いテンポで既に短い一歩には、これ以上の短縮を加えません。
         if (
@@ -548,7 +592,9 @@ def _music(events, start, end, factor, accents):
             right = result[index + 1][0] if index + 1 < len(result) else end
             if distance > 0.48 * factor or min(beat - left, right - beat) < 0.4 * factor:
                 continue
-            upper = kind in ("push", "line", "snap", "float", "carry")
+            upper = kind in ("push", "line", "snap", "float", "carry", "extend", "recall")
+            if kind in ("look", "extend", "withdraw", "recall") and lower:
+                continue
             if not lower and not upper and cue["kind"] not in ("vocal", "melody"):
                 continue
             score = strength - 0.54 * distance + (0.23 if lower != upper else 0)
@@ -580,8 +626,12 @@ def _hand(t, kind, pair, side, strength, d, available, delay, phrase, motif, sec
         length = (0.21 + 0.49 * d.contrast) * strength * d.hold
         if motif in ("theme", "echo") and pair == d.hook:
             length += 0.18
+        if kind == "extend":
+            length = max(length, .65 + .19 * d.contrast)
         if strength >= 0.68:
             length = max(length, (0.19 + 0.047 * d.contrast) / seconds)
+        if kind == "recall":
+            length = min(length, .16)
         key.update(
             hold=round(min(length, 0.48 * available), 5),
             settle=round(strength * (0.48 + 0.42 * d.contrast), 4),
@@ -597,6 +647,12 @@ def _hand(t, kind, pair, side, strength, d, available, delay, phrase, motif, sec
         key[side + "_fingers"] = d.hook_fingers
     if motif == "signal" and kind in ("wait", "snap"):
         key[side + "_fingers"] = d.hook_fingers or "point"
+    if motif == "call":
+        key[side + "_fingers"] = "open" if kind == "extend" and strength else "soft"
+        if kind in ("extend", "recall"):
+            key[other + "_fingers"] = "soft"
+        if kind in ("look", "withdraw"):
+            key[side + "_arc"] = [.095, .045, .026]
     if kind in ("present", "across"):
         key[side + "_fingers"] = "open"
         key[other + "_fingers"] = "soft"
@@ -631,7 +687,7 @@ def route_hands(hands):
 
 def compose(plan, intent):
     """計画器は主題の着点を残して、次の応答、足運び、準備姿勢と保持を決めます。"""
-    from .accents import _seconds, place
+    from .accents import _offset, _seconds, place
 
     options = intent.get("direction", {})
     phrases = plan["phrases"]
@@ -646,6 +702,7 @@ def compose(plan, intent):
     returns = {}
     bar_index = {}
     designs = {}
+    steps_back = {}
     for idx, p in enumerate(phrases):
         part = _section(intent, p)
         d = designs[p["start"]] = _design(p["style"], part["direction"])
@@ -676,7 +733,7 @@ def compose(plan, intent):
         if "lead" not in part and role == "chorus":
             p["lead"] = "rl"[(variation + int(main not in ("theme", "sweep", "echo"))) % 2]
         if "bounce" not in part:
-            p["bounce"] = 0.68 if main in ("suspend", "end") else 0.83
+            p["bounce"] = 0.68 if main in ("suspend", "end", "call") else 0.83
         p["purpose"] = _PURPOSE[main]
         kinds = []
         length = score["meter"] if 2 <= score["meter"] <= 6 else 4
@@ -689,6 +746,7 @@ def compose(plan, intent):
             and times[end] - times[starts[-1]] < 1.65
         ):
             starts.pop()
+        calls = 0
         for i, t in enumerate(starts):
             bar_end = starts[i + 1] if i + 1 < len(starts) else end
             repeat = bool(returns[role] % 2)
@@ -699,6 +757,8 @@ def compose(plan, intent):
                 kind = custom[bar % len(custom)]
             elif main == "end":
                 kind = "end" if bar_end == end else "invite"
+            elif main == "call" and i == 1:
+                kind = "call"
             elif role == "break" and p["energy"] <= 0.05:
                 kind = "suspend"
             elif i == 0:
@@ -714,39 +774,14 @@ def compose(plan, intent):
             else:
                 kind = ("answer", "sweep", "invite", "drive", "rise")[(number + i + variation // 2) % 5]
             kinds.append(kind)
+            calls = calls + 1 if kind == "call" else 0
+            if calls:
+                repeat = calls % 2 == 0
             lead = p["lead"]
-            if i % 2 and kind not in ("answer", "drive"):
+            if i % 2 and kind not in ("answer", "drive", "call"):
                 lead = "r" if lead == "l" else "l"
             other = "l" if lead == "r" else "r"
             factor = (bar_end - t) / 4.0 if kind == "end" else length / 4.0
-            if choose_steps:
-                if (
-                    i == 0
-                    and kind == "theme"
-                    and role == "chorus"
-                    and idx
-                    and not manual
-                    and d.space > 0.3
-                    and phrases[idx - 1]["energy"] > 0.05
-                    and phrases[idx - 1]["motif"].split("/")[-1] != "suspend"
-                ):
-                    _opening(plan, phrases[idx - 1], t, lead)
-                foot_kind = "drive" if kind == "answer" and d.foot_focus > 0.56 else kind
-                _steps(plan, p, t, foot_kind, lead, other, d, repeat, factor)
-            # 各通過点は左右の向きと手前への奥行きを脚長に対する比で指定します。
-            x, front = {
-                "theme": (0.42, 0.24),
-                "drive": (0.31, -0.11),
-                "sweep": (-0.37, 0.12),
-                "rise": (0.35, -0.16),
-                "invite": (0.17, 0.14),
-                "suspend": (0.0, 0.0),
-                "answer": (-0.36, 0.17),
-                "echo": (-0.4, 0.21),
-                "signal": (0.24, 0.23),
-                "end": (0.0, 0.0),
-            }[kind]
-            path.append((bar_end, (1 if lead == "l" else -1) * x * d.space, front * d.space))
             events = _rhythm(kind, d, alt, repeat)
             # サビの直前に手を下ろし、サビ冒頭で顔の前を横切らずに両肘を外へ開けるようにします。
             before_theme = (
@@ -763,12 +798,49 @@ def compose(plan, intent):
             if kind == "end" and times[bar_end] - times[t] < 1.25:
                 events = [(1.3, "finish", d.hook, 1, 1)]
             rows = _music(events, t, bar_end, factor, score.get("accents", []))
+            if choose_steps:
+                if (
+                    i == 0
+                    and kind == "theme"
+                    and role == "chorus"
+                    and idx
+                    and not manual
+                    and d.space > 0.3
+                    and phrases[idx - 1]["energy"] > 0.05
+                    and phrases[idx - 1]["motif"].split("/")[-1] != "suspend"
+                ):
+                    _opening(plan, phrases[idx - 1], t, lead)
+                foot_kind = "drive" if kind == "answer" and d.foot_focus > 0.56 else kind
+                reach = next((row[0] for row in rows if row[1] == "extend"), None)
+                steps = plan.setdefault("footprints", [])
+                size = len(steps)
+                _steps(plan, p, t, foot_kind, lead, other, d, repeat, factor, reach)
+                if calls and repeat and size and len(steps) > size and steps[-2]["side"] == lead:
+                    steps_back[steps[-1]["beat"]] = steps[-2]
+            # 各通過点は左右の向きと手前への奥行きを脚長に対する比で指定します。
+            x, front = {
+                "theme": (0.42, 0.24),
+                "drive": (0.31, -0.11),
+                "sweep": (-0.37, 0.12),
+                "rise": (0.35, -0.16),
+                "invite": (0.17, 0.14),
+                "suspend": (0.0, 0.0),
+                "answer": (-0.36, 0.17),
+                "echo": (-0.4, 0.21),
+                "signal": (0.24, 0.23),
+                "call": (0.0, 0.0) if repeat else (0.11, 0.065),
+                "end": (0.0, 0.0),
+            }[kind]
+            path.append((bar_end, (1 if lead == "l" else -1) * x * d.space, front * d.space))
             for j, (at, state, pair, sign, strength) in enumerate(rows):
                 if kind == "end" and bar_end < end and state == "finish":
                     state, pair = "carry", ("offer", "drift")
                 if blocks:
                     gap = at - blocks[-1][0]
                     sec = _seconds(times, at) - _seconds(times, blocks[-1][0])
+                    if kind == "call" and state == "wait" and not repeat and sec < .61 and blocks[-1][5] >= .68:
+                        # 演者が直前の形を見せている場合は、腕を途中で下げずに引き寄せます。
+                        continue
                     if gap < 0.32 or sec < (0.453 if blocks[-1][5] >= 0.68 else 0.30):
                         if j and strength < 0.68:
                             continue
@@ -785,8 +857,20 @@ def compose(plan, intent):
             )
             p["travel"] = [0, 0]
     blocks = place(plan, intent, blocks, designs)
+    # 別に指定された跳躍や旋回が途中の足跡を上書きした場合、処理は古い位置を復元しません。
+    return_to = {}
+    prior = {}
+    steps = plan.get("footprints", [])
+    for j, step in enumerate(steps):
+        if j >= 2:
+            prior[steps[j-2]["side"]] = steps[j-2]
+        if j and steps_back.get(step["beat"]) is steps[j-1] and step["side"] in prior:
+            origin = prior[step["side"]]
+            return_to[step["beat"]] = origin
+            if manual:
+                step.update({name: origin[name] for name in ("x", "front", "yaw")})
     if not manual:
-        _travel(plan, path)
+        _travel(plan, path, return_to)
     body = {}
     hands = []
     for i, (at, phrase, state, pair, side, strength, design, kind) in enumerate(blocks):
@@ -798,7 +882,10 @@ def compose(plan, intent):
         # 片手を高く運ぶ間、反対の手を胸に置くと正面で二つの前腕が重なりにくくなります。
         if kind == "drive" and state == "push":
             if i + 1 < len(blocks) and blocks[i + 1][7] == "spin":
-                state, pair = "across", ([-0.327, 0.801, 0.343, 0.28, -44, -12, 0.06], "heart")
+                state, pair = "across", (
+                    [-0.327, 0.801, 0.343, 0.28, -44, -12, 0.06],
+                    [-0.061, 0.409, -0.189, 0.61, 12, 7, 0.18],
+                )
             elif phrase["style"] == "hiphop":
                 pair = ("punch", "pocket")
             else:
@@ -811,6 +898,12 @@ def compose(plan, intent):
         power = phrase["energy"] * (0.56 if kind == "suspend" else 1.0)
         advance = min(0.30 * (at - prev), 0.115 / seconds)
         _body(body, at, state, side, design, power, strength >= 0.68, advance)
+        if state == "extend" and strength and i and blocks[i-1][2] != "look":
+            # 高速の区間では途中の手の着点を省いても、顔が足より先に向きを変えるようにします。
+            look = max(prev + .15 * (at - prev), _offset(times, at, -.45))
+            body.setdefault(round(look, 5), {"beat": round(look, 5)})["gaze"] = (
+                (1 if side == "l" else -1) * (25 + 10 * design.space)
+            )
         if kind == "echo" and state == "sink" and 0 < strength < 0.68:
             # 開いた腕を引き始める前に、腰と胸が同じ側に残る時間を確保します。
             stop = at + min(hand["hold"] * 0.54, 0.106 / seconds, gap * 0.21)
@@ -818,12 +911,16 @@ def compose(plan, intent):
         if strength >= 0.68:
             stop = at + min(hand["hold"] * 0.84, 0.45 * gap)
             _body(body, stop, state, side, design, power, True, 0.0)
-            body[round(stop, 5)].update(gaze=0.0, nod=0.0)
+            if state != "extend":
+                body[round(stop, 5)].update(gaze=0.0, nod=0.0)
             if kind == "lunge" and state == "sink":
                 # 視線の向きは頭の向きで近似します。踏み込む側を見てから指を残して正面に戻ります。
                 look = round(at - advance, 5)
                 body[look]["gaze"] = (1 if side == "l" else -1) * (17.0 + 16.0 * design.space)
                 body[round(at, 5)]["gaze"] *= 0.64
+                # 深い踏み込みでは胸の傾きに頭が追従します。顔を返すときの追加の首の傾きを抑えます。
+                for key in (at, stop):
+                    body[round(key, 5)]["roll"] *= 0.1
             if kind == "jump" and state == "flight":
                 # 膝が着地を受けるとき、手が高い位置にあるうちに肩を下ろし始めます。
                 body[round(stop, 5)].update(l_shrug=-5.0, r_shrug=-5.0)

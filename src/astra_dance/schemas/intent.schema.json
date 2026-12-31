@@ -298,7 +298,7 @@
         "direction": {"$ref": "#/$defs/direction"},
         "actions": {"type": "array", "items": {"enum": ["hit", "jump", "spin", "lunge"]}},
         "blocks": {"type": "array", "minItems": 1, "items": {"enum": [
-          "theme", "echo", "answer", "rise", "drive", "sweep", "invite", "signal", "suspend", "end"
+          "theme", "echo", "answer", "rise", "drive", "sweep", "invite", "signal", "call", "suspend", "end"
         ]}},
         "style": {"enum": ["pop", "idol", "kpop", "hiphop", "jazz", "lyrical"]},
         "energy": {"type": "number", "minimum": 0, "maximum": 1},

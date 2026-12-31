@@ -56,31 +56,30 @@ def performance_targets(plan, sk, avoid):
         targets[name] = [a + (b - a) * weight for a, b in zip(small, large)]
     def adapt(name, wide, factor):
         from .plan import gesture
-        targets[name] = [a + (b - a) * factor for a, b in zip(gesture(name), wide)]
+        return [a + (b - a) * factor for a, b in zip(gesture(name), wide)]
 
     if weight:
-        for name, wide in (
-            ("center", [-.111, .573, -.311, .68, 17, 10, .23]),
-            ("fold", [-.204, .559, -.210, .58, 22, 6, .42]),
-        ):
-            adapt(name, wide, weight)
+        targets["center"] = adapt("center", [-.111, .573, -.311, .68, 17, 10, .23], weight)
     # 演者が腰を沈めると、手首より上で前腕と裾が交差することがあります。
     # 処理は低い手を外へ開き、引く手を腰から離し、前で受ける手を少し高くします。
     spread = float(smooth((max(skirt_radii(sk)) / sk.leg - .12) / .11))
+    if max(weight, spread):
+        targets["fold"] = adapt("fold", [-.204, .559, -.210, .58, 22, 6, .42], max(weight, spread))
     if spread:
+        rising = adapt("low", [.87, .30, -.052, .55, -22, -6, .09], spread)
         for name, wide in (
             ("low", [.891, .33, -.137, .53, -26, -9, .09]),
             ("back", [.525, -.082, -.695, .432, -12, 7, .20]),
             ("scoop", [-.096, .756, -.37, .42, -32, -9, .13]),
         ):
-            adapt(name, wide, spread)
+            targets[name] = adapt(name, wide, spread)
     keys = []
     for hand in plan["hands"]:
         row = hand.copy()
         for side, _ in SIDES:
             key = hand[side]
             if isinstance(key, str) and key in targets:
-                row[side] = targets[key]
+                row[side] = rising if spread and key == "low" and hand.get("motif") == "rise" else targets[key]
         keys.append(row)
     return dict(plan, hands=keys)
 

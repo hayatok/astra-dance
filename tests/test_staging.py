@@ -195,6 +195,27 @@ def test_section_blocks_and_short_ending():
     assert all(np.hypot(f["x"], f["front"]) <= 0.35 for f in p["footprints"])
 
 
+@pytest.mark.parametrize("side", ["l", "r"])
+def test_call_follows_the_song_then_returns_the_same_foot(side):
+    score = make_score(116, 24)
+    score["sections"] = [
+        {"name": str(i), "role": role, "start": i * 8, "end": i * 8 + 8, "energy": energy}
+        for i, (role, energy) in enumerate((("verse", .53), ("bridge", .34), ("verse", .53)))
+    ]
+    score["accents"] = [{"beat": t, "kind": "vocal", "strength": 1.0} for t in (10.72, 14.29)]
+    intent = {"sections": {"bridge": {"lead": side, "blocks": ["call"]}}}
+    p = plan_choreography(score, intent)
+    assert validate(intent, "intent") and validate(p)
+    assert p["phrases"][1]["motif"] == "call/call"
+    a, b = [h for h in p["hands"] if h["beat"] in (10.72, 14.29)]
+    assert a[side + "_fingers"] == "open" and b[side + "_fingers"] == "soft"
+    assert a["hold"] > b["hold"] > 0
+    origin, step, back = [s for s in p["footprints"] if s["side"] == side and s["beat"] < 16][-3:]
+    assert origin["beat"] < 8 < step["beat"] < a["beat"] < b["beat"] < back["beat"]
+    assert step["front"] > origin["front"]
+    assert all(back[key] == origin[key] for key in ("x", "front", "yaw"))
+
+
 def test_actions_follow_marks_across_named_sections_and_replay_as_explicit_cues():
     s = make_score(100, 20)
     s["sections"] = [
