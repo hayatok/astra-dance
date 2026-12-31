@@ -1,6 +1,8 @@
-# Astra Dance 0.6.0 の導入と使い方
+# Astra Dance 0.7.0 の導入と使い方
 
 Astra Dance は、人型モデルの骨格に合わせて拍ごとの動作を作成します。担当者は、作成した動作の一部を修正したり、指先まで映るように撮影範囲を調整したりできます。ツールは編集用の Blender ファイル、確認用の動画と検査記録を新しい出力先に保存します。
+
+担当者は `docs/staging.md` に従い、曲のどこでどの形を見せるかを指定できます。計画器は 4 拍子の自動計画で、見せ場へ向かう踏み替えや腕の準備を組み立てます。担当者は 0.6.0 の自動計画を使う場合に `--phrasing full` を指定してください。
 
 ## 担当者は本体を導入します
 
@@ -21,11 +23,11 @@ $ad = (Resolve-Path ./.venv/Scripts/astra-dance.exe).Path
 
 ```powershell
 $model = 'D:\Production\character.blend'
-& $ad run $model --bpm 120 --beats 16 --style pop --no-auto-refine --export none --preview none -o first
+& $ad run $model --bpm 120 --beats 16 --style pop --no-auto-refine --export none --preview video --engine quick --width 540 --height 640 -o first
 & $ad diagnose first/report.json --limit 3
 ```
 
-この指定で処理は毎分 120 拍の 16 拍分を作り、自動修正を省きます。担当者は手元の音源を使う場合に `--bpm 120 --beats 16` を `--audio 'D:\Production\song.wav'` に置き換えます。担当者は `first/score.json` の拍と曲構成、`first/plan.json` の着点を確認します。処理が終了値 3 で骨格の解析を止めた場合、担当者は `first/rig.json` の `issues` を確認します。
+この指定で処理は毎分 120 拍の 16 拍分を作り、自動修正を省きます。担当者は `first/preview.mp4` で動きと速さを確認できます。担当者は手元の音源を使う場合に `--bpm 120 --beats 16` を `--audio 'D:\Production\song.wav'` に置き換えます。処理は `run --audio` の音源を解析し、動画の試写には音声も入れます。担当者が `--score score.json` と `--audio` を一緒に指定して `--preview video` または `--preview diagram` を選ぶと、処理は確定済みの拍を使い、音源を試写だけに使います。担当者は `first/score.json` の拍と曲構成、`first/plan.json` の着点を確認します。処理が終了値 3 で骨格の解析を止めた場合、担当者は `first/rig.json` の `issues` を確認します。
 
 既に Astra Dance の `motion.json` がある場合、担当者は `run` を省略できます。担当者は対応するモデルと動作を次のコマンドに渡し、見せたい拍を指定します。処理は 0 拍目から数え、4 拍目から 12 拍目の直前まで両手と顔に 26 画素の余白を確保する構図を探します。担当者はカット単位で指定する場合に `--beats 4 12` を `--shot 2` のようなカット番号の指定に置き換えます。カット番号は 1 から始まります。
 
@@ -52,6 +54,8 @@ $model = 'D:\Production\character.blend'
 
 | 制作上の目的 | 本体 ZIP 内の資料 |
 | --- | --- |
+| 担当者が見せ場や再演を設計する | `docs/staging.md` が主題と到達拍の指定を、`docs/highlights.md` が跳躍、旋回、手の保持や表情の試写を説明します。 |
+| 担当者が修正と再検査の範囲を絞る | `docs/capabilities.md` が工程の選択を、`docs/elbow.md` が手を残す肘の編集を、`docs/outline-materials.md` が表面、輪郭と撮影カメラの検査を説明します。 |
 | 担当者が Codex に制作を依頼する | 担当者は `skills/astra-dance/SKILL.md` を指定し、本体の実行パス、入力、演出の意図と出力先を伝えます。単独のスキル ZIP は同じ手順と参照資料を含みます。 |
 | 担当者が動作を計画し、途中から再開する | `docs/manual.md` が計画、診断、部分修正、書き出しを説明します。`docs/diagram.md` が接地と軌跡の確認方法を説明します。 |
 | 担当者がカットと衣装を調整する | `docs/delivery.md` が部位指定、手の経路、検査の再開と表情付き GLB の再生を説明します。GLB は形状と動作をまとめるファイル形式です。 |

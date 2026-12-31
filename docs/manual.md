@@ -1,8 +1,10 @@
-# Astra Dance 0.6.0 の操作マニュアル
+# Astra Dance 0.7.0 の操作マニュアル
 
 担当者は [インストール手順](install.md) を済ませ、配布物を展開したフォルダーで PowerShell 7 を開いてください。担当者は `$model` を手元のリグ付きモデルに置き換え、出力先に新しい名前を指定してください。
 
 既に動作がある場合、担当者は [カットと手の調整から始める手順](delivery.md) を使えます。初めて制作する場合、担当者は [外部の拍と本番音源の照合](beat-alignment.md)、[指、髪と表情の対応表](channels.md)、[着点と保持時間の保護](protection.md) も参照してください。
+
+担当者は [工程別の操作一覧](capabilities.md) で、手元のファイルに合わせて再開位置を選べます。担当者は [見せ場の設計](staging.md) に沿って主題や再演を作り、[音声付きの比較](highlights.md) で同じ時刻の動きを見比べます。制作中の修正では、担当者は [手を動かさずに肘を回す方法](elbow.md) と [輪郭の面だけが交差した区間を区別する方法](outline-materials.md) を参照できます。
 
 ## 1. 担当者は短い振り付けを一括で作成します
 
@@ -11,7 +13,7 @@
 ```powershell
 $ad = (Resolve-Path ./.venv/Scripts/astra-dance.exe).Path
 $model = './character.blend'
-& $ad run $model --bpm 116 --beats 16 --style pop --no-auto-refine --preview sheet --studio -o take01
+& $ad run $model --bpm 116 --beats 16 --style pop --no-auto-refine --preview video --engine quick --width 540 --height 640 -o take01
 $LASTEXITCODE
 ```
 
@@ -23,22 +25,21 @@ $LASTEXITCODE
 | `3` | 解析器が対象の骨格を確定できません。担当者は `take01/rig.json` の `issues` を読み、後述の対応表を修正します。 |
 | `2` | 担当者は標準エラーの内容を読み、入力の形式、保存先、Blender の場所などを確認します。担当者は `& $ad run --help` で指定方法を確認できます。 |
 
-担当者は `take01/preview.png` で各時刻の姿勢を確認し、`take01/dance.blend` を Blender で開いて動作を再生します。`verification.json` は Blender への適用時の確認結果です。担当者は次の工程で動きの速さと姿勢のつながりも確認してください。
+担当者は `take01/preview.mp4` で全身の動きを確認し、`take01/dance.blend` を Blender で開いて動作を再生します。`verification.json` は Blender への適用時の確認結果です。担当者は次の工程で動きの速さと姿勢のつながりも確認してください。
 
 ## 2. 担当者は全身の動きと問題区間を見比べます
 
 ```powershell
 & $ad diagnose take01/report.json --limit 4
-& $ad render-preview take01/motion.json --model $model --engine quick --views front --width 540 --height 640 -o take01/quick.mp4
 & $ad render-preview take01/motion.json --model $model --engine eevee --studio --views front --width 540 --height 640 --samples 6 --cache take01/front-cache -o take01/front.mp4
 & $ad render-preview take01/motion.json --views 'front,side' --frames '12:36' --speed 0.5 -o take01/slow.mp4
 ```
 
-- 担当者は `quick` の等速動画で、踏み替えの時刻や主題の繰り返しを確認します。この簡易描画は Blender と画像処理装置（GPU）を使います。処理は骨格に関連する形状を固定背景に描き、足元に目安の影を置きます。処理は細分化、厚み付け、複雑な材質や半透明の見え方を省略します。
+- 担当者は初稿の `quick` の等速動画で、踏み替えの時刻や主題の繰り返しを確認します。この簡易描画は Blender と画像処理装置（GPU）を使います。処理は骨格に関連する形状を固定背景に描き、足元に目安の影を置きます。処理は細分化、厚み付け、複雑な材質や半透明の見え方を省略します。
 - 担当者は Blender の通常の描画方式 `eevee` と `--studio` を使い、輪郭、床と足の関係、顔や衣装の見え方を確認します。`--studio` は撮影用の照明や背景を追加する設定です。`run` とモデル付きの `render-preview` は既定で `.blend` の照明と背景を保ち、他の形式に撮影環境を追加します。担当者は既存のカメラも使う場合に、カメラを含む `.blend` と `--views source --no-studio` を指定します。
 - 担当者は照明と舞台を変える場合、`--studio` の代わりに明るい `--stage daylight` または暗い `--stage runway` を指定します。担当者はこれらの舞台を編集用の `.blend`、または `eevee` か `cycles` での描画に使い、`quick` での試写には指定しないでください。
 - 担当者が `--model` を省くと、処理は [関節、接地、軌跡の確認図](diagram.md) を描きます。最後の例では、処理が 12 から 36 フレームまでを両端を含めて半速で表示します。担当者は診断した区間の少し前から少し後までを指定してください。担当者はモデルの半速動画が必要な場合に `--model $model` を追加します。
-- 処理はプレビュー動画を無音で保存します。担当者は音との同期を判断するとき、利用できる音源と動画の開始位置を映像編集ソフトで合わせます。担当者は一連の動きを等速で見てから、遅れや急な変化に気付いた箇所を半速で確認します。
+- 処理は `run` または `render-preview` に `--audio` を指定したときに、該当区間の音声を動画に加えます。担当者は曲頭からの音源を指定してください。担当者は一連の動きを等速で見てから、遅れや急な変化に気付いた箇所を半速で確認します。
 
 ## 3. 担当者は曲や振り付けを変更して途中から再開します
 
@@ -65,7 +66,15 @@ $LASTEXITCODE
 
 担当者は自分の曲を使う場合に `& $ad analyze-music --audio './song.wav' -o score.json` で利用許諾のあるローカル音源を解析します。担当者は音源と `times` の時刻を照合し、`sections` の区間と役割を確認します。拍番号は 0、フレーム番号は 1 から始まります。`times` の最後の要素は曲の終端を示します。担当者は新しい区間に合う演出指示を用意し、上記の入力ファイル 2 個を置き換えます。担当者は `& $ad schema intent` と `& $ad schema score` で入力の仕様を確認できます。
 
-担当者が `run --score` で既存の拍時刻表を使う場合、担当者は `--audio`、`--bpm`、`--beats`、`--offset` を省きます。担当者は初めに拍を手動で作る場合に `--bpm` と `--beats` を組み合わせます。
+担当者が `run --score` で既存の拍時刻表を使う場合、担当者は `--bpm`、`--beats`、`--offset` を省きます。担当者は初めに拍を手動で作る場合に `--bpm` と `--beats` を組み合わせます。
+
+担当者は曲の繰り返しを探すとき、`analysis.phrase_returns` に候補があれば、`seconds` の二つの位置を聴き比べます。担当者は小節ごとの変化が似る部分で主題をもう一度見せ、歌や伴奏の違う部分では姿勢の解き方を変えます。解析器は検出した位置で区間を自動的に分割しません。[見せ場の設計](staging.md) は担当者が役割を指定する手順を説明します。
+
+担当者は確定した拍を使ったまま音源を聴いて試写する場合、次のように実行します。処理は `--preview video` または `--preview diagram` の場合に音声を動画に入れます。処理は `--score` がある場合に音源の拍を再解析しません。担当者は静止画や動作だけを出力するときに、既存の時刻表と一緒に `--audio` を指定しないでください。
+
+```powershell
+& $ad run $model --score score.json --audio song.wav --intent intent.json --preview video --engine quick --no-auto-refine -o musical
+```
 
 ## 4. 担当者は問題を修正し、採用案を決めます
 

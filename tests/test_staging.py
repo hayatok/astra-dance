@@ -273,15 +273,15 @@ def test_switch_retains_one_arm_and_varies_the_repeated_step():
 @pytest.mark.parametrize("side,sign", [("l", 1), ("r", -1)])
 def test_prepare_release_with_steps_before_jump(side, sign):
     s = make_score(84, 16)
-    s["sections"] = [dict(start=0, end=16, name="C", role="chorus", energy=0.9)]
+    s["sections"] = [{"start": 0, "end": 16, "name": "C", "role": "chorus", "energy": 0.9}]
     p = plan_choreography(
         s,
-        dict(
-            style="kpop",
-            direction=dict(foot_focus=0.73),
-            sections=dict(chorus=dict(blocks=["theme", "drive", "sweep", "echo"], lead=side)),
-            cues=[dict(beat=7.25, action="jump", side=side)],
-        ),
+        {
+            "style": "kpop",
+            "direction": {"foot_focus": 0.73},
+            "sections": {"chorus": {"blocks": ["theme", "drive", "sweep", "echo"], "lead": side}},
+            "cues": [{"beat": 7.25, "action": "jump", "side": side}],
+        },
     )
     look = next(b for b in p["body"] if 4.5 < b["beat"] < 5 and "gaze" in b)
     chest = next(b for b in p["body"] if 5 < b["beat"] < 5.4 and "turn" in b)

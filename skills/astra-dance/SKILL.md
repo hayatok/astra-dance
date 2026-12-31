@@ -1,51 +1,42 @@
 ---
 name: astra-dance
-description: エージェントは、楽曲や拍に合わせてリグ付き人型モデルに独自のダンスを付けるとき、別の体格へ振り付けを移すとき、または Blender で接地や衣装を検査して部分修正するときに Astra Dance を使います。
+description: エージェントは、楽曲や拍に合わせて人型モデルに独自の振り付けを付けるとき、実演の緩急を測るとき、別の体格へ動作を移すとき、または Blender で接地、手の動きや衣装を調べて部分修正するときに Astra Dance を使います。
 ---
 
-# Astra Dance で人型モデルの動作を制作する
+# エージェントが楽曲からダンスを制作する手順
 
-担当エージェントは、楽曲の中で観客に見せたい動作を決め、各モデルで実行できる姿勢に変換してください。リグはモデルの姿勢を制御する骨格と制約を指します。担当者はリグ付きの入力ファイルと、利用可能なローカル音源、拍時刻表、またはテンポと拍数を用意します。担当者は元ファイルを保ち、新しい出力名を指定してください。
+担当者はモデルを動かす骨格と制約をまとめてリグと呼びます。担当者はリグ付きのモデルの作業用コピー、使用できる音源か拍時刻表、演出意図を確認し、毎回新しい出力先を使います。動作が既にある場合、担当者は [撮影と書き出し](references/delivery.md) または [修正](references/review.md) から始めます。
 
-担当者は最初に本番音源の長さと拍の曖昧さを調べ、残すべき手の着点、保持時間、画面に収める部位を決めます。担当者は動作、画角、実際の面の交差を分けて記録し、問題が出た拍やフレームだけを直します。担当者は提供する形式で表情、接地、カメラを確認し、未検査の部分を明記してください。制作済みの動作があるときは、担当者は [撮影、部分修正と書き出し](references/delivery.md) に進めます。
+## 担当者は曲のどこを観客に覚えてもらうかを決めます
 
-## 担当者は最初に再生できる状態を作ります
+1. 担当者は歌や楽器の音を聴き、強い言葉、短い繰り返し、休止、同じ歌が戻る時刻を拾います。担当者は役柄と歌の関係を、例えば「返事を待つ人物が、サビで初めて自分から呼びかける」と一文にします。計画器は自由記述から歌詞や性格を推定しません。
+2. 担当者は、観客が再び見たときに気付く短い一連の動作を選びます。振付師はこのまとまりをモチーフと呼びます。担当者は主な手、反対の手、体重を受ける脚、顔を戻す時刻を決めます。担当者は A メロで合図を予告し、B メロの終わりで腰を沈め、サビで手を伸ばすなど、前後の形も設計します。[ジャンルと構成](references/design.md) は様式選びに、[実演から考える動作の順序](references/direction.md) は場面の設計に使えます。
+3. 担当者は [見せ場の設計と動画解析](references/performance.md) に沿って演出指示を作ります。まず担当者はサビの前後を含む同じ時刻で、足を主役にする案と手の形を主役にする案などを比べます。再演では担当者が同じ形を残し、進行方向、戻り方、着地後の間のいずれかを変えます。
 
-担当者は `astra-dance --version` を確認してください。未導入の場合、担当者は配布フォルダーの `install.ps1` を PowerShell 7 から実行し、表示された仮想環境の Python を使えます。担当者は以下のコマンドを本体の展開先で実行します。担当者は導入済みの場合に 1 行目を省き、`$model` を依頼の対象モデルの場所に置き換えてください。スキルだけを展開した場合は、担当者が本体の導入先を確認してください。
+## 担当者は初稿を作り、編集の起点を残します
+
+担当者は `astra-dance --version` で本体の版を確認します。以下の操作には 0.7.0 以降を使います。スキル単体には実行ファイルが入っていません。未導入の場合、担当者は本体 ZIP の展開先で PowerShell 7 から `./install.ps1 -Pinned` を実行します。担当者は実際の入力に合わせてパスを置き換えます。
 
 ```powershell
-./install.ps1
 $ad = (Resolve-Path ./.venv/Scripts/astra-dance.exe).Path
 $model = './character.blend'
-& $ad --version
-& $ad run $model --bpm 116 --beats 16 --style pop --no-auto-refine --preview sheet -o take01
-& $ad diagnose take01/report.json --limit 3
-& $ad render-preview take01/motion.json --model $model --engine quick --views front --width 540 --height 640 -o take01/front.mp4
+& $ad inspect-rig $model -o rig.json
+& $ad analyze-music --audio song.wav -o score.json
 ```
 
-処理は標準出力に JSON の概要を返し、`take01` にリグ、拍、計画、動作、評価、プレビュー、編集用の `dance.blend` を保存します。エージェントはエラー時に標準エラーと終了値を確認します。終了値 3 の場合、担当者は保存した `rig.json` の `issues` を読み、[骨格と衣装](references/rig.md) に従って対応を直します。終了値 0 でも担当者は評価の `summary` と動画を確認してください。
-
-スキルと実行プログラムは別々に配置できます。担当者は実際の `$ad` が 0.6.0 以降を指すことを確かめます。担当者は `--no-auto-refine` で初稿を残し、必要な区間だけを修正できます。担当者は手と胴の交差に対して、`finish --audit auto` の診断を読み、`refine --fix hand-path --from-surface` と `--problem` で指定した一件だけを補正できます。簡易描画の `quick` は動きの確認用です。担当者は材質や顔の見え方を調べる場合に `--engine eevee --stage daylight` を指定してください。
-
-## 担当者は目的に合わせて振り付けを設計します
-
-1. 担当者は `analyze-music --audio 曲.wav -o score.json` で拍の時刻を作り、実際の曲と照らして `times` と `sections` を直します。拍番号は 0 から始まり、末尾は終端秒です。フレーム番号は 1 から始まります。音源を使えないときは担当者が拍時刻表か BPM と拍数を用意します。
-2. 担当者は、サビで再認識させる短い動きのまとまりを一つ決めます。振付師はこのまとまりをモチーフと呼びます。担当者は A メロに予告、B メロに準備、サビに主題、次のサビに向きや高さを変えた主題を置きます。担当者は [ジャンルと構成](references/design.md) を参照して `intent.json` を作り、`& $ad validate intent.json --kind intent` で項目を確認します。
-3. 担当者は [曲の区間ごとの演出](references/direction.md) と [サビの緩急](references/performance.md) を参照します。担当者は足の支持と次の一歩を先に決め、顔を見せたい拍から逆算して肩、肘、手の経路を選びます。担当者は切り替えの前後で腕を通せる空間を確認し、決め姿勢の間も体重移動や呼吸を必要に応じて残します。足を保って腕だけを変える場合、担当者は同じ計画の `hands` を編集し、`phrases` と `footprints` を維持します。
-4. 担当者は同じモデルと画角で候補を比較し、等速でリズムと主題、半速で手と顔、足裏と膝を確認します。衣装が広がるモデルでは担当者がメッシュの組を指定し、全フレームで交差を調べます。映像と数値の確認手順は [問題の検出と修正](references/review.md) に記載しています。
+処理が骨格を確定できずに終了値 3 を返した場合、担当者は `rig.json` の `issues` と [骨格と衣装](references/rig.md) を確認します。担当者は拍時刻 `times` と区間 `sections` を音源と照合します。拍は 0、フレームは 1 から始まります。担当者はテンポしか分からないとき、例えば毎分 116 拍なら `analyze-music --bpm 116 --beats 16 -o score.json` で仮の 16 拍を作れます。担当者は音源がない場合に試写の `--audio song.wav` を省きます。
 
 ```powershell
-& $ad inspect-rig $model -o rig.json
 & $ad plan-choreography score.json --intent intent.json -o plan.json
 & $ad generate-motion plan.json rig.json -o motion.json
+& $ad render-preview motion.json --model $model --views front --engine quick --audio song.wav -o front.mp4
 & $ad evaluate motion.json -o report.json
-& $ad diagnose report.json --limit 4
-& $ad refine motion.json --report report.json --frames 12:36 -o revised.json
-& $ad evaluate revised.json -o after.json
-& $ad compare report.json after.json -o difference.json
-& $ad check-camera revised.json --width 1280 --height 720 -o framing.json
-& $ad render-preview revised.json --model $model --views mv --width 1280 --height 720 -o rehearsal.mp4
-& $ad apply-motion revised.json $model --camera mv --width 1280 --height 720 --stride 1 --result measured.json -o dance.blend
+& $ad diagnose report.json --limit 3
 ```
 
-担当者は `12:36` を診断した区間に置き換え、元の演出と実測値を確認して採用案を決めます。上の例は修正案を採用する場合を示します。自動修正が対象にしない指摘や過剰な補正について、担当者は動作の着点や時刻を直し、計画から再生成してください。担当者は必要に応じて `export revised.json $model -o dance.glb` も実行します。処理は衣装の物理シミュレーション、すべての制約リグ、専用形式の表情や材質の再現を保証しません。担当者は提供用のファイルを開き直し、評価範囲、手動で判断した箇所、未確認の点を依頼者へ伝えてください。
+## 担当者は動画を見て採用案を決めます
+
+- 担当者は通常速度の全身映像で、主題の再登場、歌と手の到着、脚が主に動く時間、終わりの余韻を確認します。担当者は必要に応じて利用できる動画理解機能で時刻を指定し、映像と音を照合します。外部への送信を伴う場合、担当者は素材ごとの利用条件と依頼者の許可を確認します。
+- 担当者は `render-preview motion.json --model $model --highlights --views front,three --speed 0.5 --engine quick -o moments.mp4` で見せ場の前後を確認します。担当者は、胸の前で両手が重なる瞬間、踏み込みと顔の向き、旋回前の支持脚、着地後に肩が落ちる順序を調べます。簡易描画は衣装の厚みや材質を省略します。担当者は本番の画角と材質でも確認してください。
+- 担当者は `summary.errors` と `summary.reviews` を読み、[部分修正と比較](references/review.md) に進みます。指摘がない案でも、動きに変化が乏しいと感じた場合、担当者は着点、前後の姿勢、時刻を変更します。担当者は足を保って腕だけを変える際に、計画の複製で `hands` を直し、同じ骨格から再生成します。
+- 担当者は採用案を `& $ad apply-motion motion.json $model --camera front --stride 1 --result measured.json -o dance.blend` で保存し、ファイルを開き直します。担当者は [納品時の確認](references/delivery.md) に沿って、確認した範囲と未確認の衣装、表情、制約を区別して依頼者に伝えます。

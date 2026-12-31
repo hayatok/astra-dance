@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "astra_dance"
 SKILL = "skills/astra-dance/"
 REFERENCES = ("delivery", "design", "direction", "performance", "review", "rig")
-GUIDES = ("install", "manual", "delivery", "beat-alignment", "channels", "protection", "diagram")
+GUIDES = ("install", "manual", "capabilities", "staging", "highlights", "elbow", "delivery", "beat-alignment",
+          "channels", "protection", "diagram", "outline-materials")
 BOUNDARY = b"<!-- end-user-guide -->"
 
 
