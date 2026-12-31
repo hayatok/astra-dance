@@ -89,6 +89,26 @@
             }
           }
         },
+        "phrase_returns": {
+          "description": "解析器は複数の音域で強弱が似た順序で繰り返される区間を最大 1 組示します。担当者は両方を聴いて主題を使う位置を選びます。",
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["starts", "seconds", "beats", "correlation", "bar_correlations", "matched_bars"],
+            "properties": {
+              "starts": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+              "seconds": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}},
+              "beats": {"type": "integer", "minimum": 4},
+              "correlation": {"type": "number", "minimum": -1, "maximum": 1},
+              "bar_correlations": {
+                "type": "array", "minItems": 4, "maxItems": 8,
+                "items": {"type": "number", "minimum": -1, "maximum": 1}
+              },
+              "matched_bars": {"type": "integer", "minimum": 0, "maximum": 8}
+            }
+          }
+        },
         "reentries": {
           "type": "array",
           "items": {

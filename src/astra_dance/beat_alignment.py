@@ -376,6 +376,7 @@ def align_beats(beats, *, audio=None, duration=None):
     }
     if audio is not None:
         fields = _audio_score(power, events, weights, candidates, result, meter, analysis)
+        analysis["phrase_returns"] = music.phrase_returns(samples, result, meter)
     else:
         warnings.append(
             "担当者が音源を省略したため、処理は立ち上がり、強さと区間を測っていません。"
@@ -411,6 +412,7 @@ def alignment_summary(score):
         "interpolations": len(d["interpolation"]),
         "tempo_ambiguous": a.get("tempo_ambiguous"),
         "candidate_bpms": [c["bpm"] for c in a.get("candidates", [])],
+        "phrase_returns": a.get("phrase_returns", []),
         "before": d.get("before"),
         "after": d.get("after"),
         "review_required": a["review_required"],

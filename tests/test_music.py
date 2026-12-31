@@ -33,6 +33,23 @@ def _pulses(tmp_path, times, amplitudes=None, *, middle=0.0, sample_rate=16_000)
     return path
 
 
+def test_phrase_returns_require_a_recurring_sequence_not_just_a_steady_pulse():
+    from astra_dance.returns import phrase_returns
+
+    times = np.arange(49) * 0.5
+    x = np.zeros((48, 2, 4000))
+    pulse = np.exp(-np.arange(100) / 25)
+    x[:, :, :100] = pulse
+    assert phrase_returns(x.ravel(), times, 4) == []
+    x *= np.random.default_rng(71).uniform(0.02, 1.0, (48, 2, 1))
+    x[28:44] = x[4:20]
+    first = times.copy()
+    result, = phrase_returns(x.ravel(), times, 4)
+    assert result["starts"] == [4, 28] and result["seconds"] == [2, 14]
+    assert result["beats"] == 16 and result["matched_bars"] == 4
+    np.testing.assert_array_equal(times, first)
+
+
 def test_make_score_and_edit_without_mutation():
     score = make_score(120, 6, meter=3, offset=0.25)
     assert score["times"] == [0.25, 0.75, 1.25, 1.75, 2.25, 2.75, 3.25]

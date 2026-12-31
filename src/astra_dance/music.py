@@ -11,6 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .returns import phrase_returns
+
 _SR = 16_000
 _HOP = 80
 _RATE = _SR // _HOP
@@ -671,6 +673,7 @@ def analyze_music(path, *, bpm=None, offset=None, meter=4) -> dict:
         "end_margin_seconds": round(times[-1] - duration, 6),
         "candidates": [candidate.describe() for candidate in candidates],
         "pauses": pauses,
+        "phrase_returns": phrase_returns(samples, boundaries, meter),
         "reentries": _reentries(power, boundaries, meter),
         "subbeat_accents": _subbeat_accents(events, weights, boundaries, meter, accents),
         "review_required": True,
