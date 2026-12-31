@@ -286,6 +286,19 @@ def articulate_steps(plan, original_steps, reserved):
             first += 1
         if first < len(cuts) and b + after > cuts[first][0]:
             continue
+        # 見せ場で前へ置いた脚をそのまま引くとき、踵を上げながら膝も持ち上げると袖や裾に近づきます。
+        # 踊り手は着地点と着地時刻を変えず、足を早めに後ろへ引きます。
+        last = steps[i - 1]
+        if (
+            id(last) not in automatic
+            and last["side"] == side
+            and dy < -0.18
+            and abs(dx) < abs(dy)
+            and not high
+            and not any(step.get("swing", ()))
+        ):
+            step.update(lift=min(step["lift"], 0.064), pitch=min(step.get("pitch", 0.0), 3.0), swing=[0.0, -0.04])
+            continue
         # 足先を伸ばす遊脚には既に角度が付くため、処理は離地角を小さく抑えます。
         depart = min(16.0 if high else 20.0, 10.0 + 6.0 * weight + 4.0 * energy)
         heel_first = dy > 0.14 and dy > 0.55 * abs(dx) and not high

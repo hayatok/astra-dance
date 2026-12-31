@@ -67,6 +67,8 @@ def performance_targets(plan, sk, avoid):
         targets["fold"] = adapt("fold", [-.204, .559, -.210, .58, 22, 6, .42], max(weight, spread))
     if spread:
         rising = adapt("low", [.87, .30, -.052, .55, -22, -6, .09], spread)
+        # 反対の手を背中へ引きながらすくうとき、前の手を少し遠くへ運ぶと肘の袖がひだの手前を通ります。
+        sweeping = adapt("scoop", [-.035, .835, -.31, .42, -32, -9, .13], spread)
         for name, wide in (
             ("low", [.891, .33, -.137, .53, -26, -9, .09]),
             ("back", [.525, -.082, -.695, .432, -12, 7, .20]),
@@ -79,7 +81,12 @@ def performance_targets(plan, sk, avoid):
         for side, _ in SIDES:
             key = hand[side]
             if isinstance(key, str) and key in targets:
-                row[side] = rising if spread and key == "low" and hand.get("motif") == "rise" else targets[key]
+                row[side] = targets[key]
+                if spread and key == "low" and hand.get("motif") == "rise":
+                    row[side] = rising
+                other = "r" if side == "l" else "l"
+                if spread and key == "scoop" and hand.get("motif") == "sweep" and hand[other] == "back":
+                    row[side] = sweeping
         keys.append(row)
     return dict(plan, hands=keys)
 
