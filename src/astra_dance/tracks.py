@@ -79,6 +79,9 @@ def layers(plan,beats,fps):
     fields["live"]=smooth((stop-beats)/1.12)*smooth((beats+.08)/.8)
     fields["pitch"]=lowpass(np.sin(2*np.pi*(beats-fields["phase"])),.025,fps)
     fields["body"]=sample(plan,beats,fps)
+    if plan.get("body_accents"):
+        from .body_accents import play
+        play(plan,beats,fields["body"])
     fields["oriented"]=any("heading" in q for q in plan.get("body",[]))
     fields["live"]*=fields["body"]["pulse"]
     fields["still"]=lowpass(np.asarray([p["footwork"]=="still" for p in phrases],float)[
@@ -281,7 +284,9 @@ def lower_body(plan,sk,beat,fps,fields,*,support="early",calibration=None):
         u=t*(1-peak)/(peak+t*(1.-2.*peak))
         # 担当者が中点か頂点の時刻を指定した歩では、処理は手付けの曲線を保ちます。
         yaw_offset = None
-        if plan.get("swing") == "phrased" and "midpoint" not in mark and "apex" not in mark and j - i >= 6:
+        windows=plan.get("composition",{}).get("swing_windows",[])
+        timing=next((v for left,right,v in reversed(windows) if left<=a and b<right),plan.get("swing"))
+        if timing == "phrased" and "midpoint" not in mark and "apex" not in mark and j - i >= 6:
             w, u, yaw_offset = shape_swing(plan, events[index], mark, t, w)
         if any(mark.get("roll",())):
             # 二つの三次式が、床での速度と加速度をゼロに保ったまま、頂点で速度をゼロにします。

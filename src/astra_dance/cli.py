@@ -29,6 +29,7 @@ class Parser(argparse.ArgumentParser):
             ("the following arguments are required:", "必要な項目がありません。対象項目は"),
             ("one of the arguments", "担当者は次の候補のいずれかを指定してください。"),
             ("unrecognized arguments:", "処理が認識できない引数は"),
+            ("not allowed with argument ", "と同時に指定できない引数は "),
             ("invalid choice:", "選択肢に含まれない値は"),
             ("argument ", "対象の引数　"),
             ("choose from ", "指定できる値　"),
@@ -66,12 +67,15 @@ def _range(text,count,*,single=False):
 
 
 def _parser():
+    from .composition import ACTIONS
     from .motion import PACING
     from .plan import STYLES
     from .refine import FIXES
     p=Parser(prog="astra-dance",formatter_class=argparse.RawDescriptionHelpFormatter,
              usage="%(prog)s [-h] [--version] 操作名 ...",
-             description="担当者は見せたい姿勢と拍を決め、初稿を run で作成します。\n"
+             description="担当者は design で見せたい動きと拍を決め、rehearse で案を比べます。\n"
+                         "担当者は plan-choreography で選んだ案を全曲の計画に反映します。\n"
+                         "担当者は run で初稿をまとめて作成することもできます。\n"
                          "既に動作がある場合、担当者は render-preview で試写できます。\n"
                          "担当者は astra-dance 操作名 --help で各操作の引数を確認できます。")
     p.add_argument("--version",action="version",version=f"Astra Dance {__version__}",help="処理はソフトウェアの版を表示します。")
@@ -107,7 +111,7 @@ def _parser():
         a.add_argument("--phrasing",choices=("staged","full","minimal"),help="計画器は staged で見せ場から全身を組み立てます。full と minimal は従来の自動計画を使います。")
         a.add_argument("--reference",type=Path,help="担当者は単独の実演の analyze-reference 結果を指定します。計画器は強弱と手足の動く時間の配分を参考にします。")
         a.add_argument("--style",choices=tuple(STYLES),default=None,help="担当者は既定の様式を選択します。演出の区間指定を優先します。")
-        a.add_argument("--variation",type=int,default=0,help="計画器はこの整数に従って主な手や高さの組を変更します。")
+        a.add_argument("--variation",type=int,help="計画器はこの整数に従って主な手や高さの組を変更します。初期値は 0 です。")
     def generation(a):
         a.add_argument("--dynamics", choices=("auto", "on", "off"), default="auto",
                        help="処理は全身の動きから踏み替えと跳躍の重心を調整します。auto は標準の支持と脚の高さの補正を使う staged の計画に適用します。")
@@ -132,9 +136,12 @@ def _parser():
     def speed(a):
         a.add_argument("--speed",type=float,default=1.,help="担当者は再生倍率を 0.125 から 2 で指定します。")
         a.add_argument("--crf",type=int,default=17,help="処理は動画の圧縮品質を設定します。値が小さいほど容量が増えます。")
+    def engine(a,default="eevee"):
+        a.add_argument("--engine",choices=["eevee","cycles","workbench","quick","source"],default=default,
+                       help=f"担当者は Blender の描画方法を選びます。初期値は {default} です。quick は頂点色を持つモデルの動作確認に使う簡易描画です。")
     def rendering(a):
         a.add_argument("--samples",type=int,default=8,help="担当者は描画時の試料数を指定します。")
-        a.add_argument("--engine",choices=["eevee","cycles","workbench","quick","source"],default="eevee",help="担当者は Blender の描画方法を選びます。quick は頂点色を持つモデルの動作確認に使う簡易描画です。")
+        engine(a)
         studio(a)
         dimensions(a)
     def camera(a):
@@ -196,8 +203,46 @@ def _parser():
         a.add_argument("--"+k,required=True,type=Path,help=f"担当者は{name}用の ONNX ファイルを指定します。")
     a.add_argument("--target",required=True,type=float,nargs=2,metavar=("X","Y"),help="担当者は最初の胴の中心を画面左上からの比率で指定します。")
     a.add_argument("--sample-fps",type=int,default=24,help="処理は毎秒の分析対象枚数をこの値に近づけます。")
-    a=cmd("plan-choreography","計画器は拍時刻表と演出から区間、手の着点、足運び、表情を組み立てます。")
-    file(a,"score","担当者は拍時刻表の JSON を指定します。")
+    a=cmd("design","計画器は新しいフォルダーに全曲の元の計画、曲の構成と編集用の design.json を保存します。"
+          "担当者は拍時刻表から始める場合にだけ --intent、--phrasing、--reference、--style、--variation を使えます。")
+    file(a,"source","担当者は拍時刻表または既存の振り付け計画の JSON を指定します。")
+    a.add_argument("--focus",type=float,nargs=2,metavar=("START","END"),
+                   help="担当者は曲の先頭を 0 拍として、4～16 拍の試作区間を指定します。処理は終了拍を含めません。")
+    a.add_argument("--hit",type=float,help="担当者は試作区間内で主題を見せる拍を曲の先頭から数えて指定します。")
+    a.add_argument("--action",choices=tuple(ACTIONS),
+                   help="担当者は演者の行動を選びます。send は合図を送り、invite は招き、open は迎え、cut はためらいを振り切る動作です。")
+    a.add_argument("--side",choices=("l","r"),help="担当者は主に使う手を演者から見た左 l または右 r で指定します。")
+    a.add_argument("--concept",help="担当者は曲の演出意図を設計表に記録します。")
+    a.add_argument("--character",help="担当者は演者の人物像を設計表に記録します。")
+    a.add_argument("--study",type=Path,help="担当者は analyze-reference の出力を指定します。計画器は手を開く場面から"
+                   "試写用の別案 study を作ります。担当者は複数人の映像では特に、元映像で対象人物を確認してください。")
+    planning(a)
+    a=cmd("rehearse","試写処理は全曲の動作を案ごとに生成し、新しいフォルダーに指定区間の個別映像、横並びの映像と manifest.json を保存します。")
+    file(a,"folder","担当者は design で作ったフォルダーを指定します。")
+    file(a,"rig","担当者は inspect-rig の結果を指定します。")
+    a.add_argument("--takes",nargs="+",metavar="NAME",
+                   help="担当者は 2～3 個の案名を表示順に指定します。base は比較用の元の計画です。省略時は設計表の先頭 2 案を使います。")
+    a.add_argument("--beats",type=float,nargs=2,metavar=("START","END"),action="append",
+                   help="担当者は曲の先頭を 0 拍として終了拍を含まない範囲を指定します。複数回指定すると初回と再演を続けて試写できます。"
+                        "省略時は試作区間の前後に最大 1 拍を加えます。")
+    a.add_argument("--slow",action="store_true",help="試写処理は等速の映像に加え、半速の比較映像も作ります。")
+    a.add_argument("--view",choices=("front","three","side","back","mv","source"),default="front",
+                   help="担当者は視点を一つ選びます。処理はモデルの固定視点で全案の画角をそろえます。mv と source にはモデルが必要です。")
+    a.add_argument("--model",type=Path,help="担当者はリグに対応するモデルを指定します。省略時は処理が骨格を描きます。")
+    a.add_argument("--audio",type=Path,help="担当者は試写と同じ時刻の手元の音源を指定します。")
+    engine(a,"quick")
+    generation(a)
+    dimensions(a)
+    a.set_defaults(width=512,height=640)
+    blender(a,log=False)
+    a=cmd("plan-choreography","計画器は採用した案を全曲の計画に反映します。担当者は設計フォルダーを使う場合に --take、"
+          "--decision、設計表の decision.chosen のいずれかで案を選びます。"
+          "計画器は拍時刻表と演出から区間、手の着点、足運び、表情を直接組み立てることもできます。")
+    a.add_argument("score",type=Path,metavar="SCORE_OR_FOLDER",
+                   help="担当者は拍時刻表の JSON または design で作ったフォルダーを指定します。")
+    adoption=a.add_mutually_exclusive_group()
+    adoption.add_argument("--take",help="担当者は設計表から選んだ案名を指定します。")
+    adoption.add_argument("--decision",type=Path,help="担当者は decision.chosen に採用案名を記入した試写の manifest.json を指定します。")
     planning(a)
     a=cmd("generate-motion","生成器は計画と対象リグの計測値から全身の動作を生成します。")
     file(a,"plan","担当者は振り付け計画の JSON を指定します。")
@@ -374,13 +419,66 @@ def _plan(a,score):
         intent["direction"]={**measured,**intent.get("direction",{})}
     if a.style:
         intent["style"]=a.style
-    return plan_choreography(score,intent,variation=a.variation)
+    return plan_choreography(score,intent,variation=a.variation if a.variation is not None else 0)
+
+
+def _use_existing_plan(a):
+    keys = ("intent", "phrasing", "reference", "style", "variation")
+    overrides = ["--" + key for key in keys if getattr(a, key) is not None]
+    if overrides:
+        raise ValueError(
+            f"担当者は既存の計画を使う場合、{'、'.join(overrides)} を省いてください。"
+            "初稿の条件を変更する場合は、拍時刻表を指定して design を実行してください。"
+        )
+
+
+def _design(a):
+    from .composition import start_session
+    data = _object(a.source)
+    if data.get("schema") == "astra.plan/1":
+        _use_existing_plan(a)
+        validate(data, "plan", deep=False)
+        plan = data
+    elif data.get("schema") == "astra.score/1":
+        validate(data, "score", deep=False)
+        plan = _plan(a, data)
+    else:
+        raise ValueError("担当者は design に拍時刻表か既存の振り付け計画の JSON を指定してください。")
+    return start_session(a.out, plan, focus=a.focus, hit=a.hit, action=a.action, side=a.side,
+                         concept=a.concept, character=a.character, study=_object(a.study))
+
+
+def _generation_settings(a):
+    keys = ("fps", "support", "curve", "pace", "arm_filter", "bounded", "reach", "cloth",
+            "avoid", "face_space", "extra_hem", "dynamics")
+    return {k: getattr(a, k) for k in keys}
+
+
+def _rehearse(a):
+    from .composition import compile_design, load_session
+    from .rehearsal import rehearse
+    base, design = load_session(a.folder)
+    choices = design["takes"]
+    names = a.takes if a.takes is not None else list(choices)[:2]
+    if a.takes is None and len(names) == 1:
+        names.insert(0, "base")
+    if not 2 <= len(names) <= 3 or len(set(names)) != len(names):
+        raise ValueError("担当者は --takes に異なる案名を 2～3 個、表示したい順で指定してください。")
+    if any(name != "base" and name not in choices for name in names):
+        raise ValueError(f"担当者は --takes に元の計画を示す base または設計表の {list(choices)} から選んだ案名を指定してください。")
+    beats = a.beats
+    if beats is None:
+        start, end = design["focus"]
+        beats = [max(0, start - 1), min(len(base["score"]["times"]) - 1, end + 1)]
+    plans = {name: base if name == "base" else compile_design(base, design, take=name) for name in names}
+    return rehearse(plans, _object(a.rig, "rig"), a.out, beats=beats, model=a.model, audio=a.audio,
+                    width=a.width, height=a.height, blender=a.blender, settings=_generation_settings(a),
+                    view=a.view, engine=a.engine, slow=a.slow)
 
 
 def _generate(a,plan,rig):
     from .motion import generate_motion
-    return generate_motion(plan,rig,preserve=_object(getattr(a,"preserve_from",None),"motion"),**{k:getattr(a,k) for k in
-        ("fps","support","curve","pace","arm_filter","bounded","reach","cloth","avoid","face_space","extra_hem","dynamics")})
+    return generate_motion(plan,rig,preserve=_object(getattr(a,"preserve_from",None),"motion"),**_generation_settings(a))
 
 
 def _save(a,result,brief=None):
@@ -573,10 +671,26 @@ def dispatch(a):
             raise ValueError("担当者はローカル動画の形式を mp4、mkv、mov、webm、avi、m4v から選択してください。")
         est=load_estimator(a.detector,a.pose)
         result=analyze(path,a.start,a.end,a.target,est,sample_fps=a.sample_fps)
-        return _save(a,result,dict(samples=result["samples"],fps=result["fps"],camera=result["camera"],limits=result["limits"]))
+        return _save(a,result,dict(samples=result["samples"],fps=result["fps"],camera=result["camera"],
+                                  expansion=result["expansion"],limits=result["limits"]))
+    if c=="design":
+        return _design(a)
+    if c=="rehearse":
+        return _rehearse(a)
     if c=="plan-choreography":
-        p=_plan(a,_object(a.score,"score"))
+        if a.score.is_dir():
+            from .composition import choose
+            _use_existing_plan(a)
+            p=choose(a.score,take=a.take,manifest=a.decision)
+        else:
+            if a.take is not None or a.decision is not None:
+                raise ValueError("担当者は --take か --decision を使用する場合、design が作ったフォルダーを指定してください。")
+            p=_plan(a,_object(a.score,"score"))
         brief=dict(phrases=len(p['phrases']),hands=len(p['hands']),shots=len(p.get("shots",[])))
+        if "composition" in p:
+            from .composition import pending_changes
+            skipped=pending_changes(p)
+            brief.update(take=p["composition"]["take"],skipped=len(skipped),review=skipped[:3])
         if p.get("phrasing")=="staged":
             brief.update(phrasing="staged",direction=p["direction"],footprints=len(p.get("footprints",[])),
                          highlights=[h["beat"] for h in p["hands"] if h.get("accent")][:12])

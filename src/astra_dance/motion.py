@@ -401,6 +401,9 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
     fields=layers(plan,beat,fps)
     routed=clearance.performance_targets(plan,sk,avoid)
     up=upper_body(routed,beat,rate,fps,fields,curve=curve,pace=pace)
+    if plan.get("arm_waves"):
+        from . import arm_wave
+        arm_wave.prepare(plan,beat,fields,up)
     gaze=up["gaze"].copy()
     calibration={}
     # 足裏の補正が一周後の移動量を変えるときだけ、処理は補正した支点で直前の二歩と次の着地を解き直します。
@@ -432,11 +435,15 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
         if dynamics=="on" and avoid and bounded:
             from .arm_dynamics import adjust
             goals[s]=adjust(body, s, goals[s], routed["hands"], beat)
+        if plan.get("arm_waves"):
+            goals[s]=arm_wave.target(body,up,s,sign,goals[s])
         dest,tip,curl=arms(body,up,s,sign,goals[s],bounded=bounded,arm_filter=arm_filter)
         targets[s+"_request"]=planned[s]
         targets[s+"_hand"]=dest
         _fingers(body,s,curl)
         _hand_line(body,s,curl,up["lines"][s])
+        if plan.get("arm_waves"):
+            arm_wave.fingers(body,up,s)
         if s in up["fingers"]:
             _fingers(body,s,curl,up["fingers"][s])
             for name in sk.order:

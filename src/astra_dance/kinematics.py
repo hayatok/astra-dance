@@ -254,19 +254,25 @@ def arm_orientation(upper,b0,forearm,fps,method):
     return smoothed,natural@rotation_vector(diff*w[:,None])
 
 
+def arm_pole(chest,values,sign):
+    """処理は、肩から手首へ向かう軸に対して肘を曲げる方向を返します。"""
+    outward,front,high,spread=values[:,:4].T
+    bias=np.column_stack([sign*(.19+1.21*spread-.44*np.maximum(0,outward)),
+                          .48-.94*np.maximum(high,0)-.37*front,
+                          -.86+.38*spread+.11*np.minimum(0,high)])
+    return mv(chest,bias)
+
+
 def arms(body,upper,side,sign,target,*,bounded=True,arm_filter="adaptive"):
     sk=body.sk
     a,b,c=[sk.roles[side+'_'+k] for k in ('upper_arm','forearm','hand')]
     start=body.location(a)
     chest=body.inherited(a)
     values=upper['hands'][side]
-    outward,front,high,spread,twist,flex,curl=values.T
+    twist,flex,curl=values[:,4:].T
     lengths=sk.arms[side]
     # 肘の候補は手首と肩を結ぶ線に対して外側かつ下方に置きます。
-    bias=np.column_stack([sign*(.19+1.21*spread-.44*np.maximum(0,outward)),
-                          .48-.94*np.maximum(high,0)-.37*front,
-                          -.86+.38*spread+.11*np.minimum(0,high)])
-    pole=mv(chest,bias)
+    pole=arm_pole(chest,values,sign)
     # 処理は肩と手首を結ぶ軸の周りで、肘が曲がる方向だけを変えます。左右の正負は鏡映に合わせます。
     swivel=upper.get("swivel",{}).get(side)
     if swivel is not None and np.any(swivel):

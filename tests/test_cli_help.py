@@ -13,7 +13,8 @@ def test_guide_lists_all_commands_by_stage():
     assert "その他の操作を確認する" not in guide
     rows = [line.strip().split("  ", 1)[0] for line in parser.epilog.splitlines() if line.startswith("  ")]
     assert sorted(name for row in rows for name in row.split(", ")) == sorted(commands)
-    assert rows.index("run") < rows.index("plan-choreography") < rows.index("generate-motion")
+    assert rows.index("design") < rows.index("rehearse") < rows.index("plan-choreography")
+    assert rows.index("plan-choreography") < rows.index("generate-motion") < rows.index("run")
     assert rows.index("generate-motion") < rows.index("render-preview") < rows.index("finish")
     assert rows.index("finish") < rows.index("analyze-reference")
     assert "astra-dance run " in commands["run"].format_help()

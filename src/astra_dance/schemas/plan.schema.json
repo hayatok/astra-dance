@@ -8,7 +8,34 @@
     "schema": {"const": "astra.plan/1"},
     "phrasing": {"enum": ["staged", "full", "minimal"]},
     "swing": {"enum": ["fixed", "phrased"]},
-    "composition": {"type": "object", "required": ["base_id", "aim", "take", "idea", "scenes"]},
+    "body_accents": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["beat", "part", "side"],
+      "properties": {
+        "beat": {"type": "number", "minimum": 0},
+        "part": {"enum": ["shoulder", "chest", "knees", "nod"]},
+        "side": {"enum": ["l", "r"]}, "power": {"type": "number", "minimum": 0.25, "maximum": 1.35},
+        "span": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}}
+      }
+    }},
+    "arm_waves": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["start", "end", "side", "power"],
+      "properties": {
+        "start": {"type": "number", "minimum": 0}, "end": {"type": "number", "minimum": 0},
+        "side": {"enum": ["l", "r"]}, "power": {"type": "number", "minimum": 0.4, "maximum": 1.15}
+      }
+    }},
+    "composition": {
+      "type": "object", "required": ["base_id", "aim", "take", "idea", "scenes"],
+      "properties": {
+        "base_id": {"type": "string"}, "aim": {"type": "string"},
+        "take": {"type": "string"}, "idea": {"type": "string"},
+        "scenes": {"type": "array", "items": {"type": "object"}},
+        "swing_windows": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3,
+          "prefixItems": [{"type": "number", "minimum": 0}, {"type": "number", "minimum": 0}, {"enum": ["fixed", "phrased"]}]
+        }}
+      }
+    },
     "auto_cues": {"type": "array", "items": {
       "type": "object", "required": ["beat", "action", "side"], "additionalProperties": false,
       "properties": {

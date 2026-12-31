@@ -122,6 +122,15 @@ def validate_plan(plan):
     n=len(validate_score(plan.get("score"))["times"])-1
     if plan.get("swing","fixed") not in ("fixed","phrased"):
         raise ValueError("担当者は足の運び swing に fixed または phrased を指定してください。")
+    composition=plan.get("composition",{})
+    if not isinstance(composition,dict) or not isinstance(composition.get("swing_windows",[]),list):
+        raise ValueError("担当者は composition の swing_windows に足の運びを変える区間を配列で指定してください。")
+    for window in composition.get("swing_windows",[]):
+        if not isinstance(window,list) or len(window)!=3 or window[2] not in ("fixed","phrased"):
+            raise ValueError("担当者は swing_windows の各行に開始拍、終了拍、fixed か phrased の順で指定してください。")
+        a=_number(window[0],0,n,"swing_windows.start")
+        if _number(window[1],a,n,"swing_windows.end")==a:
+            raise ValueError("担当者は足の運びを変更する区間の終端を開始拍より後に指定してください。")
     validate_expression(plan.get("expression",{}),n)
     validate_shots(plan.get("shots",[]),n)
     validate_jumps(plan,n)
@@ -248,6 +257,12 @@ def validate_plan(plan):
     validate_heel_lifts(plan,n)
     from .kneel import validate_kneels
     validate_kneels(plan,n)
+    if "body_accents" in plan:
+        from .body_accents import validate_accents
+        validate_accents(plan,n)
+    if "arm_waves" in plan:
+        from .interpretation import validate_waves
+        validate_waves(plan,n)
     if not isinstance(plan.get("edits",[]),list) or not isinstance(plan.get("body",[]),list):
         raise ValueError("担当者は edits と body に配列を指定してください。")
     for edit in plan.get("edits",[]):

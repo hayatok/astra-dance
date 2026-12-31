@@ -6,7 +6,7 @@ import json
 from functools import lru_cache
 from importlib.resources import files
 
-KINDS=("score","intent","plan","override","rig","motion","mesh_audit","report","comparison","camera","beats","protection","framing")
+KINDS=("score","intent","plan","override","rig","motion","mesh_audit","report","comparison","camera","beats","protection","framing","design")
 
 
 @lru_cache(maxsize=32)

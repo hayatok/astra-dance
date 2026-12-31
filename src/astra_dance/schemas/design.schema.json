@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astra-dance:design:1",
+  "description": "担当者は同じ曲の試作区間、覚えてほしい形、各案とその使い方を記入します。",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "base_id", "character", "concept", "aim", "focus", "theme", "takes", "scenes", "decision"],
+  "properties": {
+    "schema": {"const": "astra.design/1"},
+    "base_id": {"type": "string", "minLength": 1},
+    "character": {"type": "string"}, "concept": {"type": "string"}, "aim": {"type": "string"},
+    "focus": {"$ref": "#/$defs/interval"},
+    "swing": {"enum": ["fixed", "phrased"]},
+    "theme": {
+      "type": "object", "additionalProperties": false,
+      "required": ["hands", "fingers", "hold"],
+      "properties": {
+        "hands": {"$ref": "#/$defs/pair"},
+        "fingers": {"$ref": "#/$defs/fingers"},
+        "hold": {"$ref": "#/$defs/duration"}
+      }
+    },
+    "takes": {
+      "type": "object", "minProperties": 1, "propertyNames": {"minLength": 1, "not": {"enum": ["base", "keep"]}},
+      "additionalProperties": {"$ref": "#/$defs/take"}
+    },
+    "scenes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/scene"}},
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "chosen": {"type": ["string", "null"]}, "keep": {"type": "string"},
+        "change": {"type": "string"}, "reason": {"type": "string"}
+      }
+    }
+  },
+  "$defs": {
+    "interval": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+    "unit": {"type": "number", "minimum": 0, "maximum": 1},
+    "power": {"type": "number", "minimum": 0.25, "maximum": 1.35},
+    "hold": {"type": "number", "minimum": 0, "maximum": 4},
+    "duration": {"oneOf": [{"$ref": "#/$defs/hold"}, {"type": "array", "items": {"$ref": "#/$defs/hold"}, "minItems": 2, "maxItems": 2}]},
+    "pair": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "array", "items": {"type": "number"}, "oneOf": [{"minItems": 3, "maxItems": 3}, {"minItems": 7, "maxItems": 7}]}
+      ]}
+    },
+    "fingers": {"oneOf": [
+      {"enum": ["open", "soft", "point", "two", "fist"]},
+      {"type": "array", "items": {"$ref": "#/$defs/unit"}, "minItems": 5, "maxItems": 5}
+    ]},
+    "lead": {"enum": ["hips", "chest", "eyes", "together"]},
+    "move": {
+      "type": "object", "additionalProperties": false,
+      "required": ["at", "pose"],
+      "properties": {
+        "at": {"type": "number", "minimum": 0, "exclusiveMaximum": 8},
+        "pose": {"enum": ["notice", "groove", "coil", "pull", "reach", "rebound", "sweep", "low", "rise", "open", "return", "pause", "close"]},
+        "hands": {"oneOf": [{"const": "theme"}, {"$ref": "#/$defs/pair"}]},
+        "opposite": {"type": "boolean"},
+        "lead": {"$ref": "#/$defs/lead"},
+        "look": {"enum": ["side", "front"]},
+        "effort": {"enum": ["flow", "tap", "snap", "suspend", "hold"]},
+        "path": {"enum": ["outside", "under", "over", "forward"]},
+        "power": {"$ref": "#/$defs/power"},
+        "hold": {"$ref": "#/$defs/duration"},
+        "attack": {"type": "number", "minimum": -1, "maximum": 1},
+        "lag": {"type": "number", "minimum": -0.5, "maximum": 0.5},
+        "fingers": {"$ref": "#/$defs/fingers"},
+        "other_fingers": {"$ref": "#/$defs/fingers"},
+        "lines": {"type": "array", "items": {"$ref": "#/$defs/unit"}, "minItems": 2, "maxItems": 2},
+        "elbows": {"type": "array", "items": {"$ref": "#/$defs/unit"}, "minItems": 2, "maxItems": 2},
+        "body": {"type": "object", "propertyNames": {"not": {"const": "beat"}}, "additionalProperties": {"type": "number"}}
+      }
+    },
+    "take": {
+      "type": "object", "additionalProperties": false, "required": ["idea", "lead", "moves"],
+      "properties": {
+        "idea": {"type": "string"},
+        "theme": {"$ref": "#/properties/theme"},
+        "written_for": {"enum": ["l", "r"]},
+        "lead": {"$ref": "#/$defs/lead"},
+        "moves": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/move"}},
+        "feet": {
+          "type": "object", "additionalProperties": false,
+          "anyOf": [{"required": ["pulses"]}, {"required": ["steps"]}, {"required": ["lifts"]}],
+          "not": {"required": ["pulses", "steps"]},
+          "properties": {
+            "pulses": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 8}, "uniqueItems": true},
+            "lifts": {"type": "array", "minItems": 1, "items": {
+              "type": "object", "additionalProperties": false, "required": ["at", "kind"],
+              "properties": {
+                "at": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 8},
+                "kind": {"enum": ["knee", "heel", "sweep"]},
+                "leg": {"enum": ["lead", "other", "either"]},
+                "power": {"$ref": "#/$defs/power"}
+              }
+            }},
+            "steps": {"type": "array", "minItems": 1, "maxItems": 16, "items": {
+              "type": "object", "additionalProperties": false, "required": ["at", "move"],
+              "properties": {
+                "at": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 8},
+                "move": {"enum": ["open", "collect", "forward", "back", "home"]},
+                "opposite": {"type": "boolean"},
+                "size": {"type": "number", "minimum": 0.5, "maximum": 1.4}
+              }
+            }},
+            "spring": {"type": "number", "minimum": 0.55, "maximum": 1.5}
+          }
+        }
+      }
+    },
+    "scene": {
+      "type": "object", "additionalProperties": false, "required": ["beats", "purpose", "side"],
+      "properties": {
+        "beats": {"$ref": "#/$defs/interval"}, "part": {"$ref": "#/$defs/interval"},
+        "theme": {"$ref": "#/properties/theme"},
+        "pins": {"type": "array", "items": {"$ref": "#/$defs/interval"}},
+        "purpose": {"type": "string"}, "hit": {"type": "number", "minimum": 0},
+        "side": {"enum": ["l", "r"]}, "power": {"$ref": "#/$defs/power"},
+        "swing": {"enum": ["fixed", "phrased"]},
+        "take": {"type": "string"}, "reply": {"const": "answer"},
+        "rhythm": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["beat", "part"],
+          "properties": {
+            "beat": {"type": "number", "minimum": 0},
+            "part": {"enum": ["shoulder", "chest", "knees", "nod"]},
+            "opposite": {"type": "boolean"}, "power": {"$ref": "#/$defs/power"}
+          }
+        }},
+        "waves": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["part"],
+          "properties": {
+            "part": {"$ref": "#/$defs/interval"},
+            "opposite": {"type": "boolean"},
+            "power": {"type": "number", "minimum": 0.4, "maximum": 1.15}
+          }
+        }},
+        "hands": {"type": "string"}, "body": {"type": "string"}, "feet": {"type": "string"},
+        "borrow": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["from", "part"],
+          "properties": {
+            "from": {"type": "string"}, "part": {"$ref": "#/$defs/interval"},
+            "layers": {"type": "array", "items": {"enum": ["hands", "body"]}, "minItems": 1, "uniqueItems": true}
+          }
+        }}
+      }
+    }
+  }
+}

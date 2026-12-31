@@ -404,7 +404,7 @@ def _reprise_columns(m, frames, source):
 def render_preview(motion,output,*,model=None,frames=None,views=("front",),width=720,height=900,
                    engine="eevee",samples=8,studio=None,speed=1.,trail=.35,cache=None,blender=None,
                    crf=17,log=None,framing=None,sheet_cols=4,selection=12,highlights=None,padding=.5,audio=None,
-                   reprise=None):
+                   reprise=None,segments=None):
     m=_motion(motion)
     panorama=_views(views,model is None)
     dest=available(output)
@@ -423,6 +423,14 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
                 or not all(type(v) in (float,int) and np.isfinite(v) for v in center)):
             raise ValueError("担当者は固定カメラの center に有限の座標を三つ指定してください。")
     marks, clips = [], []
+    if segments is not None:
+        if ext != ".mp4" or frames is not None or highlights is not None or reprise is not None or not segments:
+            raise ValueError("担当者は複数区間の試写で segments だけを指定し、出力に MP4 を指定してください。")
+        for a,b in segments:
+            if type(a)!=int or type(b)!=int or not 1<=a<=b<=m["frames"] or clips and a<=clips[-1][1]:
+                raise ValueError("担当者は試写の開始と終了フレームを再生範囲内で重ならないように昇順で指定してください。")
+            clips.append([a,b])
+        frames=[i for a,b in clips for i in range(a,b+1)]
     if audio is not None and ext != ".mp4":
         raise ValueError("担当者は音源を動画と合わせるときに .mp4 の出力先を指定してください。")
     pair = None
