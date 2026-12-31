@@ -1,6 +1,8 @@
-# Astra Dance 0.5.0 の操作マニュアル
+# Astra Dance 0.6.0 の操作マニュアル
 
-担当者は [インストール手順](install.md) を済ませ、配布物を展開したフォルダーで PowerShell 7 を開いてください。以下の操作例は練習用モデルと拍情報を使います。担当者は個人の素材を使う場合に、入力ファイルと出力先を許可されたローカルの場所に変更してください。
+担当者は [インストール手順](install.md) を済ませ、配布物を展開したフォルダーで PowerShell 7 を開いてください。担当者は `$model` を手元のリグ付きモデルに置き換え、出力先に新しい名前を指定してください。
+
+既に動作がある場合、担当者は [カットと手の調整から始める手順](delivery.md) を使えます。初めて制作する場合、担当者は [外部の拍と本番音源の照合](beat-alignment.md)、[指、髪と表情の対応表](channels.md)、[着点と保持時間の保護](protection.md) も参照してください。
 
 ## 1. 担当者は短い振り付けを一括で作成します
 
@@ -8,12 +10,12 @@
 
 ```powershell
 $ad = (Resolve-Path ./.venv/Scripts/astra-dance.exe).Path
-$model = './samples/athlete.glb'
-& $ad run $model --bpm 116 --beats 16 --style pop --preview sheet --studio -o take01
+$model = './character.blend'
+& $ad run $model --bpm 116 --beats 16 --style pop --no-auto-refine --preview sheet --studio -o take01
 $LASTEXITCODE
 ```
 
-処理は標準出力に JSON 形式の概要を返します。JSON は項目名と値、配列を使うテキスト形式です。担当者は実行直後に終了値を確認してください。
+処理は標準出力に JSON 形式の概要を返します。JSON は項目名と値、配列を使うテキスト形式です。担当者は実行直後に終了値を確認してください。上の例では `--no-auto-refine` が初稿の自動修正を止めます。担当者が指定を省いた場合、`run` は従来どおり自動修正と採否判定を実行します。
 
 | 終了値 | 担当者が次に確認する内容 |
 |---|---|
@@ -50,18 +52,18 @@ $LASTEXITCODE
 | `motion.json` | 生成処理がモデル別の位置や回転を記録します。担当者は撮影だけを変える場合に同じ動作を再利用します。 |
 | `report.json` | 評価処理が動作の指摘、計測値、判定基準を記録します。担当者は動作を変更するたびに評価を更新します。 |
 
-次の例では、担当者が同梱の 40 拍の拍時刻表と演出指示を使い、最初に解析した同じ骨格に別の振り付けを適用します。担当者は各入力を編集するときに、原本を複製して保存先を変えてください。
+担当者は `take01/score.json` の複製を `score.json` として編集します。担当者は [ジャンルと構成](../skills/astra-dance/references/design.md) を参考に演出指示を `intent.json` に保存します。次のコマンドは最初に解析した骨格に新しい振り付けを適用します。
 
 ```powershell
-& $ad validate ./examples/reply/score.json --kind score
-& $ad validate ./examples/reply/intent.json --kind intent
-& $ad plan-choreography ./examples/reply/score.json --intent ./examples/reply/intent.json -o take01/reply.plan.json
+& $ad validate ./score.json --kind score
+& $ad validate ./intent.json --kind intent
+& $ad plan-choreography ./score.json --intent ./intent.json -o take01/reply.plan.json
 & $ad generate-motion take01/reply.plan.json take01/rig.json -o take01/reply.motion.json
 & $ad evaluate take01/reply.motion.json -o take01/reply.report.json
 & $ad diagnose take01/reply.report.json --limit 4
 ```
 
-担当者は自分の曲を使う場合に `& $ad analyze-music --audio './song.wav' -o score.json` で利用許諾のあるローカル音源を解析します。担当者は音源と `times` の時刻を照合し、`sections` の区間と役割を確認します。拍番号は 0、フレーム番号は 1 から始まります。`times` の最後の要素は曲の終端を示します。担当者は新しい区間に合う演出指示を用意し、上記の入力ファイル 2 個を置き換えます。担当者は [振り付けの編集手順](sequences.md) と [各項目の仕様](formats.md) を参照してください。
+担当者は自分の曲を使う場合に `& $ad analyze-music --audio './song.wav' -o score.json` で利用許諾のあるローカル音源を解析します。担当者は音源と `times` の時刻を照合し、`sections` の区間と役割を確認します。拍番号は 0、フレーム番号は 1 から始まります。`times` の最後の要素は曲の終端を示します。担当者は新しい区間に合う演出指示を用意し、上記の入力ファイル 2 個を置き換えます。担当者は `& $ad schema intent` と `& $ad schema score` で入力の仕様を確認できます。
 
 担当者が `run --score` で既存の拍時刻表を使う場合、担当者は `--audio`、`--bpm`、`--beats`、`--offset` を省きます。担当者は初めに拍を手動で作る場合に `--bpm` と `--beats` を組み合わせます。
 
@@ -72,12 +74,12 @@ $LASTEXITCODE
 次の例では、担当者が診断結果から修正候補を別途作成し、評価の差を調べます。
 
 ```powershell
-& $ad refine take01/reply.motion.json --report take01/reply.report.json -o take01/revised.json
+& $ad refine take01/reply.motion.json --report take01/reply.report.json --frames 12:36 -o take01/revised.json
 & $ad evaluate take01/revised.json -o take01/after.json
 & $ad compare take01/reply.report.json take01/after.json -o take01/difference.json
 ```
 
-`refine` の出力の `new_changes` が 0 の場合、処理は修正を追加していません。担当者は範囲を限る場合に `refine` に `--frames '12:36'` を追加します。担当者は顔と手の間隔を広げる補正を試す場合、`--report take01/reply.report.json` を `--fix face` に置き換えます。`--report` は自動選択の `--fix auto` で使います。担当者は同じ画角と速度で修正前後を描画し、区間外の動作と境界の滑らかさ、見せたい姿勢が保たれるかを確認します。
+`refine` の出力の `new_changes` が 0 の場合、処理は修正を追加していません。担当者は `12:36` を診断した範囲に置き換えます。担当者は顔と手の間隔を広げる補正を試す場合、`--report take01/reply.report.json` を `--fix face` に置き換えます。担当者は `--report` を自動選択の `--fix auto` や [手の経路の修正](delivery.md) で使えます。担当者は同じ画角と速度で修正前後を描画し、区間外の動作と境界の滑らかさ、見せたい姿勢が保たれるかを確認します。
 
 ## 5. 担当者は撮影と最終出力を確認します
 
@@ -97,18 +99,18 @@ $chosen = 'take01/revised.json'
 
 - 骨格の解析が止まった場合、担当者は `& $ad inspect-rig $model -o rig.json` で骨の情報を確認します。担当者は骨格が複数ある場合に `--armature` で名前を指定し、役割が違う場合に [骨格と衣装の手順](../skills/astra-dance/references/rig.md) に沿って `--map` に対応表を渡します。
 - 別の体格で同じ振り付けを試す場合、担当者は新しいモデルの解析結果を `other.rig.json` に保存し、`& $ad retarget $chosen other.rig.json -o other.motion.json` を実行します。処理は保存した計画と設定から動作を再生成して修正履歴を適用します。担当者は新しいモデルで接地、手と顔、衣装の関係を再評価します。
-- 靴底や衣装の交差が気になる場合、担当者は `audit-mesh --help` で対象と区間の指定方法を確認します。担当者は `--track-soles` で靴底を追跡し、衣装と身体の交差には `--config` で検査対象の組を指定します。担当者は同じ動作の検査結果を `evaluate --audit` に渡します。担当者は修正後にも同じ対象で検査をやり直します。
+- 靴底や衣装の交差が気になる場合、担当者は `audit-mesh --help` で対象と区間の指定方法を確認します。担当者は足のすねの影響で靴底が変形する場合に `run --calibrate-soles` か `inspect-rig --calibrate-soles` で靴底の形状と重みを先に測れます。担当者は `audit-mesh --track-soles` で靴底を追跡し、衣装と身体の交差には `--config` で検査対象の組を指定します。担当者は同じ動作の検査結果を `evaluate --audit` に渡します。担当者は修正後にも同じ対象で検査をやり直します。
 - 描画が途中で止まった場合、担当者は完成済みの `motion.json` から `render-preview` を再開します。担当者は同じ条件で `--cache` に前回の画像保存先を指定すると、描画済みの画像を再利用できます。担当者は条件を変えた場合に新しい保存先を指定します。GPU が簡易描画に対応しない場合、担当者は `--engine eevee` またはモデルを省いた確認図を試してください。
 
-## 初めて使うエージェントが行った局所修正を再現する方法
+## 担当者が頭の向きを区間ごとに直す方法
 
-制作を担当したエージェントは、[打ち分けの例](../examples/agent/intent.json) で最初に片方の腕を上げ、次に反対の腕を上げます。映像では、2 度目に合図を出す手と反対の方向へ顔が向きました。エージェントは 59〜79 フレームの頭の向きだけを修正しました。担当者は配布フォルダーで次のように再現できます。
+合図を出す手と反対の方向へ顔が向く場合、担当者は頭の向きを短い区間で変えられます。次のコマンドは 59〜79 フレームを操作対象とします。担当者は [局所軸の確認方法](../skills/astra-dance/references/review.md) に従い、モデルに合う回転軸と角度、修正対象の区間を選んでください。
 
 ```powershell
 $ad = (Resolve-Path ./.venv/Scripts/astra-dance.exe).Path
-$model = './samples/athlete.glb'
-& $ad run $model --score examples/agent/score.json --intent examples/agent/intent.json --no-auto-refine --camera front --fps 24 --preview sheet --studio -o signal
-& $ad refine signal/motion.json --frames 59:79 --fix angle --joint head --degrees 0 30 0 --fade 7 -o signal/revised.json
+$model = './character.blend'
+& $ad run $model --bpm 120 --beats 16 --style pop --no-auto-refine --camera front --fps 24 --preview sheet --studio -o signal
+& $ad refine signal/motion.json --frames 59:79 --fix angle --joint head --degrees 0 3 0 --fade 7 -o signal/revised.json
 & $ad evaluate signal/revised.json -o signal/after.json
 & $ad compare signal/report.json signal/after.json -o signal/difference.json
 & $ad render-preview signal/motion.json --model $model --engine quick --width 360 --height 432 --frames 54:84 --speed 0.5 -o signal/before.mp4
@@ -117,4 +119,4 @@ $model = './samples/athlete.glb'
 & $ad apply-motion signal/revised.json $model --studio --camera front --width 720 --height 864 --stride 1 --result signal/measured.json -o signal/final.blend
 ```
 
-担当者は [局所軸の確認方法](../skills/astra-dance/references/review.md) を読んでから、ほかのモデルに適した軸と角度を選びます。この例の頭の回転は眼球の向きを直接制御しません。
+処理は頭の骨を回転します。担当者は眼球の向きも修正する場合にモデル側の制御を確認してください。

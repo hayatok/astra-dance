@@ -214,7 +214,7 @@ validate_plan(plan)
 
 ### 担当者は表情の書き込み先を指定する
 
-表情のチャンネルは、時間とともに変化する一つの数値を表します。担当者は `options.channels` に、例えば `{"smile": {"object": "Face", "property": "Smile", "gain": 0.5, "bias": 0.1}}` を指定できます。`object` は Blender の空オブジェクト（`EMPTY`）の名前、`property` はそのオブジェクトに存在する浮動小数点のカスタムプロパティ名です。担当者は `rig.properties` に記録された名前、値 `value`、上下限 `lo` と `hi`、他の制御処理が値を決めているかを示す `driven` を確認してください。解析器は骨格オブジェクトの数値も記録するため、担当者は書き込み先が空オブジェクトであることを Blender で確認してください。
+表情のチャンネルは、時間とともに変化する一つの数値を表します。担当者は `options.channels` に、例えば `{"smile": {"object": "Face", "property": "Smile", "gain": 0.5, "bias": 0.1}}` を指定できます。`object` は Blender の空オブジェクト（`EMPTY`）か対象の骨格オブジェクト（`ARMATURE`）の名前、`property` はそのオブジェクトに存在する浮動小数点のカスタムプロパティ名です。担当者は `rig.properties` に記録された名前、値 `value`、上下限 `lo` と `hi`、他の制御処理が値を決めているかを示す `driven` を確認してください。担当者は表情の変形を動かす側が実際に参照する物体を Blender で確認してください。同じプロパティ名が別の物体に存在する場合があります。
 
 表情の生成処理は、`blink_l`、`blink_r`、`smile`、`mouth`、`brow`、`look_x`、`look_y` などの組み込みの値を計算します。担当者は [expression.py](../src/astra_dance/expression.py) の `CHANNELS` で全名称を確認できます。担当者は同名の `expression.curves` で値を指定し直すか、独自名の曲線を追加できます。
 
@@ -451,3 +451,25 @@ validate_plan(plan)
 自動補正で変更候補ができた場合、処理は `comparison.json` の `accepted` と `reasons` に採否と理由を記録します。処理は採用案を `motion.json` に保存します。処理は補正を採用したときに `before.` で始まるファイル名で元の結果を、採用しなかったときに `rejected.` で始まる名前で候補を保存します。
 
 担当者は `--no-auto-refine` で自動補正を省けます。`--export` の既定値は `blend` です。`none` 以外の場合、処理は指定した形式の `dance` ファイルと、モデルへ動作を適用したときの検算結果 `verification.json` を保存します。担当者は書き出した別形式を再度読み込み、形状と動作の誤差を別途確認してください。
+
+## 0.6.0 で追加した指定と結果
+
+担当者は `schema beats`、`schema framing`、`schema protection` で入力の定義を取得できます。処理は従来の `astra.motion/1`、`astra.plan/1` に任意項目を追加します。新しい修正履歴やカット指定を読む担当者は 0.6.0 を使用してください。
+
+| データ | 担当者が指定する内容と処理が記録する結果 |
+| --- | --- |
+| [`astra.beats/1`](beat-alignment.md) | 担当者は外部で取得した秒の配列 `times`、間引きの間隔 `every`、開始位置 `phase` と確定位置 `anchors` を指定します。処理は `astra.score/1` の `analysis.alignment` に拍の不足と補間範囲を残します。 |
+| [`astra.framing/1`](delivery.md) | `rules` の各項目は 1 起点の `shot` または 0 起点の `beats`、`required` と任意の `margin_px` を持ちます。`regions` は物体と選択条件の辞書です。`ease_seconds` は片道の秒数です。処理は `shots[].frame_adjust` と任意の `shift_window` を保存します。 |
+| [`astra.protection/1`](protection.md) | 担当者は保護対象を `motif`、`beat` または `beats` で選び、`side` で左右を限定します。処理は採否の理由を返し、適用した規則を `changes` に保存します。 |
+| [リグの担当](channels.md) | 担当者は `options.fingers`、`options.auxiliary` と `options.channels` を指定します。処理は `channel_info` に生成担当、除外理由、曲げ軸などを記録します。 |
+| [手の修正](delivery.md) | 履歴の `fix` は `hand-path` です。`joint` は `l_hand` または `r_hand`、`offset_cm` は外、前、上の移動量、`windows` は両端を含むフレーム区間、`fade` は移行フレーム数です。区間ごとに移動量が異なる場合は `offset_cm` を省き、処理が区間ごとの移動量を `offsets_cm` に順番に保存します。 |
+| `astra.camera/1` | `shots[].required[].source` は `points` または `vertices` です。`minimum_px` は四辺の最小余白、`clipped_frames` は画面外の区間、`issues[].deficit_px` は指定余白の不足です。`mesh.status` は指定された領域での検査範囲を示します。 |
+| [`mesh_audit`](../examples/regions.json) | 担当者は `parts` で物体名の配列、または `objects` を含む辞書を指定できます。処理は `pairs` の各組について実際に測れた `samples`、未検査のフレームと交差の区間を返します。 |
+| `astra.report/1` | `summary` は動作と指定した面に対する件数です。画角の指摘は `coverage.camera.issues` に別集計します。`coverage.applied`、`intersections`、`soles` と `next` は計測範囲と次の手順を示します。 |
+| `issues[].hand_path` | 全区間で手と胴を検査した場合、処理は方向ごとに必要な距離 `distances_cm`、採用した方向の番号 `axis`、追加した余裕 `buffer_cm` と推定した移動量 `offset_cm` を記録します。`diagnose` は方向別の配列を省き、`problem` に元の指摘の通し番号を 1 から記録します。 |
+| `astra.comparison/1` | `intersections.status` は全区間の比較が可能なら `compared`、検査不足なら `incomplete`、入力の識別値がなければ `unknown_inputs`、条件が異なる場合は `different_inputs` です。`pairs` は比較できた部位の組ごとの交差フレーム数の変化を示します。 |
+| `astra.delivery/1` と `astra.glb-playback/1` | 前者は `finish` のファイル名と確認事項を、後者は `verify-glb` の再生フレーム、重みの差、同時使用、再読込した形状と骨の数を記録する出力専用の形式です。 |
+
+頂点の選択では、`vertex_groups` は指定グループのいずれか、`dominant_bones` と `dominant_roles` は最大の重みを持つ変形骨に対する候補を表します。`include_children` は子孫の骨を含めます。処理は両種の指定があるときに両条件を満たす頂点を採用します。処理は正の重みが `min_weight` 以上の頂点を使い、主要な変形骨が同率の場合には主要骨による選択から外します。処理は `exclude_groups` の正の重みが `exclude_weight` 以上ならその頂点を除きます。両しきい値は 0 から 1 までで、既定値は 0 です。三つの頂点すべてが条件に合う面だけが対象です。同一物体で頂点を共有する隣接面は交差として数えません。空の領域は `untested` です。
+
+`coverage.soles.l` と `r` には、足の骨に固定した前後二点の三次元変位 `two_points`、旋回を除いた接地中に同じ頂点が水平移動した最大距離 `flat`、支点の移行を含む `pivot`、計画の `spins` で回転中と指定した時刻に絞った `turning` があります。後二者の `radius_mm` は、最低点から 1 mm 以内の頂点群の水平中心が、その区間の平均位置から最も離れた距離です。処理は足が受ける荷重を測定しません。`not_applicable` は該当動作がない場合、`untested` は未検査、`partial` は一部検査、`tested` は対象の検査を実施した場合を示します。

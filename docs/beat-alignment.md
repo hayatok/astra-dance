@@ -2,19 +2,19 @@
 
 ## 担当者が拍の数え方と固定点を指定する手順
 
-担当者は、本番用と異なる編集版や別の解析器から得た拍があるときに `align-beats` を使います。照合処理は拍の不足と余りを調べ、担当者が指定した時刻を保ったまま、振り付け計画に渡せる [拍時刻表](formats.md#拍時刻表が表す時間と区間) を作ります。処理は音の立ち上がりを測っても、担当者の指定を自動的に別の拍へ移しません。
+担当者は、本番用と異なる編集版や別の解析器から得た拍があるときに `align-beats` を使います。照合処理は拍の不足と余りを調べ、担当者が指定した時刻を保ったまま、振り付け計画に渡せる 拍時刻表 を作ります。処理は音の立ち上がりを測っても、担当者の指定を自動的に別の拍へ移しません。
 
-次の例では、担当者が [導入手順](install.md) に従って作業用の環境を用意し、配布物を展開したフォルダーで PowerShell を開きます。担当者は新しい出力名を使ってください。
+次の例では、担当者が [導入手順](install.md) に従って作業用の環境を用意し、配布物を展開したフォルダーで PowerShell を開きます。担当者は外部の拍時刻を `input.json` に保存します。音源の長さが分かっている場合、担当者は `--duration` に秒数を指定できます。担当者は `8` を実際の長さに置き換え、未使用の出力名を使ってください。
 
 ```powershell
 $ad = (Resolve-Path ./.venv/Scripts/astra-dance.exe).Path
-& $ad validate examples/beat-input.json
-& $ad align-beats --beats examples/beat-input.json --duration 8 -o aligned.json
+& $ad validate input.json
+& $ad align-beats --beats input.json --duration 8 -o aligned.json
 & $ad validate aligned.json
 & $ad plan-choreography aligned.json -o aligned-plan.json
 ```
 
-[同梱した入力](../examples/beat-input.json) には 0.05 秒から 6.05 秒までの境界時刻が 25 個あります。照合処理は 1 個おきに時刻を選び、先頭を 0 秒、8 拍目を 4 秒、12 拍目を 6 秒に固定します。処理は不足する 2 秒に 4 拍を補い、8 秒で終わる 16 拍を返します。`--duration` は担当者が長さを指定する方法です。処理はこの場合、音の立ち上がりや強さを測れないため、`analyze-music` の手動指定と同じ仮区間を置きます。
+処理はこの場合、音の立ち上がりや強さを測れないため、`analyze-music` の手動指定と同じ仮区間を置きます。
 
 担当者は利用許諾のある手元の本番音源を使う場合、外部の拍時刻を `input.json` に、本番音源を `song.wav` に用意し、次のように実行できます。
 
@@ -30,7 +30,7 @@ $score.analysis.alignment.after.longest_unmatched
 
 ## 入力の各項目が持つ意味
 
-担当者は [入力の仕様](../src/astra_dance/schemas/beats.schema.json) に従って `schema` に `astra.beats/1` を指定し、`times` に外部の拍を区切る秒数を 0 以上の昇順で並べます。担当者は N 拍に対して N + 1 個の時刻を指定します。最後の値は外部の資料が覆う終端です。照合処理は末尾の時刻を含む拍列を受け取るため、最後の拍の開始しか手元にない場合も、その時刻から先を不足分として扱えます。`align-beats` は秒数だけの JSON 配列も受け付けます。その場合は全項目に初期設定が適用されます。`validate` は `schema` 付きのオブジェクトを検査します。
+担当者は `& $ad schema beats` が返す入力の仕様 に従って `schema` に `astra.beats/1` を指定し、`times` に外部の拍を区切る秒数を 0 以上の昇順で並べます。担当者は N 拍に対して N + 1 個の時刻を指定します。最後の値は外部の資料が覆う終端です。照合処理は末尾の時刻を含む拍列を受け取るため、最後の拍の開始しか手元にない場合も、その時刻から先を不足分として扱えます。`align-beats` は秒数だけの JSON 配列も受け付けます。その場合は全項目に初期設定が適用されます。`validate` は `schema` 付きのオブジェクトを検査します。
 
 | 項目 | 担当者の指定と処理の動作 |
 |---|---|
@@ -55,6 +55,8 @@ Python からは、担当者が `from astra_dance.beat_alignment import align_be
 | `trimmed_boundaries`、`short_tail` | 処理は終端調整で省いた境界数と、最後の拍が基準間隔の半分未満かどうかを返します。担当者は末尾に極端に短い拍が残る場合、最後の固定点と終了姿勢を見直します。 |
 
 処理は `analysis.confidence` を `null`、`analysis.review_required` を常に真とします。担当者が固定した点も自動検出した周期も、ほかの音源との対応を保証しません。処理は異なる編集版で途中の小節が省かれた位置や、無音の区間に何拍があるかを推定できません。担当者は元の `times` に必要な境界を加え、または余分な境界を削除してから拍番号を指定してください。
+
+<!-- end-user-guide -->
 
 ## 開発者が実装前に立てた仮説と比較条件
 

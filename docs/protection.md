@@ -12,9 +12,9 @@
 
 ## 担当者が保護する動作を選ぶ方法
 
-担当者は、繰り返す合図の形と、毎回変える部分を先に選びます。[同じ形の反復と変化を調べた記録](research/refrain.md) には、足の形を保ちながら腕の高さを変える例があります。この機能で担当者が選べる対象は片手または両手です。担当者は、着点で手首を保つ場合と、次の動作に入るまで両腕を保つ場合を区別してください。
+担当者は、繰り返す合図の形と、毎回変える部分を先に選びます。担当者は足の形を保ちながら腕の高さを変える場合、再び見せたい手の形と時刻を決めます。この機能で担当者が選べる対象は片手または両手です。担当者は、着点で手首を保つ場合と、次の動作に入るまで両腕を保つ場合を区別してください。
 
-担当者は `refine --protect` で保護指定の JSON を渡します。例えば、[8 拍の演出](../examples/agent/intent.json) に対する [保護指定](../examples/protect-agent.json) は、初回の右手、次の左手、終盤の両手に対応します。
+担当者は `refine --protect` で保護指定の JSON を渡します。次の指定は、初回の右手、次の左手、終盤の両手に対応します。担当者は拍と名前を計画の `hands` に合わせてください。
 
 ```json
 {
@@ -42,17 +42,21 @@
 
 処理は、手首の位置に影響する親の骨、手首から先の指などの子の骨、手首の目標位置と腰の位置を保ちます。腰と脚をまとめて直す修正では、片手だけを保護しても、処理はその間の下半身を原案のままにします。処理は保護区間の前後で、`--fade` で指定したフレーム数に合わせて補正の量を徐々に変えます。担当者は保護区間の手を一か所で静止させる必要はありません。処理は原案に含まれる呼吸や小さな動きも残します。
 
-評価処理は両手首の肩に対する速度を測って保持時間 `held_s` を推定します。計画上の保持時間 `hold` の単位は拍で、`held_s` の単位は秒です。開発者は過去版の結果と比較するため、[0.5.0 から使用している集計方法](../src/astra_dance/assessment.py) を維持しました。評価処理は、正の保持時間を指定した着点のうち、強調指定があるか、保持時間が 0.22 拍以上で、該当フレームがあるものを集計します。
+評価処理は両手首の肩に対する速度を測って保持時間 `held_s` を推定します。計画上の保持時間 `hold` の単位は拍で、`held_s` の単位は秒です。開発者は過去版の結果と比較するため、0.5.0 から使用している集計方法 を維持しました。評価処理は、正の保持時間を指定した着点のうち、強調指定があるか、保持時間が 0.22 拍以上で、該当フレームがあるものを集計します。
 
 補正処理は、保護したフレームがこの集計区間と重なる場合、集計した保持秒数の一致も要求します。片手だけを指定しても、反対の腕や減速の変化で両手の測定値が変わると処理は候補を差し戻します。集計対象外の短い着点では、処理は指定フレームの動作を保ちますが、保持秒数を別に推定しません。
 
-## 16 拍の作例を再現する手順
+担当者は指定内容を `protect.json` に保存し、`astra-dance refine motion.json --report report.json --protect protect.json -o candidate.json` を実行します。担当者は `candidate.json` を再度評価し、保護した動きと残った指摘を照合します。
 
-開発者は、踊り手が 10 拍目で両腕を頭上に上げ、短い弧を作ってから開く合図を用意しました。担当者は本体の ZIP を展開したフォルダーで、導入済みの `astra-dance` を使って次の手順を実行できます。担当者は検証した [Skater のモデル](samples-credit.md) を使う場合、`samples/athlete.glb` をそのファイルのパスに置き換えてください。コマンドは新しい `hold-demo` フォルダーに結果を保存します。
+<!-- end-user-guide -->
+
+## 開発者が 16 拍の作例を再現する手順
+
+開発者は、踊り手が 10 拍目で両腕を頭上に上げ、短い弧を作ってから開く合図を用意しました。開発者はソースリポジトリのルートで、導入済みの `astra-dance` を使って次の手順を実行できます。開発者は [検証用モデルの出典](samples-credit.md) を確認して `character.glb` を用意します。配布 ZIP はこの実験の素材を含みません。コマンドは新しい `hold-demo` フォルダーに結果を保存します。
 
 ```powershell
 astra-dance validate examples/protect-hold.json --kind protection
-astra-dance inspect-rig samples/athlete.glb -o hold-demo/rig.json
+astra-dance inspect-rig character.glb -o hold-demo/rig.json
 astra-dance analyze-music --bpm 120 --beats 16 -o hold-demo/score.json
 astra-dance plan-choreography hold-demo/score.json --intent examples/protect-hold-intent.json -o hold-demo/plan.json
 astra-dance generate-motion hold-demo/plan.json hold-demo/rig.json --fps 30 -o hold-demo/before.json
@@ -61,8 +65,8 @@ astra-dance refine hold-demo/before.json --report hold-demo/before.report.json -
 astra-dance refine hold-demo/before.json --report hold-demo/before.report.json --protect examples/protect-hold.json -o hold-demo/selected.json
 astra-dance evaluate hold-demo/selected.json -o hold-demo/selected.report.json
 astra-dance compare hold-demo/before.report.json hold-demo/selected.report.json -o hold-demo/comparison.json
-astra-dance render-preview hold-demo/selected.json --model samples/athlete.glb --frames 121:180 --views front --engine quick -o hold-demo/normal.mp4
-astra-dance render-preview hold-demo/selected.json --model samples/athlete.glb --frames 121:180 --views front --engine quick --speed 0.5 -o hold-demo/slow.mp4
+astra-dance render-preview hold-demo/selected.json --model character.glb --frames 121:180 --views front --engine quick -o hold-demo/normal.mp4
+astra-dance render-preview hold-demo/selected.json --model character.glb --frames 121:180 --views front --engine quick --speed 0.5 -o hold-demo/slow.mp4
 ```
 
 保護指定を省いた `refine` は、担当者が判断できるように補正案をそのまま保存します。`--protect` を指定すると、処理は原案と補正案を評価し、採用した動作だけを出力先に保存します。`ok` はコマンドの成否を表します。担当者は標準出力の `decision.accepted` で補正案の採否を確認します。値が `false` のとき、処理は原案と同じ内容を出力します。例えば次の操作は、保護対象と同じ時刻に右手の角度変更を求めるため、処理が原案を残します。

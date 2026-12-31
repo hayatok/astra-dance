@@ -17,7 +17,7 @@
 
 ## Python で編集済みの計画を生成する例
 
-担当者はインストール済みの仮想環境で、配布物のルートを作業場所として次のコードを実行できます。例はモデルを読み込み、40 拍の意図を計画に変換し、生成結果と評価を保存します。`write` は数値配列を JSON に変換します。
+担当者はインストール済みの仮想環境で、配布物のルートを作業場所として次のコードを実行できます。担当者は手元の `character.blend` と、制作に使う拍時刻表 `score.json`、演出指示 `intent.json` を用意します。処理は演出指示を計画に変換し、生成結果と評価を保存します。`write` は数値配列を JSON に変換します。
 
 ```python
 from astra_dance.io import read, write
@@ -26,10 +26,10 @@ from astra_dance.plan import plan_choreography
 from astra_dance.motion import generate_motion
 from astra_dance.quality import evaluate
 
-rig = inspect_rig("samples/athlete.glb")
+rig = inspect_rig("character.blend")
 if not rig["ready"]:
     raise ValueError(rig["issues"])
-plan = plan_choreography(read("examples/reply/score.json"), read("examples/reply/intent.json"))
+plan = plan_choreography(read("score.json"), read("intent.json"))
 motion = generate_motion(plan, rig, fps=30)
 write("reply.motion.json", motion, False)
 write("reply.report.json", evaluate(motion))
@@ -42,3 +42,32 @@ write("reply.report.json", evaluate(motion))
 - 生成処理は二節の腕と脚について、骨の長さと目標位置から関節を求め、制約があるときに反復補正を加えます。標準経路では学習済みモデルの取得や学習は不要です。開発者は [解法の比較](research/methods.md) と [接地の測定](research/pivot-fit.md) に採否の根拠を記録しました。
 - 時系列の姿勢はフレーム数と骨数の積に応じて増えます。長尺では担当者が短い区間で候補を絞り、採用した区間をまとめて再生成すると、接続の問題を確かめられます。表面検査と通常描画は Blender の評価時間がかかります。担当者は確認が必要な時刻を絞り、必要に応じて範囲を広げます。
 - 映像用の姿勢推定は任意の研究機能です。生成処理は第三者の映像や推定モデルを読み込みません。エージェントは、[分析結果の限界](research/videos.md) を踏まえ、拍ごとの主題や動きの大小を設計します。
+
+## 制作済みの動作を Python から調整する例
+
+以下の例では、担当者が [制作手順](delivery.md) の `first/motion.json` を用意し、配布フォルダーで Python を起動します。`finish` は入力の計画に含まれる撮影条件を複製先だけで変更します。担当者は `prepare_only=True` を指定して、部位の候補の確認で処理を終えることもできます。
+
+```python
+from astra_dance.delivery import finish
+
+result = finish(
+    "first/motion.json", "character.blend", "delivery-api",
+    beats=[4, 12], keep=["hands", "face"], margin_px=26, ease_seconds=0.6,
+    width=960, height=540, audit="auto", glb=True,
+)
+print(result["status"], result["next"])
+```
+
+| API | 入力、処理、出力 |
+| --- | --- |
+| `beat_alignment.align_beats(beats, audio=path)` | 処理は拍の候補、明示した固定点と音源を照合し、補間した区間を含む拍時刻表を返します。 |
+| `delivery.suggest_regions(model, rig)` | 処理は骨の階層と頂点の重みから手と胴の候補を選び、物体別に三角形の数を返します。 |
+| `camera.check_camera(m, width, height, requirements=req, model=model)` | 処理は代表点と、指定された場合は Blender で変形した頂点を投影し、カット別の補正案を返します。`framing.adjust_camera(m, result)` は対応する計画の撮影設定を更新します。 |
+| `refine.refine(m, fix="hand-path", report=report, offset_cm=[2, 9, 0])` | 処理は交差のあった片手を選び、元の肘の曲がる方向を参照して肩、肘と手首を解き直します。担当者は `refine_protected` で保護する着点と採否の理由も得られます。 |
+| `production.audit_mesh(model, m, config, resume_dir=folder, progress=callback)` | Blender は検査済みの区間を個別に保存します。処理は進捗を辞書として関数に渡し、全区間をまとめて返します。 |
+| `quality.evaluate(m, audit=audit, camera=camera_report, verification=applied)` | 処理は識別子を確認して計測方法と未検査の範囲を `coverage` に記録します。`audit_from` を渡す場合、処理は撮影条件以外の入力を照合します。 |
+| `production.apply_motion(model, m, path, morphs=True)` と `production.verify_glb(path, exported)` | 前者は GLB の重みを保存時に検算し、後者は同じ GLB の内容を照合してから新しいシーンで再生します。 |
+
+カメラの補正処理は、各部位を画面内に入れられる移動量の共通範囲を四辺から求めます。共通範囲がない場合だけ処理は倍率を二分探索します。処理はカット内で必要な最大の移動を使い、必要に応じて開始と終了の速度と加速度が 0 になる五次式で移動量を変えます。処理は手を追って毎フレーム拡大縮小しません。手の修正処理は腕を二つの節として扱い、もとの肘の向きを新しい肩と手首の軸に直交する面へ投影します。処理は角度制限に達したときの誤差を消すために腕を引き伸ばすことはありません。
+
+開発者は、書き出したデータに後から独自の表情トラックを追加する案と、Blender の標準出力を使って値を検算する案を比較しました。開発者は複数の物体の形状名、時刻と重みを照合できる後者を選びました。処理は全フレーム数と表情の形状数の積に比例する記憶領域を使います。表情の出力と再読込は必要な場合だけ選択できます。

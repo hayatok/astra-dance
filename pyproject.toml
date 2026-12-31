@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "astra-dance"
 dynamic = ["version"]
 description = "Astra Dance は拍と演出意図から人型モデルの振り付けを生成し、接地、姿勢、見え方を調べます。"
-readme = "README.md"
+readme = "docs/distribution.md"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26,<3",

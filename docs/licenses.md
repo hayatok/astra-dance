@@ -4,7 +4,7 @@
 
 ## 配布物の範囲と本体の扱い
 
-- 配布担当者は Astra Dance のソース、Python のインストール用ファイル（wheel）、スキル、文書、設定例と、[出典を確認した人物モデル 3 体の作例](samples-credit.md) を配布対象とします。各作例の元のモデルには CC0 1.0 の表示があります。
+- 配布担当者は 0.6.0 の本体 ZIP に、本体を導入する Python パッケージ（wheel）、導入スクリプト、依存先の版指定、操作資料とスキルを入れます。配布担当者は同じスキルを単独の ZIP でも提供します。配布担当者はモデル、動作、作例映像、振り付けのサンプルをどちらにも含めません。
 - [インストール処理](../install.ps1) は利用者が用意した Python で専用の実行環境を作り、パッケージ管理ツールの [pip](https://github.com/pypa/pip/blob/main/LICENSE.txt)（MIT）を使って依存先を取得します。利用者が `-Wheelhouse` を指定した場合、pip は指定されたローカルのファイル群を参照します。学習済みモデルの重みは、姿勢の推定などに使うモデルが学習で得た係数です。配布担当者は依存先の wheel、Python、Blender、FFmpeg、yt-dlp、学習済みモデルの重み、参考映像と楽曲を ZIP に同梱しません。
 - 本書は Astra Dance 本体に新しい利用許諾を設定しません。依存先や素材のライセンスは、本体を再配布する権限を与えません。外部に提供する担当者は、本体の権利者と対象ファイルごとの条件を確認してください。Blender は Python から機能を呼び出すための仕組み（API）を提供します。この API を呼ぶファイルについて、担当者は後述する Blender Foundation の説明も確認してください。
 
@@ -105,7 +105,7 @@ Blender の `copyright.txt` はソースの一般的な指定として GNU Gener
 
 ## 検証用モデルと論文の扱い
 
-担当者は [外部モデルの検査記録](research/models.md) に各モデルの取得方法、許諾の表示、同一性の確認方法を記載しました。[作例に使う 3 体](samples-credit.md) 以外の検証用モデルを、配布担当者は同梱しません。例えば、[Mesh2Motion の素材](https://github.com/Mesh2Motion/mesh2motion-assets/tree/5f5b23426cca0de00093cd6ac81797cf95644278) にはフォルダーごとに条件の違いがあり、[Cesium Man](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/CesiumMan/LICENSE.md) には CC BY 4.0 と別に商標の扱いがあります。担当者は非公開の入力ファイルを配布しません。
+担当者は [外部モデルの検査記録](research/models.md) に各モデルの取得方法、許諾の表示、同一性の確認方法を記載しました。配布担当者は [旧版の作例に使った 3 体](samples-credit.md) を含むすべての検証用モデルを配布物から外しました。例えば、[Mesh2Motion の素材](https://github.com/Mesh2Motion/mesh2motion-assets/tree/5f5b23426cca0de00093cd6ac81797cf95644278) にはフォルダーごとに条件の違いがあり、[Cesium Man](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/CesiumMan/LICENSE.md) には CC BY 4.0 と別に商標の扱いがあります。担当者は非公開の入力ファイルを配布しません。
 
 開発担当者は [論文の比較記録](research/methods.md) に、AIST++、FACT、Bailando、EDGE などの原理と選択理由を記載しました。これらの研究で使われた元の映像、モーションデータ、著者の実装やモデルの重みを、開発担当者はツールに組み込んでいません。
 
