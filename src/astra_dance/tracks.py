@@ -6,7 +6,7 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter1d
 
-from .plan import gesture, section_index
+from .plan import finger_curl, gesture, section_index
 from .rig import SIDES
 from .phrasing import sample
 
@@ -426,8 +426,11 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
     sharp=fields["sharpness"]
     wrists={}
     lines={}
+    fingers={}
     for s,sgn in SIDES:
         states=[]
+        name=s+"_fingers"
+        articulate=any(name in h for h in keys)
         for h in keys:
             pose=np.array(gesture(h[s]),float)
             p=plan["phrases"][section_index(plan,h["beat"])]
@@ -435,6 +438,9 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
             gain=np.clip(.78+.26*p['energy']+.18*(power-1),.62,1.03)
             if isinstance(h[s],str) and h[s] not in ("rest","cheek","heart","waist","ear","guard","pocket","cross","center","back"):
                 pose[:3]=pose[:3]*gain+np.array(gesture("rest")[:3])*(1-gain)
+            if articulate:
+                curls=finger_curl(h[name]) if name in h else [pose[6]]*5
+                pose=np.r_[pose,curls]
             states.append(pose)
         arrivals=times+np.asarray([k.get(s+"_delay",0.) for k in keys])
         lines[s]=lowpass(interp([(t,k.get(s+"_line",0.)) for t,k in zip(arrivals,keys)],beat),.05,fps)
@@ -445,7 +451,9 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
                 z=lowpass(z,.044,fps)*(1-level[:,None])+lowpass(z,.059,fps)*level[:,None]
             else:
                 z=lowpass(z,{"raw":.027,"light":.044,"balanced":.05,"smooth":.059}[pace],fps)
-        wrists[s]=z
+        wrists[s]=z[:,:7]
+        if articulate:
+            fingers[s]=dict(zip(("thumb","index","middle","ring","little"),z[:,7:].T,strict=True))
     live=fields["live"]
     strength=fields["energy"]
     phase=beat-fields["phase"]
@@ -469,7 +477,7 @@ def upper_body(plan,beat,rate,fps,fields,*,curve="phrase",pace="adaptive"):
     pitch+=np.deg2rad(pose["pitch"])
     gaze+=np.deg2rad(pose["gaze"])
     accent+=pose["accent"]
-    up=dict(hands=wrists,lines=lines,pitch=pitch,tilt=tilt,yaw=yaw,gaze=gaze,breath=breath,accent=accent)
+    up=dict(hands=wrists,fingers=fingers,lines=lines,pitch=pitch,tilt=tilt,yaw=yaw,gaze=gaze,breath=breath,accent=accent)
     up["swivel"]={s:np.deg2rad(pose[s+"_swivel"]) for s in "lr"}
     steady(keys,beat,up,fps)
     # 処理は手の静止に合わせて胸だけを止めた後、股関節から倒す角度を骨盤と胸に同じ量だけ加えます。

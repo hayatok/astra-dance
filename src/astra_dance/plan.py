@@ -91,6 +91,22 @@ def gesture(value):
     return target
 
 
+def finger_curl(value):
+    """計画器は親指から小指までの曲げの割合を返します。指の開き角は元の骨格に従います。"""
+    shapes = {
+        "point": [.55, .00, .89, .90, .86],
+        "two": [.56, .01, .02, .91, .88],
+        "open": [.06, .00, .00, .02, .04],
+        "soft": [.21, .08, .14, .22, .30],
+        "fist": [.82, .94, .91, .91, .88],
+    }
+    if isinstance(value, str) and value in shapes:
+        return shapes[value]
+    if not isinstance(value, list) or len(value) != 5:
+        raise ValueError("担当者は指の形に point、two、open、soft、fist または親指から小指までの曲げの割合を 5 個指定してください。")
+    return [_number(x, 0., 1., "fingers") for x in value]
+
+
 def section_index(plan,beat):
     return max(0,bisect_right([p["start"] for p in plan["phrases"]],beat)-1)
 
@@ -151,8 +167,12 @@ def validate_plan(plan):
         _number(h.get("settle",0),0,1,"settle")
         _number(h.get("intensity",1),0,1.35,"intensity")
         _number(h.get("flow",0.),0.,1.,"flow")
+        if h.get("hold_space","stage") not in ("stage","spin"):
+            raise ValueError("担当者は手の保持を測る向きに stage または spin を指定してください。")
         for key in "lr":
             gesture(h.get(key))
+            if key+"_fingers" in h:
+                finger_curl(h[key+"_fingers"])
             _number(h.get(key+"_line",0.),0.,1.,key+"_line")
             at=b+_number(h.get(key+"_delay",0.),-.5,.5,key+"_delay")
             if at<=previous_side[key]+1e-7 or at < 0 or at>n:
@@ -256,8 +276,8 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
         or not all(isinstance(v,dict) for v in intent.get("sections",{}).values())
         or not all(isinstance(v,dict) for v in intent.get("cues",[])) or type(variation)!=int):
         raise ValueError("担当者は intent、motifs、sections に項目名と値の組を、cues に動作の配列を、variation に整数を指定してください。")
-    if intent.get("phrasing","full") not in ("full","minimal"):
-        raise ValueError("担当者は phrasing に full または minimal を指定してください。")
+    from . import staging
+    staged=staging.enabled(score,intent)
     full=intent.get("phrasing","full")=="full"
     style=intent.get("style",style)
     if not isinstance(style,str) or style not in STYLES:
@@ -336,6 +356,8 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
                    bounce=part.get("bounce",1.),stride=part.get("stride",1.),yaw=yaw,travel=travel,
                    lean=part.get("lean",[0.,0.]),motif="/".join(seq),repeat=nth,theme=group)
             phrases.append(p)
+            if staged:
+                continue
             for c,b0 in enumerate(range(start,end,4)):
                 motif=seq[c%len(seq)]
                 reverse=(lead=="l")^(c%2==1)^(variation%4>=2 and role!="chorus")
@@ -356,27 +378,50 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
                         hold=max(hold,end-b0-t)
                     hands.append(dict(beat=round(b0+t,5),l=a if reverse else b,r=b if reverse else a,
                                       hold=round(hold,4),accent=key,intensity=1.,motif=motif))
+    plan=dict(schema="astra.plan/1",score=score,phrases=phrases,hands=hands,
+              stage_radius=intent.get("stage_radius",1.6),character=intent.get('character',''),
+              concept=intent.get("concept",""),variation=variation,edits=intent.get("edits",[]))
+    if staged:
+        _number(plan["stage_radius"],.35,8,"stage_radius")
+        staging.compose(plan,intent)
+        hands=plan["hands"]
+    else:
+        plan["body"]=intent.get("body",design(phrases) if full else [])
     n=len(score["times"])-1
+    given={c["beat"] for c in intent.get("cues",[]) if "action" in c} if staged else set()
     for cue in [*score.get("accents",[]),*intent.get("cues",[])]:
         t=_number(cue.get("beat"),0,n,"cue beat")
         if not hands:
             break
         anchor=min(hands,key=lambda h:abs(h['beat']-t))
-        if any(k in cue for k in ("l","r","hold","settle")):
-            new={**anchor,**{k:cue[k] for k in ("l","r","hold","intensity","label","settle") if k in cue},
-                 "beat":t,"accent":True,"motif":"cue"}
-            hands=[h for h in hands if abs(h["beat"]-t)>.35]+[new]
+        keys=("l","r","hold","intensity","label","settle","flow","l_line","r_line","l_arc","r_arc",
+              "l_delay","r_delay","l_fingers","r_fingers")
+        changes={k:cue[k] for k in keys if k in cue}
+        if changes:
+            if anchor["beat"]==t and changes.keys() <= {"l_fingers","r_fingers"}:
+                # 指だけを変えた場合、処理は手首の通過時刻と前後の動作を保ちます。
+                anchor.update(changes)
+                given.add(t)
+                continue
+            new={**anchor,**changes,"beat":t,"accent":True,"motif":"cue"}
+            if staged:
+                for side in "lr":
+                    if side+"_delay" not in cue:
+                        new[side+"_delay"]=0.
+            # 処理は近くの自動着点だけを置き換え、別の拍に指定された合図を残します。
+            hands=[h for h in hands if abs(h["beat"]-t)>.35 or
+                   (staged and h["beat"]!=t and h["beat"] in given)]+[new]
+            given.add(t)
             hands.sort(key=lambda h:h['beat'])
         elif abs(anchor['beat']-t)<=.28:
-            if cue.get('kind') in ("vocal","melody") and cue.get("strength",1.)>.6:
+            if not staged and cue.get('kind') in ("vocal","melody") and cue.get("strength",1.)>.6:
                 if all(h==anchor or abs(h["beat"]-t)>.42 for h in hands):
                     anchor['beat']=t
                     anchor['accent']=True
             anchor["intensity"]=round(1+.11*cue.get("strength",1.),4)
-    plan=dict(schema="astra.plan/1",score=score,phrases=phrases,hands=hands,
-              stage_radius=intent.get("stage_radius",1.6),character=intent.get('character',''),
-              concept=intent.get("concept",""),variation=variation,edits=intent.get("edits",[]))
-    plan["body"]=intent.get("body",design(phrases) if full else [])
+    if staged:
+        staging.route_hands(hands)
+    plan["hands"]=hands
     if "footprints" in intent:
         plan["footprints"]=intent["footprints"]
     if "stance" in intent:

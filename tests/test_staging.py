@@ -1,0 +1,195 @@
+"""試験は演出の指定、見せ場の時刻、主題の反復と従来の入力の扱いを確認します。"""
+
+from copy import deepcopy
+
+import numpy as np
+import pytest
+from conftest import mannequin
+
+from astra_dance.highlights import select_highlights
+from astra_dance.motion import generate_motion
+from astra_dance.music import make_score
+from astra_dance.plan import plan_choreography
+from astra_dance.rig import map_rig
+from astra_dance.staging import reference_direction
+from astra_dance.validation import validate
+
+
+def song(bpm=116):
+    score = make_score(bpm, 32)
+    score["sections"] = [
+        {"name": str(t), "start": t, "end": t + 8, "role": role, "energy": energy}
+        for t, role, energy in (
+            (0, "verse", 0.45),
+            (8, "chorus", 0.94),
+            (16, "break", 0.0),
+            (24, "chorus", 1.0),
+        )
+    ]
+    return score
+
+
+def test_theme_returns_over_different_steps_and_quiet_break():
+    intent = {"style": "pop", "direction": {"hook": ["high", "elbow"], "hook_fingers": "point"}}
+    original = deepcopy(intent)
+    plan = plan_choreography(song(), intent)
+    assert intent == original
+    assert validate(intent, "intent") and validate(plan)
+    assert plan["phrasing"] == "staged"
+    for t in (8, 24):
+        row = next(h for h in plan["hands"] if h["beat"] == t)
+        assert (row["r"], row["l"], row["r_fingers"]) == ("high", "elbow", "point")
+        assert row["accent"] and row["hold"] > 0.3
+    assert not any(16 < f["beat"] <= 24 for f in plan["footprints"])
+    assert plan["phrases"][1]["motif"] != plan["phrases"][-1]["motif"]
+    assert plan == plan_choreography(song(), intent)
+
+
+def test_action_marks_arrival_instead_of_departure_across_tempo_change():
+    score = song()
+    score["times"] = [round(0.31 + min(t, 12) * 0.56 + max(0, t - 12) * 0.38, 5) for t in range(33)]
+    plan = plan_choreography(
+        score,
+        {
+            "cues": [
+                {"beat": 4, "action": "lunge", "side": "l", "l": "open"},
+                {"beat": 12, "action": "jump"},
+                {"beat": 29, "action": "spin", "side": "r"},
+            ]
+        },
+    )
+    assert validate(plan)
+    spin = plan["spins"][0]
+    assert spin["beat"] + spin["duration"] == pytest.approx(29)
+    assert any(h.get("hold_space") == "spin" for h in plan["hands"])
+    motion = generate_motion(plan, map_rig(mannequin()))
+    jump = select_highlights(motion, kinds=["jump"], limit=1)[0]
+    assert abs(jump["beat"] - 12) < 0.2
+    assert any(h["beat"] == 4 and h["l"] == "open" for h in plan["hands"])
+
+
+def test_fast_tempo_keeps_the_theme_and_gives_the_legs_time():
+    plans = [plan_choreography(song(bpm), style="kpop") for bpm in (84, 168)]
+    assert len(plans[1]["footprints"]) < len(plans[0]["footprints"])
+    for plan in plans:
+        assert max(s["lift"] for s in plan["footprints"]) > 0.15
+        assert next(h for h in plan["hands"] if h["beat"] == 8)["r"] == "open"
+
+
+def test_vocal_and_bass_set_different_body_actions():
+    score = song()
+
+    def at(kind):
+        score["accents"] = [{"beat": 2.37, "strength": 0.97, "kind": kind}]
+        return plan_choreography(score)
+
+    a, b = at("vocal"), at("bass")
+    assert a["body"] != b["body"]
+    assert any(h["beat"] == 2.37 and h["accent"] for h in a["hands"])
+    assert a["footprints"] == b["footprints"]
+
+
+def test_reject_ambiguous_requests_and_preserve_legacy_choices():
+    score = song()
+    assert "direction" not in plan_choreography(score, {"body": []})
+    assert "direction" not in plan_choreography(score, {"footwork": "still"})
+    assert "direction" not in plan_choreography(score, {"phrasing": "full"})
+    for bad in (
+        {"phrasing": "staged", "body": []},
+        {"direction": {"hook_fingers": [-1] * 5}},
+        {"cues": [{"action": "spin", "beat": 0.5}]},
+        {"cues": [{"action": "jump", "beat": 8}, {"action": "hit", "beat": 9}]},
+    ):
+        with pytest.raises(ValueError):
+            plan_choreography(score, bad)
+
+
+def test_reference_uses_only_two_aggregates_and_requires_steady_camera():
+    data = {
+        "score_median": 0.9,
+        "usable_fraction": 0.81,
+        "tracking_fps": 24,
+        "median_people": 1,
+        "center_match": 1,
+        "discarded": {},
+        "camera": {
+            "cut_candidates_s": [],
+            "coverage": 0.8,
+            "pan_p90_width_per_s": 0.03,
+            "zoom_p90_per_s": 0.0,
+        },
+        "motion": {
+            "contrast": {
+                "limb_speed_p90_over_p50": 2.4,
+                "foot_led_fraction": 0.11,
+                "both_fast_fraction": 0.05,
+                "velocity_samples": 90,
+            }
+        },
+    }
+    direction = reference_direction(data)
+    assert set(direction) == {"contrast", "foot_focus"}
+    assert direction["foot_focus"] > 0.5
+    data["camera"]["cut_candidates_s"].append(0.8)
+    with pytest.raises(ValueError):
+        reference_direction(data)
+
+
+def test_finger_detail_keeps_hand_and_shoulder_orientation():
+    raw = mannequin()
+    for digit in ("Index", "Middle"):
+        xyz = np.array(raw["bones"]["RightHand"]["tail"])
+        raw["bones"][digit + ".01.R"] = {
+            "parent": "RightHand",
+            "head": xyz.tolist(),
+            "tail": (xyz + [0, 0.03, 0]).tolist(),
+            "axes": np.eye(3).tolist(),
+            "inherit_rotation": True,
+            "deform": True,
+            "locks": [False] * 3,
+            "constraints": [
+                {
+                    "type": "LIMIT_ROTATION",
+                    "space": "LOCAL",
+                    "mute": False,
+                    "order": "AUTO",
+                    "influence": 1.0,
+                    "degrees": {"x": [-10.0, 80.0]},
+                }
+            ],
+        }
+    rig = map_rig(raw)
+
+    def move(fingers):
+        return generate_motion(plan_choreography(make_score(100, 4), {"direction": fingers}), rig)
+
+    a, b = move({}), move({"hook_fingers": "point"})
+    assert not np.allclose(a["rotations"]["Middle.01.R"], b["rotations"]["Middle.01.R"])
+    for role in ("r_upper_arm", "r_hand", "l_hand", "r_foot"):
+        name = rig["roles"][role]
+        np.testing.assert_array_equal(a["rotations"][name], b["rotations"][name])
+
+
+def test_two_short_cues_and_fingers_do_not_replace_planned_timing():
+    s = song()
+    original = plan_choreography(s)
+    changed = plan_choreography(s, {"cues": [{"beat": 8, "l_fingers": "two"}]})
+    hands = changed["hands"]
+    assert next(h for h in hands if h["beat"] == 8).pop("l_fingers") == "two"
+    assert hands == original["hands"]
+    plan = plan_choreography(
+        s, {"phrasing": "staged", "cues": [{"beat": 5, "r": "open"}, {"beat": 5.3, "r": "fold"}]}
+    )
+    assert [h["beat"] for h in plan["hands"] if h["motif"] == "cue"] == [5, 5.3]
+
+
+def test_section_blocks_and_short_ending():
+    s = make_score(134, 14)
+    s["sections"] = [
+        {"name": "first", "role": "verse", "start": 0, "end": 8, "energy": 0.8},
+        {"name": "last", "role": "outro", "start": 8, "end": 14, "energy": 0.4},
+    ]
+    p = plan_choreography(s, {"sections": {"first": {"blocks": ["signal", "drive"]}}, "stage_radius": 0.35})
+    assert p["phrases"][0]["motif"] == "signal/drive"
+    assert p["hands"][-1]["beat"] + p["hands"][-1]["hold"] == pytest.approx(14)
+    assert all(np.hypot(f["x"], f["front"]) <= 0.35 for f in p["footprints"])

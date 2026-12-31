@@ -104,6 +104,8 @@ def _parser():
         a.add_argument("--meter",type=int,default=4,help="担当者は 1 小節の拍数を指定します。初期値は 4 です。")
     def planning(a):
         a.add_argument("--intent",type=Path,help="担当者は区間別の足運びや独自の身振りを含む演出の JSON を指定します。")
+        a.add_argument("--phrasing",choices=("staged","full","minimal"),help="計画器は staged で見せ場から全身を組み立てます。full と minimal は従来の自動計画を使います。")
+        a.add_argument("--reference",type=Path,help="担当者は単独の実演の analyze-reference 結果を指定します。計画器は強弱と手足の動く時間の配分を参考にします。")
         a.add_argument("--style",choices=tuple(STYLES),default=None,help="担当者は既定の様式を選択します。演出の区間指定を優先します。")
         a.add_argument("--variation",type=int,default=0,help="計画器はこの整数に従って主な手や高さの組を変更します。")
     def generation(a):
@@ -359,6 +361,12 @@ def _score(a):
 def _plan(a,score):
     from .plan import plan_choreography
     intent=_object(a.intent,"intent") or {}
+    if a.phrasing:
+        intent["phrasing"]=a.phrasing
+    if a.reference:
+        from .staging import reference_direction
+        measured=reference_direction(_object(a.reference))
+        intent["direction"]={**measured,**intent.get("direction",{})}
     if a.style:
         intent["style"]=a.style
     return plan_choreography(score,intent,variation=a.variation)
@@ -552,7 +560,11 @@ def dispatch(a):
         return _save(a,result,dict(samples=result["samples"],fps=result["fps"],camera=result["camera"],limits=result["limits"]))
     if c=="plan-choreography":
         p=_plan(a,_object(a.score,"score"))
-        return _save(a,p,dict(phrases=len(p['phrases']),hands=len(p['hands']),shots=len(p.get("shots",[]))))
+        brief=dict(phrases=len(p['phrases']),hands=len(p['hands']),shots=len(p.get("shots",[])))
+        if p.get("phrasing")=="staged":
+            brief.update(phrasing="staged",direction=p["direction"],footprints=len(p.get("footprints",[])),
+                         highlights=[h["beat"] for h in p["hands"] if h.get("accent")][:12])
+        return _save(a,p,brief)
     if c=="generate-motion":
         m=_generate(a,_object(a.plan,"plan"),_object(a.rig,"rig"))
         return _save(a,m,_m_info(m))

@@ -135,12 +135,19 @@ def _torso(body,lo,up,fields,beat,fps):
             body.set(collar,world=parent@matrix(y=-sign*elevation,z=-sign*protract))
 
 
-def _fingers(body,s,curl):
+def _fingers(body,s,curl,detail=None):
     sk=body.sk
-    for name,row in sk.channel_info["fingers"].items():
+    for name in sk.order:
+        row=sk.channel_info["fingers"].get(name)
+        if row is None:
+            continue
         if row["owner"]!="astra" or row["side"]!=s:
             continue
         digit,n=row["digit"],row["segment"]
+        if detail is not None:
+            # 処理は手首を決めるときの仮の指の角度を、担当者が指定した指ごとの角度で置き換えます。
+            curl=detail[digit]
+            body.limited.pop(name,None)
         weight={"thumb":.34,"index":.72,"middle":1.,"ring":1.06,"little":1.1}[digit]
         angle=weight*np.deg2rad(3.+[53.,68.,38.][n-1]*lowpass(curl,.024*n,body.fps))
         body.set(name,local=matrix(**{row["axis"]:row["direction"]*angle}))
@@ -363,6 +370,11 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
         targets[s+"_hand"]=dest
         _fingers(body,s,curl)
         _hand_line(body,s,curl,up["lines"][s])
+        if s in up["fingers"]:
+            _fingers(body,s,curl,up["fingers"][s])
+            for name in sk.order:
+                if sk.roles[s+"_hand"] in branch(sk.bones,name)[:-1]:
+                    body.set(name,local=body.local.get(name))
     if cloth:
         _cloth(body,lo,beat,fields)
     spin.rotate(body.complete(),targets,turns)

@@ -57,7 +57,7 @@ def _hand(item,palette,mirror):
         return item
     result={}
     for key,value in item.items():
-        if key in SIDES or key in ("l_arc","r_arc","l_delay","r_delay","l_line","r_line"):
+        if key in SIDES or key in ("l_arc","r_arc","l_delay","r_delay","l_line","r_line","l_fingers","r_fingers"):
             key=SIDES[key[0]]+key[1:]
         result[key]=value
     return result
@@ -239,7 +239,8 @@ def arrange(score,intent,style,variation):
         at=min(hands,key=lambda h:abs(h["beat"]-t))
         if abs(at["beat"]-t)>.00001:
             raise ValueError(f"担当者は {t} 拍の cue に対応する着点を sequences に加えるか、既存の着点の拍を指定してください。")
-        for k in ("l","r","hold","settle","accent","label","flow","l_delay","r_delay","l_arc","r_arc","l_line","r_line","intensity"):
+        for k in ("l","r","hold","settle","accent","label","flow","l_delay","r_delay","l_arc","r_arc",
+                  "l_line","r_line","l_fingers","r_fingers","intensity"):
             if k in cue:
                 at[k]=cue[k]
         at.update(_hand(at,palette,False))

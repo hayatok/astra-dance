@@ -6,6 +6,19 @@
   "required": ["schema", "score", "phrases", "hands"],
   "properties": {
     "schema": {"const": "astra.plan/1"},
+    "phrasing": {"enum": ["staged", "full", "minimal"]},
+    "direction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hook_fingers": {"$ref": "#/$defs/fingers"},
+        "hook": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/gesture"}},
+        "reply": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/gesture"}},
+        "space": {"type": "number", "minimum": 0, "maximum": 1},
+        "contrast": {"type": "number", "minimum": 0, "maximum": 1},
+        "foot_focus": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
     "score": {
       "type": "object",
       "required": ["schema", "times", "meter", "sections"],
@@ -60,6 +73,12 @@
     "spins": {"type": "array", "items": {"$ref": "#/$defs/spin"}}
   },
   "$defs": {
+    "fingers": {
+      "oneOf": [
+        {"enum": ["point", "two", "open", "soft", "fist"]},
+        {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "number", "minimum": 0, "maximum": 1}}
+      ]
+    },
     "shot": {
       "type": "object",
       "required": ["beat", "mode"],
@@ -300,6 +319,7 @@
       "required": ["beat", "l", "r"],
       "properties": {
         "beat": {"type": "number", "minimum": 0},
+        "hold_space": {"enum": ["stage", "spin"]},
         "l": {"$ref": "#/$defs/gesture"},
         "r": {"$ref": "#/$defs/gesture"},
         "hold": {"type": "number", "minimum": 0},
@@ -316,6 +336,8 @@
           "minItems": 3,
           "maxItems": 3
         },
+        "l_fingers": {"$ref": "#/$defs/fingers"},
+        "r_fingers": {"$ref": "#/$defs/fingers"},
         "l_line": {"type": "number", "minimum": 0, "maximum": 1},
         "r_delay": {"type": "number", "minimum": -0.5, "maximum": 0.5},
         "r_arc": {
