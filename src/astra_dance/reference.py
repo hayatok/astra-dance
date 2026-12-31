@@ -211,18 +211,26 @@ def _limb_contrast(speed, wrist_distance, motion):
 
 def summarize(p, scores, times, invalid, fps):
     """計測処理は短い欠測を埋めず、連続する有効区間で微分します。"""
+    from .expansion import expansion
+
     good = np.array([not e for e in invalid])
     torso = norm(p[:,5:7].mean(axis=1)-p[:,11:13].mean(axis=1))
+    usable = np.isfinite(p[:, [5, 6, 9, 10, 11, 12, 15, 16]]).all(axis=(1, 2))
+    for i in np.flatnonzero(good & (~usable | (torso <= 0) | ~np.isfinite(times))):
+        invalid[i] = "geometry" if not usable[i] or torso[i] <= 0 else "time"
+        good[i] = False
     if good.any():
         size = np.nanmedian(torso[good])
         for i in range(len(times)):
             if good[i] and (torso[i] < size*.58 or torso[i]>size*1.45):
                 invalid[i]="torso"
                 good[i]=False
-            if i and good[i] and good[i-1]:
-                if times[i]-times[i-1]>1.7/fps or norm(p[i,11:13].mean(axis=0)-p[i-1,11:13].mean(axis=0)) > size*.49:
-                    invalid[i]="jump"
-                    good[i]=False
+            if i and good[i] and good[i-1] and (
+                not 0 < times[i]-times[i-1] <= 1.7/fps
+                or norm(p[i,11:13].mean(axis=0)-p[i-1,11:13].mean(axis=0)) > size*.49
+            ):
+                invalid[i]="jump"
+                good[i]=False
     spans=[(i,j) for i,j in runs(good) if j-i>=max(5,round(.46*fps))]
     keep=np.zeros(len(good),bool)
     for a,b in spans:
@@ -233,6 +241,7 @@ def summarize(p, scores, times, invalid, fps):
              discarded=dict(Counter(e for e in invalid if e)),
              short_runs=int(good.sum()-keep.sum()),
              accepted_s=[[round(times[a],3),round(times[b-1],3)] for a,b in spans])
+    out["expansion"] = expansion(p, torso, times, spans, fps)
     if not spans:
         out["motion"]=None
         return out

@@ -62,6 +62,21 @@ def test_no_velocity_across_a_missing_frame_and_no_rank_for_static_points():
     assert _summary(p, ["confidence"] * len(p))["motion"] is None
 
 
+def test_expansion_uses_relative_distances_but_never_connects_across_a_time_gap():
+    p = _points()
+    t = np.arange(len(p)) / 30
+    gap = np.interp(t, [0, 1, 1.5, 4], [1.5, 0.4, 2, 0.25])
+    p[:, 9, 0], p[:, 10, 0] = -50 * gap, 50 * gap
+    event = _summary(p)["expansion"]
+    assert event["status"] == "review"
+    assert event["wrist_gap"][0] < event["wrist_gap"][1]
+    assert event["hip_low_lead_s"] is event["ankle_wide_lead_s"] is None
+    assert _summary(p * (0.86 + 0.08 * t)[:, None, None])["expansion"] == event
+    skipped = summarize(p, np.ones(p.shape[:2]), t + (t >= 1.2), [""] * len(p), 30)
+    assert skipped["expansion"]["reason"] == "no_turning_points"
+    assert skipped["discarded"] == {"jump": 1}
+
+
 def test_generated_projection_matches_panel_with_only_foot_motion():
     p = _points()
     p[:, 16, 0] += 20 * np.sin(np.arange(len(p)) / 6)
