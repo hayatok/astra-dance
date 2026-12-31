@@ -183,6 +183,21 @@ def test_two_short_cues_and_fingers_do_not_replace_planned_timing():
     assert [h["beat"] for h in plan["hands"] if h["motif"] == "cue"] == [5, 5.3]
 
 
+def test_head_can_turn_during_settle_without_retiming_either_arm():
+    score = song()
+    original = plan_choreography(score)
+    intent = {"cues": [{"beat": 8, "gaze_settle": 0}]}
+    revised = plan_choreography(score, intent)
+    assert validate(intent, "intent") and validate(revised)
+    rig = map_rig(mannequin())
+    a, b = [generate_motion(p, rig) for p in (original, revised)]
+    np.testing.assert_array_equal(a["positions"]["l_hand"], b["positions"]["l_hand"])
+    np.testing.assert_array_equal(a["positions"]["r_hand"], b["positions"]["r_hand"])
+    assert not np.allclose(a["positions"]["look"], b["positions"]["look"])
+    assert next(h for h in revised["hands"] if h["beat"] == 8).pop("gaze_settle") == 0
+    assert revised["hands"] == original["hands"]
+
+
 def test_section_blocks_and_short_ending():
     s = make_score(134, 14)
     s["sections"] = [

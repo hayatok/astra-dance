@@ -332,6 +332,7 @@
         "r": {"$ref": "#/$defs/gesture"},
         "hold": {"type": "number", "minimum": 0},
         "settle": {"type": "number", "minimum": 0, "maximum": 1},
+        "gaze_settle": {"type": "number", "minimum": 0, "maximum": 1},
         "intensity": {"type": "number", "minimum": 0, "maximum": 1.35},
         "label": {"type": "string"},
         "accent": {"type": "boolean"},

@@ -52,7 +52,7 @@ def enabled(score, intent):
             f"別の指定を優先する場合は direction と staged を外してください。重複する指定は {sorted(manual)} です。"
         )
     fixed = (
-        any(set(c).difference(("beat", "l_fingers", "r_fingers")) for c in intent.get("cues", []))
+        any(set(c).difference(("beat", "l_fingers", "r_fingers", "gaze_settle")) for c in intent.get("cues", []))
         or "footwork" in intent
         or any({"footwork", "travel", "yaw"}.intersection(s) for s in intent.get("sections", {}).values())
     )
@@ -674,6 +674,10 @@ def route_hands(hands):
         for side in "lr":
             if prev["motif"] == "cue" and side + "_arc" in prev:
                 continue
+            # 次の半拍で頭上へ向かう手は、体側まで下ろさずに肩の横を通します。
+            if (prev["motif"] == "invite" and prev[side] == "rest"
+                    and dest["beat"] - prev["beat"] <= .75 and gesture(dest[side])[2] > .5):
+                prev[side] = "open"
             a, b = sorted((gesture(prev[side]), gesture(dest[side])), key=lambda p: p[2])
             if b[2] < 0.38 or a[2] > 0.18:
                 continue
@@ -773,6 +777,8 @@ def compose(plan, intent):
                 kind = "answer"
             else:
                 kind = ("answer", "sweep", "invite", "drive", "rise")[(number + i + variation // 2) % 5]
+                if kind == kinds[-1]:
+                    kind = "drive" if main == "sweep" else "sweep"
             kinds.append(kind)
             calls = calls + 1 if kind == "call" else 0
             if calls:

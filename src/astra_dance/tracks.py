@@ -404,7 +404,8 @@ def steady(keys, beat, values, fps):
     for key in keys:
         strength=key.get("settle",0)
         span=key.get('hold',0)
-        if not strength or span<=0:
+        gaze_strength=key.get("gaze_settle",.64*strength)
+        if (not strength and not gaze_strength) or span<=0:
             continue
         start=key['beat']
         a,b=np.searchsorted(beat,[start-.65,start+span+.9])
@@ -414,7 +415,7 @@ def steady(keys, beat, values, fps):
         for k in ("yaw","tilt","pitch","gaze","accent"):
             x=values[k]
             target=np.interp(start+.15*span,beat,x)
-            weight=strength*(.64 if k=="gaze" else .92 if k=="accent" else 1.)
+            weight=gaze_strength if k=="gaze" else strength*(.92 if k=="accent" else 1.)
             x[a:b]+=lowpass(weight*scale*(target-x[a:b]),.047,fps)
     return values
 

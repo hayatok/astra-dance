@@ -165,6 +165,7 @@ def validate_plan(plan):
         prev=b
         _number(h.get("hold",0),0,n,"hold")
         _number(h.get("settle",0),0,1,"settle")
+        _number(h.get("gaze_settle",0),0,1,"gaze_settle")
         _number(h.get("intensity",1),0,1.35,"intensity")
         _number(h.get("flow",0.),0.,1.,"flow")
         if h.get("hold_space","stage") not in ("stage","spin"):
@@ -395,12 +396,12 @@ def plan_choreography(score, intent=None, *, style="pop", variation=0):
         if not hands:
             break
         anchor=min(hands,key=lambda h:abs(h['beat']-t))
-        keys=("l","r","hold","intensity","label","settle","flow","l_line","r_line","l_arc","r_arc",
+        keys=("l","r","hold","intensity","label","settle","gaze_settle","flow","l_line","r_line","l_arc","r_arc",
               "l_delay","r_delay","l_fingers","r_fingers")
         changes={k:cue[k] for k in keys if k in cue}
         if changes:
-            if anchor["beat"]==t and changes.keys() <= {"l_fingers","r_fingers"}:
-                # 指だけを変えた場合、処理は手首の通過時刻と前後の動作を保ちます。
+            if anchor["beat"]==t and changes.keys() <= {"l_fingers","r_fingers","gaze_settle"}:
+                # 指や顔の保持だけを変えた場合、処理は手首の通過時刻と前後の動作を保ちます。
                 anchor.update(changes)
                 given.add(t)
                 continue
