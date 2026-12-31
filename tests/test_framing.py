@@ -64,6 +64,38 @@ def test_inline_or_absolute_beats(rig, score):
     assert r["shots"][2]["required"][0]["frames"][0] == r["shots"][1]["frames"][1] + 1
 
 
+def test_opt_in_animated_shift_limits_lead_room_and_handles_second_request(rig, score):
+    m, f = gesture(rig, score)
+    req = dict(ease_seconds=.2, rules=[dict(shot=2, beats=[5, 5.25], required=["r_tip"], margin_px=20)])
+    assert validate(req, "framing")
+    report = check_camera(m, requirements=req)
+    a, b = report["shots"][1]["frames"]
+    assert any(lo <= f+1 <= hi for lo, hi in report["shots"][1]["required"][0]["clipped_frames"])
+    result = adjust_camera(m, report)
+    assert validate(result["plan"], "plan")
+    shift = camera_track(result, 1280, 720)["optics"][:, 1]
+    assert shift[f] > 0 and shift[a-1] == shift[b-1] == 0
+    assert np.any((shift > 0) & (shift < shift[f] - 1.e-8))
+    assert not check_camera(result, requirements=req)["adjustments"]
+    req["rules"][0]["margin_px"] = 42
+    other = adjust_camera(result, check_camera(result, requirements=req))
+    assert not check_camera(other, requirements=req)["adjustments"]
+    assert other["plan"]["shots"][1]["frame_adjust"][1] > shift[f]
+
+
+@pytest.mark.parametrize("value", [-1, True, 31, "0.5", None])
+def test_invalid_ease_seconds(value):
+    with pytest.raises(ValueError):
+        validate_requirements(dict(ease_seconds=value, rules=[dict(shot=1, required=["hands"])]))
+
+
+@pytest.mark.parametrize("window", [[.3,.1,.4,.5], [-1,0,.5,.6], [0,.1,.6,.6], [0,True,1,1], [.4,.4,.6,.7]])
+def test_invalid_shift_window(window):
+    from astra_dance.camera import validate_shots
+    with pytest.raises(ValueError):
+        validate_shots([dict(beat=0, mode="medium", frame_adjust=[0., .1, 1.], shift_window=window)], 8)
+
+
 @pytest.mark.parametrize("width,height", [(1920, 1080), (720, 1280), (720, 720)])
 def test_correct_opposing_edges_in_one_take(rig, score, width, height):
     m, f = gesture(rig, score)

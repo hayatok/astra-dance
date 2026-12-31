@@ -81,6 +81,8 @@ def coverage(motion, *, audit=None, camera=None, verification=None, evaluated=Fa
     mesh = (audit or {}).get("mesh", audit or {})
     actual = (verification or {}).get("verification", verification or {})
     pairs = _pairs(mesh, n)
+    if audit and "reused_from" in audit:
+        pairs["reused_from"] = audit["reused_from"]
     checked = {"motion": "tested" if evaluated else "untested", "frames": n, "meters_per_unit": scale,
                "intersections": pairs, "camera": {"status": "untested"}, "soles": {}}
     recommendations = []
@@ -118,8 +120,17 @@ def coverage(motion, *, audit=None, camera=None, verification=None, evaluated=Fa
                         note="処理は旋回中の踵の移動を含めます。担当者はこの値だけで足滑りを判定しないでください。")
         flat = _flat(auto, contact, pivot, scale * 1000)
         support = _support(auto, contact, pivot, scale * 1000)
+        turning = np.zeros(n, dtype=bool)
+        for event in motion.get("plan", {}).get("spins", []):
+            if event["side"] == side:
+                start = event["beat"]
+                beat = np.asarray(motion["beat"])
+                turning |= (beat >= start) & (beat < start + event.get("duration", 2.5))
+        active = _support(auto, contact & turning, pivot, scale * 1000)
+        support["note"] += " この集計はつま先や踵へ体重を移す前後を含みます。"
+        active["note"] += " この集計は計画の spins が指定する回転中だけを対象にします。"
         incomplete |= any(v["status"] in ("untested", "partial") for v in (flat, support))
-        checked["soles"][side] = dict(two_points=info, flat=flat, pivot=support)
+        checked["soles"][side] = dict(two_points=info, flat=flat, pivot=support, turning=active)
     if incomplete:
         recommendations.append("担当者は audit-mesh --track-soles で平らな接地と旋回時の支持域を分けて調べてください。")
     checked["next"] = recommendations or ["担当者は通常速度と半速の動画で決め姿勢、手の重なり、接地を確認してください。"]

@@ -701,7 +701,7 @@ def _verified(motion, proposal):
     if not shots:
         raise ValueError("担当者は撮影計画に 0 拍から始まるカットを一つ以上指定してください。")
     for shot in shots:
-        unknown = shot.keys() - {"beat", "mode", "protect", "follow", "required", "margin_px", "frame_adjust", *AXES}
+        unknown = shot.keys() - {"beat", "mode", "protect", "follow", "required", "margin_px", "frame_adjust", "shift_window", *AXES}
         if unknown:
             raise ValueError(
                 f"撮影処理は {', '.join(sorted(map(str, unknown)))} を使用しません。担当者は shots の項目名を確認してください。"

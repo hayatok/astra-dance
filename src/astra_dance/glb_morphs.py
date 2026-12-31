@@ -174,3 +174,96 @@ def verify(path, captured, enabled):
                 matched=len(output) - len(skipped), omitted_or_unverified=len(skipped), missing_sources=missing,
                 sources=sources, targets=output, max_abs_error=max(errors, default=None), tolerance=.00011,
                 note="処理は各物体の変形の重みを全フレームで照合します。制御元との対応は直接の参照だけを示します。担当者は材質や骨による表情と実際の再生結果を別に確認してください。")
+
+
+def _sample_linear(seconds, values, fps, frames):
+    """検査処理は時刻を単精度のフレーム番号に変換し、整数位置の再生値を予測します。"""
+    keys = np.asarray(seconds, np.float32) * np.float32(fps)
+    if len(keys) == 1:
+        return np.repeat(values, len(frames), axis=0)
+    index = np.searchsorted(keys, frames, side="right").clip(1, len(keys)-1)
+    span = keys[index] - keys[index-1]
+    ratio = np.clip((frames-keys[index-1]) / span, 0., 1.)[:, None]
+    return (1.-ratio) * values[index-1] + ratio * values[index]
+
+
+def playback(job):
+    """検査処理は空のシーンで GLB の形状と再生値を調べます。"""
+    import bpy
+
+    curves = read_weights(job["model"])
+    fps, count = job["fps"], job["count"]
+    requested = np.asarray(job["frames"], int)
+    frames = requested - 1
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.fps = fps
+    scene.render.fps_base = 1.
+    bpy.ops.import_scene.gltf(filepath=str(job["model"]))
+    meshes = [o for o in scene.objects if o.type == "MESH"]
+    rigs = [o for o in scene.objects if o.type == "ARMATURE"]
+    ranges = {o.name: list(o.animation_data.action.frame_range) for o in rigs
+              if o.animation_data and o.animation_data.action}
+    candidates = [o for o in meshes if o.data.shape_keys]
+    tested, missing = {}, {}
+    for label, track in curves.items():
+        matches = [o for o in candidates if o.name == label]
+        if not matches:
+            matches = [o for o in candidates if o.data.name == label or (o.parent and o.parent.name == label)]
+        if len(matches) != 1 or any(k not in matches[0].data.shape_keys.key_blocks for k in track["names"]):
+            missing[label] = "unresolved_shape"
+        elif len(track["seconds"]) != count or not np.allclose(
+                track["seconds"], np.arange(count)/fps, atol=1.e-6, rtol=2.e-7):
+            missing[label] = "frame_mismatch"
+        else:
+            tested[label] = matches[0], np.empty((len(frames), len(track["names"])), dtype=np.float32)
+    if tested:
+        for i, frame in enumerate(frames):
+            scene.frame_set(int(frame))
+            graph = bpy.context.evaluated_depsgraph_get()
+            for label, (obj, data) in tested.items():
+                blocks = obj.evaluated_get(graph).data.shape_keys.key_blocks
+                data[i] = [blocks[k].value for k in curves[label]["names"]]
+    measured, peak, interp_peak, max_offset = {}, None, None, None
+    comparisons = 0
+    for label, (obj, data) in tested.items():
+        track = curves[label]
+        keys = track["seconds"]
+        expected = track["values"][frames]
+        at_integer = _sample_linear(keys, track["values"], fps, frames)
+        if not np.isfinite(data).all():
+            raise ValueError(f"物体 {label} の表情に無効な値があります。担当者は再生値を確認してください。")
+        comparisons += data.size
+        delta = np.abs(expected.astype(float) - data)
+        i, j = np.unravel_index(delta.argmax(), delta.shape)
+        if peak is None or delta[i,j] > peak["error"]:
+            peak = dict(error=float(delta[i,j]), frame=int(requested[i]), blender_frame=int(frames[i]),
+                        object=label, shape=track["names"][j], stored=float(expected[i,j]), played=float(data[i,j]),
+                        estimated=float(at_integer[i,j]), stored_seconds=float(keys[frames[i]]))
+        interp_peak = max(interp_peak or 0., float(np.abs(at_integer-data).max()))
+        max_offset = max(max_offset or 0., float(np.abs(keys[frames].astype(float)*fps-frames).max()))
+        for j in range(len(track["names"])):
+            measured[track["node"], j] = data[:,j]
+    status = "untested" if not tested else "partial" if missing or len(frames) < count else "tested"
+    overlap = None
+    if job["groups"]:
+        threshold = job["active_above"]
+        complete = all(tuple(k) in measured for group in job["groups"].values() for k in group)
+        overlap = dict(groups=list(job["groups"]), above=threshold, samples=None, first_frame=None)
+        if complete:
+            mask = np.ones(len(frames), dtype=bool)
+            for group in job["groups"].values():
+                mask &= np.maximum.reduce([measured[tuple(k)] for k in group]) > threshold
+            overlap["samples"] = int(mask.sum())
+            if mask.any():
+                overlap["first_frame"] = int(requested[np.argmax(mask)])
+        else:
+            status = "partial" if tested else "untested"
+    return dict(schema="astra.glb-playback/1", blender=bpy.app.version_string, status=status,
+                fps=fps, frames=count, samples=len(frames) if tested else 0, comparisons=comparisons,
+                tested_frames=job["frames"] if len(frames) < count else "all" if tested else [],
+                bones=sum(len(r.data.bones) for r in rigs), meshes=len(meshes), vertices=sum(len(o.data.vertices) for o in meshes),
+                animation_ranges=ranges, unmatched=missing, weights=len(measured), simultaneous=overlap, peak=peak,
+                max_abs_error=peak["error"] if peak else None, max_interpolated_error=interp_peak,
+                max_stored_offset_frames=max_offset,
+                note="処理は先頭を 1 と数え、Blender では 0 から再生します。処理は保存値との差と、単精度の時刻から線形補間した予測との差を分けます。担当者は表情の見た目、衣装、材質、関節を納品先でも確認してください。")

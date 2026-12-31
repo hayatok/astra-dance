@@ -17,6 +17,7 @@
     }
   ],
   "properties": {
+    "ease_seconds": {"type": "number", "minimum": 0, "maximum": 30},
     "schema": {
       "const": "astra.framing/1"
     },

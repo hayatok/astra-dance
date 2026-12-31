@@ -59,11 +59,13 @@ def validate_rule(rule, *, inline=False):
 
 
 def validate_requirements(req):
-    if (not isinstance(req, dict) or req.keys() - {"schema", "rules", "regions"}
+    if (not isinstance(req, dict) or req.keys() - {"schema", "rules", "regions", "ease_seconds"}
             or req.get("schema", "astra.framing/1") != "astra.framing/1"
             or not isinstance(req.get("rules", []), list) or not (req.get("rules") or req.get("regions"))):
         raise ValueError("担当者は撮影条件に rules または regions を含む astra.framing/1 の設定を指定してください。")
     validate_parts(req.get("regions", {}))
+    if not _number(req.get("ease_seconds", 0)) or req.get("ease_seconds", 0) > 30:
+        raise ValueError("担当者は ease_seconds に画面を片道移動する秒数を 0 から 30 で指定してください。")
     for rule in req.get("rules", []):
         validate_rule(rule)
 
@@ -191,6 +193,7 @@ def _record(report, shot, number, label, source, start, gaps, pad, beats, *, row
                    margin_px=dict(zip(EDGES, pad.tolist())), minimum_px=None)
     if len(selected):
         details["minimum_px"] = dict(zip(EDGES, np.round(selected.min(axis=0), 5).tolist()))
+    details["clipped_frames"] = _runs(valid & (gaps < -1.e-7).any(axis=1), start)
     if rows is not None:
         details["min_vertices"] = min(v["vertices"] for v in rows)
         details["missing"] = sorted({k for v in rows for k in v["missing"]})
@@ -216,6 +219,35 @@ def _record(report, shot, number, label, source, start, gaps, pad, beats, *, row
                 deficit_px=round(float(pad[j] - gaps[k, j]), 5),
                 suggestion="担当者は指定した辺の余白を増やし、同じカットで顔と反対側の手が収まるか再検査してください。"))
     return failed
+
+
+def _proposal(bounds, spec, track, first, last, width, height, ramp):
+    # 処理は既存の時間変化を一度除いてから、同じカットの全条件に共通する補正量を求めます。
+    prior = spec.get("frame_adjust", [0., 0., 1.])
+    if "shift_window" in spec:
+        prior = [0., 0., prior[2]]
+    targets = []
+    affected = np.zeros(last - first + 1, dtype=bool)
+    for gaps, pad, start in bounds:
+        if "shift_window" in spec:
+            sx, sy = track["optics"][start:start + len(gaps), :2].T
+            gaps = gaps + np.column_stack((sx, -sx, -sy, sy)) * height
+        targets.append((gaps, pad))
+        index = start - (first - 1)
+        affected[index:index + len(gaps)] |= (gaps < pad + .5).any(axis=1)
+    proposal = _fit(targets, width, height, prior)
+    # 担当者の一定の移動指定を残します。倍率を変える場合も処理はカット全体で同じ補正を使います。
+    if (proposal is None or ramp < 2 or any(prior[:2]) or proposal[2] != 1.
+            or not affected.any() or first == last):
+        return proposal, None
+    low, high = map(int, np.flatnonzero(affected)[[0, -1]])
+    length = last - first
+    # 区間が短いときに処理が急な移動を作らないように、片側の余裕が足りなければ補正を維持します。
+    start, enter = (low - ramp, low) if low >= ramp else (0, 0)
+    leave, end = (high, high + ramp) if high + ramp <= length else (length, length)
+    if enter == 0 and leave == length:
+        return proposal, None
+    return proposal, [v / length for v in (start, enter, leave, end)]
 
 
 def check_required(report, track, m, requirements, model, blender, log):
@@ -244,7 +276,7 @@ def check_required(report, track, m, requirements, model, blender, log):
             if label in PARTS or label in m["positions"]:
                 gaps = measure(label)[a:b]
                 failed |= _record(report, shot, number, label, "points", a, gaps, pad, m["beat"])
-                bounds.append((gaps, pad))
+                bounds.append((gaps, pad, a))
             if label in data:
                 rows = [data[label][str(f)] for f in range(a + 1, b + 1)]
                 gaps = np.array([v.get("gaps") or [np.nan] * 4 for v in rows], float)
@@ -252,14 +284,18 @@ def check_required(report, track, m, requirements, model, blender, log):
                 if missing and report["mesh"]["samples"]:
                     report["mesh"]["status"] = "partial"
                 failed |= missing
-                bounds.append((gaps, pad))
+                bounds.append((gaps, pad, a))
         if len(report["issues"]) == initial:
             continue
         # 補正処理は演出上の必須部位に加えて、既存の顔と全身カットの手足の代表点も守ります。
         for label in ("face", "hands", "feet") if shot["mode"] == "full" else ("face",):
-            bounds.append((measure(label)[first-1:last], np.zeros(4)))
-        proposal = None if failed else _fit(bounds, width, height, spec.get("frame_adjust", [0., 0., 1.]))
+            bounds.append((measure(label)[first-1:last], np.zeros(4), first-1))
+        ramp = round(req.get("ease_seconds", 0.) * m["fps"])
+        proposal, envelope = (None, None) if failed else _proposal(
+            bounds, spec, track, first, last, width, height, ramp)
         row = dict(shot=number, frames=shot["frames"], frame_adjust=proposal)
+        if envelope is not None:
+            row["shift_window"] = envelope
         if proposal is None:
             row["reason"] = ("処理はすべての部位を測定できませんでした。" if failed else
                              "計算した移動量または画角が範囲を超えます。担当者は構図を変更してください。")
@@ -283,7 +319,11 @@ def adjust_camera(motion, report):
     if any(row.get("frame_adjust") is None for row in changes):
         raise ValueError("撮影条件の一部に補正案がありません。担当者は未検査の部位と画角の範囲を確認してください。")
     for row in changes:
-        shots[row["shot"] - 1]["frame_adjust"] = deepcopy(row["frame_adjust"])
+        spec = shots[row["shot"] - 1]
+        spec["frame_adjust"] = deepcopy(row["frame_adjust"])
+        spec.pop("shift_window", None)
+        if "shift_window" in row:
+            spec["shift_window"] = deepcopy(row["shift_window"])
     if changes:
         plan["shots"] = shots
         output["plan_id"] = fingerprint(plan)

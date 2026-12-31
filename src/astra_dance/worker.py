@@ -654,10 +654,15 @@ def production(job,rig):
 
 
 def main(job):
+    if job["mode"]=="verify_glb":
+        return sibling("glb_morphs").playback(job)
     open_model(job["model"])
     rig=armature(job.get("armature"))
     if job["mode"]=="inspect":
         return measure(rig)
+    if job["mode"]=="suggest_regions":
+        check_rest(rig,job["profile"])
+        return sibling("regions").suggest(rig,job["profile"],bound)
     if job["mode"]=="sample_soles":
         check_rest(rig,job["profile"])
         return sibling("sole").sample_soles(rig,job["profile"])

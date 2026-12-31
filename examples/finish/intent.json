@@ -1,0 +1,124 @@
+{
+  "style": "kpop",
+  "shots": [
+    {
+      "beat": 0,
+      "mode": "full",
+      "angle": -12
+    },
+    {
+      "beat": 4,
+      "mode": "medium",
+      "angle": 5,
+      "center": 0.706,
+      "span": 0.75
+    },
+    {
+      "beat": 12,
+      "mode": "full",
+      "angle": 14
+    }
+  ],
+  "character": "踊り手は顔の横から客席に向けて合図を送ります。",
+  "concept": "踊り手は最初に腕を斜めへ伸ばし、次の合図で両手を上げ、最後に両腕を広げます。",
+  "cues": [
+    {
+      "beat": 0,
+      "l": "waist",
+      "r": "guard",
+      "hold": 0.15,
+      "settle": 0.4
+    },
+    {
+      "beat": 1.5,
+      "l": "pocket",
+      "r": "star",
+      "hold": 0.38,
+      "settle": 0.8
+    },
+    {
+      "beat": 3,
+      "l": "angle",
+      "r": "guard",
+      "hold": 0.16,
+      "settle": 0.45
+    },
+    {
+      "beat": 4,
+      "l": "wing",
+      "r": "heart",
+      "hold": 0.18,
+      "settle": 0.5
+    },
+    {
+      "beat": 5.5,
+      "l": "star",
+      "r": "waist",
+      "hold": 0.34,
+      "settle": 0.8
+    },
+    {
+      "beat": 6.75,
+      "l": "guard",
+      "r": "elbow",
+      "hold": 0.13,
+      "settle": 0.4
+    },
+    {
+      "beat": 7.25,
+      "l": "elbow",
+      "r": "guard",
+      "hold": 0.15,
+      "settle": 0.3
+    },
+    {
+      "beat": 8,
+      "l": "up",
+      "r": "high",
+      "hold": 0.54,
+      "settle": 0.9
+    },
+    {
+      "beat": 9.25,
+      "l": "high",
+      "r": "up",
+      "hold": 0.32,
+      "settle": 0.64
+    },
+    {
+      "beat": 10.5,
+      "l": "open",
+      "r": "wing",
+      "hold": 0.24,
+      "settle": 0.62
+    },
+    {
+      "beat": 11.5,
+      "l": "low",
+      "r": "heart",
+      "hold": 0.1,
+      "settle": 0.42
+    },
+    {
+      "beat": 12,
+      "l": "guard",
+      "r": "waist",
+      "hold": 0.21,
+      "settle": 0.6
+    },
+    {
+      "beat": 13.5,
+      "l": "pocket",
+      "r": "star",
+      "hold": 0.46,
+      "settle": 0.75
+    },
+    {
+      "beat": 15,
+      "l": "wing",
+      "r": "wing",
+      "hold": 0.6,
+      "settle": 0.85
+    }
+  ]
+}

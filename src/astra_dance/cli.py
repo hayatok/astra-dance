@@ -148,6 +148,24 @@ def _parser():
     blender(a,False)
     for op in [mapping,music,planning,generation,rendering,camera]:
         op(a)
+    a=cmd("finish","処理は既存の踊りに合わせてカメラを調整し、短い試写、編集用シーンと評価結果を新しいフォルダーに保存します。")
+    motion(a);model(a);blender(a,log=False);dimensions(a);morphs(a);stride(a,1);frames(a)
+    a.set_defaults(width=1280,height=720)
+    a.add_argument("--shot",action="append",type=int,help="担当者は 1 から数えたカット番号を指定します。複数の場合は指定を繰り返します。")
+    a.add_argument("--beats",type=float,nargs=2,help="担当者は開始拍と終了拍で見せ場を指定できます。")
+    a.add_argument("--keep",help="担当者は必須部位をカンマで区切ります。初期値は hands,face です。")
+    a.add_argument("--margin-px",type=float,default=0.,help="担当者は画面の四辺に確保する画素数を指定します。")
+    a.add_argument("--ease-seconds",type=float,default=0.,help="担当者は構図を移動する片道の秒数を指定できます。")
+    a.add_argument("--requirements",type=Path,help="担当者はカットや拍と、手動で選んだ部位の条件を一つの JSON で指定できます。")
+    a.add_argument("--points-only",action="store_true",help="処理は手の代表点だけで構図を計算します。")
+    a.add_argument("--prepare-only",action="store_true",help="処理は物体と骨の重みを調べ、編集できる設定を保存して終了します。")
+    a.add_argument("--preview",choices=["none","quick","eevee"],default="quick",help="処理は --frames の指定がないときに最大 8 秒を試写します。")
+    a.add_argument("--audit",help="担当者は auto または衣装検査用の設定ファイルを指定します。auto は手と胴の候補と靴底を調べます。")
+    a.add_argument("--reuse-audit",nargs=2,type=Path,metavar=("MOTION","AUDIT"),help="担当者はカメラだけを変えた場合に、元の動作とその面の検査結果を指定できます。")
+    a.add_argument("--resume-dir",type=Path,help="担当者は中断後に再利用する面の検査記録の保存先を指定します。")
+    a.add_argument("--progress",action="store_true",help="処理は制作の進捗を標準エラー出力に JSON で書きます。")
+    a.add_argument("--glb",action="store_true",help="処理は編集用ファイルと一緒に GLB を保存します。--morphs でも出力します。")
+    a.add_argument("--playback",action="store_true",help="処理は出力した GLB を新しい Blender のシーンで再生して表情を照合します。")
     a=cmd("inspect-rig","解析器は対象モデルの骨、制約、各部の対応を測定します。")
     model(a); mapping(a); blender(a)
     a=cmd("measure-legs","計測処理は Blender で左右の脚と靴の表面の代表点とウェイトを記録します。")
@@ -202,6 +220,7 @@ def _parser():
     a.add_argument("--thresholds",type=Path,help="担当者はしきい値を変更する JSON を指定します。")
     a.add_argument("--loop",action="store_true",help="処理は最後と最初のフレームの位置を比較します。")
     a.add_argument("--audit",type=Path,help="担当者は同じ動作に対する audit-mesh の結果を指定します。")
+    a.add_argument("--audit-from",type=Path,help="担当者は --audit の結果を別の撮影条件で再利用するときに検査時の動作を指定してください。")
     a.add_argument("--camera-report",type=Path,help="担当者は同じ動作の check-camera の結果を指定します。")
     a.add_argument("--verification",type=Path,help="担当者は同じ動作の verify-model または適用時の検算結果を指定します。")
     a=cmd("inspect-support","処理は重心の速度変化と足の接触の情報から、踏み替えの前後に見直す区間を推定します。")
@@ -238,7 +257,7 @@ def _parser():
             a.add_argument("--audio",type=Path,help="担当者は使用できるローカル音源を曲頭から指定します。処理は音源を省略すると拍情報を使います。")
             a.add_argument("--limit",type=int,default=8,help="担当者は表示する観測数の上限を指定します。")
     a=cmd("diagnose","処理は評価結果から該当区間と修正案を絞り込みます。",False)
-    file(a,"report","担当者は評価結果の JSON を指定します。")
+    file(a,"report","担当者は evaluate または check-camera の JSON を指定します。")
     a.add_argument("--code",help="担当者は問題の種類を指定します。")
     a.add_argument("--level",choices=["review","error"],help="担当者は確認の要否を指定します。")
     a.add_argument("--limit",type=int,default=6,help="担当者は表示する件数の上限を指定します。")
@@ -252,6 +271,7 @@ def _parser():
     a.add_argument("--margin",type=float,default=.058,help="担当者は衣装の追加の余裕を脚長に対する比率で設定します。")
     a.add_argument("--joint",help="担当者は編集対象の骨の名前か役割を指定します。")
     a.add_argument("--degrees",type=float,nargs=3,metavar=("X","Y","Z"),help="担当者は局所回転に加える角度を度で指定します。")
+    a.add_argument("--offset-cm",type=float,nargs=3,metavar=("OUT","FORWARD","UP"),help="担当者は --fix hand-path で l_hand または r_hand を外、前、上へ動かす距離を cm で指定します。")
     a=cmd("compare","比較処理は動作または評価結果の測定値と条件の差を調べます。",False)
     file(a,"before","担当者は変更前の動作か評価を指定します。")
     file(a,"after","担当者は変更後の動作か評価を指定します。")
@@ -274,14 +294,23 @@ def _parser():
     dimensions(a)
     a=cmd("render-preview","処理は動作の図またはモデルを、静止画の一覧か無音の動画で保存します。")
     motion(a);blender(a);rendering(a);frames(a,False);speed(a)
+    a.set_defaults(width=None,height=None)
     a.add_argument("--model",type=Path,help="担当者がモデルを省くと、処理は関節や接地の確認図を描きます。")
-    a.add_argument("--views",default="front",help="担当者は front、side、three、back、mv、source から視点を選び、コンマで区切ります。")
-    a.add_argument("--problems",type=Path,help="処理は評価結果から確認すべき画像を抜き出します。")
+    a.add_argument("--views",help="担当者は front、side、three、back、mv、source から視点を選び、コンマで区切ります。画角の報告とモデルを渡すと処理は mv を使います。")
+    a.add_argument("--problems",type=Path,help="処理は evaluate または check-camera の結果から、確認すべき画像か動画を抜き出します。")
+    a.add_argument("--problem",type=int,help="担当者は動画で見る指摘を、元の issues の先頭を 1 とする番号で指定します。")
+    a.add_argument("--padding",type=float,help="担当者は指摘の前後に追加する秒数を指定します。初期値は 0.5 秒です。")
     a.add_argument("--cache",type=Path,help="担当者は同じ条件の再実行で画像を再利用するために保存場所を指定します。")
     a.add_argument("--count",type=int,default=12,help="担当者は一覧画像に含める時刻数を指定します。")
     a.add_argument("--cols",type=int,default=4,help="担当者は一覧画像の列数を指定します。")
     a.add_argument("--trail",type=float,default=.35,help="確認図は直前の指定秒数の軌跡を表示します。")
     a.add_argument("--framing",type=Path,help="担当者は固定カメラの画角と中心を JSON で指定します。")
+    a=cmd("verify-glb","処理は保存した GLB を新しいシーンで再生し、各表情の重みをファイルと照合します。")
+    file(a,"model","担当者は Astra Dance から書き出した GLB を指定します。")
+    blender(a);frames(a,False)
+    a.add_argument("--result",type=Path,required=True,help="担当者は書き出し時の --result の JSON を指定します。")
+    a.add_argument("--pair",nargs=2,metavar=("A","B"),help="担当者は同時使用を数える制御元を二組指定します。各組の名前はカンマで区切ります。")
+    a.add_argument("--active-above",type=float,help="処理は各組で一つ以上の重みが指定値を超えたフレームを数えます。")
     a=cmd("compare-preview","処理は長さと速度をそろえた 2 本から 4 本の動画を横に並べます。")
     a.add_argument("videos",type=Path,nargs="+",help="担当者はローカルの動画を表示順に指定します。")
     a.add_argument("--label",action="append",help="担当者は各列にこの引数を一度ずつ指定します。")
@@ -462,6 +491,22 @@ def dispatch(a):
     c=a.command
     if c=="run":
         return _one_run(a)
+    if c=="finish":
+        from .delivery import finish
+        m=_object(a.motion,"motion")
+        def progress(row):
+            print(encode(dict(event="finish",**row)),file=sys.stderr,flush=True)
+        result=finish(m,a.model,a.out,shots=a.shot,beats=a.beats,keep=a.keep.split(",") if a.keep else None,
+                      margin_px=a.margin_px,ease_seconds=a.ease_seconds,requirements=_object(a.requirements,"framing"),
+                      audit="auto" if a.audit=="auto" else _object(a.audit,"mesh_audit"),
+                      prior_audit=(_object(a.reuse_audit[0],"motion"),_object(a.reuse_audit[1])) if a.reuse_audit else None,
+                      points_only=a.points_only,prepare_only=a.prepare_only,width=a.width,height=a.height,
+                      preview=a.preview,frames=_range(a.frames,m["frames"],single=True),stride=a.stride,
+                      glb=a.glb,morphs=a.morphs,playback=a.playback,resume_dir=a.resume_dir,
+                      progress=progress if a.progress else None,blender=a.blender)
+        if result["status"].startswith("needs_"):
+            result["ready"]=False
+        return result
     if getattr(a,"out",None):
         available(a.out)
     if getattr(a,"log",None) and a.out and a.log.resolve()==a.out.resolve():
@@ -502,6 +547,12 @@ def dispatch(a):
     if c=="generate-motion":
         m=_generate(a,_object(a.plan,"plan"),_object(a.rig,"rig"))
         return _save(a,m,_m_info(m))
+    if c=="verify-glb":
+        exported=_object(a.result)
+        result=production.verify_glb(a.model,exported,frames=_range(a.frames,exported.get("frames",0)),
+                                     pair=a.pair,active_above=a.active_above,blender=a.blender,log=a.log)
+        return _save(a,result,{k:result[k] for k in ("status","export_status","samples","comparisons",
+                            "max_abs_error","max_interpolated_error","simultaneous","bones","meshes")})
     if c=="fit-camera":
         from .camera import fit_camera
         frame=fit_camera((_object(path,"motion") for path in a.motions),a.width,a.height,view=a.view,margin=a.margin)
@@ -510,8 +561,9 @@ def dispatch(a):
         from .video import combine_videos
         return combine_videos(a.videos,a.out,labels=a.label,speed=a.speed,crf=a.crf)
     if c=="diagnose":
-        r=_object(a.report,"report")
-        out=quality.diagnose(r,code=a.code,level=a.level,frames=_range(a.frames,r["frames"],single=True),limit=a.limit)
+        r=_review_input(a.report)
+        n=r["shots"][-1]["frames"][1] if r["schema"]=="astra.camera/1" else r["frames"]
+        out=quality.diagnose(r,code=a.code,level=a.level,frames=_range(a.frames,n,single=True),limit=a.limit)
         return _save(a,out,dict(total=out['total'],remaining=out['remaining']))
     if c=="compare":
         result=quality.compare(_object(a.before),_object(a.after))
@@ -565,6 +617,7 @@ def dispatch(a):
     if c=="evaluate":
         from .coverage import brief
         r=quality.evaluate(m,thresholds=_object(a.thresholds),loop=a.loop,audit=_object(a.audit),
+                           audit_from=_object(a.audit_from,"motion"),
                            camera=_object(a.camera_report,"camera"),verification=_object(a.verification))
         return _save(a,r,dict(**r['summary'],motion_id=r['motion_id'],coverage=brief(r["coverage"])))
     if c=="inspect-legs":
@@ -598,10 +651,10 @@ def dispatch(a):
     if c=="refine":
         from .refine import refine,refine_protected
         from .protection import increased_counts
-        if a.report and a.fix!="auto":
-            raise ValueError("担当者は --report を --fix auto と一緒に指定してください。")
+        if a.report and a.fix not in ("auto","hand-path"):
+            raise ValueError("担当者は --report を --fix auto または --fix hand-path と一緒に指定してください。")
         params=dict(fix=a.fix,report=_object(a.report,"report"),frames=_range(a.frames,m["frames"],single=True),
-                    fade=a.fade,joint=a.joint,degrees=a.degrees,margin=a.margin)
+                    fade=a.fade,joint=a.joint,degrees=a.degrees,margin=a.margin,offset_cm=a.offset_cm)
         if a.protect:
             out,decision=refine_protected(m,protection=_object(a.protect,"protection"),**params)
             detail=dict(decision=decision)
@@ -612,6 +665,8 @@ def dispatch(a):
             before=quality.evaluate(m,**check)
             after=quality.evaluate(out,**check)
             detail=dict(increased=increased_counts(before,after),scope="motion")
+        if a.fix=="hand-path":
+            detail.update(scope="motion",next="担当者は同じ検査設定で audit-mesh と check-camera を再実行し、手と胴の交差と手の余白を確認してください。")
         ops=out.get("changes",[])[len(m.get("changes",[])):]
         display=[]
         for op in ops[:4]:
@@ -667,16 +722,36 @@ def dispatch(a):
                 brief[key]={side:{k:v for k,v in item.items() if k not in ("trace","reasons","objects","min_vertex","contact_vertex","drift_vertex")} for side,item in mesh[key].items()}
         return _save(a,result,brief)
     if c=="render-preview":
+        clip=a.out.suffix.lower()==".mp4"
+        if (a.problem is not None or a.padding is not None) and not (a.problems and clip):
+            raise ValueError("担当者は --problem と --padding を --problems と MP4 出力に組み合わせてください。")
         if a.problems:
-            if frames or a.out.suffix.lower()!=".png":
-                raise ValueError("担当者は --problems を使うときに --frames を省き、出力に PNG を指定してください。")
-            frames=production.focus_frames(m,_object(a.problems,"report"),limit=a.count)
-        result=production.render_preview(a.motion,a.out,model=a.model,frames=frames,views=a.views,
-                width=a.width,height=a.height,engine=a.engine,samples=a.samples,studio=a.studio,
+            if frames or a.out.suffix.lower() not in (".png",".mp4"):
+                raise ValueError("担当者は --problems を使うときに --frames を省き、出力に PNG または MP4 を指定してください。")
+            r=_review_input(a.problems)
+            if r["schema"]=="astra.camera/1" and a.model:
+                if r.get("model_id") and production._model_id(a.model)!=r["model_id"]:
+                    raise ValueError("画角検査を実施したモデルと異なります。担当者は同じモデルまたは更新した検査結果を選択してください。")
+                a.views=a.views or "mv"
+                if a.width is None and a.height is None:
+                    a.width,a.height=r["width"],r["height"]
+            frames=(production.problem_clip(m,r,problem=a.problem if a.problem is not None else 1,
+                    padding=a.padding if a.padding is not None else .5) if clip else production.focus_frames(m,r,limit=a.count))
+        result=production.render_preview(a.motion,a.out,model=a.model,frames=frames,views=a.views or "front",
+                width=720 if a.width is None else a.width,height=900 if a.height is None else a.height,
+                engine=a.engine,samples=a.samples,studio=a.studio,
                 speed=a.speed,trail=a.trail,cache=a.cache,crf=a.crf,framing=_object(a.framing),
                 sheet_cols=a.cols,selection=a.count,**opts)
+        if a.problems and clip:
+            result.update(source_frames=[frames[0],frames[-1]],problem=a.problem or 1)
         return result
     raise ValueError("担当者は --help を参照して実行する処理を選択してください。")
+
+
+def _review_input(path):
+    obj=_object(path)
+    validate(obj,"camera" if obj.get("schema")=="astra.camera/1" else "report",deep=False)
+    return obj
 
 
 def main(argv=None):

@@ -189,7 +189,8 @@
       "type": "object",
       "required": ["fix", "windows", "fade"],
       "properties": {
-        "fix": {"enum": ["feet", "support", "clothes", "face", "hands", "smooth", "angle", "refresh"]},
+          "fix": {"enum": ["feet", "support", "clothes", "face", "hands", "hand-path", "smooth", "angle", "refresh"]},
+          "offset_cm": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
         "windows": {
           "type": "array",
           "minItems": 1,
@@ -239,7 +240,8 @@
         }
       },
       "if": {"properties": {"fix": {"const": "angle"}}},
-      "then": {"required": ["joint", "degrees"]}
+      "then": {"required": ["joint", "degrees"]},
+      "allOf": [{"if":{"properties":{"fix":{"const":"hand-path"}}},"then":{"required":["joint","offset_cm"],"properties":{"joint":{"enum":["l_hand","r_hand"]}}}}]
     }
   }
 }

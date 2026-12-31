@@ -104,6 +104,8 @@ def apply_motion(model,motion,output,*,stride=8,blender=None,log=None,studio=Fal
     with fresh(dest) as temp:
         result=_apply(model,motion,output=temp,stride=stride,blender=blender,log=log,morphs=morphs,
                       scene=dict(studio=studio,camera=camera,width=width,height=height))
+        if dest.suffix.lower()==".glb":
+            result["output_id"]=_model_id(temp)
     return dict(**result,output=str(dest))
 
 
@@ -111,6 +113,42 @@ def verify_model(model,motion,*,stride=1,blender=None,log=None):
     if type(stride)!=int or stride<1:
         raise ValueError("担当者は検査の間隔に正の整数を指定してください。")
     return _apply(model,motion,stride=stride,blender=blender,log=log)
+
+
+def verify_glb(model,result,*,frames=None,pair=None,active_above=None,blender=None,log=None):
+    """処理は書き出し記録と同じ GLB を新しいシーンに読み込み、表情を再生して検算します。"""
+    if Path(model).suffix.lower()!=".glb" or not isinstance(result,dict) or result.get("output_id")!=_model_id(model):
+        raise ValueError("担当者は同じ GLB と書き出し時の --result の記録を指定してください。")
+    info=result.get("morphs")
+    if (not isinstance(info,dict) or type(info.get("fps"))!=int or not 12<=info["fps"]<=120
+            or type(info.get("frames"))!=int or not 1<=info["frames"]<=150000):
+        raise ValueError("担当者はフレーム数と速度を記録した GLB の書き出し結果を指定してください。")
+    selected=_frames(info,frames)
+    if selected!=sorted(set(selected)):
+        raise ValueError("担当者は再生するフレームを昇順で一度ずつ指定してください。")
+    groups={}
+    if pair is not None or active_above is not None:
+        if (type(active_above) not in (float,int) or not np.isfinite(active_above)
+                or not isinstance(pair,(tuple,list)) or len(pair)!=2 or not all(isinstance(k,str) for k in pair)):
+            raise ValueError("担当者は --pair に二つの制御元と、--active-above に同時使用を数える重みの下限を指定してください。")
+        seen=set()
+        for label in pair:
+            targets=[]
+            for key in label.split(","):
+                links=info["sources"].get(key,{}).get("targets",[])
+                if not links or key in seen:
+                    raise ValueError(f"担当者は {key} の指定を確認し、照合できた異なる制御元を選んでください。")
+                seen.add(key)
+                targets.extend([v["node"],v["index"]] for v in links)
+            groups[label]=targets
+        g,h=groups.values()
+        if set(map(tuple,g)) & set(map(tuple,h)):
+            raise ValueError("両方の制御元が同じ形状を動かします。担当者は重複のない制御元を選んでください。")
+    if log:
+        available(log)
+    checked=run_blender("verify_glb",model,blender=blender,log=log,fps=info["fps"],frames=selected,
+                        count=info["frames"],groups=groups,active_above=active_above)
+    return dict(**checked,output_id=result["output_id"],motion_id=result.get("motion_id"),export_status=info["status"])
 
 
 def audit_mesh(model,motion,config,*,frames=None,blender=None,log=None,resume_dir=None,batch_size=None,progress=None):
@@ -245,13 +283,28 @@ def focus_frames(motion,report,limit=12):
         raise ValueError("評価と動作が一致しません。担当者は評価を再実行してください。")
     chosen=[]
     for item in report["issues"]:
-        if item["peak_frame"] not in chosen:
-            chosen.append(item["peak_frame"])
+        peak=item.get("peak_frame",sum(item["frames"])//2)
+        if peak not in chosen:
+            chosen.append(peak)
     if not chosen:
         for h in m["plan"]["hands"]:
             if h.get('accent'):
                 chosen.append(min(m["frames"],int(np.searchsorted(m["beat"],h["beat"]))+1))
     return sorted(chosen[:limit]) or [1,m["frames"]]
+
+
+def problem_clip(motion,report,*,problem=1,padding=.5):
+    """処理は選んだ指摘区間の前後に指定した秒数を加え、動画に使うフレームを返します。"""
+    m=_motion(motion)
+    if report.get("motion_id")!=motion_id(m):
+        raise ValueError("担当者はこの動作から作った画角または動作の検査結果を選択してください。")
+    if type(problem)!=int or not 1<=problem<=len(report["issues"]):
+        raise ValueError("担当者は --problem に issues の先頭を 1 と数えた指摘番号を指定してください。")
+    if type(padding) not in (int,float) or not np.isfinite(padding) or not 0<=padding<=60:
+        raise ValueError("担当者は --padding に前後の秒数を 0 から 60 で指定してください。")
+    start,end=report["issues"][problem-1]["frames"]
+    extra=round(padding*m["fps"])
+    return list(range(max(1,start-extra),min(m["frames"],end+extra)+1))
 
 
 def render_preview(motion,output,*,model=None,frames=None,views=("front",),width=720,height=900,

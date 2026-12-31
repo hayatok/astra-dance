@@ -41,6 +41,12 @@ def validate_shots(shots, beats):
             if (not isinstance(q,list) or len(q)!=3 or not all(_within(v,-2.,2.) for v in q[:2])
                     or not _within(q[2],1.,5.)):
                 raise ValueError("担当者は frame_adjust に左右と上下のシフトを -2 から 2、画角の倍率を 1 から 5 で順に指定してください。")
+        if "shift_window" in s:
+            w=s["shift_window"]
+            if ("frame_adjust" not in s or not isinstance(w,list) or len(w)!=4
+                    or not all(_within(x,0.,1.) for x in w) or w!=sorted(w)
+                    or (w[0]==w[1]!=0.) or (w[2]==w[3]!=1.)):
+                raise ValueError("担当者は shift_window にカット内の移動開始、到達、戻り開始、終了の比率を 0 から 1 の順で指定し、frame_adjust を併記してください。")
         for field,(a,b) in AXES.items():
             if field in s:
                 values=s[field]
@@ -55,6 +61,16 @@ def _interp(value,t):
     if isinstance(value,list):
         return (1-t)*value[0]+t*value[1]
     return np.full_like(t,float(value))
+
+
+def _shift_weight(window, count):
+    # 補正処理は開始時と到達時の速度と加速度が 0 になる五次式でカメラの移動量を補間します。
+    a,b,c,d=window
+    def ease(x):
+        t=np.clip(x,0.,1.)
+        return t**3*(10.+t*(-15.+6.*t))
+    u=np.linspace(0.,1.,count)
+    return (ease((u-a)/(b-a)) if b>a else np.ones(count))*(ease((d-u)/(d-c)) if d>c else 1.)
 
 
 def default_shots(plan):
@@ -145,11 +161,13 @@ def camera_track(motion,width=1280,height=720):
         eyes[sl]=(center+along*distance[:,None])*H
         shift_x,shift_y,scale=shot.get("frame_adjust",[0.,0.,1.])
         optics[sl]=[shift_x,shift_y,scale]
+        if "shift_window" in shot:
+            optics[sl,:2]*=_shift_weight(shot["shift_window"],stop-f)[:,None]
         def screen(key):
             d=pos[key][sl]-center
             depth=distance-_dot(d,along)
             xy=np.column_stack([_dot(d,right),_dot(d,up)])
-            return xy*(ratio/scale)/np.maximum(depth[:,None],1e-6)-[shift_x,shift_y],depth
+            return xy*(ratio/scale)/np.maximum(depth[:,None],1e-6)-optics[sl,:2],depth
 
         def visible(key):
             xy,depth=screen(key)

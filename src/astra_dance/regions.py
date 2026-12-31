@@ -134,6 +134,62 @@ class Selection:
         return selected, missing
 
 
+def suggest(rig, profile, bound):
+    """処理は変形に使う骨の階層と元の面を使い、手と胴の検査に使える物体を選びます。"""
+    import bpy
+
+    roles = profile["roles"]
+    pelvis = rig.data.bones.get(roles["pelvis"])
+    neck = rig.data.bones.get(roles.get("neck", roles["head"]))
+    trunk = []
+    parent = neck.parent
+    while parent is not None and parent != pelvis:
+        if parent.use_deform:
+            trunk.append(parent.name)
+        parent = parent.parent
+    if parent is None:
+        trunk = []
+    sides = ["l_hand", "r_hand"]
+    rules = {k: dict(dominant_roles=[k], include_children=True) for k in sides}
+    if trunk:
+        rules["torso"] = dict(dominant_bones=trunk)
+    selection = Selection(rig, profile, {})
+    inventory, candidates = [], {name: [] for name in rules}
+    skipped = 0
+    for obj in bpy.context.scene.objects:
+        if obj.type != "MESH" or obj.hide_render or not bound(obj, rig):
+            continue
+        groups = [(g.index, g.name) for g in obj.vertex_groups]
+        selectors = {k: _indices(spec, groups, selection.deform, selection.descendants, roles)
+                     for k, spec in rules.items()}
+        selectors = {k: rule for k, rule in selectors.items() if rule["allowed"]}
+        if not selectors:
+            skipped += 1
+            continue
+        mesh = obj.data
+        mesh.calc_loop_triangles()
+        tri = np.empty((len(mesh.loop_triangles), 3), np.int32)
+        mesh.loop_triangles.foreach_get("vertices", tri.ravel())
+        masks = _masks(mesh.vertices, selectors, {i for i, k in groups if k in selection.deform})
+        counts = {k: int(np.all(mask[tri], axis=1).sum()) for k, mask in masks.items()}
+        for label, count in counts.items():
+            if count:
+                candidates[label].append(obj.name)
+        inventory.append(dict(object=obj.name, triangles=counts))
+    parts = {k: dict(objects=sorted(names), **rules[k]) for k, names in candidates.items() if names}
+    if all(side in parts for side in sides):
+        parts["hands"] = dict(objects=sorted(set(candidates["l_hand"] + candidates["r_hand"])),
+                              dominant_roles=sides, include_children=True)
+    pairs = []
+    if "torso" in parts:
+        pairs.extend([[side, "torso"] for side in sides if side in parts])
+    if "hands" in parts:
+        pairs.append(sides)
+    return dict(schema="astra.regions/1", parts=parts, pairs=pairs, inventory=inventory,
+                missing=[key for key in [*sides, "torso"] if key not in parts], other_meshes=skipped,
+                note="処理は変形前の三角形と骨の重みから手と胴の候補を選びました。担当者は手袋、袖、胸元などの候補と除外範囲を確認してください。衣装の種類は判別していません。")
+
+
 class Surface:
     """処理は三頂点をすべて含む三角形を選び、同じ物体の接合部で隣り合う面を数えません。"""
 

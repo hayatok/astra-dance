@@ -119,10 +119,35 @@ def _surface(data,planted,L,us,limits,metrics,emit):
         metrics[s+"_sole_vertex_max_mm"]=None if diff is None else diff*us*1000
 
 
-def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verification=None):
+def reuse_audit(motion, original, audit, *, model_id=None):
+    """処理はカットの編集だけで身体、衣装と表情の入力が変わらない場合に限り、面の検査を引き継ぎます。"""
+    from .io import fingerprint
+    from .refine import motion_id
+    from .expression import expression_tracks
+    validate_motion(original)
+    if (not isinstance(audit,dict) or not audit.get("model_id") or not audit.get("mesh")
+            or audit.get("motion_id")!=motion_id(original) or audit.get("plan_id")!=original["plan_id"]
+            or model_id and model_id!=audit["model_id"]):
+        raise ValueError("担当者は検査に使った同じモデル、元の動作と audit-mesh の出力を指定してください。")
+
+    def physical(data):
+        body={k:v for k,v in data.items() if k not in ("plan","plan_id")}
+        plan={k:v for k,v in data["plan"].items() if k!="shots"}
+        return fingerprint([body,plan,expression_tracks(data)])
+    digest=physical(original)
+    if digest!=physical(motion):
+        raise ValueError("カット以外にも変更があります。担当者は新しい動作で audit-mesh を実行してください。")
+    source=dict(motion_id=audit["motion_id"],plan_id=audit["plan_id"],model_id=audit["model_id"],
+                inputs=digest,method="same_body_except_shots")
+    return dict(audit,plan_id=motion["plan_id"],motion_id=motion_id(motion),reused_from=source)
+
+
+def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verification=None,audit_from=None):
     from .refine import motion_id
     from .coverage import coverage
     validate_motion(motion)
+    if audit_from is not None:
+        audit=reuse_audit(motion,audit_from,audit)
     checked_id=motion_id(motion)
     if camera is not None and (camera.get("motion_id")!=checked_id or camera.get("schema")!="astra.camera/1"):
         raise ValueError("担当者は同じ動作に対する check-camera の結果を指定してください。")
@@ -289,11 +314,21 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
 
 
 def diagnose(report,*,code=None,level=None,frames=None,limit=6):
-    if report.get("schema")!="astra.report/1" or type(limit)!=int or limit<0:
-        raise ValueError("担当者は evaluate の結果と 0 以上の表示件数を指定してください。")
-    a,b=frames or (1,report["frames"])
-    selected=[x for x in report["issues"] if (not code or code==x["code"])
-            and (not level or level==x["level"]) and x['frames'][1]>=a and x['frames'][0]<=b]
+    if report.get("schema") not in ("astra.report/1","astra.camera/1") or type(limit)!=int or limit<0:
+        raise ValueError("担当者は evaluate または check-camera の結果と 0 以上の表示件数を指定してください。")
+    camera=report["schema"]=="astra.camera/1"
+    a,b=frames or (1,report["shots"][-1]["frames"][1] if camera else report["frames"])
+    selected=[]
+    for index,x in enumerate(report["issues"],1):
+        importance=x.get("level","error" if x["code"]=="unmeasured" else "review")
+        if ((code and code!=x["code"]) or (level and level!=importance) or
+                x["frames"][1]<a or x["frames"][0]>b):
+            continue
+        row=dict(x,problem=index)
+        if camera:
+            row.update(level=importance)
+            row.setdefault("peak_frame",sum(x["frames"])//2)
+        selected.append(row)
     return dict(total=len(selected),remaining=max(0,len(selected)-limit),items=selected[:limit])
 
 

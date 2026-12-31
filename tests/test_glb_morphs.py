@@ -76,7 +76,7 @@ def test_export_and_reopen_weights(tmp_path):
     from astra_dance.motion import generate_motion
     from astra_dance.music import make_score
     from astra_dance.plan import plan_choreography
-    from astra_dance.production import apply_motion
+    from astra_dance.production import apply_motion, verify_glb
     from astra_dance.rig import inspect_rig
     try:
         binary = blender_path()
@@ -103,6 +103,16 @@ def test_export_and_reopen_weights(tmp_path):
     report = new["morphs"]
     assert report["status"] == "verified" and report["matched"] == 2, report
     assert all(len(v["targets"]) == 1 for v in report["sources"].values())
+    with pytest.raises(ValueError, match="同じ GLB"):
+        verify_glb(tmp_path/"old.glb", new)
+    with pytest.raises(ValueError, match="制御元"):
+        verify_glb(tmp_path/"with.glb", new, pair=["blink_l","not_found"], active_above=.5)
+    playback = verify_glb(tmp_path/"with.glb", new, pair=["blink_l","vowel"], active_above=.5)
+    assert playback["status"] == "tested" and playback["comparisons"] == 48
+    assert playback["simultaneous"]["samples"] == int(np.all(curves > .5, axis=1).sum())
+    assert playback["max_abs_error"] < 1.e-5 and playback["max_interpolated_error"] < 1.e-5
+    disabled = verify_glb(tmp_path/"old.glb", old)
+    assert disabled["status"] == "untested" and disabled["max_abs_error"] is None
     track, = read_weights(tmp_path / "with.glb").values()
     np.testing.assert_allclose(track["values"], curves, atol=.00011)
     np.testing.assert_allclose(track["seconds"], np.arange(24)/24, atol=1.e-6)

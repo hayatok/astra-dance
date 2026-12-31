@@ -118,6 +118,9 @@
              "additionalProperties": {"type": "number", "minimum": 0}}
           ]
         },
+        "shift_window": {
+          "type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0, "maximum": 1}
+        },
         "frame_adjust": {
           "type": "array", "minItems": 3, "maxItems": 3,
           "prefixItems": [{"type": "number", "minimum": -2, "maximum": 2}, {"type": "number", "minimum": -2, "maximum": 2},
