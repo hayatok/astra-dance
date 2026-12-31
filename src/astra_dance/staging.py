@@ -210,6 +210,8 @@ _BODY = {
     "line": (20, 13, -5, 0.008, 0.061, 14, 0.12),
     "snap": (-12, 6, -3, 0.016, 0.08, -5, 0.23),
     "push": (-24, 12, 7, 0.067, 0.08, 2, 0.56),
+    "present": (-10.56, 12, 7, 0.067, 0.08, 2, 0.56),
+    "across": (-18.72, 12, 7, 0.067, 0.08, 2, 0.56),
     "groove": (12, -9, 7, 0.066, 0.02, -4, 0.98),
     "float": (17, -12, -4, 0.002, 0.075, 23, 0.38),
     "finish": (14, -7, -3, 0.016, 0.061, 0, 0.04),
@@ -254,7 +256,7 @@ def _body(points, t, kind, side, design, power, accent, lead_time):
         **{
             side + "_shrug": (4 if accent else -3.5) * strength,
             other + "_shrug": -1.7 * strength,
-            side + "_protract": (4.0 if kind == "push" else -2.6) * strength,
+            side + "_protract": (4.0 if kind in ("push", "present", "across") else -2.6) * strength,
             other + "_protract": 1.5 * strength,
         },
     )
@@ -595,11 +597,16 @@ def _hand(t, kind, pair, side, strength, d, available, delay, phrase, motif, sec
         key[side + "_fingers"] = d.hook_fingers
     if motif == "signal" and kind in ("wait", "snap"):
         key[side + "_fingers"] = d.hook_fingers or "point"
+    if kind in ("present", "across"):
+        key[side + "_fingers"] = "open"
+        key[other + "_fingers"] = "soft"
     for s in (side, other):
         v = gesture(key[s])
         key[s + "_line"] = 0.86 if math.hypot(*v[:3]) > 0.77 else 0.28
         if motif == "spin" and kind == "gather":
             key[s + "_line"] = 0.93
+        if kind in ("present", "across"):
+            key[s + "_line"] = 0.96 if s == side else 0.7
     if kind in ("sink", "load", "carry"):
         key[side + "_arc"] = [0.14, 0.054, -0.066 if kind == "carry" else 0.06]
     return key
@@ -787,6 +794,15 @@ def compose(plan, intent):
         after = blocks[i + 1][0] if i + 1 < len(blocks) else len(times) - 1
         gap = after - at
         seconds = times[int(at) + 1] - times[int(at)]
+        # 旋回前は胸の前を大きく横切り、その後は反対側へ開きます。
+        # 片手を高く運ぶ間、反対の手を胸に置くと正面で二つの前腕が重なりにくくなります。
+        if kind == "drive" and state == "push":
+            if i + 1 < len(blocks) and blocks[i + 1][7] == "spin":
+                state, pair = "across", ([-0.327, 0.801, 0.343, 0.28, -44, -12, 0.06], "heart")
+            elif phrase["style"] == "hiphop":
+                pair = ("punch", "pocket")
+            else:
+                state, pair = "present", ([0.75, 0.409, 0.41, 0.42, -55, -8, 0.09], "heart")
         delay = min(0.054 / seconds, 0.18 * gap) if i else 0
         hand = _hand(at, state, pair, side, strength, design, gap, delay, phrase, kind, seconds)
         if state == "finish":
@@ -799,6 +815,14 @@ def compose(plan, intent):
             stop = at + min(hand["hold"] * 0.84, 0.45 * gap)
             _body(body, stop, state, side, design, power, True, 0.0)
             body[round(stop, 5)].update(gaze=0.0, nod=0.0)
+            if kind == "lunge" and state == "sink":
+                # 視線の向きは頭の向きで近似します。踏み込む側を見てから指を残して正面に戻ります。
+                look = round(at - advance, 5)
+                body[look]["gaze"] = (1 if side == "l" else -1) * (17.0 + 16.0 * design.space)
+                body[round(at, 5)]["gaze"] *= 0.64
+            if kind == "jump" and state == "flight":
+                # 膝が着地を受けるとき、手が高い位置にあるうちに肩を下ろし始めます。
+                body[round(stop, 5)].update(l_shrug=-5.0, r_shrug=-5.0)
     plan["hands"] = hands
     plan["body"] = [body[t] for t in sorted(body)]
     plan["phrasing"] = "staged"
