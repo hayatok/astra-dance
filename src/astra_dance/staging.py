@@ -963,6 +963,8 @@ def compose(plan, intent):
     occurrences = {}
     designs = {}
     steps_back = {}
+    high_steps = {"l": 0, "r": 0}
+    raised = []
     for idx, p in enumerate(phrases):
         part = _section(intent, p)
         d = designs[p["start"]] = _design(p["style"], part["direction"])
@@ -1081,19 +1083,34 @@ def compose(plan, intent):
                 reach = next((row[0] for row in rows if row[1] == "extend"), None)
                 steps = plan.setdefault("footprints", [])
                 size = len(steps)
+                # 高く上げる脚が片方に偏った場合、演者はサビの手前で腕の向きを保って反対の脚で踏み込みます。
+                reverse = (
+                    role == "build"
+                    and kind == "drive"
+                    and "lead" not in part
+                    and length == 4
+                    and d.foot_focus > 0.56
+                    and times[bar_end] - times[t] >= 2.2
+                    and high_steps[other] - high_steps[lead] >= 2
+                )
                 _steps(
                     plan,
                     p,
                     t,
                     foot_kind,
-                    lead,
-                    other,
+                    other if reverse else lead,
+                    lead if reverse else other,
                     d,
                     repeat,
                     factor,
                     reach,
                     after_switch=len(kinds) > 1 and kinds[-2] == "switch",
                 )
+                for s in steps[size:]:
+                    if s["lift"] > 0.16:
+                        high_steps[s["side"]] += 1
+                        if foot_kind == "drive":
+                            raised.append(s)
                 if calls and repeat and size and len(steps) > size and steps[-2]["side"] == lead:
                     steps_back[steps[-1]["beat"]] = steps[-2]
             # 各通過点は左右の向きと手前への奥行きを脚長に対する比で指定します。
@@ -1197,6 +1214,10 @@ def compose(plan, intent):
             continue
         power = phrase["energy"] * (0.56 if kind == "suspend" else 1.0)
         advance = min(0.30 * (at - prev), 0.115 / seconds)
+        if i and blocks[i - 1][7] == "spin" and kind == "sweep" and state in ("sink", "load"):
+            # 回り終えた直後は、踊り手が体重を受けてから次の姿勢に入れるようにします。
+            interval = _seconds(times, at) - _seconds(times, prev)
+            advance = min(advance, max(0.04, interval - 0.61) / seconds)
         if state in ("draw", "exchange"):
             # 顔が向きを変える時刻だけを早め、腰の沈みと移動は従来の踏み替えを保ちます。
             gaze_at = at - (0.68 if state == "draw" else 0.63) * advance
@@ -1234,6 +1255,15 @@ def compose(plan, intent):
             _body(body, stop, state, side, design, power, True, 0.0)
             if state != "extend":
                 body[round(stop, 5)].update(gaze=0.0, nod=0.0)
+            if not i and kind == "theme" and not manual and plan.get("footprints"):
+                first_step = plan["footprints"][0]
+                start = first_step["beat"] - first_step["air"]
+                if _seconds(times, start) - times[0] < 0.25:
+                    # 曲頭に助走がないとき、踊り手は上げる手と反対の脚に体重を預けて構えます。
+                    sign = 1 if first_step["side"] == "r" else -1
+                    for key in {at, stop}:
+                        row = body[round(key, 5)]
+                        row["shift"] = round(row["shift"] + 0.08 * sign, 5)
             if kind == "lunge" and state == "sink":
                 # 視線の向きは頭の向きで近似します。踏み込む側を見てから指を残して正面に戻ります。
                 look = round(at - advance, 5)
@@ -1253,3 +1283,5 @@ def compose(plan, intent):
         from .accents import articulate_steps
 
         articulate_steps(plan, original_steps, reserved)
+        transitions.vary_knees(plan, raised, reserved)
+        transitions.prepare_drop(plan, reserved)

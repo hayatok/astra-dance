@@ -49,3 +49,24 @@ def test_travel_respects_cues_and_stage_radius():
     assert narrow == path(stage_radius=1.1, cues=cues)
     assert all(8 < t <= 18.4 for t in repeated if repeated[t] != reserved[t])
     assert max(abs(repeated[t] - reserved[t]) for t in repeated) > 0.1
+
+
+def test_repeated_vocal_marks_keep_lead_and_allow_explicit_opt_out():
+    score = verse(40)
+    score["sections"] = [
+        dict(start=a, end=b, name=str(a), role=role, energy=0.9)
+        for a, b, role in ((0, 16, "chorus"), (16, 24, "verse"), (24, 40, "chorus"))
+    ]
+    marks = score["accents"] = [
+        dict(beat=t, kind="vocal", strength=0.91) for t in (7.25, 13, 31.25, 37)
+    ]
+    plan = plan_choreography(score)
+    peaks = plan["auto_cues"]
+    assert [x["beat"] for x in peaks] == [x["beat"] for x in marks]
+    assert [x["action"] for x in peaks] == ["jump", "hit", "jump", "spin"]
+    assert peaks[0]["side"] == peaks[2]["side"]
+    assert plan_choreography(score, {"cues": [{"beat": 0, "r_fingers": "two"}]})["auto_cues"] == peaks
+    for intent in ({"cues": [{"beat": 13, "l": "open"}]}, {"sections": {"chorus": {"actions": []}}}):
+        assert "auto_cues" not in plan_choreography(score, intent)
+    marks[-1]["beat"] += 0.5
+    assert "auto_cues" not in plan_choreography(score)

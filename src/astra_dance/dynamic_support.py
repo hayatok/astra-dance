@@ -209,6 +209,16 @@ def _physics(center, velocity, momentum, edges, grounded, leg, fps, half, guard,
     return result
 
 
+def _vertical_force(center, fps):
+    """処理は重心の上下動から、体重で割った床反力の鉛直成分を上向きが正となるように推定します。"""
+    width = max(1, round(fps / 30))
+    z = center[:, 2]
+    values = np.full(len(z), np.nan)
+    acceleration = (z[2 * width:] - 2 * z[width:-width] + z[:-2 * width]) * (fps / width) ** 2
+    values[width:-width] = 1 + acceleration / _G
+    return values
+
+
 def _sample(points, on, pivots, fps, leg, height):
     edges = _limits(points, on, pivots)
     ground = on["l"] | on["r"]
@@ -226,9 +236,12 @@ def _sample(points, on, pivots, fps, leg, height):
     base["floor"] = base["pressure"].copy()
     base["ceiling"] = base["pressure"].copy()
     base["union_floor"] = base["union"].copy()
+    base["vertical_upper"] = _vertical_force(center, fps)
     # 処理は質量配分と測定時間幅を変え、条件で判定が変わる箇所を強い候補から外します。
     for bias, span, width in ((-0.12, 0.07, 0.12), (0.12, 0.07, 0.12), (0.0, 0.10, 0.16)):
         c, speed, h = _segments(points, height, fps, span, bias)
+        if bias:
+            np.maximum(base["vertical_upper"], _vertical_force(c, fps), out=base["vertical_upper"])
         alternative = _physics(
             c,
             speed,

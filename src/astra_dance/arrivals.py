@@ -81,12 +81,75 @@ def _select(plan, start, end, actions, occupied, lead):
     return result[::-1]
 
 
+def _sung_reprise(plan, intent):
+    """計画器は二つのサビで同じ位置に付いた歌の合図を見つけ、二度目の返答だけを変えます。"""
+    score = plan["score"]
+    if (
+        score["meter"] != 4
+        or plan["stage_radius"] < 1.25
+        or any(set(h) - {"beat", "l_fingers", "r_fingers", "gaze_settle"} for h in intent.get("cues", ()))
+        or intent.get("sections")
+        or "footwork" in intent
+        or intent.get("direction", {}).get("space", 0.82) < 0.6
+    ):
+        return []
+    times = score["times"]
+    marks = sorted(
+        (c["beat"], c["kind"])
+        for c in score.get("accents", ())
+        if c["kind"] in ("vocal", "melody") and c["strength"] >= 0.8
+    )
+    if len(marks) < 4:
+        return []
+    previous = []
+    for role, rows in groupby(plan["phrases"], key=lambda p: p["role"]):
+        if role != "chorus":
+            continue
+        section = list(rows)
+        first, last = section[0], section[-1]
+        start, end = first["start"], last["end"]
+        if end - start < 16 or first["energy"] < 0.75 or first["style"] == "lyrical":
+            continue
+        # 担当者が歌の強調箇所を密に付けた場合、二つだけを選ぶ根拠がないので手動の指定に任せます。
+        pair = [(beat, k) for beat, k in marks if start <= beat < start + 16]
+        if len(pair) != 2:
+            continue
+        (a, left), (b, right) = pair
+        if a - start < 4 or b - a < 3 or b > start + 15:
+            continue
+        try:
+            up, down = _window(plan, "jump", a)
+            turn, settle = _window(plan, "spin", b)
+        except ValueError:
+            # 拍に対して速すぎる跳躍や遅すぎる旋回は元のステップに任せます。
+            continue
+        if (
+            up < start + 2
+            or settle > end
+            or _seconds(times, turn) - _seconds(times, down) < 0.68
+            or not 0.40 <= times[int(a) + 1] - times[int(a)] <= 0.86
+        ):
+            continue
+        lead = first["lead"]
+        for origin, t, u, kinds, side in previous:
+            if (left, right) != kinds or max(abs(a - start - t + origin), abs(b - start - u + origin)) > 0.125:
+                continue
+            return [
+                dict(beat=t, action="jump", side=side),
+                dict(beat=u, action="hit", side="l" if side == "r" else "r"),
+                dict(beat=a, action="jump", side=side),
+                dict(beat=b, action="spin", side=side),
+            ]
+        previous.append((start, a, b, (left, right), lead))
+    return []
+
+
 def schedule(plan, intent, manual):
     """担当者は区間の名前または役割ごとに、実行したい動作を順番に渡します。"""
     settings = intent.get("sections", {})
     groups = {k: v["actions"] for k, v in settings.items() if "actions" in v}
     if not groups:
-        return []
+        return _sung_reprise(plan, intent)
     for key, items in groups.items():
         if not isinstance(items, list) or any(a not in _ACTIONS for a in items):
             raise ValueError(

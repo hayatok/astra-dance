@@ -5,18 +5,26 @@ from __future__ import annotations
 from collections import Counter
 
 import numpy as np
+from scipy.ndimage import minimum_filter1d
 
 from .kinematics import norm
 from .reference import runs
 
 LIMITS = {
     "load": 0.10,
+    "downward_force": 0.001,
     "flight": 0.0075,
     "obscured_arm": 0.18,
     "knee_spread": 0.75,
     "neutral_return": 0.45,
 }
 GUIDE = {
+    "downward_force": (
+        "両足で立つ間、質量の配分を変えても推定重心が重力加速度を超えて下がりました。値は体重に対する下向きの力の比です。",
+        "担当者は実寸と接地を確認し、腕を保ったまま腰を沈め始める時刻を早めてください。",
+        "pelvis,thigh,chest",
+        "担当者は腰の最高点から最低点までの時間と高低差を比べ、腕の合図が短くなっていないかを試写してください。",
+    ),
     "load": (
         "足裏の大きさや身体の質量配分を変えても、床から力を受けると推定した位置が支持範囲の外に残ります。",
         "担当者は inspect-support で前の着地と腰が折り返す時刻を調べ、踏み出す位置か減速の始点を変えてください。",
@@ -158,12 +166,21 @@ def inspect(m, sk, limits, metrics, emit):
     r, on, _, _ = _readings(m, sk.rig.get("unit_scale", 1.0))
     turns = turn_mask(m)
     floor = r["floor"]
-    valid = np.isfinite(floor) & ~turns
+    standing = ~turns
     # 片膝や両膝も床についている場合、足だけで支えられるかは判定しません。
     for k in m["plan"].get("kneels", ()):
-        valid &= (m["beat"] < k["beat"] - k.get("lower", 1.0)) | (
+        standing &= (m["beat"] < k["beat"] - k.get("lower", 1.0)) | (
             m["beat"] > k["beat"] + k.get("hold", 1.0) + k.get("rise", 1.0)
         )
+    width = max(1, round(m["fps"] / 30))
+    both = minimum_filter1d(standing & on["l"] & on["r"], 2 * width + 1, mode="constant")
+    pull = np.maximum(0.0, -r["vertical_upper"])
+    metrics["downward_force_checked_frames"] = int(both.sum())
+    metrics["downward_force_max_bw"] = np.max(pull[both]) if both.any() else None
+    for a, b in runs(both & (pull > limits["downward_force"])):
+        peak = a + np.argmax(pull[a:b])
+        emit("downward_force", "pelvis", a, b, pull[peak], "body_weight", peak=peak)
+    valid = np.isfinite(floor) & standing
     metrics["load_checked_frames"] = int(valid.sum())
     metrics["load_gap_max_legs"] = np.max(floor[valid]) if valid.any() else None
     for a, b in runs(valid & (floor > limits["load"])):

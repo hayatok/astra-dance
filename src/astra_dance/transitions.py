@@ -1,9 +1,69 @@
 """計画器は隣り合う腕の形と曲の速さから、手、胸と視線を動かす順序を選びます。"""
 
 import math
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from .accents import _offset, _seconds
 from .plan import gesture
+
+
+def prepare_drop(plan, reserved):
+    """演者は手を高く見せたまま腰を先に動かして、次に深く沈む時間を取ります。"""
+    times = plan["score"]["times"]
+    hands = [h["beat"] for h in plan["hands"] if h["motif"] == "signal" and h.get("accent")]
+    if not hands:
+        return
+    rows = plan["body"]
+    earlier = []
+    for index, (now, after) in enumerate(zip(rows, rows[1:])):
+        if now.get("drop", 1) >= 0 or "turn" not in now or after.get("drop", 0) < 0.12:
+            continue
+        t, target = now["beat"], after["beat"]
+        i = bisect_right(hands, t) - 1
+        if i < 0 or t - hands[i] > 0.36:
+            continue
+        at = _offset(times, target, -0.31)
+        if at >= t or at <= hands[i] + 0.05 or any(hands[i] <= b and target >= a for a, b in reserved):
+            continue
+        if not index or rows[index - 1]["beat"] >= at:
+            continue
+        fields = ("drop", "shift", "pelvis", "bank", "push", "pulse")
+        earlier.append({"beat": at, **{k: now.pop(k) for k in fields if k in now}})
+    if earlier:
+        plan["body"] = sorted(rows + earlier, key=lambda row: row["beat"])
+
+
+def vary_knees(plan, raised, reserved):
+    """踊り手は高い膝を三度繰り返す間で、腕をつなぐ一歩だけを軸足に引き寄せます。"""
+    if plan["score"]["meter"] != 4 or len(raised) < 3:
+        return
+    keys = sorted(h["beat"] for h in plan["hands"] if h.get("accent"))
+    auto = {id(s) for s in raised}
+    high = []
+    last = {}
+    for s in plan.get("footprints", ()):
+        side = s["side"]
+        if id(s) in auto:
+            t = s["beat"] - 0.5 * s["air"]
+            idx = bisect_left(keys, t - 0.30)
+            accent = idx < len(keys) and keys[idx] < t + 0.30
+            other = "r" if side == "l" else "l"
+            closing = 0
+            if side in last and other in last:
+                closing = abs(last[side] - last[other]) - abs(s["x"] - last[other])
+            high.append((s, accent, closing))
+        last[side] = s["x"]
+
+    for first, middle, end in zip(high, high[1:], high[2:]):
+        if not (first[1] and not middle[1] and end[1]) or middle[2] < 0.30:
+            continue
+        a, b, c = first[0], middle[0], end[0]
+        if not a["side"] == b["side"] == c["side"]:
+            continue
+        if max(abs(y["beat"] - x["beat"] - 4) for x, y in ((a, b), (b, c))) > 0.16:
+            continue
+        if any(b["beat"] - b["air"] <= stop and b["beat"] >= start for start, stop in reserved):
+            continue
+        b.update(lift=0.108, swing=[-0.025 if b["side"] == "l" else 0.025, 0.018], pitch=7.0)
 
 
 def return_travel(plan, designs, reserved):

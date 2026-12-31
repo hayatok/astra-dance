@@ -58,3 +58,22 @@ def test_unresolved_shape_stops_automatic_selection(rig, score):
     assert decide(report, after, require_improvement=False, whole=False)["accepted"]
     assert screening.selection([{**issue, "code": "hold"}])["status"] == "review"
     assert screening.selection([])["status"] == "preview"
+
+
+def test_floor_cannot_pull_both_planted_feet_down(rig, score):
+    m = generate_motion(plan_choreography(score), rig)
+    sk = Skeleton(rig)
+    for side in "lr":
+        m["contact"][side][:] = True
+    for key, xyz in m["positions"].items():
+        if key not in ("l_foot", "r_foot", "l_ball", "r_ball"):
+            xyz[42, 2] += 0.04
+
+    def drops():
+        found = []
+        screening.inspect(m, sk, screening.LIMITS, {}, lambda *args, **kwargs: found.append(args))
+        return [row[2:4] for row in found if row[0] == "downward_force"]
+
+    assert (42, 43) in drops()
+    m["contact"]["r"][42] = False
+    assert (42, 43) not in drops()
