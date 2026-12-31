@@ -55,6 +55,49 @@ def _planes(scene, rig, name, upright, offset=0.0):
     return obj
 
 
+def _check_materials(worker, scene, rig):
+    import bpy
+
+    skin = _planes(scene, rig, "skin", False)
+    cloth = _planes(scene, rig, "cloth", True)
+    empty = _planes(scene, rig, "empty", True)
+    # 試験は二枚目以降の四角形だけを交差させ、候補を詰め直した後の材質を調べます。
+    for i in skin.data.polygons[0].vertices:
+        skin.data.vertices[i].co.x += 10
+    for obj in (cloth, empty):
+        for vertex in obj.data.vertices:
+            vertex.co.y += 16
+        obj.data.update()
+    base = bpy.data.materials.new("Base")
+    skin.data.materials.append(base)
+    skin.data.materials.append(base)
+    skin.material_slots[1].link = "OBJECT"
+    skin.material_slots[1].material = bpy.data.materials.new("Contour")
+    skin.data.polygons[2].material_index = 1
+    skin.data.update()
+    cloth.data.materials.append(bpy.data.materials.new("Contour Trim"))
+    options = {"frames": [1, 2], "parts": {"a": ["skin"], "b": ["cloth", "empty"]},
+               "pairs": [["a", "b"]]}
+    motion = {"rig": {"floor": 0.}}
+    for z in (0., .05):
+        cloth.location.z = z
+        bpy.context.view_layer.update()
+        raw = worker.mesh_audit(rig, motion, options)
+        config = dict(options, outline_materials=["Contour", "Missing"])
+        result = worker.mesh_audit(rig, motion, config)
+        assert result["unmatched_outline_materials"] == ["Missing"]
+        record = result["intersections"][0]
+        breakdown = record["by_material"]
+        assert all(item["frames"] == [1, 2] for item in breakdown.values())
+        assert sum(v["triangle_pairs"] for v in breakdown.values()) == 2 * record["max_intersecting_triangles"]
+        assert {k: v for k, v in record.items() if k != "by_material"} == raw["intersections"][0]
+        if z == 0.:
+            assert [breakdown[k]["triangle_pairs"] for k in ("surface", "outline", "unknown")] == [6, 6, 12]
+            session = {"identity": {}, "folder": str(Path.cwd() / "material-parts"), "size": 1}
+            assert worker.mesh_audit(rig, motion, config, session) == result
+            assert worker.mesh_audit(rig, motion, config, session) == result
+
+
 def _run():
     import bpy
     from mathutils.bvhtree import BVHTree
@@ -131,6 +174,7 @@ def _run():
     a = t1
     compare(t2)
     assert rows[-1] == [rows[0][0]] * 3
+    _check_materials(w, scene, rig)
     print(json.dumps({"counts": rows, "blender": bpy.app.version_string}))
 
 

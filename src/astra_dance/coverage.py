@@ -16,6 +16,111 @@ def _runs(mask):
     return [(int(a+1), int(b)) for a, b in pairs]
 
 
+def mesh_input_id(motion, tracks=None):
+    """処理は撮影計画だけを除き、面の再検査の判断と実際の引き継ぎに同じ入力を使います。"""
+    from .expression import expression_tracks
+    from .io import fingerprint
+
+    body = {k: v for k, v in motion.items() if k not in ("plan", "plan_id")}
+    plan = {k: v for k, v in motion["plan"].items() if k != "shots"}
+    return fingerprint([body, plan, expression_tracks(motion) if tracks is None else tracks])
+
+
+def _frame_argument(ranges):
+    """処理は長い空白を優先して残し、変更を含む範囲を最大八つの指定にまとめます。"""
+    gaps = sorted(range(1, len(ranges)), key=lambda i: ranges[i][0] - ranges[i-1][1], reverse=True)
+    cuts = [0, *sorted(gaps[:7]), len(ranges)]
+    groups = [(ranges[i][0], ranges[j-1][1]) for i, j in zip(cuts, cuts[1:])]
+    return ",".join(str(a) if a == b else f"{a}:{b}" for a, b in groups)
+
+
+def _rotation_priority(left, right):
+    """処理は同じ回転を表す正負の符号を区別せず、最大の回転差が大きい骨を先に並べます。"""
+    if left is None or right is None:
+        return -1.
+    a, b = np.asarray(left, float), np.asarray(right, float)
+    # 二つの単位四元数の内積の絶対値は、回転角の差が大きいほど小さくなります。
+    scale = np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1)
+    return float(np.min(np.abs(np.einsum("ij,ij->i", a, b)) / scale))
+
+
+def recheck_motion(before, after):
+    """処理は試行時の検査候補と、前の検査を引き継ぐための条件を別々に返します。"""
+    from .expression import expression_tracks
+    from .io import fingerprint
+
+    result = {
+        "scope": "full", "mesh_reuse": "blocked", "frames": None, "changed_frames": None,
+        "ranges": None, "bones": None, "channels": None, "tracks": None,
+    }
+    if ((before["frames"], before["fps"]) != (after["frames"], after["fps"])
+            or before["plan"]["score"]["times"][-1] != after["plan"]["score"]["times"][-1]):
+        result["note"] = "フレーム数、毎秒の枚数か拍時刻表の終端が異なります。担当者は新しい動作の全体を検査してください。"
+        return result
+    if (before.get("model_id") != after.get("model_id")
+            or fingerprint(before["rig"]) != fingerprint(after["rig"])):
+        result["note"] = "モデルの識別子か骨格の情報が異なります。担当者は対象モデルで全体を検査してください。"
+        return result
+    try:
+        old, new = expression_tracks(before), expression_tracks(after)
+    except ValueError:
+        result["note"] = "処理は表情や補助動作を照合できません。担当者は制御元を確認し、全体を検査してください。"
+        return result
+
+    n = after["frames"]
+    changed = np.zeros(n, bool)
+    tracks, bones, channels = set(), {}, set()
+
+    def mark(kind, left, right):
+        if left is None or right is None:
+            changed[:] = True
+        else:
+            delta = np.not_equal(left, right).reshape(n, -1).any(axis=1)
+            if not delta.any():
+                return False
+            changed[delta] = True
+        tracks.add(kind)
+        return True
+
+    moved = mark("root", before["root"], after["root"])
+    mark("beat", before["beat"], after["beat"])
+    for kind in ("rotations", "positions", "targets", "contact", "pivot"):
+        a, b = before.get(kind, {}), after.get(kind, {})
+        for name in a.keys() | b.keys():
+            if mark(kind, a.get(name), b.get(name)) and kind == "rotations":
+                bones[name] = _rotation_priority(a.get(name), b.get(name))
+    if moved:
+        bones[after["rig"]["roles"]["pelvis"]] = -2.
+
+    # 表情と補助動作の計算は制御元の登録順で結果を返します。両案の登録順が異なる場合も名前で照合します。
+    def by_name(motion, values):
+        names = motion["rig"].get("options", {}).get("channels") or {}
+        return {k: row["values"] for k, row in zip(names, values, strict=True)}
+
+    current = by_name(after, new)
+    for name, values in by_name(before, old).items():
+        if mark("channels", values, current[name]):
+            channels.add(name)
+
+    ranges = [[a, b] for a, b in _runs(changed)]
+    count = int(changed.sum())
+    result.update(changed_frames=count, ranges=ranges, bones=sorted(bones, key=lambda name: (bones[name], name)),
+                  channels=sorted(channels), tracks=sorted(tracks))
+    if count == 0:
+        if mesh_input_id(before, old) == mesh_input_id(after, new):
+            result.update(scope="unchanged" if before["plan_id"] == after["plan_id"] else "camera_only",
+                          mesh_reuse="check_model_and_audit",
+                          note="担当者は同じモデル、元の動作、面の検査結果と検査条件を照合してから再利用してください。")
+        else:
+            result["note"] = "時系列以外の入力も異なります。担当者は設定や履歴を確認し、全体を検査してください。"
+    elif count < n:
+        result.update(scope="partial", frames=_frame_argument(ranges),
+                      note="同じモデルで試す場合、担当者は audit-mesh --frames に候補を指定できます。最終確認では全体を検査してください。")
+    else:
+        result["note"] = "全フレームに変更があります。担当者は新しい動作の全体を検査してください。"
+    return result
+
+
 def _support(foot, contact, pivot, mm):
     samples = {p["frame"]: p for p in foot.get("trace", []) if p.get("support_xy") is not None}
     runs = []

@@ -196,8 +196,12 @@ class Surface:
     def __init__(self, part, mask):
         self.part = part
         tri = part.triangles()
+        self.triangle_ids = None
         if mask is not None:
-            tri = tri[mask[tri].all(axis=1)]
+            keep = mask[tri].all(axis=1)
+            if part.materials is not None:
+                self.triangle_ids = np.flatnonzero(keep)
+            tri = tri[keep]
         self.tri = tri
         self.tree = None
         if len(tri):
@@ -213,14 +217,19 @@ class Surface:
             )
         return self.tree
 
-    def count(self, other):
+    def count(self, other, collect=None):
         if (not len(self.tri) or not len(other.tri) or np.any(self.lo > other.hi)
                 or np.any(other.lo > self.hi)):
             return 0
         pairs = self.bvh().overlap(other.bvh())
-        if self.part is not other.part:
-            return len(pairs)
-        return sum(1 for i, j in pairs if not set(self.tri[i]).intersection(other.tri[j]))
+        if self.part is other.part:
+            separate = ((i, j) for i, j in pairs if not set(self.tri[i]).intersection(other.tri[j]))
+            if collect is None:
+                return sum(1 for _ in separate)
+            pairs = list(separate)
+        if collect and pairs:
+            collect(self.part, other.part, pairs, self.triangle_ids, other.triangle_ids)
+        return len(pairs)
 
 
 def summaries(parts):
@@ -253,19 +262,19 @@ def partition(selection, geo, summaries, frame):
             record["min_triangles"] = total
 
 
-def overlap(geo, groups, first, second):
+def overlap(geo, groups, first, second, collect=None):
     count = 0
     for a in objects(groups[first]):
         for b in objects(groups[second]):
             left, right = geo[a], geo[b]
             if first not in left.regions and second not in right.regions:
-                count += left.count(right)
+                count += left.count(right, collect)
                 continue
             if first not in left.regions:
                 left.regions[first] = Surface(left, None)
             if second not in right.regions:
                 right.regions[second] = Surface(right, None)
-            count += left.regions[first].count(right.regions[second])
+            count += left.regions[first].count(right.regions[second], collect)
     return count
 
 

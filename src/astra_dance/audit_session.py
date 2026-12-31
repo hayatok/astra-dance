@@ -52,6 +52,27 @@ def _load(path):
     return row
 
 
+def _material_counts(hit):
+    rows = hit.get("by_material")
+    if not isinstance(rows, dict) or set(rows) != {"surface", "outline", "unknown"}:
+        return False
+    seen = set()
+    total = 0
+    for row in rows.values():
+        if not isinstance(row, dict):
+            return False
+        frames = row.get("frames")
+        count = row.get("triangle_pairs")
+        if (not isinstance(frames, list) or any(type(f) is not int for f in frames)
+                or frames != sorted(set(frames)) or type(count) is not int
+                or count < len(frames) or bool(count) != bool(frames)):
+            return False
+        seen.update(frames)
+        total += count
+    peak = hit["max_intersecting_triangles"]
+    return seen == set(hit["frames"]) and peak <= total <= peak * len(seen)
+
+
 def _validate(record, frames):
     if record.get("tested_frames") != frames or record.get("samples") != len(frames):
         raise ValueError("検査記録のフレームに不足か重複があります。担当者は新しい保存先で再検査してください。")
@@ -64,6 +85,8 @@ def _validate(record, frames):
                 raise ValueError("検査記録の頂点の時系列と検査区間が一致しません。担当者は再検査してください。")
     for hit in record["intersections"]:
         a, b = hit["frames"], hit.get("untested_frames", [])
+        if "outline_materials" in record and not _material_counts(hit):
+            raise ValueError("材質別の集計と交差した時刻が一致しません。担当者は別の保存先で再検査してください。")
         suggestions=hit.get("directions_cm",[])
         if suggestions and (any(not isinstance(item,list) or len(item)!=10 or type(item[0])!=int for item in suggestions)
                             or [item[0] for item in suggestions]!=a):
@@ -106,6 +129,13 @@ def merge(chunks, frames, motion, helper, sole):
         raise ValueError("検査区間に重複、順序の誤りまたは欠落があります。担当者は別の保存先に検査を作り直してください。")
     result = deepcopy(chunks[0])
     result.update(samples=len(frames), tested_frames=frames)
+    if any(c.get("outline_materials") != result.get("outline_materials") for c in chunks):
+        raise ValueError("輪郭線の材質の指定が区間ごとに異なります。担当者は新しい保存先を指定してください。")
+    if "outline_materials" in result:
+        unmatched = set(result["outline_materials"])
+        for part in chunks:
+            unmatched.intersection_update(part["unmatched_outline_materials"])
+        result["unmatched_outline_materials"] = sorted(unmatched)
     for label, summary in result.get("regions", {}).items():
         rows = [c["regions"][label] for c in chunks]
         summary["min_triangles"] = min(x["min_triangles"] for x in rows)
@@ -120,6 +150,10 @@ def merge(chunks, frames, motion, helper, sole):
         if any(v["pair"] != hit["pair"] for v in rows):
             raise ValueError("検査対象の組が変更されています。担当者は新しい保存先を指定してください。")
         hit["frames"] = [f for x in rows for f in x["frames"]]
+        for category, summary in hit.get("by_material", {}).items():
+            values = [x["by_material"][category] for x in rows]
+            summary["frames"] = [f for v in values for f in v["frames"]]
+            summary["triangle_pairs"] = sum(v["triangle_pairs"] for v in values)
         estimates = [r for x in rows for r in x.get("directions_cm", [])]
         if estimates:
             hit["directions_cm"] = estimates

@@ -14,6 +14,44 @@
     "same_thresholds": {"type": "boolean"},
     "same_sampling": {"type": "boolean"},
     "same_mesh_config": {"type": "boolean"},
+    "recheck": {
+      "description": "処理は二つの動作を比較したときに、検査候補の範囲と以前の検査結果を照合できる条件を示します。",
+      "type": "object",
+      "required": ["scope", "mesh_reuse", "changed_frames", "frames", "ranges", "bones", "channels", "tracks", "note"],
+      "properties": {
+        "scope": {"enum": ["unchanged", "camera_only", "partial", "full"]},
+        "mesh_reuse": {"enum": ["check_model_and_audit", "blocked"]},
+        "changed_frames": {"type": ["integer", "null"], "minimum": 0, "maximum": 150000},
+        "frames": {
+          "type": ["string", "null"],
+          "pattern": "^[1-9][0-9]*(:[1-9][0-9]*)?(,[1-9][0-9]*(:[1-9][0-9]*)?){0,7}$"
+        },
+        "ranges": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "array", "minItems": 2, "maxItems": 2,
+            "items": {"type": "integer", "minimum": 1, "maximum": 150000}
+          }
+        },
+        "bones": {"$ref": "#/$defs/changedNames"},
+        "channels": {"$ref": "#/$defs/changedNames"},
+        "tracks": {"$ref": "#/$defs/changedNames"},
+        "note": {"type": "string", "minLength": 1}
+      },
+      "oneOf": [
+        {"properties": {
+          "scope": {"enum": ["unchanged", "camera_only"]}, "mesh_reuse": {"const": "check_model_and_audit"},
+          "changed_frames": {"const": 0}, "frames": {"type": "null"}
+        }},
+        {"properties": {
+          "scope": {"const": "partial"}, "mesh_reuse": {"const": "blocked"},
+          "changed_frames": {"type": "integer", "minimum": 1}, "frames": {"type": "string"}
+        }},
+        {"properties": {
+          "scope": {"const": "full"}, "mesh_reuse": {"const": "blocked"}, "frames": {"type": "null"}
+        }}
+      ]
+    },
     "intersections": {
       "type": "object",
       "required": ["status", "pairs"],
@@ -53,6 +91,9 @@
     }
   },
   "$defs": {
+    "changedNames": {
+      "type": ["array", "null"], "uniqueItems": true, "items": {"type": "string", "minLength": 1}
+    },
     "summary": {
       "type": "object",
       "required": ["errors", "reviews", "counts"],

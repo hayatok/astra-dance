@@ -53,3 +53,15 @@ cfg = dict(frames=[1, 2, 3], parts={
 }, pairs=[["hand", n] for n in ["with_seam", "chest", "empty"]])
 motion = dict(rig={"floor": 0.})
 Path("result.json").write_text(json.dumps(worker.mesh_audit(rig, motion, cfg)), encoding="utf8")
+
+# 処理が選択後の先頭を、元の物体の先頭にある別の材質と取り違えないことを確認します。
+mesh.materials.append(bpy.data.materials.new("Skin"))
+mesh.materials.append(bpy.data.materials.new("Outline"))
+mesh.polygons[1].material_index = 1
+mesh.update()
+result = worker.mesh_audit(rig, motion, dict(cfg, outline_materials=["Outline"]))
+contact, clear, missing = result["intersections"]
+assert contact["by_material"]["outline"] == {"frames": [1, 2], "triangle_pairs": 2}
+assert contact["by_material"]["surface"]["frames"] == []
+assert clear["frames"] == [] and all(v["triangle_pairs"] == 0 for v in clear["by_material"].values())
+assert missing["status"] == "untested" and missing["samples"] == 0

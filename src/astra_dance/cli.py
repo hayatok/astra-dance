@@ -571,7 +571,10 @@ def dispatch(a):
         return _save(a,out,dict(total=out['total'],remaining=out['remaining']))
     if c=="compare":
         result=quality.compare(_object(a.before),_object(a.after))
-        return _save(a,result,{k:v for k,v in result.items() if k not in ("schema","change")})
+        brief={k:v for k,v in result.items() if k not in ("schema","change")}
+        if "recheck" in brief:
+            brief["recheck"]=quality.brief_recheck(brief["recheck"])
+        return _save(a,result,brief)
     m=_object(a.motion,"motion")
     if c=="design-shots":
         from .shot_design import design_shots,reassess_shots,apply_shots
@@ -721,6 +724,9 @@ def dispatch(a):
         mesh=result["mesh"]
         brief=dict(samples=mesh["samples"],intersections=[dict(pair=x["pair"],count=len(x["frames"]),
                    status=x.get("status","tested"),samples=x.get("samples",mesh["samples"])) for x in mesh["intersections"]])
+        for entry,hit in zip(brief["intersections"],mesh["intersections"]):
+            if "by_material" in hit:
+                entry["frames_by_material"]={name:len(data["frames"]) for name,data in hit["by_material"].items()}
         if mesh.get("warnings"):
             brief.update(warnings=mesh["warnings"],isolated_meshes=mesh.get("isolated_meshes",0))
         if result.get("coverage"):

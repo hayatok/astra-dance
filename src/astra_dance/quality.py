@@ -121,21 +121,16 @@ def _surface(data,planted,L,us,limits,metrics,emit):
 
 def reuse_audit(motion, original, audit, *, model_id=None):
     """処理はカットの編集だけで身体、衣装と表情の入力が変わらない場合に限り、面の検査を引き継ぎます。"""
-    from .io import fingerprint
+    from .coverage import mesh_input_id
     from .refine import motion_id
-    from .expression import expression_tracks
     validate_motion(original)
     if (not isinstance(audit,dict) or not audit.get("model_id") or not audit.get("mesh")
             or audit.get("motion_id")!=motion_id(original) or audit.get("plan_id")!=original["plan_id"]
             or model_id and model_id!=audit["model_id"]):
         raise ValueError("担当者は検査に使った同じモデル、元の動作と audit-mesh の出力を指定してください。")
 
-    def physical(data):
-        body={k:v for k,v in data.items() if k not in ("plan","plan_id")}
-        plan={k:v for k,v in data["plan"].items() if k!="shots"}
-        return fingerprint([body,plan,expression_tracks(data)])
-    digest=physical(original)
-    if digest!=physical(motion):
+    digest=mesh_input_id(original)
+    if digest!=mesh_input_id(motion):
         raise ValueError("カット以外にも変更があります。担当者は新しい動作で audit-mesh を実行してください。")
     source=dict(motion_id=audit["motion_id"],plan_id=audit["plan_id"],model_id=audit["model_id"],
                 inputs=digest,method="same_body_except_shots")
@@ -345,9 +340,20 @@ def diagnose(report,*,code=None,level=None,frames=None,limit=6):
     return dict(total=len(selected),remaining=max(0,len(selected)-limit),items=selected[:limit])
 
 
+def brief_recheck(recheck):
+    """処理は長い一覧を比較ファイルに残し、標準出力では変更した骨と制御元をそれぞれ六件まで示します。"""
+    summary = {k: v for k, v in recheck.items() if k not in ("ranges", "tracks")}
+    for key in ("bones", "channels"):
+        names = recheck[key]
+        if names and len(names) > 6:
+            summary[key] = names[:6]
+            summary[key + "_remaining"] = len(names) - 6
+    return summary
+
+
 def compare(before,after):
     from .protection import increased_counts
-    from .coverage import compare_intersections
+    from .coverage import compare_intersections, recheck_motion
     a=evaluate(before) if before.get("schema")=="astra.motion/1" else before
     b=evaluate(after) if after.get("schema")=="astra.motion/1" else after
     if a.get("schema")!="astra.report/1" or b.get("schema")!="astra.report/1":
@@ -360,9 +366,12 @@ def compare(before,after):
     for k in ("hand_travel_legs","held_s","unique_motifs"):
         x,y=a["choreography"][k],b["choreography"][k]
         change[k]={"before":x,"after":y,"delta":round(y-x,7)}
-    return dict(schema="astra.comparison/1",same_plan=a["plan_id"]==b["plan_id"],
+    result=dict(schema="astra.comparison/1",same_plan=a["plan_id"]==b["plan_id"],
                 same_rig=a["rig_id"]==b["rig_id"],same_thresholds=a["thresholds"]==b["thresholds"],
                 same_sampling=(a["fps"],a["frames"])==(b["fps"],b["frames"]),
                 same_mesh_config=a.get("mesh_config")==b.get("mesh_config"),
                 intersections=compare_intersections(a,b),
                 before=a["summary"],after=b["summary"],change=dict(sorted(change.items())),increased=increased_counts(a,b))
+    if before.get("schema")==after.get("schema")=="astra.motion/1":
+        result["recheck"]=recheck_motion(before,after)
+    return result

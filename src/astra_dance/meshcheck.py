@@ -24,7 +24,7 @@ def _world(mesh, transform):
     return points @ transform[:3, :3].T + transform[:3, 3]
 
 
-def _face_triangles(mesh, indices):
+def _face_triangles(mesh, indices, triangle_ids=None):
     """処理は交差した面に属する三角形だけを、Blender が分割した順序で読み出します。"""
     triangles = mesh.loop_triangles
     selected = []
@@ -42,18 +42,42 @@ def _face_triangles(mesh, indices):
             if triangle.polygon_index != i:
                 return None
             selected.append(tuple(triangle.vertices))
+            if triangle_ids is not None:
+                triangle_ids.append(j)
     return np.asarray(selected, dtype=np.int32)
+
+
+def _by_material(outlines, totals, frame):
+    """処理は交差した三角形の組ごとに材質を照合し、同時に起きた別の種類の交差も残します。"""
+    def collect(left, right, pairs, left_ids=None, right_ids=None):
+        for i, j in pairs:
+            a = left.material(i if left_ids is None else left_ids[i])
+            b = right.material(j if right_ids is None else right_ids[j])
+            if a is None or b is None:
+                kind = "unknown"
+            elif a in outlines or b in outlines:
+                kind = "outline"
+            else:
+                kind = "surface"
+            row = totals[kind]
+            row["triangle_pairs"] += 1
+            if not row["frames"] or row["frames"][-1] != frame:
+                row["frames"].append(frame)
+    return collect
 
 
 class _Mesh:
     """処理は同じフレーム内で物体の座標と探索結果を共有します。"""
 
-    def __init__(self, obj, graph, bvh, *, allow_empty=False):
+    def __init__(self, obj, graph, bvh, *, allow_empty=False, track_materials=False):
         current = obj.evaluated_get(graph)
         self.obj = obj
         self.graph = graph
         self.bvh = bvh
         self.mesh = current.data
+        self.materials = None
+        if track_materials:
+            self.materials = tuple(slot.material.name if slot.material else None for slot in current.material_slots)
         self.surface = None
         self.regions = {}
         self.tri = None
@@ -71,6 +95,13 @@ class _Mesh:
             raise ValueError(f"担当者は {obj.name} の頂点座標と拡大率が有限の値かどうかを確認してください。")
         self.identity = np.array_equal(transform, _IDENTITY)
         self.native = self.full = None
+
+    def material(self, triangle_id):
+        triangles = self.mesh.loop_triangles
+        if not 0 <= triangle_id < len(triangles):
+            return None
+        index = triangles[int(triangle_id)].material_index
+        return self.materials[index] if 0 <= index < len(self.materials) else None
 
     def nearby(self, center, radius):
         """処理は球の内側で、面の一部を構成する頂点を低い順に返します。"""
@@ -106,40 +137,46 @@ class _Mesh:
             self.full = self.bvh.FromPolygons(self.xyz.tolist(), self.triangles().tolist(), all_triangles=True)
         return self.full
 
-    def _selected(self, faces):
+    def _selected(self, faces, track_materials):
         if self.full is not None or len(faces) * 4 >= len(self.mesh.polygons):
-            return self._full()
-        tri = _face_triangles(self.mesh, faces)
+            return self._full(), None
+        triangle_ids = [] if track_materials else None
+        tri = _face_triangles(self.mesh, faces, triangle_ids)
         if tri is None:
-            return self._full()
+            return self._full(), None
         ids, indices = np.unique(tri.ravel(), return_inverse=True)
-        return self.bvh.FromPolygons(
+        tree = self.bvh.FromPolygons(
             self.xyz[ids].tolist(), indices.reshape(-1, 3).tolist(), all_triangles=True
         )
+        return tree, triangle_ids
 
-    def count(self, other):
+    def count(self, other, collect=None):
         if not self.mesh.polygons or not other.mesh.polygons:
             return 0
         if np.any(self.lo > other.hi) or np.any(other.lo > self.hi):
             return 0
-        if not self.identity or not other.identity:
-            return len(self._full().overlap(other._full()))
         # FromObject は物体固有の座標で面の組を返します。処理は座標変換が恒等のときだけ候補に使います。
-        try:
-            left, right = self._native(), other._native()
-        except (RuntimeError, ValueError):
-            left = right = None
-        if left is None or right is None:
-            return len(self._full().overlap(other._full()))
+        left = right = None
+        if self.identity and other.identity:
+            try:
+                left, right = self._native(), other._native()
+            except (RuntimeError, ValueError):
+                left = right = None
+        native = left is not None and right is not None
+        if not native:
+            left, right = self._full(), other._full()
         pairs = left.overlap(right)
         if not pairs:
             return 0
         # 両方が三角形だけでできている場合、面の組は三角形の組と一対一に対応します。
-        if all(len(part.mesh.loop_triangles) == len(part.mesh.polygons) for part in (self, other)):
-            return len(pairs)
-        left = self._selected({a for a, _ in pairs})
-        right = other._selected({b for _, b in pairs})
-        return len(left.overlap(right))
+        left_ids = right_ids = None
+        if native and any(len(part.mesh.loop_triangles) != len(part.mesh.polygons) for part in (self, other)):
+            left, left_ids = self._selected({a for a, _ in pairs}, collect is not None)
+            right, right_ids = other._selected({b for _, b in pairs}, collect is not None)
+            pairs = left.overlap(right)
+        if collect and pairs:
+            collect(self, other, pairs, left_ids, right_ids)
+        return len(pairs)
 
 
 def _hide_others(scene, names, restore):
@@ -334,6 +371,14 @@ def audit(rig, motion, options, bound, regions, progress=None):
     knee_traces = {side: [] for side in knees}
     result = {"samples": len(frames), "tested_frames": frames, "intersections": hits, "soles": {}}
     used = {label: parts[label] for row in hits for label in row["pair"]}
+    outlines = set(options.get("outline_materials", []))
+    if outlines:
+        unmatched = outlines.copy()
+        result["outline_materials"] = sorted(outlines)
+        for hit in hits:
+            hit["by_material"] = {
+                key: {"frames": [], "triangle_pairs": 0} for key in ("surface", "outline", "unknown")
+            }
     masks = regions.summaries(used)
     if masks:
         result["regions"] = masks
@@ -362,6 +407,7 @@ def audit(rig, motion, options, bound, regions, progress=None):
             result["isolated_meshes"] = _hide_others(scene, names, restore)
             result["warnings"] = [_ISOLATED]
         required = {obj for h in hits for group in h["pair"] for obj in groups[group]}
+        material_objects = required.copy() if outlines else set()
         required.update(obj for objects in soles.values() for obj in objects)
         needed = required | {obj for objects in knees.values() for obj in objects}
         for index,f in enumerate(frames,1):
@@ -369,8 +415,12 @@ def audit(rig, motion, options, bound, regions, progress=None):
             graph = bpy.context.evaluated_depsgraph_get()
             # 膝にだけ指定した衣装が一時的に消える場合、処理はその時刻を測定の欠落として残します。
             geo = {
-                name: _Mesh(inputs[name], graph, BVHTree, allow_empty=name not in required) for name in needed
+                name: _Mesh(inputs[name], graph, BVHTree, allow_empty=name not in required,
+                            track_materials=name in material_objects) for name in needed
             }
+            if outlines and unmatched:
+                for name in material_objects:
+                    unmatched.difference_update(geo[name].materials)
             if masks:
                 regions.partition(selection, geo, masks, f)
             for record in hits:
@@ -379,7 +429,8 @@ def audit(rig, motion, options, bound, regions, progress=None):
                 if empty:
                     record.setdefault("untested_frames", []).append(f)
                     continue
-                count = regions.overlap(geo, used, first, second)
+                collect = _by_material(outlines, record["by_material"], f) if outlines else None
+                count = regions.overlap(geo, used, first, second, collect)
                 if count:
                     record["frames"].append(f)
                     record["max_intersecting_triangles"] = max(count, record["max_intersecting_triangles"])
@@ -431,4 +482,6 @@ def audit(rig, motion, options, bound, regions, progress=None):
         result["soles"][side] = _clearance(frames, trace, motion["contact"][side])
     if knees:
         result["knees"] = {s: _knee_summary(trace, radius) for s, trace in knee_traces.items()}
+    if outlines:
+        result["unmatched_outline_materials"] = sorted(unmatched)
     return result

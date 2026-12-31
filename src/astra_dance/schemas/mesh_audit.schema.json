@@ -4,6 +4,11 @@
   "description": "担当者は検査対象のフレームと、交差を調べる組、靴底や膝のメッシュを指定します。",
   "type": "object",
   "properties": {
+    "outline_materials": {
+      "$ref": "#/$defs/names",
+      "items": {"pattern": "\\S"},
+      "description": "担当者は輪郭線専用の材質名を指定します。処理は元の交差判定を残し、変形後の三角形の組を材質名の完全一致で分類します。"
+    },
     "isolate_parts": {
       "type": "boolean",
       "default": false,
@@ -45,6 +50,9 @@
       "minItems": 1,
       "items": {"type": "integer", "minimum": 1, "maximum": 150000}
     }
+  },
+  "dependentSchemas": {
+    "outline_materials": {"required": ["pairs"], "properties": {"pairs": {"minItems": 1}}}
   },
   "anyOf": [
     {"required": ["track_soles"], "properties": {"track_soles": {"const": true}}},

@@ -183,6 +183,12 @@ def audit_mesh(model,motion,config,*,frames=None,blender=None,log=None,resume_di
             raise ValueError("担当者は物体名が重複する場合、両方の部位に異なる頂点の選択条件を指定してください。")
     schedule=_frames(m,config.get('frames') if frames is None else frames)
     opts=dict(parts=groups,pairs=pairs,soles=soles,frames=sorted(set(schedule)),track_soles=track)
+    if "outline_materials" in config:
+        outlines=config["outline_materials"]
+        if (not pairs or not names(outlines) or any(not name.strip() for name in outlines)
+                or len(set(outlines))!=len(outlines)):
+            raise ValueError("担当者は pairs を指定し、outline_materials に輪郭線専用の材質名を重複のない配列で指定してください。")
+        opts["outline_materials"]=sorted(outlines)
     if knees:
         opts["knees"]=knees
     if isolate:
@@ -199,6 +205,9 @@ def audit_mesh(model,motion,config,*,frames=None,blender=None,log=None,resume_di
             config=fingerprint(opts),channels=fingerprint(expression_tracks(m))))
     result=_apply(model,motion,blender=blender,log=log,audit=opts,session=session,progress=progress)
     result["mesh"]["config_id"]=fingerprint(opts)
+    if result["mesh"].get("unmatched_outline_materials"):
+        result["mesh"].setdefault("warnings",[]).append(
+            "検査対象の物体に指定した輪郭材質の一部がありません。担当者は unmatched_outline_materials の名前を確認してください。")
     return result
 
 

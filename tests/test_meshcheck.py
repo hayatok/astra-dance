@@ -58,6 +58,35 @@ def test_repeated_objects_do_not_double_count(monkeypatch):
         _check(config)
 
 
+@pytest.mark.parametrize("value", [None, "Ink", [], ["  "], ["Ink", "Ink"]])
+def test_outline_materials_require_distinct_names(monkeypatch, value):
+    monkeypatch.setattr(production, "_motion", lambda _: {"frames": 2})
+    config = {"parts": {"a": ["skin"], "b": ["cloth"]}, "pairs": [["a", "b"]], "outline_materials": value}
+    with pytest.raises(ValueError, match="outline_materials"):
+        production.audit_mesh(None, None, config)
+    with pytest.raises(jsonschema.ValidationError):
+        _check(config)
+
+
+def test_outline_materials_are_part_of_the_audit_settings(monkeypatch):
+    monkeypatch.setattr(production, "_motion", lambda _: {"frames": 2})
+    monkeypatch.setattr(production, "_apply", lambda *args, **kw: {"mesh": kw["audit"]})
+    config = {"track_soles": True, "outline_materials": ["Ink", "Border"]}
+    with pytest.raises(ValueError, match="outline_materials"):
+        production.audit_mesh(None, None, config)
+    with pytest.raises(jsonschema.ValidationError):
+        _check(config)
+    config.update(parts={"a": ["skin"], "b": ["cloth"]}, pairs=[["a", "b"]])
+    _check(config)
+    first = production.audit_mesh(None, None, config)["mesh"]
+    assert first["outline_materials"] == ["Border", "Ink"]
+    config["outline_materials"].reverse()
+    assert production.audit_mesh(None, None, config)["mesh"] == first
+    config.pop("outline_materials")
+    plain = production.audit_mesh(None, None, config)["mesh"]
+    assert "outline_materials" not in plain and first["config_id"] != plain["config_id"]
+
+
 def test_coordinates_use_transformed_positions():
     vertices = np.array([[0.0, 1.0, 0.5], [1.25, 2.0, 0.0]], np.float32)
 
