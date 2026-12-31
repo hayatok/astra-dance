@@ -100,6 +100,16 @@
         "threshold": {"type": "number", "minimum": 0},
         "unit": {"type": "string", "minLength": 1},
         "cause": {"type": "string", "minLength": 1},
+        "frames_by_material": {
+          "type": "object",
+          "required": ["surface", "outline", "unknown", "unclassified"],
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "outline_only": {"type": "boolean"},
+        "review_frames": {
+          "type": "array",
+          "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}}
+        },
         "hand_path": {
           "type": "object",
           "required": ["axis", "method", "offset_cm", "distances_cm", "buffer_cm", "joint"],

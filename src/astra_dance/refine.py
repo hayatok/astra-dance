@@ -34,6 +34,15 @@ def _blend(q,t,weight):
     return np.round(r,8)
 
 
+def _targets(warning):
+    if warning["code"]=="collision":
+        if warning.get("outline_only"):
+            return []
+        if warning.get("review_frames"):
+            return warning["review_frames"]
+    return [warning["frames"]]
+
+
 def _windows(motion,fix,frames,report,fade):
     n=motion['frames']
     dates=frames or (1,n)
@@ -51,18 +60,18 @@ def _windows(motion,fix,frames,report,fade):
         code=warning["code"]
         if code not in REMEDY:
             continue
-        first,last=warning["frames"]
-        if first>b or last<a:
-            continue
+        kind=REMEDY[code]
         if fix=="hand-path":
             # 処理は一方の手とほかの部位との交差を採用します。両手同士の交差は移す側を担当者が決めます。
             sides=set(warning["part"].split("/")) & {"l_hand","r_hand"}
-            if code=="collision" and len(sides)==1:
-                result.setdefault(sides.pop(),[]).append([max(a,first-fade),min(b,last+fade)])
+            if code!="collision" or len(sides)!=1:
+                continue
+            kind=sides.pop()
+        elif code=="collision" and not any(t in warning["part"].casefold() for t in ("hand","sleeve","arm","手","腕","袖")):
             continue
-        if code=="collision" and not any(t in warning["part"].casefold() for t in ("hand","sleeve","arm","手","腕","袖")):
-            continue
-        result.setdefault(REMEDY[code],[]).append([max(a,first-fade),min(b,last+fade)])
+        for first,last in _targets(warning):
+            if first<=b and last>=a:
+                result.setdefault(kind,[]).append([max(a,first-fade),min(b,last+fade)])
     return result
 
 
@@ -287,8 +296,9 @@ def _surface_edits(groups,report):
             projections=[]
             for warning in report["issues"]:
                 pair=set(warning["part"].split("/")) & {"l_hand","r_hand"}
-                first,last=warning["frames"]
-                if warning["code"]!="collision" or pair!={side} or first>b or last<a:
+                if warning["code"]!="collision" or pair!={side}:
+                    continue
+                if not any(first<=b and last>=a for first,last in _targets(warning)):
                     continue
                 path=warning.get("hand_path")
                 if not path or path["joint"]!=side:
@@ -322,13 +332,15 @@ def _apply(motion,*,fix,frames,report,fade,joint,degrees,margin,protection=None,
     if type(fade)!=int or fade<0 or not 0<=margin<=.30:
         raise ValueError("担当者は移行時間を非負のフレーム数で、裾の余裕を脚長の 0 から 0.3 で指定してください。")
     groups=_windows(motion,fix,frames,report,fade)
+    if fix=="hand-path" and report is not None and joint:
+        groups={k:v for k,v in groups.items() if k==joint}
+    if not groups and report and (problem is not None or fix=="hand-path") and any(
+            row.get("outline_only") for row in report["issues"]):
+        raise ValueError("処理は補正対象を選べませんでした。処理は輪郭線だけが交差した指摘を補正から外します。担当者は diagnose で部位と review_frames を確認してください。")
     if problem is not None and not groups:
         raise ValueError("処理は指定した指摘をこの方法と区間で修正できません。担当者は指摘の部位と修正方法を確認してください。")
-    if fix=="hand-path" and report is not None:
-        if joint:
-            groups={k:v for k,v in groups.items() if k==joint}
-        if not groups:
-            raise ValueError("処理は指定した片手の交差を検出できません。担当者は l_hand または r_hand と別の部位の組を検査するか、--report を外して --joint と --frames を指定してください。")
+    if fix=="hand-path" and report is not None and not groups:
+        raise ValueError("処理は指定した片手の交差を検出できません。担当者は l_hand または r_hand と別の部位の組を検査するか、--report を外して --joint と --frames を指定してください。")
     guard=Protection(motion,protection,fade) if protection is not None else None
     out=motion if groups else deepcopy(motion)
     edits=_surface_edits(groups,report) if from_surface else ((k,v,offset_cm) for k,v in groups.items())

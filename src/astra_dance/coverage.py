@@ -160,6 +160,26 @@ def _flat(foot, contact, pivot, mm):
                 note="処理は旋回を除いた各接地区間で、開始時刻から同じ頂点が水平に動いた距離を比較します。")
 
 
+def material_frames(hit):
+    """処理は交差した時刻を材質別に集計し、分類の記録がない時刻を残します。"""
+    if "by_material" not in hit:
+        return None
+    rows = hit["by_material"]
+    seen = set(hit["frames"])
+    groups = {}
+    complete = isinstance(rows, dict) and set(rows) == {"surface", "outline", "unknown"}
+    for name in ("surface", "outline", "unknown"):
+        row = rows.get(name) if isinstance(rows, dict) else None
+        values = row.get("frames") if isinstance(row, dict) else None
+        if not isinstance(values, list) or any(type(f) is not int or f not in seen for f in values):
+            complete = False
+            values = []
+        groups[name] = set(values)
+    # 分類の一部が欠けた場合、処理は輪郭線以外の交差を否定できません。
+    groups["unclassified"] = seen.difference(*groups.values()) if complete else seen
+    return groups
+
+
 def _pairs(mesh, n):
     hits = mesh.get("intersections", [])
     if not hits:
@@ -171,6 +191,9 @@ def _pairs(mesh, n):
         if status == "tested":
             status = _span(count, n)
         rows.append(dict(pair=row["pair"], status=status, samples=count, hits=len(row["frames"])))
+        groups = material_frames(row)
+        if groups is not None:
+            rows[-1]["frames_by_material"] = {key: len(frames) for key, frames in groups.items()}
         if "contact_view" in row:
             rows[-1]["camera_frames"] = dict(Counter(item["status"] for item in row["contact_view"]))
     status = "tested" if all(v["status"] == "tested" for v in rows) else "partial"

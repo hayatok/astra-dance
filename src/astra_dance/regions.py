@@ -205,15 +205,20 @@ class Surface:
         self.tri = tri
         self.tree = None
         if len(tri):
-            points = part.xyz[tri.ravel()]
-            self.lo = points.min(axis=0)
-            self.hi = points.max(axis=0)
+            # 処理は三角形同士で共有する頂点を一度だけ抽出し、番号の昇順で探索にも利用します。
+            used = np.zeros(len(part.xyz), bool)
+            used[tri] = True
+            self.ids = np.flatnonzero(used)
+            points = part.xyz[self.ids]
+            self.lo = np.array([axis.min() for axis in points.T])
+            self.hi = np.array([axis.max() for axis in points.T])
 
     def bvh(self):
         if self.tree is None:
-            ids, local = np.unique(self.tri.ravel(), return_inverse=True)
+            local = np.empty(len(self.part.xyz), np.int32)
+            local[self.ids] = np.arange(len(self.ids), dtype=np.int32)
             self.tree = self.part.bvh.FromPolygons(
-                self.part.xyz[ids].tolist(), local.reshape(-1, 3).tolist(), all_triangles=True
+                self.part.xyz[self.ids].tolist(), local[self.tri].tolist(), all_triangles=True
             )
         return self.tree
 
@@ -270,6 +275,14 @@ def overlap(geo, groups, first, second, collect=None):
             if first not in left.regions and second not in right.regions:
                 count += left.count(right, collect)
                 continue
+            # 処理は物体全体の境界と選択済みの部位の境界を比べ、重なる場合に三角形を取得します。
+            if first not in left.regions or second not in right.regions:
+                lhs = left.regions.get(first, left)
+                rhs = right.regions.get(second, right)
+                if (lhs is not left and not len(lhs.tri)) or (rhs is not right and not len(rhs.tri)):
+                    continue
+                if np.any(lhs.lo > rhs.hi) or np.any(rhs.lo > lhs.hi):
+                    continue
             if first not in left.regions:
                 left.regions[first] = Surface(left, None)
             if second not in right.regions:

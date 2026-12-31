@@ -137,9 +137,34 @@ def reuse_audit(motion, original, audit, *, model_id=None):
     return dict(audit,plan_id=motion["plan_id"],motion_id=motion_id(motion),reused_from=source)
 
 
+def _material_review(issue, groups):
+    """処理は元の指摘を分割せず、表面、不明、未分類の交差を含む時刻を選びます。"""
+    first,last=issue["frames"]
+    frames=range(first,last+1)
+    if groups is None:
+        return frames
+    counts={name:len(values.intersection(frames)) for name,values in groups.items()}
+    review=[f for f in frames if f in groups["surface"] or f in groups["unknown"] or f in groups["unclassified"]]
+    ranges=[]
+    for f in review:
+        if not ranges or f>ranges[-1][1]+1:
+            ranges.append([f,f])
+        else:
+            ranges[-1][1]=f
+    issue.update(frames_by_material=counts,outline_only=not review,review_frames=ranges)
+    if review:
+        issue["peak_frame"]=review[0]
+    else:
+        issue.update(cause="検査処理は輪郭線用の面を含む組だけで交差を検出しました。",
+                     suggestion="担当者は撮影カメラから輪郭線の乱れを確認してください。",
+                     affected=["outline"],
+                     verify="担当者は輪郭線の材質指定と最終映像の交差箇所を照合してください。")
+    return review
+
+
 def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verification=None,audit_from=None):
     from .refine import motion_id
-    from .coverage import coverage
+    from .coverage import coverage, material_frames
     validate_motion(motion)
     if audit_from is not None:
         audit=reuse_audit(motion,audit_from,audit)
@@ -296,15 +321,17 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
                 if type(f)!=int or not 1<=f<=n:
                     raise ValueError("メッシュ検査のフレームが対象外です。担当者は同じ動作を選択してください。")
                 flag[f-1]=True
+            groups=material_frames(hit)
             for a,b in events(flag):
                 if b-a>limits["collision"]:
                     emit("collision","/".join(hit["pair"]),a,b,b-a,"frames")
-                    if distances and all(f in distances for f in range(a+1,b+1)):
+                    review=_material_review(issues[-1],groups)
+                    if review and distances and all(f in distances for f in review):
                         from .regions import path_estimate
-                        samples=np.asarray([distances[f] for f in range(a+1,b+1)])
+                        samples=np.asarray([distances[f] for f in review])
                         estimate=path_estimate(samples)
                         estimate["joint"]=next(x for x in hit["pair"] if x!="torso")
-                        issues[-1].update(hand_path=estimate, peak_frame=a+1+int(samples[:,estimate["axis"]].argmax()),
+                        issues[-1].update(hand_path=estimate, peak_frame=review[int(samples[:,estimate["axis"]].argmax())],
                             suggestion="担当者は手を胴から離す候補を hand_path.offset_cm で確認できます。担当者は refine --fix hand-path --from-surface で試し、同じ面を再検査してください。")
                     if contact_view and all(f in contact_view for f in range(a+1,b+1)):
                         from .contact_view import preview
@@ -312,7 +339,8 @@ def evaluate(motion,*,thresholds=None,loop=False,audit=None,camera=None,verifica
                         if "reused_from" in audit:
                             detail["from_previous"]=True
                         issues[-1]["contact_view"]=detail
-                        if "hand_path" not in issues[-1] and "reused_from" not in audit:
+                        if ("hand_path" not in issues[-1] and "reused_from" not in audit
+                                and (not review or detail["preview_frame"] in review)):
                             issues[-1]["peak_frame"]=detail["preview_frame"]
         metrics["mesh_tested_frames"]=int(data["samples"])
     issues.sort(key=lambda d:(d["level"]!="error",d["frames"][0],d["code"],d["part"]))
@@ -346,6 +374,8 @@ def diagnose(report,*,code=None,level=None,frames=None,limit=6):
             row.update(level=importance)
             row.setdefault("peak_frame",sum(x["frames"])//2)
         selected.append(row)
+    # 表示処理は輪郭線だけの指摘を末尾に移し、元の報告書の指摘番号を保ちます。
+    selected.sort(key=lambda row:row.get("outline_only",False))
     return dict(total=len(selected),remaining=max(0,len(selected)-limit),items=selected[:limit])
 
 
