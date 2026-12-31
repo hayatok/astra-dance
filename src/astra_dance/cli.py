@@ -306,6 +306,7 @@ def _parser():
     a.add_argument("--problems",type=Path,help="処理は evaluate または check-camera の結果から、確認すべき画像か動画を抜き出します。")
     a.add_argument("--problem",type=int,help="担当者は動画で見る指摘を、元の issues の先頭を 1 とする番号で指定します。")
     a.add_argument("--highlights",nargs="?",const="all",metavar="KINDS",help="処理は見せ場を選びます。担当者は jump,spin,hold,expression の一部に絞れます。")
+    a.add_argument("--reprise",nargs="*",type=float,metavar="BEAT",help="処理は初回と再演を拍に合わせて左右に並べます。担当者は初回の開始拍、再演の開始拍、比較する拍数を指定します。数値を省くと処理は拍時刻表の反復候補を使います。音声は初回に合わせます。")
     a.add_argument("--audio",type=Path,help="処理は手元の音源から試写と同じ区間だけを切り出し、再生速度を合わせます。")
     a.add_argument("--padding",type=float,help="担当者は指摘または見せ場の前後に追加する秒数を指定します。初期値は 0.5 秒です。")
     a.add_argument("--cache",type=Path,help="担当者は同じ条件の再実行で画像を再利用するために保存場所を指定します。")
@@ -778,6 +779,10 @@ def dispatch(a):
         return _save(a,result,brief)
     if c=="render-preview":
         clip=a.out.suffix.lower()==".mp4"
+        if a.reprise is not None:
+            if a.problems or a.frames or a.highlights is not None:
+                raise ValueError("担当者は --reprise と --problems、--frames、--highlights を別々の試写で指定してください。")
+            opts.update(reprise=a.reprise)
         if a.highlights is not None and a.problems:
             raise ValueError("担当者は --highlights と --problems のどちらかを選んでください。")
         if a.problem is not None and not (a.problems and clip):

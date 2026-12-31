@@ -347,9 +347,58 @@ def _highlight_selection(m, frames, kinds, limit, padding, video):
     return marks, clips, [i for first,last in clips for i in range(first, last+1)]
 
 
+def _reprise_frames(m, selection):
+    """処理は初回の各フレームが示す拍を、再演で同じ拍が来る時刻へ変換します。"""
+    score = m["plan"]["score"]
+    if not isinstance(selection, (list, tuple)):
+        raise ValueError("担当者は初回の開始拍、再演の開始拍、長さの 3 個の値を指定してください。")
+    if len(selection) == 0:
+        pairs = (score.get("analysis") or {}).get("phrase_returns")
+        if (not isinstance(pairs, list) or not pairs or not isinstance(pairs[0], dict)
+                or not isinstance(pairs[0].get("starts"), list)):
+            raise ValueError(
+                "拍時刻表には反復の候補がありません。担当者は --reprise の後に初回の開始拍、"
+                "再演の開始拍、比較する拍数を指定してください。"
+            )
+        pair = pairs[0]
+        selection = [*pair.get("starts", []), pair.get("beats")]
+    times = np.asarray(score["times"], dtype=float)
+    beats = np.arange(len(times))
+    if len(selection) != 3 or not all(type(x) in (int, float) and np.isfinite(x) for x in selection):
+        raise ValueError("担当者は --reprise に初回の開始拍、再演の開始拍、比較する拍数を順に指定してください。")
+    first, second, length = selection
+    if not (0 <= first < second and 0 < length <= len(times) - 1 - second):
+        raise ValueError("担当者は二つの開始拍を昇順に並べ、両区間が曲に収まる正の拍数を指定してください。")
+    rate = m["fps"]
+    start, end = np.ceil(np.interp([first, first + length], beats, times) * rate - 1e-8).astype(int)
+    # 初回は元の再生時刻を保ちます。再演は元の整数フレームだけを使い、姿勢を補間しません。
+    left = np.arange(start, min(end, m["frames"]))
+    if not len(left):
+        raise ValueError("初回の区間には画像がありません。担当者は比較する拍数を増やしてください。")
+    target = np.interp(left / rate, times, beats) - first + second
+    seconds = np.interp(target, beats, times)
+    right = np.minimum(np.rint(seconds * rate).astype(int), m["frames"] - 1)
+    used = 1 + int(np.count_nonzero(np.diff(right)))
+    info = dict(
+        starts=[first, second], beats=length, frames=[[int(x[0])+1, int(x[-1])+1] for x in (left, right)],
+        repeated=len(left)-used, skipped=int(right[-1]-right[0]+1)-used,
+        max_error_ms=round(float(np.max(np.abs(seconds-right/rate)))*1000, 4),
+        note="処理は左の時刻に合わせて右の画像を選びました。担当者は再演本来の速度と音を元の試写で確認してください。",
+    )
+    return (np.column_stack((left, right)).ravel()+1).tolist(), info
+
+
+def _reprise_columns(m, frames, source):
+    images = iter(source)
+    for i in range(0, len(frames), 2):
+        labels = [f"B {float(m['beat'][n-1]):.2f}    F {n}" for n in frames[i:i+2]]
+        yield columns([next(images), next(images)], labels)
+
+
 def render_preview(motion,output,*,model=None,frames=None,views=("front",),width=720,height=900,
                    engine="eevee",samples=8,studio=None,speed=1.,trail=.35,cache=None,blender=None,
-                   crf=17,log=None,framing=None,sheet_cols=4,selection=12,highlights=None,padding=.5,audio=None):
+                   crf=17,log=None,framing=None,sheet_cols=4,selection=12,highlights=None,padding=.5,audio=None,
+                   reprise=None):
     m=_motion(motion)
     panorama=_views(views,model is None)
     dest=available(output)
@@ -370,12 +419,19 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
     marks, clips = [], []
     if audio is not None and ext != ".mp4":
         raise ValueError("担当者は音源を動画と合わせるときに .mp4 の出力先を指定してください。")
+    pair = None
+    if reprise is not None:
+        if ext != ".mp4" or frames is not None or highlights is not None:
+            raise ValueError("担当者は --reprise を単独の区間指定として使い、出力に MP4 を指定してください。")
+        frames, pair = _reprise_frames(m, reprise)
     if highlights is not None:
         marks, clips, frames = _highlight_selection(m,frames,highlights,selection,padding,ext==".mp4")
     if frames is None and ext==".png":
         frames=np.rint(np.linspace(1,m["frames"],min(selection,m["frames"]))).astype(int).tolist()
     chosen=_frames(m,frames)
-    if ext==".mp4":
+    if pair:
+        step=1
+    elif ext==".mp4":
         step=chosen[1]-chosen[0] if len(chosen)>1 and not clips else 1
         if step<=0 or (not clips and not np.all(np.diff(chosen)==step)):
             raise ValueError("動画には一定の間隔で昇順のフレームが必要です。担当者は不連続な時点の比較に .png の一覧を指定してください。")
@@ -398,9 +454,11 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
     with _image_folder(cache) as folder:
         source=(_diagrams(m,chosen,panorama,width,height,trail) if model is None else
                 _from_scene(model,motion,m,folder,opts,blender,log))
+        if pair:
+            source=_reprise_columns(m,chosen,source)
         if audio is not None:
             from .video import with_audio
-            ranges = clips or [[chosen[0],chosen[-1]+step-1]]
+            ranges = pair["frames"][:1] if pair else clips or [[chosen[0],chosen[-1]+step-1]]
             result=with_audio(dest,source,audio,ranges,rate=m["fps"],step=step,speed=speed,crf=crf)
         elif ext==".mp4":
             result=encode_video(dest,source,fps=m["fps"]*speed/step,crf=crf)
@@ -414,6 +472,8 @@ def render_preview(motion,output,*,model=None,frames=None,views=("front",),width
                 sheet(dest,data,cols=sheet_cols,thumb=min(1200,300*len(panorama)))
             result=dict(path=str(dest),frames=chosen)
     result.update(views=panorama,kind="model" if model is not None else "diagram")
+    if pair:
+        result["reprise"]=pair
     if marks:
         result.update(highlights=marks,clips=clips)
     if model is not None and engine=="quick":

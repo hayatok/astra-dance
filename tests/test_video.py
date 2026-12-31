@@ -52,3 +52,25 @@ def test_video_pairs(tmp_path):
     with pytest.raises(ValueError):
         combine_videos(files[1:],tmp_path/"fail.mp4")
     assert not (tmp_path/"fail.mp4").exists()
+
+
+def test_reprise_maps_each_beat_to_rendered_frames(tmp_path,rig,score):
+    from astra_dance.production import _reprise_frames
+    score["times"]=[.25+i*.5 for i in range(9)]+[4.25+i*.25 for i in range(1,9)]
+    score["analysis"]={"phrase_returns":[{"starts":[0,8],"beats":4}]}
+    m=generate_motion(plan_choreography(score),rig,fps=24)
+    frames,info=_reprise_frames(m,[])
+    assert frames[::2]==list(range(7,55))
+    assert frames[1::24]==[103,109,115,121]
+    assert info["repeated"]>0 and info["skipped"]==0
+    result=render_preview(m,tmp_path/"pair.mp4",width=200,height=224,reprise=[0,8,4])
+    assert result["frames"]==48 and result["width"]==404 and result["reprise"]==info
+    assert result["duration"]==2
+    for bad in ([8,0,5],[0,6],[0,14,3],[0,8,float("nan")]):
+        with pytest.raises(ValueError):
+            render_preview(m,tmp_path/"bad.mp4",reprise=bad)
+    with pytest.raises(ValueError):
+        render_preview(m,tmp_path/"bad.mp4",reprise=[],highlights=[])
+    with pytest.raises(ValueError):
+        render_preview(m,tmp_path/"bad.png",reprise=[])
+    assert not (tmp_path/"bad.mp4").exists()
