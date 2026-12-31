@@ -92,11 +92,17 @@ def _studio(value,engine="eevee"):
 
 
 def apply_motion(model,motion,output,*,stride=8,blender=None,log=None,studio=False,camera=None,width=960,height=1080,
-                 morphs=False):
+                 morphs=False,audio=None):
     dest=Path(output)
     studio=_studio(studio)
     if dest.suffix.lower() not in (".blend",".glb",".fbx"):
         raise ValueError("担当者は保存するファイルの拡張子を .blend、.glb、.fbx から選んでください。")
+    if audio is not None:
+        if dest.suffix.lower()!=".blend":
+            raise ValueError("担当者は音源を一緒に保存するとき、出力先に .blend を指定してください。")
+        if str(audio).startswith(("//","\\\\")) or not Path(audio).is_file() or str(Path(audio).resolve()).startswith(("//","\\\\")):
+            raise ValueError("担当者は --audio に手元で再生できる音源ファイルを指定してください。")
+        audio=str(Path(audio).resolve())
     if type(morphs)!=bool or (morphs and dest.suffix.lower()!=".glb"):
         raise ValueError("担当者は表情の重みを保存して検算する場合に --morphs と .glb を指定してください。")
     if type(stride)!=int or stride<0:
@@ -109,7 +115,7 @@ def apply_motion(model,motion,output,*,stride=8,blender=None,log=None,studio=Fal
         _dimensions(width,height)
     with fresh(dest) as temp:
         result=_apply(model,motion,output=temp,stride=stride,blender=blender,log=log,morphs=morphs,
-                      scene=dict(studio=studio,camera=camera,width=width,height=height))
+                      scene=dict(studio=studio,camera=camera,width=width,height=height,audio=audio))
         if dest.suffix.lower()==".glb":
             result["output_id"]=_model_id(temp)
     return dict(**result,output=str(dest))

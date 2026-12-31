@@ -254,6 +254,7 @@ def _parser():
     a=cmd(SCENE_COMMANDS[0],"処理は動作をモデルに適用し、.blend、.glb または .fbx で書き出します。"
           "担当者は apply-motion と export のどちらの名前でも同じ引数を指定できます。",aliases=SCENE_COMMANDS[1:])
     motion(a);model(a);blender(a);stride(a,8);camera(a);studio(a);dimensions(a);morphs(a)
+    a.add_argument("--audio",type=Path,help="処理は空のシーケンサーの先頭に手元の曲を置き、.blend に音源を格納します。")
     a.add_argument("--result",type=Path,help="処理は変形の検算結果も JSON に保存します。")
     a=cmd("verify-model","処理は Blender で動作を適用し、実測値と目標値を比較します。")
     motion(a);model(a);blender(a);stride(a,1)
@@ -512,6 +513,9 @@ def _scene_info(result):
     v=result.get('verification',{})
     info=dict(out=result["output"],blender=result["blender"],frames=result["frames"],
               max_error=v.get("max_error"),channels=result.get("channels",0))
+    for key in ("audio","design"):
+        if key in result:
+            info[key]=result[key]
     if "external" in result:
         info["external"]={**result["external"],"missing":len(result["external"]["missing"])}
     if result.get("shape_conflicts"):
@@ -858,7 +862,7 @@ def dispatch(a):
         stage=a.studio if a.studio is not None else (a.out.suffix.lower()=='.blend' and a.model.suffix.lower()!='.blend')
         camera=a.camera or ("front" if stage else None)
         result=production.apply_motion(a.model,a.motion,a.out,stride=a.stride,studio=stage,camera=camera,
-                                        width=a.width,height=a.height,morphs=a.morphs,**opts)
+                                        width=a.width,height=a.height,morphs=a.morphs,audio=a.audio,**opts)
         if a.result:
             write(a.result,result)
         return _scene_info(result)

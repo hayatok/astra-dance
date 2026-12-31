@@ -1,4 +1,4 @@
 interface:
   display_name: "Astra Dance"
-  short_description: "エージェントは人型モデルの振り付けを設計し、Blender で検査と修正を行います。"
-  default_prompt: "$astra-dance を使って、指定したリグ付きモデルに合わせた独自の振り付けと、確認用動画と編集可能なシーンを作成してください。"
+  short_description: "担当者は曲に合わせて振り付けを設計し、複数案を試写して Blender の動作を作ります。"
+  default_prompt: "$astra-dance を使って、この曲と人物像から独自の振り付けを設計してください。同じ場面の別案を試写し、選んだ理由と全曲の動画、編集可能な Blender シーンを残してください。"

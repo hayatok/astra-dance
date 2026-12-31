@@ -225,7 +225,65 @@ def set_controls(rig,m,add):
     sibling("controllers").set_controls(rig,m,add)
 
 
-def apply_animation(rig,m,channels=None):
+def design_notes(scene, motion, created):
+    """処理は今回作った時間軸の印だけをまとめ、場面と合図を演出指示に対応付けます。"""
+    plan = motion["plan"]
+    work = plan.get("composition") or {}
+    if not work.get("scenes"):
+        return None
+    times = plan["score"]["times"]
+    written = set()
+    def mark(beat, name):
+        frame = min(motion["frames"], 1 + round(float(np.interp(beat, np.arange(len(times)), times)) * motion["fps"]))
+        label = f"{beat:g}  /  {name}"
+        if frame in created:
+            created[frame].name = label + "    " + created[frame].name
+        else:
+            created[frame] = scene.timeline_markers.new(label, frame=frame)
+        written.add(frame)
+        return frame
+
+    text = bpy.data.texts.new("Astra Dance • 振り付けの記録")
+    text.use_fake_user = True
+    text.write(work.get("aim", "") + "\n")
+    for key, label in [("keep", "残す動き"), ("change", "変える動き"), ("reason", "採用した理由")]:
+        value = work.get("decision", {}).get(key)
+        if value:
+            text.write(f"\n{label}\n{value}\n")
+    for row in work["scenes"]:
+        a, b = row["beats"]
+        frame = mark(a, row["take"])
+        text.write(f"\n{a:g}～{b:g} 拍　開始フレーム {frame}　{row['take']}\n{row['purpose']}\n")
+        theme = row.get("theme")
+        if theme and theme["source"] != "blocked":
+            beat = theme["beat"]
+            hit = mark(beat, "合図")
+            text.write(f"演者は {beat:g} 拍（第 {hit} フレーム）で主題を見せます。\n")
+    return {"text": text.name, "markers": len(written)}
+
+
+def music_track(scene, path):
+    """処理は担当者が指定した音源だけをシーンの複製に格納します。"""
+    editor = scene.sequence_editor_create()
+    strips = editor.strips if hasattr(editor, "strips") else editor.sequences
+    if len(strips):
+        raise ValueError(
+            "音声の追加先に既存の映像または音声があります。担当者は --audio を省くか、"
+            "編集用の複製でシーケンサーが空のシーンを指定してください。"
+        )
+    strip = strips.new_sound("Astra Dance", str(path), channel=1, frame_start=1)
+    sound = strip.sound
+    if not sound.packed_file:
+        sound.pack()
+    if not sound.packed_file or sound.packed_file.size != Path(path).stat().st_size:
+        raise ValueError("Blender が音源を保存できませんでした。担当者は手元の再生可能な WAV ファイルを確認してください。")
+    sound.filepath = "//" + Path(path).name
+    scene.render.use_sequencer = True
+    scene.sync_mode = "AUDIO_SYNC"
+    return {"start": strip.frame_start, "bytes": sound.packed_file.size}
+
+
+def apply_animation(rig,m,channels=None,created=None):
     s=bpy.context.scene
     profile=m["rig"]
     check_rest(rig,profile)
@@ -249,9 +307,11 @@ def apply_animation(rig,m,channels=None):
         for name,q in m["rotations"].items():
             pb[name].rotation_mode="QUATERNION"
             add(pb[name],"rotation_quaternion",q)
+    if created is None:
+        created={}
     for p in m["plan"]["phrases"]:
         frame=1+round(m["plan"]["score"]["times"][p["start"]]*m["fps"])
-        s.timeline_markers.new(f"{p['name']}   {p['motif']}",frame=frame)
+        created[frame]=s.timeline_markers.new(f"{p['name']}   {p['motif']}",frame=frame)
     rig["astra_plan"]=m["plan_id"]
     if channels:
         add_channels(channels, m["frames"], rig, add)
@@ -634,7 +694,8 @@ def production(job,rig):
     emit=_progress if job.get("progress") else None
     if emit:
         emit(dict(stage="apply",frames=m["frames"]))
-    action=apply_animation(rig,m,job.get("channels"))
+    created={}
+    action=apply_animation(rig,m,job.get("channels"),created)
     result=dict(action=action.name,blender=bpy.app.version_string,frames=m["frames"])
     if job.get("channels"):
         result["channels"]=len(job["channels"])
@@ -667,6 +728,11 @@ def production(job,rig):
                     scene.render.use_compositing=False
                 studio_camera(m["rig"],settings["camera"],m,track=job.get("camera_track"))
             bpy.ops.file.make_paths_absolute()
+            notes=design_notes(bpy.context.scene,m,created)
+            if notes:
+                result["design"]=notes
+            if settings.get("audio"):
+                result["audio"]=music_track(bpy.context.scene,settings["audio"])
             bpy.context.scene.render.filepath="//preview/"
             # Blender は編集画面のファイル一覧にも作業者のフォルダーを記録します。処理は保存する複製でその欄を初期化します。
             for screen in bpy.data.screens:

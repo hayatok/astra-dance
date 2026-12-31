@@ -1,5 +1,11 @@
 # Astra Dance の JSON 入出力仕様
 
+## 担当者が使う振り付けの設計表と試写記録
+
+担当者は [振り付けを設計する手順](composition.md) に沿い、[設計表の定義](../src/astra_dance/schemas/design.schema.json) に合う `astra.design/1` を編集します。`focus`、`scenes[].beats`、`hit` は曲上の絶対拍です。`takes` の各 `moves[].at` と `part` は 0～8 の案の中での時刻です。`pins` の各組はカウントと絶対拍の順です。処理は `base_id` で元の計画との組み合わせを確かめます。
+
+試写の `manifest.json` と採用時の `decision.json` はともに `astra.rehearsal/1` です。`windows` は試写する元の曲の拍区間、元のフレーム番号の両端、比較動画における区間の開始秒を持ちます。各案の `watch` は動作の位置、`checks` は試写範囲に重なる指摘、`skipped` は全曲で適用されなかった指示を持ちます。担当者は `decision` に `chosen`、`keep`、`change`、`reason` を記入し、取り込む案の `plan_id` を維持します。処理は採用した設計の所見を計画の `composition.decision` に保存します。元の計画 `base` を選んだ場合、処理は元の計画に所見を追加しません。
+
 ## 担当者はどのファイルを編集するか
 
 Astra Dance は、処理間のデータを JSON 形式のオブジェクトとして受け渡します。担当者はファイルを UTF-8 で保存し、数値には有限の値を指定してください。処理は既存の出力先を上書きしません。担当者は変更前のデータを残し、変更後のデータを別のファイルに保存してください。
