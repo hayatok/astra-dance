@@ -307,7 +307,7 @@ def _parser():
     a.add_argument("--audio",type=Path,help="処理は手元の音源から試写と同じ区間だけを切り出し、再生速度を合わせます。")
     a.add_argument("--padding",type=float,help="担当者は指摘または見せ場の前後に追加する秒数を指定します。初期値は 0.5 秒です。")
     a.add_argument("--cache",type=Path,help="担当者は同じ条件の再実行で画像を再利用するために保存場所を指定します。")
-    a.add_argument("--count",type=int,default=12,help="担当者は一覧画像に含める時刻数を指定します。")
+    a.add_argument("--count",type=int,default=12,help="担当者は一覧画像の時刻数または見せ場の最大件数を指定します。")
     a.add_argument("--cols",type=int,default=4,help="担当者は一覧画像の列数を指定します。")
     a.add_argument("--trail",type=float,default=.35,help="確認図は直前の指定秒数の軌跡を表示します。")
     a.add_argument("--framing",type=Path,help="担当者は固定カメラの画角と中心を JSON で指定します。")
@@ -320,6 +320,7 @@ def _parser():
     a=cmd("compare-preview","処理は長さと速度をそろえた 2 本から 4 本の動画を横に並べます。")
     a.add_argument("videos",type=Path,nargs="+",help="担当者はローカルの動画を表示順に指定します。")
     a.add_argument("--label",action="append",help="担当者は各列にこの引数を一度ずつ指定します。")
+    a.add_argument("--audio",type=Path,help="担当者は各列の先頭に合わせた音源か音声付きの試写を 1 本指定できます。")
     speed(a)
     a=cmd("schema","処理は指定された JSON の仕様を返します。",False)
     a.add_argument("kind",choices=KINDS,help="担当者は出力する仕様の名前を指定します。")
@@ -568,7 +569,7 @@ def dispatch(a):
         return _save(a,frame,frame)
     if c=="compare-preview":
         from .video import combine_videos
-        return combine_videos(a.videos,a.out,labels=a.label,speed=a.speed,crf=a.crf)
+        return combine_videos(a.videos,a.out,labels=a.label,speed=a.speed,crf=a.crf,audio=a.audio)
     if c=="diagnose":
         r=_review_input(a.report)
         n=r["shots"][-1]["frames"][1] if r["schema"]=="astra.camera/1" else r["frames"]

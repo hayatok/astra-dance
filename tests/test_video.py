@@ -39,6 +39,16 @@ def test_video_pairs(tmp_path):
         encode_video(name,(Image.new("RGB",(134,210),(240,5*i,16*j)) for j in range(count)),fps=24)
     out=combine_videos(files[:2],tmp_path/"compare.mp4",labels=["A","B"])
     assert out['frames']==12 and out["width"]==272
+    import wave
+    track=tmp_path/"track.wav"
+    with wave.open(str(track),"wb") as writer:
+        writer.setparams((1,2,16000,0,"NONE",""))
+        writer.writeframes(bytes(16000))
+    cut=combine_videos(files[:2],tmp_path/"song.mp4",audio=track,speed=.5)
+    assert cut["audio"] and cut["duration"]==1 and cut["source_frames"]==[[1,12]]
+    reader=imageio_ffmpeg.read_frames(cut["path"])
+    assert next(reader)["audio_codec"]=="aac"
+    reader.close()
     with pytest.raises(ValueError):
         combine_videos(files[1:],tmp_path/"fail.mp4")
     assert not (tmp_path/"fail.mp4").exists()

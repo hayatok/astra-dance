@@ -78,11 +78,7 @@ def encode_video(path,images,*,fps=30,crf=17):
     return dict(path=str(path),frames=count,width=first.width,height=first.height,fps=fps,duration=count/fps)
 
 
-def with_audio(path, images, audio, ranges, *, rate, step, speed, crf):
-    """処理は元のフレーム番号から音の範囲を決め、短い試写をつないだときの時間差を抑えます。"""
-    src = Path(audio)
-    if str(src).startswith(("//", "\\\\")) or not src.is_file() or str(src.resolve()).startswith(("//", "\\\\")):
-        raise ValueError("担当者は試写に使用できるローカル音源を --audio で指定してください。")
+def _audio_filter(ranges, rate, speed):
     pace = speed
     filters = []
     while pace < .5:
@@ -100,12 +96,24 @@ def with_audio(path, images, audio, ranges, *, rate, step, speed, crf):
                  *filters, f"apad=whole_dur={length:.10f}", f"atrim=duration={length:.10f}[part{i}]"]
         chains.append(",".join(chain))
     chains.append("".join(f"[part{i}]" for i in range(len(ranges))) + f"concat=n={len(ranges)}:v=0:a=1[track]")
+    return ";".join(chains)
+
+
+def with_audio(path, images, audio, ranges, *, rate, step, speed, crf):
+    """処理は元のフレーム番号から音の範囲を決め、短い試写をつないだときの時間差を抑えます。"""
+    src = Path(audio)
+    if str(src).startswith(("//", "\\\\")) or not src.is_file() or str(src.resolve()).startswith(("//", "\\\\")):
+        raise ValueError("担当者は試写に使用できるローカル音源を --audio で指定してください。")
+    if not .125 <= speed <= 2:
+        raise ValueError("担当者は再生速度を 0.125 から 2 倍の範囲で指定してください。")
     with fresh(path) as dest:
         silent = dest.with_name("video-only.tmp.mp4" if dest.name != "video-only.tmp.mp4" else "frames.mp4")
         result = encode_video(silent, images, fps=rate*speed/step, crf=crf)
+        if ranges is None:
+            ranges = [[1, result["frames"] * step]]
         task = subprocess.run(
             [ffmpeg(), "-nostdin", "-v", "error", "-n", "-i", str(silent), "-protocol_whitelist", "file",
-             "-i", str(src.resolve()), "-filter_complex", ";".join(chains), "-map", "0:v:0", "-map", "[track]",
+             "-i", str(src.resolve()), "-filter_complex", _audio_filter(ranges, rate, speed), "-map", "0:v:0", "-map", "[track]",
              "-map_metadata", "-1", "-map_chapters", "-1", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
              "-movflags", "+faststart", str(dest)], capture_output=True, check=False,
         )
@@ -178,7 +186,7 @@ def sheet(path,items,*,cols=4,thumb=320):
     return str(path)
 
 
-def combine_videos(inputs,path,*,labels=None,speed=1.,crf=17):
+def combine_videos(inputs,path,*,labels=None,speed=1.,crf=17,audio=None):
     if not 2<=len(inputs)<=4 or not .125<=speed<=2:
         raise ValueError("担当者は 2 から 4 本の比較動画と 0.125 から 2 倍の速度を指定してください。")
     if labels and len(labels)!=len(inputs):
@@ -201,6 +209,8 @@ def combine_videos(inputs,path,*,labels=None,speed=1.,crf=17):
                     yield columns(images,labels)
             except ValueError as exc:
                 raise ValueError("二つ以上の動画の長さが異なります。担当者は同じフレーム範囲で再出力してください。") from exc
+        if audio is not None:
+            return with_audio(path,frames(),audio,None,rate=rates[0],step=1,speed=speed,crf=crf)
         return encode_video(path,frames(),fps=rates[0]*speed,crf=crf)
     finally:
         for r in readers:
