@@ -268,3 +268,24 @@ def test_switch_retains_one_arm_and_varies_the_repeated_step():
         assert any(row.get("r_swivel", 0) > 0 for row in p["body"] if t < row["beat"] < t + 2)
         lifts.append(next(f["lift"] for f in p["footprints"] if t < f["beat"] < t + 2))
     assert lifts[1] > lifts[0]
+
+
+@pytest.mark.parametrize("side,sign", [("l", 1), ("r", -1)])
+def test_prepare_release_with_steps_before_jump(side, sign):
+    s = make_score(84, 16)
+    s["sections"] = [dict(start=0, end=16, name="C", role="chorus", energy=0.9)]
+    p = plan_choreography(
+        s,
+        dict(
+            style="kpop",
+            direction=dict(foot_focus=0.73),
+            sections=dict(chorus=dict(blocks=["theme", "drive", "sweep", "echo"], lead=side)),
+            cues=[dict(beat=7.25, action="jump", side=side)],
+        ),
+    )
+    look = next(b for b in p["body"] if 4.5 < b["beat"] < 5 and "gaze" in b)
+    chest = next(b for b in p["body"] if 5 < b["beat"] < 5.4 and "turn" in b)
+    prepare = next(h for h in p["hands"] if 5 < h["beat"] < 6)
+    assert look["gaze"] * sign > 25 and chest["turn"] * sign > 15
+    assert look["beat"] < chest["beat"] < prepare["beat"]
+    assert prepare[side + "_fingers"] == "soft" and prepare[side + "_arc"][0] > 0

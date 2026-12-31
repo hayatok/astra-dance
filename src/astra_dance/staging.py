@@ -285,6 +285,41 @@ def _body(points, t, kind, side, design, power, accent, lead_time):
     )
 
 
+def _prepare_release(body, hand, side, design, start, advance):
+    """踏み替え中に胸元の手を再び出すとき、顔を先に向け、胸を追わせて肘を開きます。"""
+    end = hand["beat"]
+    sign = 1 if side == "l" else -1
+
+    def pose(t, **values):
+        key = round(t, 5)
+        body.setdefault(key, {"beat": key}).update({k: round(v, 5) for k, v in values.items()})
+
+    # 直前の保持を終えてから振り向きます。腰と支持脚は元の踏み替えを続けます。
+    scale = 0.64 + 0.36 * design.space
+    pose(start + 0.54 * (end - start), gaze=43 * sign * scale, nod=-6, roll=-2 * sign)
+    pose(
+        start + 0.79 * (end - start),
+        gaze=29 * sign * scale,
+        nod=-1,
+        turn=30 * sign * scale,
+        lean=0,
+        **{side + "_shrug": 1.8, side + "_protract": -4},
+    )
+    pose(
+        end - 0.49 * advance,
+        turn=28 * sign * scale,
+        lean=2.2 * sign,
+        rib_side=sign,
+        hinge=6.3,
+        **{side + "_shrug": 5.1, side + "_protract": -3.2, ("r" if side == "l" else "l") + "_protract": 3.2},
+    )
+    pose(end, gaze=15 * sign * scale, nod=1)
+    hand[side] = [-0.035, 0.429, 0.117, round(0.83 * scale, 4), -18, -5, 0.48]
+    hand[side + "_line"] = 0.48
+    hand[side + "_fingers"] = "soft"
+    hand[side + "_arc"] = [0.096, 0.015, -0.054]
+
+
 def _switch_pose(points, hand, state, side, gap, design):
     """踊り手は一方の腕を横に残します。処理は反対の肘と顔の向きをそれぞれ異なる時刻で制御します。"""
     t = hand["beat"]
@@ -1018,6 +1053,18 @@ def compose(plan, intent):
         power = phrase["energy"] * (0.56 if kind == "suspend" else 1.0)
         advance = min(0.30 * (at - prev), 0.115 / seconds)
         _body(body, at, state, side, design, power, strength >= 0.68, advance)
+        # 跳ぶ前に同じ構えが二度続く場合だけに絞り、短い助走に首振りを詰め込みません。
+        if (
+            kind == "drive"
+            and state == "groove"
+            and 0 < i < len(blocks) - 2
+            and blocks[i - 1][2:5] == (state, pair, side)
+            and blocks[i + 1][2] == "push"
+            and blocks[i + 2][7] in ("jump", "hit")
+            and _seconds(times, at) - _seconds(times, prev) >= 0.72
+            and _seconds(times, after) - _seconds(times, at) >= 0.30
+        ):
+            _prepare_release(body, hand, side, design, prev, advance)
         if state == "extend" and strength and i and blocks[i - 1][2] != "look":
             # 高速の区間では途中の手の着点を省いても、顔が足より先に向きを変えるようにします。
             look = max(prev + 0.15 * (at - prev), _offset(times, at, -0.45))
