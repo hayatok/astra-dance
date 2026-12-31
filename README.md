@@ -8,6 +8,8 @@ Astra Dance は、エージェントが人型の 3D モデルにオリジナル�
 
 新たに振り付けを作る場合、担当者は [曲から見せ場を作り、試写を経て全曲に広げる手順](docs/composition.md) から始めてください。担当者は `design` で「誰が誰にどんな行動を取るか」を決め、同じ音で手足の入り方を変えた案を作ります。`rehearse` は画面を分けて各案を再生できる動画と、動作の前後に移動できる試写ページを保存します。担当者は残す動きと変える動きを記録し、`plan-choreography` で採用案を全曲の計画に戻します。
 
+担当者は例えば、手元の 16 拍以上の曲に対して `design score.json --focus 0 8 --action invite --reprise 8 insist -o phrases` で、静かに招いた手を再び強く差し出す案を作れます。担当者は初回の `power` を下げ、再演で何を変えるかを決めます。`rehearse phrases rig.json --scenes --takes step look -o rehearsal` は両場面を続けて比較する映像を作ります。担当者は実際の衣装と曲で試すときに `--model` と `--audio` を加えます。
+
 開発者は [同じ曲の初回と再演を作り直した記録](docs/research/design-session.md)、[実演で手と足が開く順を調べた記録](docs/research/eta-study.md)、[速い曲で脚を振り出した比較](docs/research/swing-preparation.md) に制作上の判断と限界を記しました。
 
 担当者は [見せ場の設計](docs/staging.md) で主題となる手の形と動作の順序を指定できます。計画器は歌や打音の強調と準備時間から到達拍を選び、踏み替え、胸の向き、視線、手の保持を組み立てます。担当者は提案された拍を取り出して変更できます。開発者は [実演から緩急を測った記録](docs/research/dance-contrasts.md) と [同じ曲で三つの案を比較した記録](docs/research/arrangement-study.md) に根拠と限界をまとめました。
@@ -50,7 +52,7 @@ $model = './character.blend'
 | 踊りを作り直す、途中から再開する | [操作マニュアル](docs/manual.md) がモデルの読み込み、診断、修正、比較、出力を説明します。 |
 | 動きを設計する | 担当者は [振り付けの組み立て方](docs/sequences.md) と [構成の考え方](skills/astra-dance/references/design.md) を読み、[40 拍の例](examples/reply)、[移動旋回](examples/sweep)、[跳躍](examples/accent)、[片膝を下げる動作](examples/low)、[股関節からの前傾](examples/hinge) を変更できます。 |
 | 入力を作る、機能を組み込む | 担当者は [設計と Python の呼び出し例](docs/architecture.md)、[データ仕様](docs/formats.md)、[JSON の定義](src/astra_dance/schemas) を参照します。 |
-| 適用範囲と残る問題を確認する | 開発者は [この版の変更点](docs/release.md) と [実制作での検証](docs/research/production-07.md) に対応リグと形式、既知の制約、測定結果を記録しました。 |
+| 適用範囲と残る問題を確認する | 開発者は [この版の変更点](docs/release.md) と [試作と一曲分の検証](docs/research/design-session.md) に対応リグと形式、既知の制約、測定結果を記録しました。 |
 | 根拠と変更点を調べる | [実演の測定](docs/research/videos.md)、[手法の比較](docs/research/methods.md)、[複数モデルの検証](docs/research/variety.md)、[各版の変更記録](docs/research/iterations.md) に開発者が出典と条件を記録しました。 |
 | 素材を扱う | 担当者は [利用条件](docs/licenses.md) と [作例の出典](docs/samples-credit.md) を確認してください。 |
 

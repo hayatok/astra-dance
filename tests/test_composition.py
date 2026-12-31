@@ -10,7 +10,7 @@ from astra_dance.composition import choose, compile_design, load_session, new_de
 from astra_dance.motion import generate_motion
 from astra_dance.music import make_score
 from astra_dance.plan import plan_choreography
-from astra_dance.rehearsal import rehearse
+from astra_dance.rehearsal import rehearse, scene_windows
 from astra_dance.validation import validate
 
 
@@ -20,6 +20,7 @@ def test_make_rehearse_choose_and_change(tmp_path, rig):
     start_session(source, plan, focus=[0, 8], action="send", hit=2.5)
     base, sheet = load_session(source)
     assert sheet["decision"]["chosen"] is None
+    assert io.read(source / "vocabulary.json")["body"]["drop"]["unit"] == "leg"
     takes = {name: compile_design(base, sheet, take=name) for name in ("base", "look")}
     session = rehearse(
         takes,
@@ -34,7 +35,9 @@ def test_make_rehearse_choose_and_change(tmp_path, rig):
     manifest = io.read(session["manifest"])
     assert (tmp_path / "review" / "review.html").is_file()
     for row in manifest["takes"]:
-        assert io.read(tmp_path / "review" / row["report"])["selection"]["status"] == row["selection"]
+        report = io.read(tmp_path / "review" / row["report"])
+        assert validate(report, "report") == "report"
+        assert report["selection"]["status"] == row["selection"]
         for marker in row["checks"]:
             a, b = manifest["windows"][marker["window"] - 1]["frames"]
             assert a <= marker["frame"] <= b
@@ -111,3 +114,24 @@ def test_study_and_stance(tmp_path):
     start_session(isolated, copy, focus=[0, 8], study={"expansion": {"status": "rejected"}})
     assert "study" not in load_session(isolated)[1]["takes"]
     assert plan == copy
+
+
+def test_act_after_reprise_preserves_the_first_phrase_and_short_body_cues():
+    base = plan_choreography(make_score(136, 16), style="pop")
+    draft = new_design(base, focus=[0, 8], hit=2.5, side="r", action="invite", reprises=[(8, "insist")])
+    assert scene_windows(draft, 16) == [[0, 16]]
+    move = next(m for m in draft["takes"]["look"]["moves"] if m["at"] == 5.36)
+    move["body"] = {"drop": 0.115, "hinge": 8}
+    first = compile_design(base, draft, take="look")
+    assert any(p["beat"] == 5.36 and p["drop"] == 0.115 for p in first["body"])
+    assert first["composition"]["scenes"][0]["body_changes"][0]["status"] == "explicit"
+    draft["scenes"][1]["reply"] = "withdraw"
+    second = compile_design(base, draft, take="look")
+    assert first["footprints"] == second["footprints"]
+    assert first["hands"] != second["hands"]
+    assert [p for p in first["hands"] if p["beat"] < 8] == [p for p in second["hands"] if p["beat"] < 8]
+    move["at"] = 5.19
+    close = compile_design(base, draft, take="look")
+    assert close["composition"]["scenes"][0]["body_changes"][0]["status"] == "skipped"
+    with pytest.raises(ValueError, match="開始"):
+        new_design(base, focus=[0, 8], reprises=[(7, "mirror")])

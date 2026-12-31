@@ -84,7 +84,9 @@ def validate_waves(plan, n):
     last = 0
     for wave in waves:
         if not isinstance(wave, dict) or wave.get("side") not in ("l", "r"):
-            raise ValueError("担当者は arm_waves の side に演者が動き始める側の l または r を指定してください。")
+            raise ValueError(
+                "担当者は arm_waves の side に演者が動き始める側の l または r を指定してください。"
+            )
         a = _number(wave.get("start"), last, n, "arm_waves.start")
         b = _number(wave.get("end"), a, n, "arm_waves.end")
         _number(wave.get("power"), 0.4, 1.15, "arm_waves.power")
@@ -132,7 +134,9 @@ def _clock(take, scene):
     a, b = scene["beats"]
     times = [m["at"] for m in take["moves"]]
     if any(y <= x for x, y in pairwise(times)):
-        raise ValueError("担当者は各案の moves を同じ拍が重ならないように 0 以上 8 未満の昇順にしてください。")
+        raise ValueError(
+            "担当者は各案の moves を同じ拍が重ならないように 0 以上 8 未満の昇順にしてください。"
+        )
     hooks = [m["at"] for m in take["moves"] if m.get("hands") == "theme"]
     if len(hooks) != 1:
         raise ValueError(
@@ -174,10 +178,16 @@ def _layer(design, scene, name, layer):
     if layer == "feet":
         return clock, take.get("feet", {})
     events = [
-        (_oriented(m, take, scene), take["lead"]) for m in take["moves"] if clock.left <= m["at"] < clock.right
+        (_oriented(m, take, scene), take["lead"])
+        for m in take["moves"]
+        if clock.left <= m["at"] < clock.right
     ]
-    if scene.get("reply") == "answer" and clock.left <= clock.count < clock.right:
-        events = _answer(events, clock, scene["side"])
+    if scene.get("reply") and clock.left <= clock.count < clock.right:
+        if scene["reply"] == "answer":
+            events = _answer(events, clock, scene["side"])
+        else:
+            theme = scene.get("theme", take.get("theme", design["theme"]))
+            events = _respond(events, clock, scene, theme)
     for substitution in scene.get("borrow", []):
         if layer not in substitution.get("layers", ["hands", "body"]):
             continue
@@ -220,11 +230,103 @@ def _oriented(move, take, scene):
     return {**move, "body": body}
 
 
+def _respond(events, clock, scene, theme):
+    """演者は最初と同じ合図を使い、引き寄せる勢いとその後の手の残し方を変えます。"""
+    a = clock.count
+    length = min(3.2, clock.right - a)
+    if length < 2.2:
+        raise ValueError(
+            f"担当者は {clock.hit:g} 拍の主題の後に 2.2 カウント以上の余白を確保するか、reply を外してください。"
+        )
+    main = next(m for m, _ in events if m.get("hands") == "theme")
+    mirror = main.get("opposite", False)
+    side = _side(scene, main)
+    sign = 1 if side == "l" else -1
+    # 処理は合図の前と次の動作へのつなぎを保ち、指定した動作の直後だけを変えます。
+    tail = [e for e in events if not a < e[0]["at"] < a + length]
+    hand = gesture(theme["hands"][0])
+    # 演者は遠くへ出した手を胸に近づけるときにも、最初の手の向きを一部残します。
+    folded = [round(x * 0.20 + y * 0.80, 5) for x, y in zip(hand, gesture("heart"), strict=True)]
+
+    def add(t, pose, hands, lead, **kw):
+        if hands is not None:
+            kw["hands"] = hands
+        tail.append(({"at": round(a + t * length, 6), "pose": pose, "opposite": mirror, **kw}, lead))
+
+    if scene["reply"] == "insist":
+        # 演者は正面へ出した手を引き、同じ距離を保って斜めの相手にも呼びかけます。
+        if hand[1] > 0.60 and -0.21 <= hand[0] < 0.33:
+            hand[0], hand[1] = (
+                round(0.81915 * hand[0] + 0.57358 * hand[1], 6),
+                round(0.81915 * hand[1] - 0.57358 * hand[0], 6),
+            )
+        add(
+            0.28,
+            "pull",
+            [folded, "elbow"],
+            "hips",
+            look="front",
+            effort="snap",
+            attack=0.65,
+            elbows=[0.94, 0.55],
+            fingers="fist",
+            lag=0.14,
+            hold=[0.13, 0],
+            body={"drop": 0.10, "turn": -18 * sign, "hinge": 7, "rib_front": 4, "nod": 4},
+        )
+        add(
+            0.61,
+            "reach",
+            [hand, "waist"],
+            "chest",
+            look="side",
+            effort="hold",
+            attack=0.4,
+            lines=[0.98, 0.47],
+            fingers=theme["fingers"],
+            path="outside",
+            lag=0.09,
+            hold=[0.32, 0.08],
+            body={"drop": 0.005, "turn": 17 * sign, "lean": 12 * sign, "rib_front": -7, "nod": -3},
+        )
+        add(0.86, "rebound", None, "hips", look="front", body={"drop": 0.057, "lean": -6 * sign})
+    else:
+        add(0.28, "pause", None, "eyes", look="side", body={"drop": 0.024, "gaze": 22 * sign, "nod": 3})
+        add(
+            0.49,
+            "pull",
+            [folded, "drift"],
+            "chest",
+            look="front",
+            effort="suspend",
+            attack=-0.58,
+            elbows=[0.62, 0.33],
+            lag=-0.18,
+            hold=[0.45, 0.09],
+            fingers="soft",
+            path="under",
+            body={"drop": 0.067, "hinge": 6, "turn": -14 * sign, "nod": 6},
+        )
+        add(
+            0.83,
+            "return",
+            ["heart", "low"],
+            "eyes",
+            look="front",
+            effort="flow",
+            lag=0.12,
+            body={"drop": 0.025, "rib_front": -4, "nod": -2},
+        )
+    return sorted(tail, key=lambda item: item[0]["at"])
+
+
 def _answer(events, clock, side):
     # 演者は再演で片側に合図を送り、反対の手を顔の横へ返してから胸元へ引きます。
     a = clock.count
-    if clock.right - a < 3.65 or not events:
-        return events
+    if clock.right - a < 3.65:
+        raise ValueError(
+            f"担当者は {clock.hit:g} 拍の主題の後に聞き返すための 3.65 カウント以上の余白を確保するか、reply を外してください。"
+        )
     items = [(m, k) for m, k in events if not a + 0.44 <= m["at"] < a + 3.65]
     low = [0.155, 0.686, -0.565, 0.364, -34, -8, 0.16]
     chest = [-0.035, 0.449, -0.052, 0.632, -25, 0, 0.215]
@@ -374,7 +476,11 @@ def _hands(plan, design, scene, name, locked, note):
     def rank(event):
         move = event[0]
         return (
-            0 if move.get("hands") == "theme" else 1 if move.get("effort") in ("hold", "snap", "suspend") else 2
+            0
+            if move.get("hands") == "theme"
+            else 1
+            if move.get("effort") in ("hold", "snap", "suspend")
+            else 2
         )
 
     for move, _ in sorted(events, key=rank):
@@ -432,7 +538,7 @@ def _hands(plan, design, scene, name, locked, note):
     note["hands"] = sorted(changed)
 
 
-def _trunk(plan, design, scene, name, locked):
+def _trunk(plan, design, scene, name, locked, note, preserved):
     clock, events = _layer(design, scene, name, "body")
     if not clock:
         return
@@ -440,16 +546,41 @@ def _trunk(plan, design, scene, name, locked):
     locked = _preserve(scene, clock, "body", locked)
     original = plan.get("body", [])
     composed = {}
-    old = clock.start
+    previous = None
     for move, style in events:
         at = clock.time(move["at"])
+        fields = move.get("body", {})
         if locked(at):
+            if fields and preserved is not None:
+                preserved.append(
+                    {
+                        "scene": scene["beats"],
+                        "beat": at,
+                        "fields": list(fields),
+                        "kind": "body",
+                        "reason": "計画器は元の姿勢を残しました。担当者は踏み込みや旋回を避け、前後の着点に胴の指示を移してください。",
+                    }
+                )
             continue
         t = _seconds(times, at)
-        gap = t - _seconds(times, old)
-        if old != clock.start and gap < 0.205:
+        gap = t - (previous if previous is not None else _seconds(times, clock.start))
+        if previous is not None and gap < 0.205:
+            # 短い中間姿勢では指定した部位だけを動かし、肩や視線の自動の準備を重ねません。
+            record = {"beat": at, "fields": list(fields), "gap_s": round(gap, 6)}
+            if fields and gap >= 0.165:
+                composed.setdefault(round(at, 5), {"beat": round(at, 5)}).update(fields)
+                note.setdefault("body_changes", []).append(dict(record, status="explicit"))
+                previous = t
+            elif fields:
+                note.setdefault("body_changes", []).append(
+                    dict(
+                        record,
+                        status="skipped",
+                        reason="前の胴の指示に近すぎます。担当者は at を移して 0.165 秒以上の間隔を取るか、前の動作に指定をまとめてください。",
+                    )
+                )
             continue
-        old = at
+        previous = t
         part = plan["phrases"][section_index(plan, at)]
         posture = move["pose"]
         model = _design(part["style"], plan.get("direction", {}))
@@ -476,7 +607,16 @@ def _trunk(plan, design, scene, name, locked):
         seat, shoulder, gaze = clock_time(hip), clock_time(chest), clock_time(head)
         points = {}
         _body(
-            points, at, STATES[posture], side, model, level, strong, at - seat, chest_at=shoulder, gaze_at=gaze
+            points,
+            at,
+            STATES[posture],
+            side,
+            model,
+            level,
+            strong,
+            at - seat,
+            chest_at=shoulder,
+            gaze_at=gaze,
         )
         ribs = points[shoulder]
         eye = points[gaze]
@@ -496,8 +636,19 @@ def _trunk(plan, design, scene, name, locked):
         if posture in ("open", "rise"):
             waist["pulse"] = min(waist["pulse"], 0.23)
             ribs["rib_front"] = round(-6.5 * level, 5)
-        for key, value in move.get("body", {}).items():
+        for key, value in fields.items():
             target = next((p for p in points.values() if key in p), ribs)
+            if preserved is not None and locked(target["beat"]):
+                preserved.append(
+                    {
+                        "scene": scene["beats"],
+                        "beat": at,
+                        "target_beat": target["beat"],
+                        "fields": [key],
+                        "kind": "body",
+                        "reason": f"計画器は {target['beat']:g} 拍の元の姿勢を残しました。担当者は胴が動く時刻をずらすために lead か at を変えてください。",
+                    }
+                )
             target[key] = value
         for when, row in points.items():
             if not locked(when):
@@ -603,7 +754,7 @@ def _boundaries(plan):
     return windows, grounded
 
 
-def arrange(plan, design, name):
+def arrange(plan, design, name, *, preserved=None):
     times = plan["score"]["times"]
     windows, grounded = _boundaries(plan)
 
@@ -638,7 +789,7 @@ def arrange(plan, design, name):
             ],
         }
         _hands(plan, design, scene, selected, locked, note)
-        _trunk(plan, design, scene, selected, support)
+        _trunk(plan, design, scene, selected, support, note, preserved)
         _feet(plan, design, scene, selected, support, note)
         if scene.get("waves"):
             if scene.get("hands") == "keep" or scene.get("body") == "keep":

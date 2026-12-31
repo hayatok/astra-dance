@@ -203,7 +203,7 @@ def _parser():
         a.add_argument("--"+k,required=True,type=Path,help=f"担当者は{name}用の ONNX ファイルを指定します。")
     a.add_argument("--target",required=True,type=float,nargs=2,metavar=("X","Y"),help="担当者は最初の胴の中心を画面左上からの比率で指定します。")
     a.add_argument("--sample-fps",type=int,default=24,help="処理は毎秒の分析対象枚数をこの値に近づけます。")
-    a=cmd("design","計画器は新しいフォルダーに全曲の元の計画、曲の構成と編集用の design.json を保存します。"
+    a=cmd("design","計画器は新しいフォルダーに元の計画、曲の構成、編集用の design.json、関節の単位と向きを記した vocabulary.json を保存します。"
           "担当者は拍時刻表から始める場合にだけ --intent、--phrasing、--reference、--style、--variation を使えます。")
     file(a,"source","担当者は拍時刻表または既存の振り付け計画の JSON を指定します。")
     a.add_argument("--focus",type=float,nargs=2,metavar=("START","END"),
@@ -214,6 +214,9 @@ def _parser():
     a.add_argument("--side",choices=("l","r"),help="担当者は主に使う手を演者から見た左 l または右 r で指定します。")
     a.add_argument("--concept",help="担当者は曲の演出意図を設計表に記録します。")
     a.add_argument("--character",help="担当者は演者の人物像を設計表に記録します。")
+    a.add_argument("--reprise",action="append",nargs=2,metavar=("BEAT","MODE"),
+                   help="担当者は再演の開始拍と行動を指定できます。answer は聞き返し、insist は強い引きと再度の合図、"
+                        "withdraw はためらい、mirror は反対の手での再演です。指定時は自動の再演に代わり、指定分を順に作ります。")
     a.add_argument("--study",type=Path,help="担当者は analyze-reference の出力を指定します。計画器は手を開く場面から"
                    "試写用の別案 study を作ります。担当者は複数人の映像では特に、元映像で対象人物を確認してください。")
     planning(a)
@@ -222,7 +225,10 @@ def _parser():
     file(a,"rig","担当者は inspect-rig の結果を指定します。")
     a.add_argument("--takes",nargs="+",metavar="NAME",
                    help="担当者は 2～3 個の案名を表示順に指定します。base は比較用の元の計画です。省略時は設計表の先頭 2 案を使います。")
-    a.add_argument("--beats",type=float,nargs=2,metavar=("START","END"),action="append",
+    clips=a.add_mutually_exclusive_group()
+    clips.add_argument("--scenes",action="store_true",
+                       help="処理は設計表の全場面に前後半拍を加え、重なる区間をまとめて曲順に再生します。")
+    clips.add_argument("--beats",type=float,nargs=2,metavar=("START","END"),action="append",
                    help="担当者は曲の先頭を 0 拍として終了拍を含まない範囲を指定します。複数回指定すると初回と再演を続けて試写できます。"
                         "省略時は試作区間の前後に最大 1 拍を加えます。")
     a.add_argument("--slow",action="store_true",help="試写処理は等速の映像に加え、半速の比較映像も作ります。")
@@ -446,7 +452,7 @@ def _design(a):
     else:
         raise ValueError("担当者は design に拍時刻表か既存の振り付け計画の JSON を指定してください。")
     return start_session(a.out, plan, focus=a.focus, hit=a.hit, action=a.action, side=a.side,
-                         concept=a.concept, character=a.character, study=_object(a.study))
+                         concept=a.concept, character=a.character, study=_object(a.study), reprises=a.reprise)
 
 
 def _generation_settings(a):
@@ -468,13 +474,17 @@ def _rehearse(a):
     if any(name != "base" and name not in choices for name in names):
         raise ValueError(f"担当者は --takes に元の計画を示す base または設計表の {list(choices)} から選んだ案名を指定してください。")
     beats = a.beats
+    if a.scenes:
+        from .rehearsal import scene_windows
+        beats = scene_windows(design, len(base["score"]["times"]) - 1)
     if beats is None:
         start, end = design["focus"]
         beats = [max(0, start - 1), min(len(base["score"]["times"]) - 1, end + 1)]
-    plans = {name: base if name == "base" else compile_design(base, design, take=name) for name in names}
+    preserved = {name: [] for name in names}
+    plans = {name: compile_design(base, design, take=name, preserved=preserved[name]) for name in names}
     return rehearse(plans, _object(a.rig, "rig"), a.out, beats=beats, model=a.model, audio=a.audio,
                     width=a.width, height=a.height, blender=a.blender, settings=_generation_settings(a),
-                    view=a.view, engine=a.engine, slow=a.slow)
+                    view=a.view, engine=a.engine, slow=a.slow, preserved=preserved)
 
 
 def _generate(a,plan,rig):
@@ -682,10 +692,11 @@ def dispatch(a):
     if c=="rehearse":
         return _rehearse(a)
     if c=="plan-choreography":
+        preserved=[]
         if a.score.is_dir():
             from .composition import choose
             _use_existing_plan(a)
-            p=choose(a.score,take=a.take,manifest=a.decision)
+            p=choose(a.score,take=a.take,manifest=a.decision,preserved=preserved)
         else:
             if a.take is not None or a.decision is not None:
                 raise ValueError("担当者は --take か --decision を使用する場合、design が作ったフォルダーを指定してください。")
@@ -693,6 +704,8 @@ def dispatch(a):
         brief=dict(phrases=len(p['phrases']),hands=len(p['hands']),shots=len(p.get("shots",[])))
         if "composition" in p:
             from .composition import pending_changes
+            if preserved:
+                brief.update(preserved=len(preserved),unchanged=preserved[:3])
             skipped=pending_changes(p)
             brief.update(take=p["composition"]["take"],skipped=len(skipped),review=skipped[:3])
         if p.get("phrasing")=="staged":

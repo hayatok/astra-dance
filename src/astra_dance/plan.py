@@ -80,13 +80,16 @@ def _number(val,lo,hi,field):
     return val
 
 
+GESTURE_LIMITS = ((-1, 1.2), (-.48, 1.15), (-1.1, 1.15), (0, 1), (-120, 120), (-70, 70), (0, 1))
+
+
 def gesture(value):
     if isinstance(value,str) and value in GESTURES:
         return list(GESTURES[value])
     if not isinstance(value,list) or len(value) not in (3,7):
         raise ValueError(f"計画器は手の着点 {value} を解釈できません。担当者は動作名または 3、7 要素の配列を指定してください。")
     target=value+([.42,0,0,.16] if len(value)==3 else [])
-    for v,(a,b) in zip(target,[(-1,1.2),(-.48,1.15),(-1.1,1.15),(0,1),(-120,120),(-70,70),(0,1)]):
+    for v,(a,b) in zip(target,GESTURE_LIMITS):
         _number(v,a,b,"gesture")
     return target
 

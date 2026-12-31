@@ -4,7 +4,9 @@
 
 担当者は [振り付けを設計する手順](composition.md) に沿い、[設計表の定義](../src/astra_dance/schemas/design.schema.json) に合う `astra.design/1` を編集します。`focus`、`scenes[].beats`、`hit` は曲上の絶対拍です。`takes` の各 `moves[].at` と `part` は 0～8 の案の中での時刻です。`pins` の各組はカウントと絶対拍の順です。処理は `base_id` で元の計画との組み合わせを確かめます。
 
-試写の `manifest.json` と採用時の `decision.json` はともに `astra.rehearsal/1` です。`windows` は試写する元の曲の拍区間、元のフレーム番号の両端、比較動画における区間の開始秒を持ちます。各案の `watch` は動作の位置、`checks` は試写範囲に重なる指摘、`skipped` は全曲で適用されなかった指示を持ちます。担当者は `decision` に `chosen`、`keep`、`change`、`reason` を記入し、取り込む案の `plan_id` を維持します。処理は採用した設計の所見を計画の `composition.decision` に保存します。元の計画 `base` を選んだ場合、処理は元の計画に所見を追加しません。
+設計を作るとき、処理は `astra.vocabulary/1` の `vocabulary.json` を添えます。`body` は各項目の単位 `unit`、最小値と最大値 `range`、正の向き `positive` を示します。`hand_order` は手の着点を 7 要素で書くときの順序、`gestures` は着点名と数値の対応です。処理はこの参照表を計画に読み込みません。担当者は `design.json` を編集してください。
+
+試写の `manifest.json` と採用時の `decision.json` はともに `astra.rehearsal/1` です。`windows` は試写する元の曲の拍区間、元のフレーム番号の両端、比較動画における区間の開始秒を持ちます。各案の `watch` は動作の位置、`checks` は試写範囲に重なる指摘、`skipped` は間隔などの制約で適用できなかった指示、`preserved` は保護した動作と重なった胴の指示を持ちます。`target_beat` がある場合、処理は着点の `beat` に対して先行または遅れて動く部位を保護しました。計画の `composition.scenes[].body_changes` は短い間隔で明示した成分を `explicit`、見送った成分を `skipped` として記録します。担当者は `decision` に `chosen`、`keep`、`change`、`reason` を記入し、取り込む案の `plan_id` を維持します。処理は採用した設計の所見を計画の `composition.decision` に保存します。元の計画 `base` を選んだ場合、処理は元の計画に所見を追加しません。
 
 ## 担当者はどのファイルを編集するか
 

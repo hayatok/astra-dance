@@ -60,7 +60,7 @@
       "propertyNames": {"enum": [
         "slide", "underground", "float", "target", "support", "hand", "angular", "jerk", "face",
         "overlap", "limit", "limited", "cache", "hold", "loop", "low_variation", "collision", "knee_height", "knee_slide",
-        "load", "flight", "downward_force", "obscured_arm", "knee_spread", "neutral_return"
+        "load", "flight", "downward_force", "obscured_arm", "dropped_wrists", "knee_spread", "neutral_return"
       ]},
       "additionalProperties": {"type": "number", "minimum": 0}
     },

@@ -331,6 +331,11 @@ for (const take of takes) {
     button.title = "第 " + point.window + " 区間の元のフレーム " + point.frame + " へ移動します。";
     button.onclick = () => seek(starts[i] + point.frame - windows[i].frames[0]);
   }
+  for (const item of take.preserved || []) {
+    if (windows.some(w => w.beats[0] <= item.beat && item.beat < w.beats[1])) {
+      warn(take.name + " の " + item.beat + " 拍で " + item.fields.join("、") + " に元の動作を使います。" + item.reason);
+    }
+  }
   for (const item of take.skipped || []) {
     warn(take.name + " の " + (item.beat ?? item.requested) + " 拍で計画器が指示を省きました。" + item.reason);
   }

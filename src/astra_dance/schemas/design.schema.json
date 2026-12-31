@@ -120,7 +120,7 @@
         "purpose": {"type": "string"}, "hit": {"type": "number", "minimum": 0},
         "side": {"enum": ["l", "r"]}, "power": {"$ref": "#/$defs/power"},
         "swing": {"enum": ["fixed", "phrased"]},
-        "take": {"type": "string"}, "reply": {"const": "answer"},
+        "take": {"type": "string"}, "reply": {"enum": ["answer", "insist", "withdraw"]},
         "rhythm": {"type": "array", "items": {
           "type": "object", "additionalProperties": false, "required": ["beat", "part"],
           "properties": {

@@ -16,6 +16,21 @@ from .review_page import write_review
 from .video import combine_videos
 
 
+def scene_windows(design, end):
+    """試写処理は各場面の入りと抜けを含め、連続する動作を途中で切らずに見せます。"""
+    rows = []
+    for item in design["scenes"]:
+        a, b = item["beats"]
+        if not 0 <= a < b <= end:
+            raise ValueError(f"担当者は試写する場面を 0 拍から {end} 拍の範囲に指定してください。")
+        lo, hi = max(0, a - 0.5), min(end, b + 0.5)
+        if rows and lo <= rows[-1][1]:
+            rows[-1][1] = max(rows[-1][1], hi)
+        else:
+            rows.append([lo, hi])
+    return rows
+
+
 def _window(plans, beats, fps):
     if not isinstance(plans, dict) or not 2 <= len(plans) <= 3:
         raise ValueError("担当者は同じ曲の計画を、案の名前をキーにして 2 案または 3 案指定してください。")
@@ -166,6 +181,7 @@ def rehearse(
     view="front",
     engine="quick",
     slow=False,
+    preserved=None,
 ):
     """担当者は終了拍を含まない絶対拍の区間を指定します。処理は案を入力順に並べ、採否を担当者に委ねます。"""
     from .composition import pending_changes
@@ -213,6 +229,7 @@ def rehearse(
             "notes": "",
             "watch": _watch_points(plan, windows, timing["fps"], slow),
             "skipped": pending_changes(plan),
+            "preserved": (preserved or {}).get(name, []),
         }
         for i, (name, plan) in enumerate(plans.items(), 1)
     ]

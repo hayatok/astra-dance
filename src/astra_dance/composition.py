@@ -436,7 +436,51 @@ def _layout(plan, start, end, hit, side):
     return result
 
 
-def new_design(plan, *, focus=None, hit=None, action=None, side=None, concept=None, character=None):
+REPLIES = {
+    "answer": "演者は合図を残し、顔を向けて返事を聞きます。",
+    "insist": "演者は同じ合図を見せ、肘を強く引き、胸を起こしてもう一度相手に手を出します。",
+    "withdraw": "演者は伸ばした手に少し遅れて顔を戻し、引きかけた手を胸元に残します。",
+    "mirror": "演者は合図を反対の手で返します。",
+}
+
+
+def _reprises(plan, guide, repeats):
+    """計画器は担当者が指定した再演を初回と同じ長さで、曲順に配置します。"""
+    start, end = guide["focus"]
+    original = next(row for row in guide["scenes"] if row["beats"] == guide["focus"])
+    result = [row for row in guide["scenes"] if row["beats"][0] <= start]
+    limit = len(plan["score"]["times"]) - 1
+    for location, action in repeats:
+        try:
+            a = float(location)
+        except (TypeError, ValueError) as error:
+            raise ValueError("担当者は再演が始まる位置を曲の先頭から数えた拍で指定してください。") from error
+        b = round(a + (end - start), 6)
+        if not result[-1]["beats"][1] <= a < b <= limit:
+            raise ValueError(
+                f"担当者は --reprise の開始を {result[-1]['beats'][1]:g} 拍以降とし、"
+                f"初回と同じ {end - start:g} 拍分が曲の {limit:g} 拍目までに収まるようにしてください。"
+            )
+        if action not in REPLIES:
+            raise ValueError(f"担当者は再演方法に {list(REPLIES)} から一つを指定してください。")
+        side = original["side"]
+        row = {
+            "beats": [a, b],
+            "purpose": REPLIES[action],
+            "side": side,
+            "hit": round(a + original["hit"] - start, 6),
+        }
+        if action == "mirror":
+            row["side"] = "l" if side == "r" else "r"
+        else:
+            row["reply"] = action
+        result.append(row)
+    guide["scenes"] = result
+
+
+def new_design(
+    plan, *, focus=None, hit=None, action=None, side=None, concept=None, character=None, reprises=None
+):
     """処理は手元の計画を保存し、担当者が二つの案と再演を別々に編集できるようにします。"""
     validate_plan(plan)
     start, end = _focus(plan, focus)
@@ -472,6 +516,8 @@ def new_design(plan, *, focus=None, hit=None, action=None, side=None, concept=No
         "scenes": _layout(plan, start, end, hit, side),
         "decision": {"chosen": None, "keep": "", "change": "", "reason": ""},
     }
+    if reprises:
+        _reprises(plan, guide, reprises)
     _score_travel(plan, guide)
     validate(guide, "design")
     return guide
@@ -514,6 +560,8 @@ def song_map(plan, design):
 
 
 def start_session(root, plan, *, study=None, **choices):
+    from .vocabulary import vocabulary
+
     design = new_design(plan, **choices)
     observation = _study(study, design) if study is not None else None
     validate(design, "design")
@@ -525,10 +573,12 @@ def start_session(root, plan, *, study=None, **choices):
     io.write(dest / "base.json", plan)
     io.write(dest / "design.json", design)
     io.write(dest / "song.json", mapping)
+    io.write(dest / "vocabulary.json", vocabulary())
     return {
         "directory": str(root),
         "design": "design.json",
         "map": "song.json",
+        "vocabulary": "vocabulary.json",
         "focus": design["focus"],
         "seconds": mapping["focus_seconds"],
         "takes": list(design["takes"]),
@@ -550,7 +600,7 @@ def load_session(directory):
     return validate_plan(plan), design
 
 
-def compile_design(plan, design, *, take=None, decision=None):
+def compile_design(plan, design, *, take=None, decision=None, preserved=None):
     """担当者は試写した案か、作業中の案名を選び、同じ計画から完成候補を作ります。"""
     from .interpretation import arrange
 
@@ -567,7 +617,7 @@ def compile_design(plan, design, *, take=None, decision=None):
         )
     result = deepcopy(plan)
     result.update(concept=design["concept"], character=design["character"])
-    notes = arrange(result, design, name)
+    notes = arrange(result, design, name, preserved=preserved)
     windows = result.get("composition", {}).get("swing_windows", [])
     for row in notes:
         if "swing" in row:
@@ -607,7 +657,7 @@ def pending_changes(plan):
                     "reason": "手の着点が近すぎます。担当者は狙いに残す方の at を決め、もう一方を動かすか省いてください。",
                 }
             )
-        for field in ("lifts", "rhythm"):
+        for field in ("lifts", "rhythm", "body_changes"):
             for entry in row.get(field, []):
                 if entry["status"] == "skipped":
                     details = entry.copy()
@@ -617,7 +667,7 @@ def pending_changes(plan):
     return issues
 
 
-def choose(directory, *, take=None, manifest=None):
+def choose(directory, *, take=None, manifest=None, preserved=None):
     plan, design = load_session(directory)
     expected = None
     decision = design["decision"]
@@ -626,7 +676,9 @@ def choose(directory, *, take=None, manifest=None):
             raise ValueError("担当者は採用する案を --take と --decision のどちらか一方で指定してください。")
         record = io.read(manifest)
         if not isinstance(record, dict) or record.get("schema") != "astra.rehearsal/1":
-            raise ValueError("担当者は試写ページが保存した decision.json または記入した manifest.json を --decision に指定してください。")
+            raise ValueError(
+                "担当者は試写ページが保存した decision.json または記入した manifest.json を --decision に指定してください。"
+            )
         decision = record.get("decision")
         if not isinstance(decision, dict) or not decision.get("chosen"):
             raise ValueError(
@@ -645,7 +697,7 @@ def choose(directory, *, take=None, manifest=None):
         if len(matches) != 1 or not matches[0]:
             raise ValueError("担当者は試写した案名を decision.chosen に記入してください。")
         expected = matches[0]
-    result = compile_design(plan, design, take=take, decision=decision)
+    result = compile_design(plan, design, take=take, decision=decision, preserved=preserved)
     if expected is not None and io.fingerprint(result) != expected:
         raise ValueError(
             "試写後に計画が変わりました。担当者は同じ設計表で rehearse をやり直すか、未試写の変更を含む場合は --take を使ってください。"

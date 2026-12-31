@@ -19,6 +19,7 @@ description: エージェントは、楽曲や拍に合わせて人型モデル�
 
 ```powershell
 $ad = (Resolve-Path ./.venv/Scripts/astra-dance.exe).Path
+$env:ASTRA_BLENDER = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
 $model = './character.blend'
 & $ad inspect-rig $model -o rig.json
 & $ad analyze-music --audio song.wav -o score.json
@@ -30,13 +31,13 @@ $model = './character.blend'
 & $ad design score.json --style pop --action send -o phrases
 ```
 
-担当者は `phrases/song.json` の `listening` で見せ場の拍、近くの音と再演の候補を確認します。担当者は `phrases/design.json` の `aim` に狙いを記し、主題の両手 `theme.hands` と、試す案 `takes` の前後の動作を自分で作ります。`step` は足、`look` は視線、`travel` は脚と上体の関係を変える出発点です。担当者は同じ歌の再演で、合図を残してその後の行動を変えます。既存の計画から始める場合、担当者は `& $ad design plan.json --action send -o phrases` を使います。
+担当者は `phrases/song.json` の `listening` で見せ場の拍、近くの音と再演の候補を確認します。担当者は `phrases/design.json` の `aim` に狙いを記し、主題の両手 `theme.hands` と、試す案 `takes` の前後の動作を自分で作ります。`step` は足、`look` は視線、`travel` は脚と上体の関係を変える出発点です。担当者は同じ歌の再演で、合図を残してその後の行動を変えます。担当者は `phrases/vocabulary.json` で身体の指示の向きと単位を調べます。既存の計画から始める場合、担当者は `& $ad design plan.json --action send -o phrases` を使います。
 
 ```powershell
 & $ad rehearse phrases rig.json --takes step look travel --model $model --audio song.wav --slow -o rehearsal
 ```
 
-担当者は `rehearsal/review.html` または `comparison.mp4` を等速で見て、効果のある動作と見分けにくい動作を特定します。担当者は `manifest.json` の `takes[].watch` で動作、`checks` で気になる姿勢、`skipped` で省かれた指示を探せます。担当者は採用できる案がなければ、設計表の複製を直して別のフォルダーへ試写します。担当者は必要に応じて別案の足だけを使えます。
+担当者は初回と再演を続けて見るときに `rehearse` に `--scenes` を加えます。担当者は `rehearsal/review.html` または `comparison.mp4` を等速で見て、効果のある動作と見分けにくい動作を特定します。担当者は `manifest.json` の `takes[].watch` で動作、`checks` で気になる姿勢、`skipped` で省かれた指示、`preserved` で元の姿勢を優先した箇所を探せます。担当者は採用できる案がなければ、設計表の複製を直して別のフォルダーへ試写します。担当者は必要に応じて別案の足だけを使えます。
 
 担当者は試写ページで採用する案、残す動き、変える動き、理由を記録し、`decision.json` を保存します。画面を使わない場合、担当者は `rehearsal/manifest.json` の複製の `decision` に `chosen`、`keep`、`change`、`reason` を記入します。担当者は保存されたファイルのパスと、試写時の生成条件を次のコマンドに合わせます。
 
