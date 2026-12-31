@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from bisect import bisect_right
+from math import hypot
 
 from .plan import _number, section_index
 
@@ -161,14 +162,19 @@ def _feet(plan, start, stop, beat, action, side, previous):
 def place(plan, intent, blocks, designs):
     from .arrivals import schedule
 
+    total = len(plan["score"]["times"]) - 1
     requested = [cue for cue in intent.get("cues", []) if "action" in cue]
+    reserved = []
+    for cue in intent.get("cues", []):
+        if "action" not in cue:
+            t = _number(cue.get("beat"), 0.0, total, "cue.beat")
+            reserved.append((t, t + _number(cue.get("hold", 0.4), 0.0, total, "cue.hold")))
     automatic = schedule(plan, intent, requested)
     if automatic:
         plan["auto_cues"] = automatic
         requested.extend(automatic)
     if not requested:
-        return blocks
-    total = len(plan["score"]["times"]) - 1
+        return blocks, reserved
     for cue in requested:
         _number(cue.get("beat"), 0.0, total, "cue.beat")
     previous = 0.0
@@ -184,6 +190,7 @@ def place(plan, intent, blocks, designs):
             )
         d = designs[phrase["start"]]
         start, stop, rows = _timing(plan, beat, action, side)
+        reserved.append((start, stop))
         if start < previous - 1.0e-6 or stop > total + 1.0e-6:
             raise ValueError(
                 f"{beat} 拍の {action} には {start:.2f} 拍から {stop:.2f} 拍までが必要です。"
@@ -223,4 +230,61 @@ def place(plan, intent, blocks, designs):
                 p["start"] < s["beat"] <= p["end"] for s in plan.get("footprints", [])
             ):
                 p["footwork"] = "sway"
-    return sorted(blocks + placed, key=lambda q: q[0])
+    return sorted(blocks + placed, key=lambda q: q[0]), reserved
+
+
+def articulate_steps(plan, original_steps, reserved):
+    """計画器は一歩の距離、着地までの時間と前後の合図から靴を傾ける方向と時刻を決めます。"""
+    steps = plan["footprints"]
+    automatic = {id(step) for step in original_steps}
+    times = plan["score"]["times"]
+    cuts = [(_offset(times, a, -0.22), _offset(times, b, 0.22)) for a, b in reserved]
+    for hand in plan["hands"]:
+        if hand.get("motif") in {"theme", "end", "call", "cue"}:
+            a = hand["beat"]
+            cuts.append((_offset(times, a, -0.16), _offset(times, a + hand.get("hold", 0.0), 0.14)))
+    cuts.sort()
+    starts = [p["start"] for p in plan["phrases"]]
+    first = 0
+    current = {}
+    free = 0.0
+    for i, step in enumerate(steps):
+        side = step["side"]
+        x, y = step["x"], step["front"]
+        prior = current.get(side)
+        current[side] = x, y
+        if prior is None or id(step) not in automatic or "roll" in step or "rock" in step:
+            continue
+        b = step["beat"]
+        a = b - step["air"]
+        phrase = plan["phrases"][max(0, bisect_right(starts, b - 1.0e-6) - 1)]
+        energy = phrase["energy"]
+        if phrase["role"] == "outro" or energy < 0.25 or _seconds(times, b) - _seconds(times, a) < 0.345:
+            continue
+        dx, dy = x - prior[0], y - prior[1]
+        distance = hypot(dx, dy)
+        high = step.get("pitch", 0.0) >= 12.0
+        if distance < 0.17 and not high and step.get("swing", (0.0, 0.0))[1] < 0.08:
+            continue
+        # 踊り手は踵を持ち上げる前と靴底を戻した後に、短く両足を床に置きます。
+        weight = min(1.0, distance / 0.5)
+        before = round(a - _offset(times, a, -0.182 - 0.040 * weight), 5)
+        after = round(_offset(times, b, 0.158) - b, 5)
+        if not (0.12 <= before <= 1.0 and 0.12 <= after <= 1.0):
+            continue
+        previous = steps[i - 1]["beat"]
+        nxt = steps[i + 1]["beat"] - steps[i + 1]["air"] if i + 1 < len(steps) else len(times) - 1
+        if a - before < max(free, _offset(times, previous, 0.043), phrase["start"]):
+            continue
+        if b + after > min(_offset(times, nxt, -0.045), phrase["end"]):
+            continue
+        while first < len(cuts) and cuts[first][1] <= a - before:
+            first += 1
+        if first < len(cuts) and b + after > cuts[first][0]:
+            continue
+        # 足先を伸ばす遊脚には既に角度が付くため、処理は離地角を小さく抑えます。
+        depart = min(16.0 if high else 20.0, 10.0 + 6.0 * weight + 4.0 * energy)
+        heel_first = dy > 0.14 and dy > 0.55 * abs(dx) and not high
+        arrive = -5.0 - 3.0 * weight if heel_first else 6.0 + 4.0 * energy
+        step.update(roll=[round(depart, 2), round(arrive, 2)], rock=[before, after])
+        free = _offset(times, b + after, 0.04)

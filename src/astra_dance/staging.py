@@ -234,7 +234,7 @@ _BODY = {
 }
 
 
-def _body(points, t, kind, side, design, power, accent, lead_time):
+def _body(points, t, kind, side, design, power, accent, lead_time, *, chest_at=None, gaze_at=None):
     turn, lean, hinge, drop, shift, gaze, pulse = _BODY[kind]
     sign = 1 if side == "l" else -1
     other = "r" if sign == 1 else "l"
@@ -276,7 +276,7 @@ def _body(points, t, kind, side, design, power, accent, lead_time):
         pulse=pulse,
     )
     put(
-        t - lead_time * 0.49,
+        t - lead_time * 0.49 if chest_at is None else chest_at,
         turn=turn * direction * design.turn,
         rib_side=lean * direction * 0.52,
         rib_front=hinge * strength * 0.3,
@@ -292,7 +292,7 @@ def _body(points, t, kind, side, design, power, accent, lead_time):
         },
     )
     put(
-        t,
+        t if gaze_at is None else gaze_at,
         gaze=gaze * direction,
         nod=(-3.5 if accent else hinge * 0.26) * strength,
         roll=sign * (-3.5 if accent else 2.0) * strength,
@@ -332,6 +332,116 @@ def _prepare_release(body, hand, side, design, start, advance):
     hand[side + "_line"] = 0.48
     hand[side + "_fingers"] = "soft"
     hand[side + "_arc"] = [0.096, 0.015, -0.054]
+
+
+def _carry_into_steps(blocks, times, reserved):
+    """踊り手は大きく上げた腕を一度耳の外へ引き、反対の腕と入れ替えてから次の形を見せます。"""
+    from .accents import _seconds
+
+    for i in range(1, len(blocks) - 3):
+        at, phrase, state, pair, side, strength, d, kind = blocks[i]
+        if kind != "drive" or state != "groove" or strength < 0.68 or d.space < 0.42:
+            continue
+        prev = blocks[i - 1]
+        if prev[7] not in ("signal", "sweep", "echo", "answer") or not prev[5]:
+            continue
+        if max(gesture(v)[2] for v in prev[3]) < 0.38:
+            continue
+        following, arrival, finish = blocks[i + 1 : i + 4]
+        if (
+            following[2:5] != (state, pair, side)
+            or following[5]
+            or arrival[2] != "push"
+            or finish[7] != "drive"
+        ):
+            continue
+        end = arrival[0]
+        if (
+            _seconds(times, at) - _seconds(times, prev[0]) < 0.52
+            or _seconds(times, end) - _seconds(times, at) < 1.14
+        ):
+            continue
+        if any(prev[0] <= stop and end >= start for start, stop in reserved):
+            continue
+        middle = round(at + 0.565 * (end - at), 5)
+        near = [0.354, 0.344, 0.195, 0.573, -17, -9, 0.14]
+        wide = [round(0.69 + 0.18 * d.space, 4), 0.226, -0.215, 0.24, -25, -13, 0.08]
+        lower = [0.411, 0.48, -0.219, 0.475, -39, -9, 0.1]
+        blocks[i] = (at, phrase, "draw", (near, wide), side, strength, d, kind)
+        blocks[i + 1] = (middle, phrase, "exchange", (lower, "heart"), side, 0, d, kind)
+
+
+def _exchange(points, hand, state, side, design, gap, advance, seconds):
+    sign = 1 if side == "r" else -1
+    other = "l" if side == "r" else "r"
+    t = hand["beat"]
+    power = sign * (0.58 + 0.42 * design.space)
+
+    def pose(at, **values):
+        key = round(at, 5)
+        points.setdefault(key, {"beat": key}).update({k: round(v, 5) for k, v in values.items()})
+
+    # 演者は視線を先に向け、胸を開いてから、左右の肘を別々の時刻に引きます。
+    if state == "draw":
+        hand.update(hold=round(min(gap * 0.38, 0.21 / seconds), 5), settle=0.45)
+        hand.update(
+            {
+                side + "_line": 0.52,
+                other + "_line": 0.94,
+                side + "_arc": [0.086, 0.038, -0.045],
+                other + "_arc": [0.105, 0.055, 0.075],
+                other + "_delay": round(min(gap * 0.12, 0.042 / seconds), 5),
+                side + "_fingers": "soft",
+                other + "_fingers": "open",
+            }
+        )
+        pose(t - advance, pelvis=1.5 * power, bank=-power)
+        pose(
+            t - 0.49 * advance,
+            turn=5 * power,
+            lean=7 * power,
+            rib_side=3 * power,
+            hinge=3.75,
+            **{side + "_shrug": 2.0, other + "_shrug": -3.0},
+        )
+        pose(t - 0.68 * advance, gaze=24 * power, nod=-2.0, roll=-1.5 * power)
+        pose(
+            t + min(0.39 * gap, 0.31 / seconds),
+            turn=11 * power,
+            lean=9 * power,
+            rib_side=5 * power,
+            hinge=5.0,
+            pelvis=4 * power,
+            bank=-2 * power,
+            gaze=25 * power,
+            roll=-0.7 * power,
+            nod=-1.8,
+            **{side + "_shrug": 0.0, other + "_shrug": -2.0},
+        )
+    else:
+        hand.update(
+            {
+                side + "_line": 0.69,
+                other + "_line": 0.53,
+                side + "_arc": [0.098, 0.026, 0.035],
+                other + "_arc": [0.0, 0.022, 0.035],
+                other + "_delay": round(min(gap * 0.2, 0.105 / seconds), 5),
+                side + "_fingers": "open",
+                other + "_fingers": "soft",
+                "flow": 0.86,
+            }
+        )
+        pose(t - 0.47 * advance, pelvis=-2 * power, bank=-0.3 * power)
+        pose(
+            t + 0.21 * advance,
+            turn=-7 * power,
+            lean=0.0,
+            rib_side=0.4 * power,
+            hinge=8.0,
+            pitch=2.0,
+            **{side + "_shrug": -3.0, other + "_shrug": -1.0},
+        )
+        pose(t - 0.63 * advance, gaze=-13 * power, nod=5.0, roll=-power)
 
 
 def _switch_pose(points, hand, state, side, gap, design):
@@ -611,6 +721,19 @@ def _steps(plan, p, t, kind, side, other, design, repeat, scale, reach=None, aft
     previous = max(t, steps[-1]["beat"] if steps else 0.0)
     radius = plan["stage_radius"]
     path = _landing_path(kind, side, other, p["energy"], design, repeat)
+    if kind == "rise" and t + 3.8 * scale <= end:
+        # 処理は腕が上がる瞬間に空いた足を戻し、両足の間で重心を移す時間を残します。
+        duration = _seconds(times, t + 3.8 * scale) - _seconds(times, t)
+        if duration < 1.94:
+            ticks = (0.8, 1.89, 2.83, 3.8)
+            if duration < 1.76:
+                ticks = (0.84, 2.12, 3.45) if duration >= 1.53 else (1.0, 2.5, 3.75)
+            path = [(tick, *row[1:]) for tick, row in zip(ticks, path)]
+    if kind == "echo" and t + 3.75 * scale <= end:
+        gap = _seconds(times, t + 2 * scale) - _seconds(times, t + 1.15 * scale)
+        if 0.328 <= gap < 0.435:
+            # 処理は手を返す拍を残して、体を支える脚が入れ替わる二歩目を遅らせます。
+            path = [(tick, *row[1:]) for tick, row in zip((1.0, 2.25, 3.75), path)]
     if (
         kind == "answer"
         and not after_switch
@@ -838,11 +961,12 @@ def _hand(t, kind, pair, side, strength, d, available, delay, phrase, motif, sec
     }
     # 手が着いた後の長さは次の着点から逆算します。連続する通過点では手を止めません。
     if strength:
-        # アイドルの振りでは、胸の横から上げた手の形を見せてから次の腕を運びます。
-        dwell = strength
-        if phrase["style"] == "idol" and motif == "rise" and kind == "float" and strength < 0.68:
-            dwell *= 1.18
-        length = (0.21 + 0.49 * d.contrast) * dwell * d.hold
+        length = (0.21 + 0.49 * d.contrast) * strength * d.hold
+        settle = strength * (0.48 + 0.42 * d.contrast)
+        # 演者は腕を上げた位置と返した位置で手の形を示し、通過点では腕を運び続けます。
+        if strength < 0.68 and motif in ("rise", "echo") and 0.125 <= length * seconds < 0.25:
+            length = max(length, 0.20 / seconds)
+            settle = max(settle, 0.54)
         if motif in ("theme", "echo") and pair == d.hook:
             length += 0.18
         if kind == "extend":
@@ -853,7 +977,7 @@ def _hand(t, kind, pair, side, strength, d, available, delay, phrase, motif, sec
             length = min(length, 0.16)
         key.update(
             hold=round(min(length, 0.48 * available), 5),
-            settle=round(dwell * (0.48 + 0.42 * d.contrast), 4),
+            settle=round(settle, 4),
         )
     else:
         key.update(flow=0.86 if phrase["style"] in ("jazz", "lyrical") else 0.65, hold=0.0)
@@ -896,6 +1020,9 @@ def route_hands(hands):
     for prev, dest in itertools.pairwise(hands):
         for side in "lr":
             if prev["motif"] == "cue" and side + "_arc" in prev:
+                continue
+            if (prev["motif"], dest["motif"], prev[side], dest[side]) == ("answer", "echo", "snap", "guard"):
+                prev[side + "_arc"] = [0.15, 0.02, -0.09]
                 continue
             if (
                 prev["motif"] == dest["motif"] == "theme"
@@ -1040,6 +1167,9 @@ def compose(plan, intent):
                 events = [(0, "wait", ("drift", "rest"), 1, 1.0)]
             if kind == "end" and times[bar_end] - times[t] < 1.25:
                 events = [(1.3, "finish", d.hook, 1, 1)]
+            if kind == "theme" and not custom and times[bar_end] - times[t] < 1.54:
+                # 手を大きく横切らせるには、頭上の姿勢を見せた後にも腕を運ぶ時間が必要です。
+                events = [(1.75 if state == "push" else tick, state, *row) for tick, state, *row in events]
             rows = _music(events, t, bar_end, factor, score.get("accents", []))
             if choose_steps:
                 if (
@@ -1119,7 +1249,9 @@ def compose(plan, intent):
                 "sway" if not any(start < f["beat"] <= end for f in plan["footprints"]) else "diagonal"
             )
             p["travel"] = [0, 0]
-    blocks = place(plan, intent, blocks, designs)
+    # 処理は演者のために作った足跡と、見せ場の準備用に追加した足跡を区別します。
+    original_steps = tuple(plan.get("footprints", ()))
+    blocks, reserved = place(plan, intent, blocks, designs)
     # 別に指定された跳躍や旋回が途中の足跡を上書きした場合、処理は古い位置を復元しません。
     return_to = {}
     prior = {}
@@ -1134,6 +1266,7 @@ def compose(plan, intent):
                 step.update({name: origin[name] for name in ("x", "front", "yaw")})
     if not manual:
         _travel(plan, path, return_to)
+    _carry_into_steps(blocks, times, reserved)
     body = {}
     hands = []
     for i, (at, phrase, state, pair, side, strength, design, kind) in enumerate(blocks):
@@ -1167,7 +1300,15 @@ def compose(plan, intent):
             continue
         power = phrase["energy"] * (0.56 if kind == "suspend" else 1.0)
         advance = min(0.30 * (at - prev), 0.115 / seconds)
+        if state in ("draw", "exchange"):
+            # 顔が向きを変える時刻だけを早め、腰の沈みと移動は従来の踏み替えを保ちます。
+            gaze_at = at - (0.68 if state == "draw" else 0.63) * advance
+            _body(body, at, "groove", side, design, power, strength >= 0.68, advance, gaze_at=gaze_at)
+            _exchange(body, hand, state, side, design, gap, advance, seconds)
+            continue
         _body(body, at, state, side, design, power, strength >= 0.68, advance)
+        if i and blocks[i - 1][2] == "exchange":
+            body[at]["gaze"] = -12.0 if side == "r" else 12.0
         # 跳ぶ前に同じ構えが二度続く場合だけに絞り、短い助走に首振りを詰め込みません。
         if (
             kind == "drive"
@@ -1186,7 +1327,7 @@ def compose(plan, intent):
             body.setdefault(round(look, 5), {"beat": round(look, 5)})["gaze"] = (1 if side == "l" else -1) * (
                 25 + 10 * design.space
             )
-        if kind == "echo" and state == "sink" and 0 < strength < 0.68:
+        if (kind, state) in (("echo", "sink"), ("rise", "float")) and 0 < strength < 0.68:
             # 開いた腕を引き始める前に、腰と胸が同じ側に残る時間を確保します。
             stop = at + min(hand["hold"] * 0.54, 0.106 / seconds, gap * 0.21)
             _body(body, stop, state, side, design, power, False, 0.0)
@@ -1210,3 +1351,7 @@ def compose(plan, intent):
     plan["body"] = [body[t] for t in sorted(body)]
     plan["phrasing"] = "staged"
     plan["direction"] = options
+    if not manual and original_steps:
+        from .accents import articulate_steps
+
+        articulate_steps(plan, original_steps, reserved)

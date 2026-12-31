@@ -81,6 +81,8 @@ def _solve(p, on, pivots, blocked, height, legs, fps):
     # 両足を固定したときの全身重心と角運動量の変化を一次式で近似します。
     # 処理は大きい逸脱に重みを置き、腰の移動量と加速度が急に変わる場合に罰則を加えます。
     w = (0.68 + 0.32 * smooth(gap / 0.1)) * (1 + 1.7 * smooth((gap - 0.1) / 0.3))
+    # 区間外の微小な荷重差を腰の補正に持ち込まないようにします。境界の三階差分は評価に残します。
+    w[~active] = 0.0
     scale = np.divide(w, field["load"], where=valid, out=np.zeros(n))
     a = 0.815 * _operator(n, avg) - diags(0.90 * c[:, 2] / _G) @ accel
     jac = (diags(scale) @ a).tocsr()[:, active]

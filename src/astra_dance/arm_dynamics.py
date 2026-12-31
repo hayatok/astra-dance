@@ -35,6 +35,10 @@ def _free_chain(body, side):
     chain = [sk.roles[side + "_" + k] for k in ("collar", "upper_arm", "forearm", "hand")]
     if any(body.parent(child) != parent for parent, child in zip(chain, chain[1:])):
         return False
+    return _free_rotation(sk, chain)
+
+
+def _free_rotation(sk, chain):
     for name in chain:
         bone = sk.bones[name]
         if (

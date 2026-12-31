@@ -444,6 +444,9 @@ def generate_motion(plan,rig,*,fps=30,support="early",curve="phrase",bounded=Tru
                     body.set(name,local=body.local.get(name))
     if dynamics == "on":
         body = _balance(body, lo, pivots, turns, targets, plan, beat)
+        if plan.get("phrasing") == "staged" and bounded and avoid:
+            from .torso_dynamics import follow
+            follow(body, targets, plan, beat)
     if cloth:
         _cloth(body,lo,beat,fields)
     spin.rotate(body.complete(),targets,turns)
