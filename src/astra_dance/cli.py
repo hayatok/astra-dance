@@ -406,7 +406,8 @@ def _scene_info(result):
         info["max_error_mm"]=v.get("max_error_mm")
         info["verification_samples"]=v.get("samples")
     if "morphs" in result:
-        info["morphs"]={k:result["morphs"][k] for k in ("status","matched","omitted_or_unverified","missing_sources","max_abs_error")}
+        info["morphs"]={k:result["morphs"][k] for k in ("status","matched","omitted_or_unverified",
+                         "missing_sources","max_abs_error","negative_targets","warnings") if k in result["morphs"]}
     return info
 
 
@@ -559,7 +560,8 @@ def dispatch(a):
         result=production.verify_glb(a.model,exported,frames=_range(a.frames,exported.get("frames",0)),
                                      pair=a.pair,active_above=a.active_above,blender=a.blender,log=a.log)
         return _save(a,result,{k:result[k] for k in ("status","export_status","samples","comparisons",
-                            "max_abs_error","max_interpolated_error","simultaneous","bones","meshes")})
+                            "max_abs_error","max_interpolated_error","simultaneous","bones","meshes",
+                            "negative_targets","warnings") if k in result})
     if c=="fit-camera":
         from .camera import fit_camera
         frame=fit_camera((_object(path,"motion") for path in a.motions),a.width,a.height,view=a.view,margin=a.margin)

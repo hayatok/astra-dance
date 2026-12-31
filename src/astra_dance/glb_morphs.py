@@ -9,6 +9,37 @@ import struct
 import numpy as np
 
 
+# 処理は再生差の注意喚起と、書き出し前後の重みが一致するかの判定を分けます。
+_PLAYBACK_WARNING = 0.001
+
+
+def _warnings(curves, peak=None, interpolated_error=None):
+    """処理は GLB 全体で負値を含む形状を数え、再生差は実際に調べた時刻だけで報告します。"""
+    count = 0
+    lowest = 0.
+    warnings = []
+    for obj, track in curves.items():
+        minima = track["values"].min(axis=0)
+        count += int(np.count_nonzero(minima < 0))
+        index = int(minima.argmin())
+        if minima[index] < lowest:
+            lowest = float(minima[index])
+            target = f"{obj} / {track['names'][index]}"
+    if count:
+        warnings.append(
+            f"GLB の {count} 件の形状に負の重みがあり、{target} の最小値は {lowest:.6g} です。"
+            "読込先が負の値を制限する場合があります。担当者は再生時の重みを確認してください。"
+        )
+    if peak is not None and max(peak["error"], interpolated_error) > _PLAYBACK_WARNING:
+        warnings.append(
+            f"再生値と保存値の最大差は {peak['error']:.6g} です"
+            f"（{peak['object']} / {peak['shape']}、第 {peak['frame']} フレーム）。"
+            f"再生値と補間予測の最大差は {interpolated_error:.6g} です。"
+            "担当者は読込先の変形範囲と再生時刻を確認してください。"
+        )
+    return {"negative_targets": count, "warnings": warnings}
+
+
 def _read(path):
     """処理は Blender が出力した単一バッファの GLB から数値と対応表を読みます。"""
     data = Path(path).read_bytes()
@@ -171,6 +202,7 @@ def verify(path, captured, enabled):
     if enabled and not errors:
         status = "unverified"
     return dict(status=status, requested=enabled, method="glb_weight_readback", frames=frames, fps=rate,
+                **_warnings(curves),
                 matched=len(output) - len(skipped), omitted_or_unverified=len(skipped), missing_sources=missing,
                 sources=sources, targets=output, max_abs_error=max(errors, default=None), tolerance=.00011,
                 note="処理は各物体の変形の重みを全フレームで照合します。制御元との対応は直接の参照だけを示します。担当者は材質や骨による表情と実際の再生結果を別に確認してください。")
@@ -260,6 +292,7 @@ def playback(job):
         else:
             status = "partial" if tested else "untested"
     return dict(schema="astra.glb-playback/1", blender=bpy.app.version_string, status=status,
+                **_warnings(curves, peak, interp_peak),
                 fps=fps, frames=count, samples=len(frames) if tested else 0, comparisons=comparisons,
                 tested_frames=job["frames"] if len(frames) < count else "all" if tested else [],
                 bones=sum(len(r.data.bones) for r in rigs), meshes=len(meshes), vertices=sum(len(o.data.vertices) for o in meshes),

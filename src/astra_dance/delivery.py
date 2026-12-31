@@ -170,15 +170,19 @@ def finish(motion, model, output, *, shots=None, beats=None, keep=None, margin_p
         files["glb"] = "dance.glb"
         save("export", exported)
         info["morphs"] = exported["morphs"]["status"]
+        info["warnings"].extend(exported["morphs"].get("warnings", []))
         if playback:
             signal("playback")
             checked = verify_glb(root/"dance.glb", exported, blender=blender)
             save("playback", checked)
             info["playback"] = checked["status"]
+            info["warnings"] = list(dict.fromkeys([*info["warnings"], *checked.get("warnings", [])]))
     if after["issues"]:
         return end("review", "担当者は camera.json の指摘区間で顔と腕の重なりや画面の端を確認してください。")
     if report["summary"]["errors"] or report["summary"]["reviews"]:
         return end("review", "担当者は diagnose で report.json の指摘区間を調べ、元の動作を残して該当箇所を直してください。")
     if (morphs and info["morphs"] != "verified") or (playback and info["playback"] != "tested"):
         return end("review", "担当者は export.json の表情と、再読込で確認できた範囲を調べてください。")
+    if playback and checked.get("warnings"):
+        return end("review", "担当者は playback.json で負の重みや保存値と再生値の差を確認してください。")
     return end("created", report["coverage"]["next"][0])

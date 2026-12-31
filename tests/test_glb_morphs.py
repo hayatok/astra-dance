@@ -102,6 +102,7 @@ def test_export_and_reopen_weights(tmp_path):
     new = apply_motion(src, m, tmp_path / "with.glb", morphs=True)
     report = new["morphs"]
     assert report["status"] == "verified" and report["matched"] == 2, report
+    assert report["negative_targets"] == 0 and not report["warnings"]
     assert all(len(v["targets"]) == 1 for v in report["sources"].values())
     with pytest.raises(ValueError, match="同じ GLB"):
         verify_glb(tmp_path/"old.glb", new)
@@ -109,6 +110,7 @@ def test_export_and_reopen_weights(tmp_path):
         verify_glb(tmp_path/"with.glb", new, pair=["blink_l","not_found"], active_above=.5)
     playback = verify_glb(tmp_path/"with.glb", new, pair=["blink_l","vowel"], active_above=.5)
     assert playback["status"] == "tested" and playback["comparisons"] == 48
+    assert playback["negative_targets"] == 0 and not playback["warnings"]
     assert playback["simultaneous"]["samples"] == int(np.all(curves > .5, axis=1).sum())
     assert playback["max_abs_error"] < 1.e-5 and playback["max_interpolated_error"] < 1.e-5
     disabled = verify_glb(tmp_path/"old.glb", old)
@@ -133,6 +135,28 @@ def test_omitted_drivers_and_weights(monkeypatch):
     r = glb_morphs.verify("test.glb",captured,True)
     assert r["status"] == "partial" and r["missing_sources"] == ["blink"]
     assert [v["reason"] for v in r["targets"]] == ["value_mismatch","disabled_driver","invalid_driver","shape_missing"]
+
+
+def test_signed_weights_and_playback_warnings(monkeypatch):
+    from astra_dance import glb_morphs
+
+    weights = np.array([[0., 1.], [-.85, 0.], [-.4, 0.]])
+    curves = {"Mask": {"node": 2, "animation": 0, "names": ["Mouth", "Lid"],
+                       "seconds": np.arange(3) / 24, "values": weights}}
+    monkeypatch.setattr(glb_morphs, "read_weights", lambda _: curves)
+    fields = [{"name": name, "sources": []} for name in curves["Mask"]["names"]]
+    captured = {"frames": 3, "fps": 24, "sources": {}, "targets": {"Mask": fields}, "expected": {"Mask": weights}}
+    export = glb_morphs.verify("test.glb", captured, True)
+    assert export["status"] == "verified" and export["max_abs_error"] == 0
+    assert export["negative_targets"] == 1 and len(export["warnings"]) == 1
+    assert "Mouth" in export["warnings"][0] and "-0.85" in export["warnings"][0]
+
+    peak = {"frame": 2, "object": "Mask", "shape": "Mouth", "error": .85}
+    replay = glb_morphs._warnings(curves, peak, .85)
+    assert replay["negative_targets"] == 1 and len(replay["warnings"]) == 2
+    assert "第 2 フレーム" in replay["warnings"][1]
+    peak["error"] = .00011669
+    assert glb_morphs._warnings(curves, peak, .00002918)["warnings"] == export["warnings"]
 
 
 if __name__ == "__main__":
