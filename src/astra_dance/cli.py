@@ -167,7 +167,7 @@ def _parser():
     a.add_argument("--points-only",action="store_true",help="処理は手の代表点だけで構図を計算します。")
     a.add_argument("--prepare-only",action="store_true",help="処理は物体と骨の重みを調べ、編集できる設定を保存して終了します。")
     a.add_argument("--preview",choices=["none","quick","eevee"],default="quick",help="処理は --frames の指定がないときに最大 8 秒を試写します。")
-    a.add_argument("--audit",help="担当者は auto または衣装検査用の設定ファイルを指定します。auto は手と胴の候補と靴底を調べます。")
+    a.add_argument("--audit",help="担当者は auto または衣装検査用の設定ファイルを指定します。auto は手、前腕、胴の候補と靴底を調べます。")
     a.add_argument("--reuse-audit",nargs=2,type=Path,metavar=("MOTION","AUDIT"),help="担当者はカメラだけを変えた場合に、元の動作とその面の検査結果を指定できます。")
     a.add_argument("--resume-dir",type=Path,help="担当者は中断後に再利用する面の検査記録の保存先を指定します。")
     a.add_argument("--progress",action="store_true",help="処理は制作の進捗を標準エラー出力に JSON で書きます。")
@@ -312,7 +312,7 @@ def _parser():
     a.add_argument("--count",type=int,default=12,help="担当者は一覧画像の時刻数または見せ場の最大件数を指定します。")
     a.add_argument("--cols",type=int,default=4,help="担当者は一覧画像の列数を指定します。")
     a.add_argument("--trail",type=float,default=.35,help="確認図は直前の指定秒数の軌跡を表示します。")
-    a.add_argument("--framing",type=Path,help="担当者は固定カメラの画角と中心を JSON で指定します。")
+    a.add_argument("--framing",type=Path,help="担当者は fit-camera の設定を指定できます。処理は --views を省くと保存した方向を、--width と --height を両方省くと保存した解像度を使います。")
     a=cmd("verify-glb","処理は保存した GLB を新しいシーンで再生し、各表情の重みをファイルと照合します。")
     file(a,"model","担当者は Astra Dance から書き出した GLB を指定します。")
     blender(a);frames(a,False)
@@ -691,10 +691,15 @@ def dispatch(a):
             out,decision=refine_protected(m,protection=_object(a.protect,"protection"),**params)
             detail=dict(decision=decision)
         else:
+            before=None
+            if a.fix=="auto" and a.report is None and a.problem is None:
+                before=quality.evaluate(m)
+                params["report"]=before
             out=refine(m,**params)
             report=params["report"] or {}
             check=dict(thresholds=report.get("thresholds"),loop="loop_max_legs" in report.get("metrics",{}))
-            before=quality.evaluate(m,**check)
+            if before is None:
+                before=quality.evaluate(m,**check)
             after=quality.evaluate(out,**check)
             detail=dict(increased=increased_counts(before,after),scope="motion")
         if a.fix=="hand-path":
@@ -790,10 +795,19 @@ def dispatch(a):
                     a.width,a.height=r["width"],r["height"]
             frames=(production.problem_clip(m,r,problem=a.problem if a.problem is not None else 1,
                     padding=a.padding if a.padding is not None else .5) if clip else production.focus_frames(m,r,limit=a.count))
+        framing=_object(a.framing)
+        if framing:
+            if "view" in framing and framing["view"] not in ("front","side","three","back"):
+                raise ValueError("担当者は固定カメラの view に front、side、three、back のいずれかを指定してください。")
+            if "aspect" in framing and (not isinstance(framing["aspect"],list) or len(framing["aspect"])!=2):
+                raise ValueError("担当者は固定カメラの aspect に幅と高さの画素数を配列で指定してください。")
+            a.views=a.views or framing.get("view")
+            if a.width is None and a.height is None and "aspect" in framing:
+                a.width,a.height=framing["aspect"]
         result=production.render_preview(a.motion,a.out,model=a.model,frames=frames,views=a.views or "front",
                 width=720 if a.width is None else a.width,height=900 if a.height is None else a.height,
                 engine=a.engine,samples=a.samples,studio=a.studio,
-                speed=a.speed,trail=a.trail,cache=a.cache,crf=a.crf,framing=_object(a.framing),
+                speed=a.speed,trail=a.trail,cache=a.cache,crf=a.crf,framing=framing,
                 sheet_cols=a.cols,selection=a.count,**opts)
         if a.problems and clip:
             result.update(source_frames=[frames[0],frames[-1]],problem=a.problem or 1)

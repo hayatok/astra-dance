@@ -1,6 +1,10 @@
 # 担当エージェントが制作中の合図を残して納品する手順
 
-担当者は配布フォルダーで PowerShell 7 を開き、`$ad = (Resolve-Path ./.venv/Scripts/astra-dance.exe).Path` と `& $ad --version` を実行します。担当者はこの手順で 0.6.0 を使います。スキル単体には実行プログラムが含まれません。担当者は入力の原本を残し、保存先には未使用の名前を指定します。
+担当者は配布フォルダーで PowerShell 7 を開き、`$ad = (Resolve-Path ./.venv/Scripts/astra-dance.exe).Path` と `& $ad --version` を実行します。担当者はこの手順で 0.7.0 を使います。スキル単体には実行プログラムが含まれません。担当者は入力の原本を残し、保存先には未使用の名前を指定します。
+
+担当者は `audit-mesh` の設定に `outline_materials` を追加し、輪郭専用の材質名を配列で指定できます。処理は `by_material` で表面同士、輪郭を含む面、材質不明の面の交差を分けて記録します。担当者は輪郭線と表地が共有する材質を指定しないでください。`contact_camera` に `{"name":"Camera","max_samples":3}` のように実際の撮影カメラ名を指定すると、処理は交差の候補点と手前の面を調べます。処理は半透明や画面全体の見え方を判定できないため、担当者は実際の描画でも確認してください。
+
+担当者は GLB に負の表情や衣装の値がある場合、書き込んだ値と再生値を区別します。担当者は `verify-glb` で読み直し、負の値が制限されたチャンネルを確認します。処理は正と負の二つの変形への自動変換を行いません。
 
 ## 担当者は振り付けの前に音源と骨格を確認します
 
@@ -20,7 +24,7 @@ $model = './character.blend'
 & $ad diagnose take/report.json --code collision --limit 3
 ```
 
-担当者は 1 から数えた `--shot` または 0 から数えた `--beats 4 12` で区間を指定します。`finish` は手と指の表面を自動で選び、顔には代表点を使います。担当者は `--prepare-only` で物体の候補と編集用の設定を先に取り出せます。`--audit auto` の検査対象は候補になった左右の手、胴と靴底です。担当者は衣装の組や縫い目の除外を `mesh-settings.json` に加え、`--audit ファイル名` で指定できます。
+担当者は 1 から数えた `--shot` または 0 から数えた `--beats 4 12` で区間を指定します。`finish` は手と指の表面を自動で選び、顔には代表点を使います。担当者は `--prepare-only` で物体の候補と編集用の設定を先に取り出せます。`--audit auto` の検査対象は候補になった左右の手と前腕、胴と靴底です。担当者は衣装の組や縫い目の除外を `mesh-settings.json` に加え、`--audit ファイル名` で指定できます。
 
 担当者は `delivery.json` の `status` と `next` を読みます。`needs_regions` または `needs_framing` は、処理が条件を満たす撮影案を保存できなかったことを示します。`review` は担当者の確認が必要です。担当者は `preview.mp4` で合図と前後の身振りを、`dance.blend` で全曲の動作を確認します。`report.json` の `coverage` が `untested` または `partial` を示す項目に対し、担当者は「問題なし」と報告しないでください。
 
@@ -36,6 +40,8 @@ $model = './character.blend'
 ```
 
 担当者は `--problem` に `diagnose` の `items[].problem` を指定します。画角の指摘と動作の指摘には別々の番号があります。担当者は `refine` の対象を一件に限定する場合に `--report` へ渡した動作の指摘番号を使います。
+
+担当者は `finish --audit auto` で前腕と胴、前腕同士も検査できます。処理は手と反対の前腕も調べます。担当者は `regions.json` で袖が選ばれたかを確認します。手と袖の指摘も含む場合、担当者は `--from-surface` を使う際に `--problem` で手と胴の指摘を一件ずつ選びます。
 
 `--from-surface` は、全フレームで検査した `l_hand` または `r_hand` と `torso` の交差を対象にします。担当者は `hand_path.offset_cm` で推定量を確認し、意図的に胴に触れる手を保護してください。処理は同じ手で移行時間が重なる区間をまとめます。担当者は `change.json` の `intersections.status` が `compared` の場合に、`pairs` の `before` と `after` で交差したフレーム数を比較します。処理は未検査や別のモデルで得た数値を比較しません。
 

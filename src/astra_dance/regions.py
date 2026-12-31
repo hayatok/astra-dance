@@ -135,7 +135,7 @@ class Selection:
 
 
 def suggest(rig, profile, bound):
-    """処理は変形に使う骨の階層と元の面を使い、手と胴の検査に使える物体を選びます。"""
+    """処理は変形に使う骨の階層と元の面を使い、手、前腕、胴を検査できる物体を選びます。"""
     import bpy
 
     roles = profile["roles"]
@@ -150,7 +150,10 @@ def suggest(rig, profile, bound):
     if parent is None:
         trunk = []
     sides = ["l_hand", "r_hand"]
+    forearms = ["l_forearm", "r_forearm"]
     rules = {k: dict(dominant_roles=[k], include_children=True) for k in sides}
+    # 前腕を動かす骨の子には手も入るので、処理は前腕の候補から子の骨を除きます。
+    rules.update({k: dict(dominant_roles=[k], include_children=False) for k in forearms if k in roles})
     if trunk:
         rules["torso"] = dict(dominant_bones=trunk)
     selection = Selection(rig, profile, {})
@@ -185,9 +188,15 @@ def suggest(rig, profile, bound):
         pairs.extend([[side, "torso"] for side in sides if side in parts])
     if "hands" in parts:
         pairs.append(sides)
+    if "torso" in parts:
+        pairs.extend([[arm, "torso"] for arm in forearms if arm in parts])
+    if all(arm in parts for arm in forearms):
+        pairs.append(forearms)
+    # 処理は同じ腕の境目を避け、片手が反対の袖を通る組を調べます。
+    pairs.extend([[hand, arm] for hand, arm in zip(sides, reversed(forearms)) if hand in parts and arm in parts])
     return dict(schema="astra.regions/1", parts=parts, pairs=pairs, inventory=inventory,
-                missing=[key for key in [*sides, "torso"] if key not in parts], other_meshes=skipped,
-                note="処理は変形前の三角形と骨の重みから手と胴の候補を選びました。担当者は手袋、袖、胸元などの候補と除外範囲を確認してください。衣装の種類は判別していません。")
+                missing=[key for key in [*sides, "torso", *forearms] if key not in parts], other_meshes=skipped,
+                note="処理は変形前の三角形と骨の重みから手と前腕、胴の候補を選びました。担当者は手袋、袖、ひねりを分担する骨、胸元の除外範囲を確認してください。処理は衣装の種類を判別しません。")
 
 
 class Surface:
