@@ -215,7 +215,7 @@ def test_call_follows_the_song_then_returns_the_same_foot(side):
     score = make_score(116, 24)
     score["sections"] = [
         {"name": str(i), "role": role, "start": i * 8, "end": i * 8 + 8, "energy": energy}
-        for i, (role, energy) in enumerate((("verse", .53), ("bridge", .34), ("verse", .53)))
+        for i, (role, energy) in enumerate((("verse", 0.53), ("bridge", 0.34), ("verse", 0.53)))
     ]
     score["accents"] = [{"beat": t, "kind": "vocal", "strength": 1.0} for t in (10.72, 14.29)]
     intent = {"sections": {"bridge": {"lead": side, "blocks": ["call"]}}}
@@ -250,3 +250,21 @@ def test_actions_follow_marks_across_named_sections_and_replay_as_explicit_cues(
     assert p == plan_choreography(s, {"cues": cues})
     with pytest.raises(ValueError, match="準備と回復"):
         plan_choreography(s, {"sections": {"rise": {"actions": ["spin", "spin"]}}})
+
+
+def test_switch_retains_one_arm_and_varies_the_repeated_step():
+    score = song(150)
+    intent = {"sections": {"chorus": {"blocks": ["switch", "answer"], "lead": "r"}}}
+    p = plan_choreography(score, intent)
+    assert validate(intent, "intent") and validate(p)
+    lifts = []
+    for t in (8, 24):
+        rows = [h for h in p["hands"] if t <= h["beat"] < t + 3]
+        assert len(rows) == 3
+        a, b, c = rows
+        assert a["l"] == b["l"] == c["l"]
+        assert a["r"] == c["r"] and b["r"][2] < 0 < c["r"][2]
+        assert a["gaze_settle"] == 0 and a["r_arc"][1] > 0
+        assert any(row.get("r_swivel", 0) > 0 for row in p["body"] if t < row["beat"] < t + 2)
+        lifts.append(next(f["lift"] for f in p["footprints"] if t < f["beat"] < t + 2))
+    assert lifts[1] > lifts[0]
