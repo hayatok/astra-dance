@@ -32,6 +32,12 @@ def test_make_rehearse_choose_and_change(tmp_path, rig):
         slow=True,
     )
     manifest = io.read(session["manifest"])
+    assert (tmp_path / "review" / "review.html").is_file()
+    for row in manifest["takes"]:
+        assert io.read(tmp_path / "review" / row["report"])["selection"]["status"] == row["selection"]
+        for marker in row["checks"]:
+            a, b = manifest["windows"][marker["window"] - 1]["frames"]
+            assert a <= marker["frame"] <= b
     assert manifest["windows"][1]["preview_start_s"] > 0
     event = next(k for k in manifest["takes"][1]["watch"] if k["kind"] == "theme")
     assert event["beat"] == 2.5 and event["slow_s"] == pytest.approx(2 * event["preview_s"], abs=0.00002)

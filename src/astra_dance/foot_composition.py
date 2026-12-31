@@ -91,7 +91,9 @@ def _stance(plan, left, right, steps):
         if since < step["beat"] <= left:
             current[step["side"]] = (step["x"], step["front"], step.get("yaw", 0))
     if since and len(current) < 2:
-        raise ValueError(f"担当者は {since:g} 拍の後で左右の足が一度ずつ着地してから steps を始めてください。")
+        raise ValueError(
+            f"担当者は {since:g} 拍の後で左右の足が一度ずつ着地してから steps を始めてください。"
+        )
     home = current.copy()
     for step in steps:
         if left < step["beat"] < right:
@@ -232,12 +234,35 @@ def place_steps(plan, scene, clock, pattern, locked, note):
     note["replaced_landings"] = [s["beat"] for s in old if left < s["beat"] < right]
 
 
-def _swing_choices(plan, clock, locked, protected):
+def _earlier(plan, clock, step, start, previous, obstacles):
+    """調整器は両足で支える時間に余裕がある一歩だけ、着地時刻を保って先に離地します。"""
+    end = step["beat"]
+    times = plan["score"]["times"]
+    if any(step.get("roll", [])) or _seconds(times, end) - _seconds(times, start) >= 0.35:
+        return start
+    phrase = plan["phrases"][section_index(plan, end - 1e-7)]
+    earliest = max(clock.start, phrase["start"], end - 2.2, _offset(times, end, -0.375))
+    if previous is not None:
+        earliest = max(earliest, _offset(times, previous, 0.092))
+    # 処理は境界の切り上げで前の着地や支持の保護範囲を越えないようにします。
+    candidate = end - int((end - earliest) * 1e6) / 1e6
+    if any(candidate < b and a < end for a, b in obstacles):
+        return start
+    return min(start, candidate)
+
+
+def _swing_choices(plan, clock, locked, protected, prepare=False):
     """計画器は設計時と手直しの両方で、同じ条件から変更できる一歩を探します。"""
     times = plan["score"]["times"]
     rows = []
     feet = {k: v[:2] for k, v in plan.get("stance", {}).items()}
-    for step in plan.get("footprints", []):
+    steps = plan.get("footprints", [])
+    busy = changing_support(plan)
+    obstacles = [(a, b) for _, a, b in busy[len(steps) :]]
+    for rule in plan.get("heel_lifts", []):
+        t = rule["beat"]
+        obstacles.append((t - rule.get("rise", 0.5), t + rule.get("hold", 0.25) + rule.get("fall", 0.5)))
+    for i, step in enumerate(steps):
         end = step["beat"]
         if end >= clock.end:
             break
@@ -256,6 +281,11 @@ def _swing_choices(plan, clock, locked, protected):
             or max(map(abs, step.get("swing", [0, 0]))) > 0.21
         ):
             continue
+        if prepare:
+            previous = busy[i - 1][2] if i else None
+            earlier = _earlier(plan, clock, step, start, previous, obstacles)
+            if not any(locked(earlier + k * (start - earlier) / 4) for k in range(5)):
+                start = earlier
         sec = _seconds(times, end) - _seconds(times, start)
         if sec < 0.29 or any(locked(t) for t in (start, (start + end) / 2, end)):
             continue
@@ -281,6 +311,8 @@ def _offer(row, clock):
     return {
         "side": step["side"],
         "land": b,
+        "leave": round(a, 6),
+        "prepare": b - a > step.get("air", 0.6) + 1e-6,
         "beat": round(beat, 5),
         "at": clock.count_at(beat),
         "sweep": _sweep_space(step["side"], old, target, anchor) >= 0.07,
@@ -297,13 +329,13 @@ def swing_choices(plan, clock):
     def locked(t):
         return any(a - 1e-6 <= t <= b + 1e-6 for a, b in windows + grounded)
 
-    return [_offer(row, clock) for row in _swing_choices(plan, clock, locked, protected)]
+    return [_offer(row, clock) for row in _swing_choices(plan, clock, locked, protected, prepare=True)]
 
 
 def lift_steps(plan, scene, clock, pattern, locked, note):
     """処理は指定した音に近い遊脚だけを持ち上げ、接地の順序と着地点を保存します。"""
     times = plan["score"]["times"]
-    rows = _swing_choices(plan, clock, locked, note["protected"])
+    rows = _swing_choices(plan, clock, locked, note["protected"], pattern.get("prepare", False))
     refused = []
     for mark in pattern["lifts"]:
         if not clock.left < mark["at"] < clock.right:
@@ -333,7 +365,7 @@ def lift_steps(plan, scene, clock, pattern, locked, note):
             )
             continue
         _, i, apex, actual = min(choices)
-        step, _, end, sec, old, target, anchor = rows.pop(i)
+        step, start, end, sec, old, target, anchor = rows.pop(i)
         sign = 1 if step["side"] == "l" else -1
         # 演者が短い時間で脚を返せるように、処理は空中にある時間と音までの余裕で振幅を調整します。
         power = mark.get("power", 1.0) * min(1.0, sec / 0.44) * (1 - 0.9 * abs(apex - 0.5))
@@ -352,6 +384,10 @@ def lift_steps(plan, scene, clock, pattern, locked, note):
             dx, front, height, pitch = sign * 0.025 * power, 0.145 * power, 0.385, 25
         else:
             dx, front, height, pitch = sign * 0.063 * power, -0.245 * power, 0.295, 31
+        if end - start > step.get("air", 0.6) + 1e-6:
+            choice["previous_leave"] = round(end - step.get("air", 0.6), 6)
+            step["air"] = round(end - start, 6)
+            choice["leave"] = round(start, 6)
         step.update(
             apex=round(apex, 5),
             swing=[round(dx, 5), round(front, 5)],

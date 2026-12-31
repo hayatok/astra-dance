@@ -46,7 +46,15 @@ def _drafts(action):
         _move(2.5, "reach", "theme", look="side", effort="hold"),
         _move(3.32, "rebound", look="front"),
         _move(
-            4, "sweep", reply, look="front", effort="tap", path="under", lag=0.12, attack=0.61, hold=[0.22, 0.02]
+            4,
+            "sweep",
+            reply,
+            look="front",
+            effort="tap",
+            path="under",
+            lag=0.12,
+            attack=0.61,
+            hold=[0.22, 0.02],
         ),
         _move(4.75, "low", ["low", "offer"], opposite=True, attack=-0.47),
         _move(5.55, "rise", ["open", "snap"], effort="tap", path="outside", attack=0.53, hold=[0.28, 0.03]),
@@ -184,15 +192,73 @@ def _travel(start, reply):
             _move(6.42, "sweep", reply, look="front", effort="suspend", lag=0.095, hold=[0.23, 0.05]),
             _move(7.36, "return", ["elbow", "wing"], opposite=True, path="under"),
         ],
-        "feet": {
-            "lifts": [
-                {"at": 0.58, "kind": "knee", "power": 0.86},
-                {"at": 2.5, "kind": "sweep", "leg": "other"},
-                {"at": 4.86, "kind": "heel", "power": 0.9},
-                {"at": 6.42, "kind": "knee", "power": 0.82},
-            ]
-        },
     }
+
+
+def _score_travel(plan, guide):
+    """計画器は元の歩幅と着地の順から膝を上げる音と、手足を対角に伸ばせる音を選びます。"""
+    from .foot_composition import swing_choices
+    from .interpretation import _clock
+
+    take = guide["takes"]["travel"]
+    scene = next(row for row in guide["scenes"] if row["beats"] == guide["focus"])
+    clock = _clock(take, scene)
+    offers = swing_choices(plan, clock)
+    moves = take["moves"]
+    times = plan["score"]["times"]
+    selected = []
+    lifts = []
+
+    def pick(left, right, count, kind, power, *, other=False):
+        options = [
+            r
+            for r in offers
+            if left <= r["at"] <= right
+            and (kind != "sweep" or r["sweep"])
+            and (not other or r["side"] != scene["side"])
+            and all(abs(_seconds(times, r["beat"]) - _seconds(times, s["beat"])) >= 0.6 for s in selected)
+        ]
+        if not options:
+            return
+        row = min(options, key=lambda r: abs(r["at"] - count))
+        leg = "lead" if row["side"] == scene["side"] else "other"
+        lifts.append({"at": row["at"], "kind": kind, "power": power, "leg": leg})
+        selected.append(row)
+        return row
+
+    # 主題の手は変えません。主題の音に遊脚が合わないときは、次に立ち上がる動作で脚を見せます。
+    beat = _seconds(times, clock.hit)
+    near = [r["at"] for r in offers if abs(_seconds(times, r["beat"]) - beat) <= 0.09]
+    leg = pick(min(near), max(near), clock.count, "sweep", 0.88, other=True) if near else None
+    line = next(m for m in moves if m.get("hands") == "theme")
+    if leg is None:
+        line = next(m for m in moves if m["pose"] == "rise")
+        leg = pick(4.48, 5.12, line["at"], "sweep", 0.88)
+        if leg:
+            # 演者は振り出す前に一度腰を沈め、離地後の短い時間に腕が重ならないようにします。
+            low = next(m for m in moves if m["pose"] == "low")
+            low["at"] = min(low["at"], max(3.83, round(leg["at"] - 0.72, 6)))
+            line.update(
+                at=round(leg["at"] + 0.045, 6),
+                opposite=leg["side"] == scene["side"],
+                hands=[[0.8, 0.12, 0.56, 0.28, 19, -7, 0.11], "pocket"],
+                lines=[1.0, 0.41],
+                attack=0.46,
+                lag=0.085,
+                fingers="open",
+                hold=[0.28, 0.06],
+            )
+    if leg:
+        # 演者は上げる脚と反対に胸を傾けます。処理は右手が主役の案を基準に左右を変換します。
+        sign = 1 if leg["side"] == scene["side"] else -1
+        line["body"].update(lean=16 * sign, bank=6 * sign, rib_side=11 * sign, roll=4 * sign)
+        take["idea"] = "演者は片脚を横へ振り出し、支える脚の上で胸を傾け、反対の手で合図します。"
+    pick(0.36, 1.45, 0.58, "knee", 0.76)
+    pick(5.71, 7.24, 6.42, "heel" if leg else "knee", 0.81)
+    if lifts:
+        take["feet"] = {"prepare": True, "lifts": sorted(lifts, key=lambda r: r["at"])}
+    else:
+        take["idea"] = "演者は足運びを保ち、胸の傾きと肩の返しで強い音を見せます。"
 
 
 def _study(report, guide):
@@ -215,7 +281,9 @@ def _study(report, guide):
         or not all(number(t) and t >= 0 for t in reach)
         or any(v is not None and (not number(v) or v <= 0) for v in (hip, feet))
     ):
-        raise ValueError("担当者は比較用の元の計測値を確認し、必要なら analyze-reference を再実行してください。")
+        raise ValueError(
+            "担当者は比較用の元の計測値を確認し、必要なら analyze-reference を再実行してください。"
+        )
     # 計画器は足から動く案を基にして、手を寄せる方法と腰が動く順序を変えます。
     proposal = deepcopy(guide["takes"]["step"])
     extend = reach[1] > reach[0]
@@ -404,6 +472,7 @@ def new_design(plan, *, focus=None, hit=None, action=None, side=None, concept=No
         "scenes": _layout(plan, start, end, hit, side),
         "decision": {"chosen": None, "keep": "", "change": "", "reason": ""},
     }
+    _score_travel(plan, guide)
     validate(guide, "design")
     return guide
 
@@ -541,7 +610,10 @@ def pending_changes(plan):
         for field in ("lifts", "rhythm"):
             for entry in row.get(field, []):
                 if entry["status"] == "skipped":
-                    issues.append(dict(scene=scene, kind=field, **entry))
+                    details = entry.copy()
+                    if "kind" in details:
+                        details["move"] = details.pop("kind")
+                    issues.append(dict(scene=scene, kind=field, **details))
     return issues
 
 
@@ -554,7 +626,7 @@ def choose(directory, *, take=None, manifest=None):
             raise ValueError("担当者は採用する案を --take と --decision のどちらか一方で指定してください。")
         record = io.read(manifest)
         if not isinstance(record, dict) or record.get("schema") != "astra.rehearsal/1":
-            raise ValueError("担当者は rehearse が出力した manifest.json を --decision に指定してください。")
+            raise ValueError("担当者は試写ページが保存した decision.json または記入した manifest.json を --decision に指定してください。")
         decision = record.get("decision")
         if not isinstance(decision, dict) or not decision.get("chosen"):
             raise ValueError(
@@ -583,7 +655,9 @@ def choose(directory, *, take=None, manifest=None):
     if decision.get("chosen") == result["composition"]["take"]:
         note = {k: decision[k] for k in ("keep", "change", "reason") if decision.get(k)}
         if not all(isinstance(value, str) for value in note.values()):
-            raise ValueError("担当者は decision の keep、change、reason に試写の所見を文章で記入してください。")
+            raise ValueError(
+                "担当者は decision の keep、change、reason に試写の所見を文章で記入してください。"
+            )
         if note:
             result["composition"]["decision"] = note
     if expected:

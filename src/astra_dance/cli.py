@@ -217,7 +217,7 @@ def _parser():
     a.add_argument("--study",type=Path,help="担当者は analyze-reference の出力を指定します。計画器は手を開く場面から"
                    "試写用の別案 study を作ります。担当者は複数人の映像では特に、元映像で対象人物を確認してください。")
     planning(a)
-    a=cmd("rehearse","試写処理は全曲の動作を案ごとに生成し、新しいフォルダーに指定区間の個別映像、横並びの映像と manifest.json を保存します。")
+    a=cmd("rehearse","試写処理は全曲の動作を案ごとに生成し、新しいフォルダーに指定区間の個別映像、横並びの映像、判断材料になる評価結果、採否を記録する review.html と manifest.json を保存します。")
     file(a,"folder","担当者は design で作ったフォルダーを指定します。")
     file(a,"rig","担当者は inspect-rig の結果を指定します。")
     a.add_argument("--takes",nargs="+",metavar="NAME",
@@ -242,7 +242,7 @@ def _parser():
                    help="担当者は拍時刻表の JSON または design で作ったフォルダーを指定します。")
     adoption=a.add_mutually_exclusive_group()
     adoption.add_argument("--take",help="担当者は設計表から選んだ案名を指定します。")
-    adoption.add_argument("--decision",type=Path,help="担当者は decision.chosen に採用案名を記入した試写の manifest.json を指定します。")
+    adoption.add_argument("--decision",type=Path,help="担当者は試写ページで保存した decision.json または decision.chosen に採用案名を記入した manifest.json を指定します。")
     planning(a)
     a=cmd("generate-motion","生成器は計画と対象リグの計測値から全身の動作を生成します。")
     file(a,"plan","担当者は振り付け計画の JSON を指定します。")

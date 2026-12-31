@@ -12,6 +12,7 @@ from .io import available, fingerprint, write
 from .motion import generate_motion
 from .plan import validate_plan
 from .production import _dimensions, _views, render_preview
+from .review_page import write_review
 from .video import combine_videos
 
 
@@ -106,6 +107,50 @@ def _window_points(plan, i, window, rate, slow):
     return sorted(points, key=lambda v: v["beat"])
 
 
+def _performance_notes(root, take, motion, windows):
+    """試写処理は採否を決めずに、画面で見える振り付けの意図と再生位置を記録します。"""
+    from .quality import evaluate
+
+    work = motion["plan"].get("composition", {})
+    scenes = [
+        {k: scene[k] for k in ("beats", "purpose", "take", "layers", "hit") if k in scene}
+        for scene in work.get("scenes", [])
+        if any(a < scene["beats"][1] and scene["beats"][0] < b for a, b in (w["beats"] for w in windows))
+    ]
+    report = evaluate(motion)
+    output = str(Path(take["motion"]).with_name("report.json").as_posix())
+    write(root / output, report)
+    markers = []
+    for i, window in enumerate(windows, 1):
+        first, last = window["frames"]
+        for issue in report["issues"]:
+            a, b = issue["frames"]
+            if first > b or a > last:
+                continue
+            # 指摘の最大値が画面外にあるときは、区間内でそこに最も近いフレームを示します。
+            target = min(last, max(first, issue.get("peak_frame") or a))
+            markers.append(
+                {
+                    "window": i,
+                    "frame": target,
+                    "code": issue["code"],
+                    "part": issue["part"],
+                    "level": issue["level"],
+                    "preview_s": round(window["preview_start_s"] + (target - first) / window["fps"], 5),
+                    "frames": [a, b],
+                    "suggestion": issue["suggestion"],
+                }
+            )
+    take.update(
+        report=output,
+        selection=report["selection"]["status"],
+        checks=markers,
+        idea=work.get("idea", ""),
+        aim=work.get("aim", ""),
+        scenes=scenes,
+    )
+
+
 def rehearse(
     plans,
     rig,
@@ -127,7 +172,9 @@ def rehearse(
 
     options = {} if settings is None else dict(settings)
     ranges = (
-        beats if isinstance(beats, (tuple, list)) and beats and isinstance(beats[0], (list, tuple)) else [beats]
+        beats
+        if isinstance(beats, (tuple, list)) and beats and isinstance(beats[0], (list, tuple))
+        else [beats]
     )
     windows = [_window(plans, pair, options.get("fps", 30)) for pair in ranges]
     offset = 0
@@ -175,6 +222,7 @@ def rehearse(
         for take in takes:
             plan = plans[take["name"]]
             motion = generate_motion(plan, rig, **options)
+            _performance_notes(root, take, motion, windows)
             write(root / take["plan"], plan)
             write(root / take["motion"], motion, pretty=False)
             # 処理は試写区間内で骨格が同一の案に気づけるようにし、表示名だけが異なる案の見比べを避けます。
@@ -247,12 +295,15 @@ def rehearse(
         audio=audio is not None,
         warnings=list(dict.fromkeys(warnings)),
     )
+    page = write_review(root, manifest, score=next(iter(plans.values()))["score"])
     path = write(root / "manifest.json", manifest)
     return dict(
         directory=str(root),
         manifest=str(path),
+        review=str(page),
         takes=labels,
         skipped={t["name"]: len(t["skipped"]) for t in takes},
+        selection={t["name"]: t["selection"] for t in takes},
         warnings=manifest["warnings"],
         beats=timing["beats"],
         frames=timing["frames"],
